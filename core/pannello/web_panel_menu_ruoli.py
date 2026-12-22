@@ -1,11 +1,11 @@
 """
-core/web_panel_menu_ruoli.py
-============================
+core/pannello/web_panel_menu_ruoli.py
+=====================================
 Pagina «Menu dei ruoli» del pannello (D16): per ogni menu il gruppo (tra i menu del gruppo si tiene un solo ruolo), se è la tavolozza dei colori del nome e la sua immagine.
 Le stesse funzioni di `/admin-ruoli-menu gruppo|colori|immagine` (`ruoli_menu_servizio.imposta_gruppo_menu|imposta_colori_menu|imposta_immagine_menu`). Solo admin; CSRF e Origin
-(da `scrittura`); il file passa dal caricamento comune `core/web_panel_immagini.py` (tipo dai byte, tetti di byte e pixel, copia rifatta senza metadati).
+(da `scrittura`); il file passa dal caricamento comune `core/pannello/web_panel_immagini.py` (tipo dai byte, tetti di byte e pixel, copia rifatta senza metadati).
 Funzioni coperte: SPEC §24.15 (WP1, WP2, #91), RUO-046, RUO-053, RUO-069
-Dipende da: core/ruoli_menu_servizio.py, core/web_panel_immagini.py
+Dipende da: core/ruoli/ruoli_menu_servizio.py, core/pannello/web_panel_immagini.py
 """
 
 from __future__ import annotations

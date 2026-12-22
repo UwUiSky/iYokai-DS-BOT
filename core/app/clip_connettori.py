@@ -1,15 +1,15 @@
 """
-core/clip_connettori.py
-=======================
+core/app/clip_connettori.py
+===========================
 Predisposizione dell'invio automatico delle clip ai social del creator (CL2, D159, #108): UN'interfaccia («connettore») e un
 adattatore per piattaforma, ognuno con il suo stato (`disponibile`, `in_attesa_approvazione`, `non_possibile`) e il motivo.
 Tutti gli adattatori sono SPENTI: finché l'owner non registra l'app e non supera la revisione della piattaforma, lo stato
 resta «in attesa» e `pubblica` rifiuta. Il collegamento è con l'OAuth del PROPRIO account della persona; i token si salvano
-CIFRATI (`core/oauth_crypto.py`, dato associato = persona + piattaforma). Le richieste passano da una funzione `http`
+CIFRATI (`core/web/oauth_crypto.py`, dato associato = persona + piattaforma). Le richieste passano da una funzione `http`
 passata da fuori: i test usano risposte finte, nessuna rete.
 Pagine ufficiali verificate: `.claude/rapporti/clip_social.md`.
 Funzioni coperte: SPEC D.14 (#108, D159)
-Dipende da: core/oauth_crypto.py, core/repositories/clip_repo.py
+Dipende da: core/web/oauth_crypto.py, core/repositories/clip_repo.py
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
-core/messaggi_auto_logic.py
-===========================
+core/utilita/messaggi_auto_logic.py
+===================================
 Logica senza Discord di `/admin-messaggi auto`: citazione dei link ai messaggi, correzione dei link
 (x.com -> fixupx.com ...), pubblicazione degli annunci (10 all'ora per canale) e modelli dei messaggi fissi.
 Funzioni coperte: catalogo #128 UTL-071, 072, 112, 155 (D69, B3)

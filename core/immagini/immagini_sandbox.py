@@ -1,13 +1,13 @@
 """
-core/immagini_sandbox.py
-========================
+core/immagini/immagini_sandbox.py
+=================================
 Esegue l'analisi di un'immagine in quarantena in un processo NUOVO per ogni immagine (D62), con
 tetti di memoria (512 MiB), tempo di CPU (4 s) e tempo vero (8 s, poi SIGKILL), niente file
 scrivibili e al massimo 6 MiB di uscita. Modo A: servizio di sistema `iyokai-sandbox` su socket
 Unix (utente senza permessi, niente rete). Niente ripiego (blocco B): il bot non avvia mai il worker da
 solo. Se il servizio non risponde l'esito e' `non_disponibile` e il lavoro si rifiuta. Il servizio stesso rifiuta
 di lavorare se il suo processo ha una rete (`non_isolata`). Ucciso, scaduto o illeggibile = sospetta: lo decide chi chiama.
-Con `converti` (D74) lo stesso schema vale per PDF, audio, video e testo (`core/conversioni_worker.py`): tetti propri per tipo (`LIMITI_CONVERSIONE`), scrittura solo in una cartella temporanea privata.
+Con `converti` (D74) lo stesso schema vale per PDF, audio, video e testo (`core/immagini/conversioni_worker.py`): tetti propri per tipo (`LIMITI_CONVERSIONE`), scrittura solo in una cartella temporanea privata.
 Funzioni coperte: SPEC §6 (D62), §8.16 (D74)
 """
 

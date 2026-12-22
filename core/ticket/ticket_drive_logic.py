@@ -1,12 +1,12 @@
 """
-core/ticket_drive_logic.py
-==========================
+core/ticket/ticket_drive_logic.py
+=================================
 Google Drive come archivio dei transcript dei ticket (TKT-073, #157): le regole che non toccano la rete né il database.
 Indirizzi fissi di Google, ambito minimo (`drive.file`: il bot vede solo i file che crea lui), cifratura del token di
 rinnovo legata al server (AES-256-GCM di `core/oauth_crypto`), nome sicuro dei file e corpo della richiesta di
 caricamento. Il token non compare mai in un messaggio, in un log o in un errore.
 Funzioni coperte: SPEC §13.22 (TKT-073)
-Dipende da: core/oauth_crypto.py, core/ticket_trascrizioni_logic.py
+Dipende da: core/web/oauth_crypto.py, core/ticket/ticket_trascrizioni_logic.py
 """
 
 from __future__ import annotations

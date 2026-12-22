@@ -1,6 +1,6 @@
 """
-core/voce_eventi_logic.py
-=========================
+core/voce/voce_eventi_logic.py
+==============================
 La voce di Yokai nella vita del server: elenco degli eventi (ognuno con il suo interruttore, spenti di partenza),
 frasi nella lingua di chi le sente, pausa per server ed evento, e l'aggancio leggero che i cog chiamano
 (una chiamata, mai lavoro pesante nel ciclo del cog chiamante). Logica senza Discord.

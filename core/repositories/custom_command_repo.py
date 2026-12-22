@@ -308,7 +308,7 @@ class CustomCommandRepository:
             "UPDATE custom_commands SET invio = 'canale', canale_id = NULL WHERE guild_id = $1 AND canale_id = $2", guild_id, channel_id)
         await self._pool.execute("UPDATE tag_gruppi SET canale_id = NULL WHERE guild_id = $1 AND canale_id = $2", guild_id, channel_id)
 
-    # ---- UTL-024: azioni sicure del tag (core/azioni_sicure.py) ----
+    # ---- UTL-024: azioni sicure del tag (core/sicurezza/azioni_sicure.py) ----
     async def azioni_di(self, guild_id: int, name: str) -> list[dict]:
         import json
         righe = await self._pool.fetch("SELECT azione FROM tag_azioni WHERE guild_id = $1 AND name = $2 ORDER BY pos", guild_id, name)

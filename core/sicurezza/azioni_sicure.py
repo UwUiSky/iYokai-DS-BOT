@@ -1,12 +1,12 @@
 """
-core/azioni_sicure.py
-=====================
+core/sicurezza/azioni_sicure.py
+===============================
 L'elenco chiuso delle azioni che un tag (UTL-024) o un'azione programmata (UTL-111) possono fare: dare o togliere un
 ruolo, scrivere un messaggio, reagire, sbloccare un canale. Mai moderazione né amministrazione, mai un comando
 qualsiasi: un tipo fuori elenco non si può nemmeno salvare. Si controllano i permessi di chi usa l'azione (per un tag,
 chi lo usa; per una programmata, chi l'ha messa, riletti al momento di eseguire). Menzioni sempre spente.
 Funzioni coperte: UTL-024, UTL-111
-Dipende da: core/role_safety.py
+Dipende da: core/ruoli/role_safety.py
 """
 
 from __future__ import annotations

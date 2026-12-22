@@ -1,10 +1,10 @@
 """
-core/image_thumbnail_logic.py
-================================
+core/immagini/image_thumbnail_logic.py
+======================================
 Logica pura per la rigenerazione delle thumbnail del transcript
 Spam Trap (SPEC.md §7.3, la voce rimasta parziale). Solo decisioni e
 costruzione di stringhe qui — l'elaborazione vera dei byte
-dell'immagine (Pillow) vive in core/image_thumbnail.py, che questa
+dell'immagine (Pillow) vive in core/immagini/image_thumbnail.py, che questa
 logica non tocca, per restare testabile senza generare immagini vere
 ad ogni test.
 
@@ -29,7 +29,7 @@ IMAGE_EXTENSIONS = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"})
 
 # Oltre questa dimensione, l'allegato non viene processato: scaricare
 # e decomprimere un'immagine enorme in memoria su una VM con RAM
-# limitata è esattamente il tipo di rischio che core/memory_guard.py
+# limitata è esattamente il tipo di rischio che core/base/memory_guard.py
 # esiste per mitigare — meglio evitarlo alla radice per questo caso
 # specifico, dove è prevedibile in anticipo.
 MAX_SOURCE_IMAGE_BYTES = 8 * 1024 * 1024  # 8 MB

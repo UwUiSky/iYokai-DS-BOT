@@ -1,6 +1,6 @@
 """
-core/feed_parsing_logic.py
-==============================
+core/alert/feed_parsing_logic.py
+================================
 Logica pura di Custom RSS/Alert (SPEC.md §10.3, §10.7, §10.8).
 Decisione tecnica presa per questa sezione: lo schema originale
 chiedeva EventSub (Twitch) e PubSubHubbub (YouTube), entrambi
@@ -24,7 +24,7 @@ fonti che già parlano RSS/Atom.
 Nessuna rete qui dentro: il download del feed vive nel cog (aiohttp,
 già disponibile tramite discord.py), qui solo il parsing del testo
 XML già scaricato e la logica di "cos'è nuovo".
-Dipende da: core/template_renderer.py (SEC-6)
+Dipende da: core/base/template_renderer.py (SEC-6)
 """
 
 from __future__ import annotations

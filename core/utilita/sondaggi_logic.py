@@ -1,6 +1,6 @@
 """
-core/sondaggi_logic.py
-======================
+core/utilita/sondaggi_logic.py
+==============================
 Regole del sondaggio a bottoni, senza Discord: opzioni, righe di bottoni, pesi dei ruoli, barre dei risultati.
 Funzioni coperte: catalogo #128 UTL-088, 089, 091, 093, 094, 096 (D69, B22, B23)
 """

@@ -1,11 +1,11 @@
 """
-core/immagini_servizio.py
-=========================
+core/immagini/immagini_servizio.py
+==================================
 Servizio di sistema `iyokai-sandbox` (D62, modo A): ascolta su un socket Unix, riceve il nome di un
 file di quarantena (una riga, oppure `conv <tipo> <nome>` per le conversioni di D74) e risponde con l'esito, avviando per ogni lavoro un
-processo figlio nuovo con i limiti di core/immagini_sandbox.py. Gira con un utente senza permessi,
+processo figlio nuovo con i limiti di core/immagini/immagini_sandbox.py. Gira con un utente senza permessi,
 senza rete e con la quarantena in sola lettura (deploy/systemd/iyokai-sandbox.service).
-Si avvia con `python3 -I core/immagini_servizio.py`. Il bot parla con lui da `sandbox.analizza`.
+Si avvia con `python3 -I core/immagini/immagini_servizio.py`. Il bot parla con lui da `sandbox.analizza`.
 Funzioni coperte: SPEC §6 (D62), §8.16 (D74)
 """
 

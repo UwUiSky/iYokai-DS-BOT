@@ -1,6 +1,6 @@
 """
-core/moderation_ricerca_logic.py
-================================
+core/moderazione/moderation_ricerca_logic.py
+============================================
 Ricerche dello staff, senza Discord: ban per testo con cache di 5 minuti (MOD-107), membri per filtri con
 esportazione CSV (MOD-108), codice di un invito (MOD-110).
 Funzioni coperte: SPEC §5.3 (MOD-107, MOD-108, MOD-110)

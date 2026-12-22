@@ -1,6 +1,6 @@
 """
-core/automod_pulizia_service.py
-===============================
+core/automod/automod_pulizia_service.py
+=======================================
 Impostazioni della pulizia dei canali: l'unico punto che le scrive, usato dal comando `/admin-automod pulizia` e
 dal futuro pannello web (D16). Controlla intervallo, tipo e tetto per server; una pulizia nuova o cambiata fa il
 primo giro dopo un intero intervallo.

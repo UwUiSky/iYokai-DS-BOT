@@ -6,7 +6,7 @@ Persistenza del sistema di RICHIESTA Custom Commands (SPEC.md §14.8
 server principale dello sviluppatore, indipendentemente da quale
 server il membro lo invii, quello va al server del membro stesso).
 
-Riusa core/suggestion_logic.py per lo stato (pending/approved/
+Riusa core/utilita/suggestion_logic.py per lo stato (pending/approved/
 rejected) — stessa identica macchina a stati, applicata a un tipo
 diverso di richiesta, non ha senso duplicarla.
 """

@@ -1,6 +1,6 @@
 """
-core/automod_odio_nativo_logic.py
-=================================
+core/automod/automod_odio_nativo_logic.py
+=========================================
 Regola nativa dell'AutoMod di Discord per le frasi palesemente d'odio (D35): un
 insulto razzista della lista di base vicino a una minaccia o un incitamento
 (in un verso o nell'altro), bloccata prima dell'invio con un testo scelto dal
@@ -8,8 +8,8 @@ server. Qui si costruiscono le espressioni regolari nei limiti di Discord
 (10 per regola, 260 caratteri l'una, sintassi Rust), con le varianti di scrittura
 piu' comuni (cifre al posto delle vocali: «n1gger», «terr0ne») e le voci della stessa
 famiglia unite per prefisso, cosi' la lista di base entra tutta; la sincronizzazione sta in
-core/automod_odio_azioni.py. Le parole sospette (cognomi) non entrano: le
-giudica l'AI (core/odio_giudizio_logic.py).
+core/automod/automod_odio_azioni.py. Le parole sospette (cognomi) non entrano: le
+giudica l'AI (core/moderazione/odio_giudizio_logic.py).
 Funzioni coperte: SPEC §6 (D35)
 """
 

@@ -5,7 +5,7 @@ cogs/utility/setup_guidato.py
 (ruoli del bot, poi i moduli di ogni categoria). Niente è scritto finché non si conferma; alla conferma si
 usano gli stessi punti unici dei comandi (`imposta_ruolo`, `imposta_modulo`).
 Funzioni coperte: SPEC §2.2 (UTL-121; D124)
-Dipende da: core/procedura_guidata.py, core/setup_guidato_logic.py, core/setup_wizard_logic.py
+Dipende da: core/comandi/procedura_guidata.py, core/comandi/setup_guidato_logic.py, core/comandi/setup_wizard_logic.py
 """
 
 from __future__ import annotations

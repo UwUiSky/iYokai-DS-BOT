@@ -1,11 +1,11 @@
 """
-core/web_panel_alias.py
-=======================
+core/pannello/web_panel_alias.py
+================================
 Pagina «Alias e prefisso» del pannello (D16): i nomi brevi dei comandi del server e il prefisso in più. Le stesse funzioni di
 `/admin-bot alias aggiungi|togli|prefisso` (`alias_servizio.imposta_alias`, `togli_alias`, `imposta_prefisso`): il pannello non ha una logica sua.
 Solo admin; ogni scrittura con CSRF e Origin (da `scrittura`).
 Funzioni coperte: SPEC §24.15 (WP1, #91)
-Dipende da: core/alias_servizio.py, core/alias_comandi.py
+Dipende da: core/comandi/alias_servizio.py, core/comandi/alias_comandi.py
 """
 
 from __future__ import annotations

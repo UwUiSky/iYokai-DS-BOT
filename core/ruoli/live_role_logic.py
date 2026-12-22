@@ -1,6 +1,6 @@
 """
-core/live_role_logic.py
-=======================
+core/ruoli/live_role_logic.py
+=============================
 Dà e toglie il ruolo «in diretta». Due strade: chi è collegato a un avviso Twitch, Kick o Picarto
 (NF-32, scelto con /admin-alert piattaforme ruolo-live, senza l'intent delle presenze) e chi risulta «in diretta» per
 Discord, con le regole di /admin-alert ruolo-live (#129 ALR-042..048: solo certi ruoli, esclusi, parole o giochi,

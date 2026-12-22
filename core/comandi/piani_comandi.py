@@ -1,10 +1,10 @@
 """
-core/piani_comandi.py
-=====================
+core/comandi/piani_comandi.py
+=============================
 Il lavoro di `/owner premium piano` e di `/admin-bot premium chiave`, senza Discord: legge gli argomenti già
-controllati dal comando, chiama `core/piani.py` e `core/ai_chiavi_proprie.py` e restituisce il testo da mostrare.
+controllati dal comando, chiama `core/comandi/piani.py` e `core/ai/ai_chiavi_proprie.py` e restituisce il testo da mostrare.
 Funzioni coperte: CFG-040, CFG-041, AI-003, D16 (livello delle funzioni, #151)
-Dipende da: core/piani.py, core/ai_chiavi_proprie.py
+Dipende da: core/comandi/piani.py, core/ai/ai_chiavi_proprie.py
 """
 
 from __future__ import annotations

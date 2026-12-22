@@ -1,6 +1,6 @@
 """
-core/ai_cache_logic.py
-======================
+core/ai/ai_cache_logic.py
+=========================
 Memoria delle risposte già date: chiave per domande uguali, somiglianza
 per domande molto simili, scadenza. Le domande delle persone restano nel
 loro server (o nel loro ambito fuori dai server); solo ciò che l'AI scrive

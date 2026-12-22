@@ -4,10 +4,10 @@ cogs/automod/parole_odio.py
 Parole vietate con varianti (AMD-014): comandi di `/admin-automod odio` per la lista
 di base, le parole proprie e quelle lecite, e controllo dei nomi (nickname e
 nome visualizzato) all'ingresso e al cambio. Il controllo dei messaggi sta in
-cogs/automod/automod.py; il filtro in core/automod_parole_logic.py.
+cogs/automod/automod.py; il filtro in core/automod/automod_parole_logic.py.
 Il blocco preventivo con l'AutoMod nativo, i richiami e la libreria mondiale delle
 parole (D35) hanno comandi qui; la parte che parla con Discord sta in
-core/automod_odio_azioni.py.
+core/automod/automod_odio_azioni.py.
 Funzioni coperte: SPEC §6 (AMD-014, D35)
 """
 

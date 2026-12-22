@@ -5,7 +5,7 @@ Strumenti sui ruoli. Per lo staff, il gruppo `/admin-ruoli`: dare e togliere
 ruoli a un membro (anche a tempo), togliergli tutto, operazioni di massa
 con stima, stop e avviso finale, creare e modificare un ruolo, diagnosi,
 ruoli a scelta. Per tutti, `/utility ruolo`: prendere e lasciare i ruoli
-a scelta. La logica è in core/ruoli_strumenti_logic.py.
+a scelta. La logica è in core/ruoli/ruoli_strumenti_logic.py.
 Funzioni coperte: SPEC §14 (catalogo #123: RUO-042, 043, 090-109, 113)
 """
 

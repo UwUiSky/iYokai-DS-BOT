@@ -1,10 +1,10 @@
 """
-core/setup_guidato_logic.py
-===========================
+core/comandi/setup_guidato_logic.py
+===================================
 Logica pura del setup guidato (`/admin-bot setup guidato`): primo setup o modifica di uno già fatto, e cosa è
 davvero cambiato rispetto a prima. Le scritture stanno negli stessi punti unici dei comandi (D16).
 Funzioni coperte: SPEC §2.2 (UTL-121; D124)
-Dipende da: core/setup_wizard_logic.py
+Dipende da: core/comandi/setup_wizard_logic.py
 """
 
 from __future__ import annotations

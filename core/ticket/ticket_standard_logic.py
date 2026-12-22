@@ -1,6 +1,6 @@
 """
-core/ticket_standard_logic.py
-=============================
+core/ticket/ticket_standard_logic.py
+====================================
 Parte senza AI di #139 (AI-R-104, AI-R-105): risposte standard imparate dallo
 staff e sollecito dopo N minuti. Qui solo regole pure: parole chiave, ricerca
 per parole tra le risposte salvate, scelta della coppia domanda/risposta,

@@ -1,6 +1,6 @@
 """
-core/invio_file.py
-==================
+core/utilita/invio_file.py
+==========================
 Un solo modo per mandare un file su Discord (M 14.7, LIM-55).
 
 discord.py crede a 10 MiB per allegato, ma il limite vero cambia con il

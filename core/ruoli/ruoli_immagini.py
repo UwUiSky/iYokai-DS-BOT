@@ -1,8 +1,8 @@
 """
-core/ruoli_immagini.py
-======================
+core/ruoli/ruoli_immagini.py
+============================
 Dall'immagine arrivata da fuori (allegato o indirizzo) alla copia da salvare: aperta solo con le regole di
-core/safe_image.py (formati, 16 megapixel, lato massimo) e ricodificata. L'originale non si conserva (D74).
+core/immagini/safe_image.py (formati, 16 megapixel, lato massimo) e ricodificata. L'originale non si conserva (D74).
 Funzioni coperte: SPEC RUO-012, RUO-053
 """
 

@@ -1,6 +1,6 @@
 """
-core/log_forum_service.py
-=========================
+core/log/log_forum_service.py
+=============================
 La vista dei log su un forum: ogni evento con un canale va nel post di quel
 canale, ogni caso di moderazione nel suo post. Gli eventi aspettano in una coda
 e un solo lavoratore li scrive piano (i forum hanno limiti stretti). Se il server
@@ -8,7 +8,7 @@ non ha scelto un forum non succede niente e non costa una query oltre la cache.
 Gli eventi spenti con `/admin-log eventi` non vanno neanche nel forum.
 Un post chiuso si riapre; un forum con tag obbligatori riceve un tag ammesso; dopo un errore la vista di quel forum si ferma per un po'.
 Funzioni coperte: SPEC §8.17
-Dipende da: core/repositories/log_forum_repo.py, core/log_forum_logic.py
+Dipende da: core/repositories/log_forum_repo.py, core/log/log_forum_logic.py
 """
 
 from __future__ import annotations

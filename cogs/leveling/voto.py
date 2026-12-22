@@ -5,7 +5,7 @@ Voto al bot su un sito di elenchi (top.gg): il server web che riceve il voto (sp
 /monete conto voto (riscatta il premio, scegli il riscatto automatico) e /admin-economia-negozio voto (premio del server: XP,
 monete, bonus XP a tempo, premium a tempo). Un premio per voto; le monete non si comprano con soldi veri.
 Funzioni coperte: LIV-019, ECO-048, ECO-049, CFG-039
-Dipende da: core/voto_server.py, core/repositories/voto_repo.py
+Dipende da: core/web/voto_server.py, core/repositories/voto_repo.py
 """
 
 from __future__ import annotations

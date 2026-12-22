@@ -1,6 +1,6 @@
 """
-core/permission_risk_logic.py
-================================
+core/base/permission_risk_logic.py
+==================================
 Logica pura della Permission Risk Heatmap (SPEC.md §7.4, estensione
 del Permission Auditor già previsto — BACKLOG.md §11). Nessuna
 dipendenza da discord.py: il chiamante (cogs/security/permission_

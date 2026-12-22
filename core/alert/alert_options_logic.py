@@ -1,6 +1,6 @@
 """
-core/alert_options_logic.py
-===========================
+core/alert/alert_options_logic.py
+=================================
 Come si pubblica un avviso (feed, Twitch, YouTube, Kick): ruolo da avvisare,
 bottone «Guarda», pubblicazione nei canali annunci, fine diretta (messaggio
 sì/no, avviso cancellato). Un solo punto per tutti i watcher, così le

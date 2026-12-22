@@ -1,6 +1,6 @@
 """
-core/programmati_logic.py
-=========================
+core/base/programmati_logic.py
+==============================
 Messaggi programmati che si ripetono: ogni N tempo, a un'ora fissa del giorno, salto del prossimo giro e
 «non ripetere se l'ultimo messaggio è già il nostro». Funzioni pure sulle date (UTC dentro, fuso fuori).
 Funzioni coperte: catalogo #128 UTL-105, 106, 107, 108, 109 (D69, B5)

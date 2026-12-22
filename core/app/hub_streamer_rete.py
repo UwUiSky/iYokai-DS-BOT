@@ -1,12 +1,12 @@
 """
-core/hub_streamer_rete.py
-=========================
+core/app/hub_streamer_rete.py
+=============================
 Hub degli streamer (D158, #108): le richieste a Twitch e a Kick per l'elenco delle dirette, le categorie, la ricerca e lo
 stato dei canali preferiti. Riusa i token e le pause dei watcher degli avvisi (`twitch_watcher`, `kick_watcher`: dopo un 429
 si aspetta, verso Kick 1 richiesta al secondo) e una cache condivisa in memoria (mai oltre 24 ore). Ogni funzione dà
 `None` se la piattaforma non risponde (nessuna eccezione verso chi chiama). Nessuna copia dei video, nessuno scraping.
 Funzioni coperte: SPEC D.13 (#108, D158)
-Dipende da: core/hub_streamer_logic.py, core/twitch_watcher.py, core/kick_watcher.py
+Dipende da: core/app/hub_streamer_logic.py, core/alert/twitch_watcher.py, core/alert/kick_watcher.py
 """
 
 from __future__ import annotations

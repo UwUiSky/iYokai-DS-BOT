@@ -1,11 +1,11 @@
 """
-core/clip_bottone.py
-====================
+core/app/clip_bottone.py
+========================
 Il bottone «Qualità troppo bassa» sotto una clip condivisa (CL2, D159): persistente (DynamicItem), conta una segnalazione per
 persona e risponde in privato, nella lingua di chi preme, con i consigli per una qualità migliore. La didascalia del messaggio
 condiviso sta qui, così la usano insieme l'API del Desktop e la condivisione.
 Funzioni coperte: SPEC D.14 (#108, D159)
-Dipende da: core/clip_servizio.py
+Dipende da: core/app/clip_servizio.py
 """
 
 from __future__ import annotations

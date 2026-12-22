@@ -4,9 +4,9 @@ cogs/utility/marchio.py
 `/admin-bot premium marchio` (NF-38, #109): un server premium collega un bot suo, con nome e avatar suoi.
 `/admin-bot premium aspetto` (CFG-030, #122): avatar, banner e descrizione dello stesso iYokai, solo in questo server.
 Il token si scrive in una finestra (mai come opzione del comando), si prova con Discord e si salva cifrato.
-Le azioni passano da `core/whitelabel_bot.py`, le stesse del pannello web (D16).
+Le azioni passano da `core/backup/whitelabel_bot.py`, le stesse del pannello web (D16).
 Funzioni coperte: SPEC §23 (NF-38), catalogo #122 (CFG-030), #128 (CFG-032: risincronizza i comandi e ultimi errori)
-Dipende da: core/whitelabel_bot.py, core/bot_aspetto.py, cogs/utility/premium_server.py (stesso sotto-gruppo)
+Dipende da: core/backup/whitelabel_bot.py, core/base/bot_aspetto.py, cogs/utility/premium_server.py (stesso sotto-gruppo)
 """
 
 from __future__ import annotations

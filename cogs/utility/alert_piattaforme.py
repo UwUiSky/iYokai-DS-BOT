@@ -3,7 +3,7 @@ cogs/utility/alert_piattaforme.py
 =================================
 Avvisi per piattaforme senza interfaccia dedicata, con /admin-alert: Bluesky, podcast, canale YouTube da
 qualsiasi link, subreddit, feed noti di anime, manga e giochi gratis, Picarto. Tutti usano il motore dei feed
-(controllo ogni 5 minuti, indirizzi sempre da `core/safe_http.py`) o il watcher delle dirette.
+(controllo ogni 5 minuti, indirizzi sempre da `core/web/safe_http.py`) o il watcher delle dirette.
 Funzioni coperte: SPEC §10.8, §10.13 (#129 ALR-006, 007, 008, 011, 012, 013, 014, 015, 016, 017)
 """
 

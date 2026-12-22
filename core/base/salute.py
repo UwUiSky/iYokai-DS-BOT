@@ -1,6 +1,6 @@
 """
-core/salute.py
-==============
+core/base/salute.py
+===================
 Lo stato di salute del bot, per chi lo sorveglia (systemd, un monitor): l'endpoint di salute e le
 metriche nei log ogni 5 minuti. Dice se il bot è pronto, se il database risponde entro 2 secondi,
 quali giri periodici sono vivi, di quanto rallenta il ciclo asyncio (i server web e i bot girano
@@ -8,7 +8,7 @@ tutti nello stesso ciclo) e se la musica ha un Lavalink. Risponde 200 se il bot 
 database risponde, 503 altrimenti. In ascolto solo su WEB_BIND_HOST (di base 127.0.0.1) e senza
 nessun segreto nella risposta.
 Funzioni coperte: consiglio 25/11/2026, critico 11 e seri di stabilità (blocco C)
-Dipende da: core/giro_periodico.py, core/pool_db.py
+Dipende da: core/base/giro_periodico.py, core/base/pool_db.py
 """
 
 from __future__ import annotations

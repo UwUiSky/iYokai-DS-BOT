@@ -1,12 +1,12 @@
 """
-core/premium_flags.py
-=====================
+core/abbonamenti/premium_flags.py
+=================================
 Il punto unico che rende premium (o gratuito) un modulo: stato in memoria,
 ultimo stato nel database e storico di ogni cambio. Usato da `/owner premium
 toggle`, dal pannello interattivo dell'owner e dalla pagina dell'owner nel
 pannello web (D16).
 Funzioni coperte: SPEC §3.2, §17.10, C.4 (NF-20)
-Dipende da: core/premium.py, core/database.py
+Dipende da: core/abbonamenti/premium.py, core/base/database.py
 """
 
 from __future__ import annotations

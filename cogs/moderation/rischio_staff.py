@@ -6,7 +6,7 @@ doppi della verifica web). /mod-casi carico: quanto lavoro ha fatto ogni persona
 sanzioni annullate in appello, voto dei ticket e una proposta di turni. Solo per gli amministratori.
 Servono a chi decide: nessuna azione parte da qui. Risposte private.
 Funzioni coperte: SPEC §23.17 (NF-41, D50)
-Dipende da: core/staff_rischio_logic.py, core/repositories/staff_carico_repo.py
+Dipende da: core/tornei/staff_rischio_logic.py, core/repositories/staff_carico_repo.py
 """
 
 from __future__ import annotations

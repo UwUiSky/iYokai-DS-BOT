@@ -1,6 +1,6 @@
 """
-core/automod_parole_logic.py
-============================
+core/automod/automod_parole_logic.py
+====================================
 Filtro delle parole vietate lato bot, in logica pura (niente Discord, niente I/O).
 Normalizza il testo (maiuscole, accenti, cifre e simboli al posto delle lettere,
 lettere simili di altri alfabeti, caratteri invisibili, markdown, separatori,

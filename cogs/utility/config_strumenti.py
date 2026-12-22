@@ -4,7 +4,7 @@ cogs/utility/config_strumenti.py
 Strumenti di configurazione del server e informazioni sul bot (#122): `/admin-bot-config pulisci` (CFG-019, UTL-226: pulizia dopo 7 giorni),
 `/admin-bot-config sincronizza` (CFG-020), `/admin-bot-config nickname-bot` (CFG-021) e `/utility info` (CFG-046).
 Funzioni coperte: SPEC §20 (NF-05), catalogo #122, parte E (D15)
-Dipende da: core/bot_aspetto.py, core/config_cleanup_logic.py, core/config_orfani_logic.py, core/command_permissions.py, core/bot_info.py, core/bot_roles.py
+Dipende da: core/base/bot_aspetto.py, core/base/config_cleanup_logic.py, core/base/config_orfani_logic.py, core/comandi/command_permissions.py, core/base/bot_info.py, core/base/bot_roles.py
 """
 
 from __future__ import annotations

@@ -4,7 +4,7 @@ core/repositories/alias_repo.py
 Alias a prefisso del server (tabella `alias_comandi`, migrazione 0986). Una riga per alias;
 `percorso` None = alias di base spento in questo server. Il tetto per server regge anche a
 richieste in parallelo (`tetto_per_server`). Le regole (nomi, percorsi, alias di base) stanno
-in `core/alias_servizio.py`: qui solo il database.
+in `core/comandi/alias_servizio.py`: qui solo il database.
 Funzioni coperte: #167
 """
 

@@ -1,6 +1,6 @@
 """
-core/invite_tracker.py
-=========================
+core/utilita/invite_tracker.py
+==============================
 Cache in memoria degli inviti attivi di ogni server, per poter
 rispondere alla domanda "con quale invito è entrato questo membro?"
 al momento di on_member_join.
@@ -14,11 +14,11 @@ quando si scriverà Verify: importare questo modulo.
 Solo la CLASSE DI SERVIZIO vive qui — niente discord.ext.commands.Cog,
 niente listener. Il collegamento agli eventi Discord reali (on_ready,
 on_guild_join, on_invite_create, on_invite_delete) vive in un Cog
-sotto cogs/ (cogs/security/invite_sync.py), perché core/cog_manager.py
+sotto cogs/ (cogs/security/invite_sync.py), perché core/base/cog_manager.py
 scopre e carica automaticamente SOLO i moduli dentro il pacchetto
 `cogs` — un Cog definito qui in core/ non verrebbe mai caricato.
-Stessa separazione già in uso per core/scheduler.py e
-core/memory_guard.py (servizio in core/, avviato esplicitamente da
+Stessa separazione già in uso per core/base/scheduler.py e
+core/base/memory_guard.py (servizio in core/, avviato esplicitamente da
 main.py; qui invece serve un Cog perché servono listener di eventi,
 non un tasks.loop periodico).
 
@@ -58,7 +58,7 @@ notato nello schema di progetto originale (~90%).
 """
 
 # Comando e classifica (NF-27): cogs/utility/invites.py.
-# Link personali dal sito (r10): core/invite_service.py.
+# Link personali dal sito (r10): core/utilita/invite_service.py.
 
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ logger = logging.getLogger("iyokai.invite_tracker")
 
 # Limite di server tracciati contemporaneamente. Oltre questo numero,
 # il server usato meno di recente viene scartato (politica LRU —
-# vedi core/bounded_cache.py): un server lasciato dal bot, o
+# vedi core/base/bounded_cache.py): un server lasciato dal bot, o
 # semplicemente rimasto a lungo senza join, libera spazio da solo,
 # senza bisogno di un evento on_guild_remove esplicito che lo
 # rimuova. 5000 è ampiamente sopra le necessità attuali e lascia
@@ -347,5 +347,5 @@ class InviteTracker:
 
 
 # Istanza unica, condivisa da tutto il progetto — coerente con
-# core/scheduler.py, core/memory_guard.py.
+# core/base/scheduler.py, core/base/memory_guard.py.
 invite_tracker = InviteTracker()

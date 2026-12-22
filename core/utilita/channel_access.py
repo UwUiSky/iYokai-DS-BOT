@@ -1,6 +1,6 @@
 """
-core/channel_access.py
-======================
+core/utilita/channel_access.py
+==============================
 Controlla che il bot possa fare ciò che serve in un canale prima di
 promettere qualcosa all'utente (gioco del conteggio, giveaway programmati).
 Funzioni coperte: SPEC §15.5, §23.6, §23.16

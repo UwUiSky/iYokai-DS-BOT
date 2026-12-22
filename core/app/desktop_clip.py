@@ -1,12 +1,12 @@
 """
-core/desktop_clip.py
-====================
+core/app/desktop_clip.py
+========================
 Il caricamento di una clip dal programma (CL2, D159): legge la richiesta `multipart/form-data` A PEZZI e scrive il video
-su un file temporaneo (mai tutto in memoria), passando dal cancello dei download (`core/allegati_cancello.py`). Il tipo
+su un file temporaneo (mai tutto in memoria), passando dal cancello dei download (`core/log/allegati_cancello.py`). Il tipo
 si controlla dai primi byte appena arrivano, la dimensione a ogni pezzo. Chi chiama toglie il file subito dopo il
 caricamento su Discord (o in caso di errore).
 Funzioni coperte: SPEC D.14 (#108, D159)
-Dipende da: core/clip_logic.py, core/allegati_cancello.py
+Dipende da: core/app/clip_logic.py, core/log/allegati_cancello.py
 """
 
 from __future__ import annotations

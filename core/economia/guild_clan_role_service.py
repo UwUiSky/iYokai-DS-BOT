@@ -1,6 +1,6 @@
 """
-core/guild_clan_role_service.py
-====================================
+core/economia/guild_clan_role_service.py
+========================================
 Sincronizzazione dei ruoli Discord "Capo Clan"/"Admin Clan" con lo
 stato in database (SPEC.md §15.14). I due ruoli sono CONDIVISI a
 livello di server — un solo ruolo "Capo Clan" e un solo ruolo

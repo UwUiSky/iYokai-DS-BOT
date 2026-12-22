@@ -1,11 +1,11 @@
 """
-core/controllo_link_liste.py
-============================
+core/moderazione/controllo_link_liste.py
+========================================
 Liste pubbliche di siti pericolosi (URLhaus, Phishing Army, OpenPhish, Phishing.Database, e le liste italiane
 AGCOM e ADM se l'owner mette l'indirizzo): scaricate con core/safe_http, tetto di byte, cache su disco,
 al massimo un giro ogni 12 ore. Senza rete restano le liste del disco. Ogni fonte si spegne da sola se fallisce.
 Funzioni coperte: SPEC §6.21 (AMD-030, D111, D112)
-Dipende da: core/safe_http.py, core/phishing_logic.py (normalizzazione dei domini)
+Dipende da: core/web/safe_http.py, core/moderazione/phishing_logic.py (normalizzazione dei domini)
 """
 
 from __future__ import annotations

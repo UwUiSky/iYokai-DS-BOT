@@ -1,6 +1,6 @@
 """
-core/tornei_sessione_logic.py
-=============================
+core/tornei/tornei_sessione_logic.py
+====================================
 Regole pure della registrazione cifrata dell'intera sessione di un torneo con l'AC (D197): catena dei pezzi, firma, chiavi e tetti.
 Funzioni coperte: SPEC D.20 (TR1, #179)
 Dipende da: niente (la stessa catena è nel Desktop, `tornei_sessione.py`: un test li confronta)

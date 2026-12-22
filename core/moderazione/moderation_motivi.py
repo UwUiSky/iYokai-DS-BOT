@@ -1,6 +1,6 @@
 """
-core/moderation_motivi.py
-=========================
+core/moderazione/moderation_motivi.py
+=====================================
 Motivi pronti di moderazione: il server ne tiene fino a 25 (nome fino a 32 caratteri, testo fino a 512) e li
 richiama dal completamento del campo «motivo». Il valore scelto è `#m<id>`; il testo vero si legge dal database.
 Una piccola cache per server (3 secondi) evita una query a ogni tasto premuto.

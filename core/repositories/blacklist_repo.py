@@ -5,7 +5,7 @@ Blacklist globale (SPEC.md §17.4 utenti, §17.5 server). Cache su
 entrambi i controlli (BoundedCache, stesso principio già usato per
 is_module_active_for_guild) — is_user_blacklisted()/
 is_guild_blacklisted() girano su OGNI interazione del bot intero
-(vedi core/blacklist_tree.py), non solo per un modulo specifico:
+(vedi core/moderazione/blacklist_tree.py), non solo per un modulo specifico:
 senza cache sarebbe una query su ogni singolo comando, ogni singolo
 server, sempre.
 """

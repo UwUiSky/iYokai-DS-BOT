@@ -1,6 +1,6 @@
 """
-core/automod_avviso.py
-======================
+core/automod/automod_avviso.py
+==============================
 Avviso all'utente quando l'AutoMod cancella un messaggio (D110): messaggio privato con le regole non
 rispettate; se i DM sono chiusi, un messaggio breve nel canale (solo la sua menzione) che si cancella dopo 8
 secondi. Impostazione del server (acceso di base) con testo proprio e segnaposto {server} {canale} {regole}

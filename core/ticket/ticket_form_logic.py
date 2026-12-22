@@ -1,6 +1,6 @@
 """
-core/ticket_form_logic.py
-=========================
+core/ticket/ticket_form_logic.py
+================================
 Regole pure dei pannelli di ticket: domande del modulo, controllo delle
 risposte, nomi dei pannelli di un messaggio, chiusura per inattività, voto.
 Nessun accesso a Discord né al database: si prova senza server.

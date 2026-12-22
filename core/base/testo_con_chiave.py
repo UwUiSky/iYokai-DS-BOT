@@ -1,6 +1,6 @@
 """
-core/testo_con_chiave.py
-========================
+core/base/testo_con_chiave.py
+=============================
 Un testo che si salva come stringa italiana ma sa dire la sua chiave e i suoi valori, così chi lo mostra
 può ritradurlo nella lingua di chi legge. Serve alle note e ai riepiloghi che una logica pura costruisce
 prima di sapere chi li leggerà (es. le note di un caricamento di backup).

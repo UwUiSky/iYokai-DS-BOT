@@ -1,6 +1,6 @@
 """
-core/ai_privacy_logic.py
-========================
+core/ai/ai_privacy_logic.py
+===========================
 Lettura delle richieste di cancellazione dei dati: l'AI propone una riga di riassunto e un'azione (eseguire, chiedere
 chiarimenti, rifiutare); decide sempre l'owner. Senza AI vale una proposta fissa. Nessuna rete qui.
 Funzioni coperte: SPEC §25.84 (AI-R-091)

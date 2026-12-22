@@ -1,8 +1,8 @@
 """
-core/moderation_permessi_azioni.py
-==================================
+core/moderazione/moderation_permessi_azioni.py
+==============================================
 Permesso per singola azione di moderazione dato a un ruolo (CFG-024): un ruolo può usare «timeout» senza avere
-il permesso di Discord né il ruolo mod, e non può per questo bannare. Il controllo sta in `core/command_access.py`
+il permesso di Discord né il ruolo mod, e non può per questo bannare. Il controllo sta in `core/comandi/command_access.py`
 (punto unico); restano sempre i controlli di gerarchia dei comandi. Mai per `@everyone`, mai per un ruolo pari
 o sopra chi lo concede (salvo il proprietario), al massimo 25 ruoli per server. Le azioni di massa non si concedono.
 Funzioni coperte: CFG-024, VER-018 (azione «verifica»)

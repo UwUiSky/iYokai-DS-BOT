@@ -1,10 +1,10 @@
 """
-core/moderation_conferma.py
-===========================
+core/moderazione/moderation_conferma.py
+=======================================
 Conferma a due tasti prima di una sanzione (MOD-066) e risposta compatta o cancellata dopo qualche secondo
 (MOD-067). I comandi di sanzione chiamano `conferma_sanzione` dopo i controlli e `invia_esito` per rispondere.
 Funzioni coperte: SPEC §5.13 (MOD-066, MOD-067)
-Dipende da: core/moderation_risposte.py, core/moderation_opzioni.py
+Dipende da: core/moderazione/moderation_risposte.py, core/moderazione/moderation_opzioni.py
 """
 
 from __future__ import annotations

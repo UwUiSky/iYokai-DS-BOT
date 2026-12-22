@@ -2,9 +2,9 @@
 cogs/utility/owner_nsfw.py
 ==========================
 `/owner nsfw azione:stato|sblocca|correggi`: lo staff iYokai guarda, sblocca o corregge la dichiarazione d'età del bot NSFW.
-Solo OWNER_ID; sblocco e correzione vogliono il motivo e restano nel registro (core/nsfw_eta.py). Nessuna data in chiaro nelle risposte.
+Solo OWNER_ID; sblocco e correzione vogliono il motivo e restano nel registro (core/nsfw/nsfw_eta.py). Nessuna data in chiaro nelle risposte.
 Funzioni coperte: SPEC §16.10 (NF-23, D195)
-Dipende da: core/nsfw_eta.py
+Dipende da: core/nsfw/nsfw_eta.py
 """
 
 from __future__ import annotations

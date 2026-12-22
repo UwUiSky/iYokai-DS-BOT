@@ -1,8 +1,8 @@
 """
-core/ticket_logic.py
-=======================
+core/ticket/ticket_logic.py
+===========================
 Logica pura per il sistema di ticket — stesso principio di
-core/voice_temp_logic.py e affini: solo stringhe/numeri/int qui
+core/voce/voice_temp_logic.py e affini: solo stringhe/numeri/int qui
 dentro, niente oggetti discord.py. Il cog (cogs/tickets/tickets.py)
 converte gli oggetti Discord veri in questi valori semplici prima di
 chiamare queste funzioni.

@@ -1,11 +1,11 @@
 """
-core/rete_protezione_vista.py
-=============================
+core/sicurezza/rete_protezione_vista.py
+=======================================
 I tasti della rete di protezione che restano validi anche dopo un riavvio (DynamicItem): «Togli timeout» (account
 compromesso), «Banna» e «Ignora» (proposta della rete dei ban), «Annulla ban». Il tasto porta solo numeri; chi lo preme
 viene ricontrollato ADESSO sul server vero: proprietario del server o del bot, oppure (ban) chi ha il permesso di bannare.
 Funzioni coperte: SPEC §6.22 (VER-025)
-Dipende da: core/rete_protezione.py
+Dipende da: core/sicurezza/rete_protezione.py
 """
 
 from __future__ import annotations

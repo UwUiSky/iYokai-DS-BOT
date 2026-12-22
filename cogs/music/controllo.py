@@ -4,7 +4,7 @@ cogs/music/controllo.py
 Controllo della coda e del brano: `/music coda togli|ultimo|miei|sposta|cima|subito` (MUS-024, 025, 026, 028, 022, 023),
 `/music brano ricomincia|vai-a|cerca` (MUS-033, 034, 013). Chi non è DJ o staff tocca solo i propri brani.
 Funzioni coperte: SPEC §9 (catalogo MUS-013, 022-026, 028, 033, 034)
-Dipende da: cogs/music/player.py (MusicCog: player attivo, privilegi, ricerca), core/music_dj_logic.py
+Dipende da: cogs/music/player.py (MusicCog: player attivo, privilegi, ricerca), core/musica/music_dj_logic.py
 """
 
 from __future__ import annotations

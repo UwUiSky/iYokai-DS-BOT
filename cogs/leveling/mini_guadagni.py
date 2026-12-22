@@ -5,7 +5,7 @@ Piccoli guadagni con pausa: /monete rischio scava, meme, coccole, gratta (biglie
 (clicca in tempo). Ogni pagamento passa da core/repositories/rischio_repo.py o potenziamenti_repo.py:
 pausa e monete nella stessa transazione.
 Funzioni coperte: ECO-042, ECO-043, ECO-044, ECO-046, ECO-047
-Dipende da: core/rischio_logic.py
+Dipende da: core/tornei/rischio_logic.py
 """
 
 from __future__ import annotations

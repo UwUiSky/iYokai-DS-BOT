@@ -2,10 +2,10 @@
 cogs/security/invite_sync.py
 ===============================
 Il collegamento tra la classe di servizio InviteTracker
-(core/invite_tracker.py) e gli eventi Discord reali. Vive sotto
-cogs/ (non in core/) perché core/cog_manager.py scopre e carica
+(core/utilita/invite_tracker.py) e gli eventi Discord reali. Vive sotto
+cogs/ (non in core/) perché core/base/cog_manager.py scopre e carica
 automaticamente solo i moduli dentro il pacchetto `cogs` — vedi la
-nota in cima a core/invite_tracker.py per il ragionamento completo.
+nota in cima a core/utilita/invite_tracker.py per il ragionamento completo.
 
 Non ha comandi propri e non si registra nel PremiumRegistry: tiene
 aggiornata la cache degli inviti per i moduli che la usano (Spam Trap

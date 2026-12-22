@@ -5,7 +5,7 @@ Blackjack contro il banco (/giochi sfide blackjack): chiedi carta, stai, raddopp
 si toglie all'apertura e la partita sta nel database (core/repositories/partite_repo.py): si chiude una
 sola volta e, se il bot si ferma, la puntata torna a chi giocava. Solo chi gioca preme i bottoni.
 Funzioni coperte: ECO-088, ECO-089
-Dipende da: core/blackjack_logic.py
+Dipende da: core/giochi/blackjack_logic.py
 """
 
 from __future__ import annotations

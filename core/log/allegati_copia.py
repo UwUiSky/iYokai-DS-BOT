@@ -1,14 +1,14 @@
 """
-core/allegati_copia.py
-======================
+core/log/allegati_copia.py
+==========================
 «Copia sicura» di un allegato che non e' un'immagine (D74, #160): data la decisione di `allegati_tipo_logic`, PDF,
-audio, video e testo si convertono nel processo a parte (`core/conversioni_worker.py`, via `immagini_sandbox.converti`)
+audio, video e testo si convertono nel processo a parte (`core/immagini/conversioni_worker.py`, via `immagini_sandbox.converti`)
 e tornano come (nome, byte): PDF rifatto, `.ogg` (Opus), `.mp4` (H.264 + AAC), `.txt`. Il bot non apre mai il file.
 Niente copia (None) se il tipo non si converte, il file e' troppo grande, la copia supera 9,5 MiB, il server ha finito
 il tempo-sandbox del giorno, la coda e' piena o la conversione fallisce: resta la scheda. Il video solo dove lo
 chiede il chiamante (ticket, ModMail, backup).
 Funzioni coperte: SPEC §8.16 (D74, #160)
-Dipende da: core/allegati_tipo_logic.py, core/immagini_sandbox.py, core/immagini_quarantena.py, core/immagini_coda.py
+Dipende da: core/log/allegati_tipo_logic.py, core/immagini/immagini_sandbox.py, core/immagini/immagini_quarantena.py, core/immagini/immagini_coda.py
 """
 
 from __future__ import annotations

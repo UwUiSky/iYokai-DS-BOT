@@ -5,7 +5,7 @@ Avvisi per iYokai Desktop (SPEC D.5, D.6): quando qualcuno menziona una persona,
 parola chiave, il bot mette l'avviso in coda per il programma. Solo per chi ha acceso gli avvisi (spenti di base)
 e solo se la persona è nel server e vede il canale (in un thread privato: solo chi ne fa parte). Si salva un testo breve, per 90 giorni.
 Funzioni coperte: SPEC D.5, D.6 (#108)
-Dipende da: core/desktop_logic.py, core/repositories/desktop_repo.py
+Dipende da: core/app/desktop_logic.py, core/repositories/desktop_repo.py
 """
 
 from __future__ import annotations

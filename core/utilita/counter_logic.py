@@ -1,6 +1,6 @@
 """
-core/counter_logic.py
-=====================
+core/utilita/counter_logic.py
+=============================
 Calcola il testo di ogni contatore (NF-16, SPEC §23.2): il numero da mostrare
 per ogni tipo e il nome del canale. Funzioni pure.
 Funzioni coperte: SPEC §23 (NF-16); STA-033..052 (tipi, segnaposto, traguardi, orologio, conto alla rovescia)

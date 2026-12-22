@@ -1,16 +1,16 @@
 """
-core/spam_trap_transcript.py
-===============================
+core/moderazione/spam_trap_transcript.py
+========================================
 Generazione del transcript HTML dei messaggi di un utente bannato
 dallo Spam Trap. Riceve dati già semplici (non oggetti discord.py),
 quindi è testabile con valori finti qualsiasi, senza connessione a
 Discord — il cog (cogs/security/spam_trap.py) fa da ponte, fetchando
 i messaggi veri via REST, generando le thumbnail con
-core/image_thumbnail.py, e convertendo tutto in TranscriptEntry
+core/immagini/image_thumbnail.py, e convertendo tutto in TranscriptEntry
 prima di chiamare build_transcript_html().
 
 Le thumbnail arrivano già come data URI (stringa "data:image/webp;
-base64,...", vedi core/image_thumbnail_logic.py) — questo modulo le
+base64,...", vedi core/immagini/image_thumbnail_logic.py) — questo modulo le
 inserisce così come sono nell'attributo src di un <img>, non genera
 né elabora immagini lui stesso.
 

@@ -1,6 +1,6 @@
 """
-core/wiki_statica.py
-====================
+core/web/wiki_statica.py
+========================
 La wiki dei comandi come sito statico (issue #147, SPEC §24): una pagina per comando e un indice, generate
 dall'albero dei comandi con gli stessi modelli del pannello. Il sito va servito dalla radice di un dominio
 (`/wiki/...` e `/static/pannello.css`). Nessuna ricerca né accesso: sono solo del pannello vivo.

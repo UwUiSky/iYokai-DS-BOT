@@ -1,10 +1,10 @@
 """
-core/modmail_servizio.py
-========================
+core/ticket/modmail_servizio.py
+===============================
 Il punto unico (D16) per accendere o spegnere il ModMail: la categoria dove nascono i canali dello staff. Lo usano `/admin-ticket modmail attiva`
 e la pagina «Pannelli dei ticket» del sito. Errori: `ErroreTesto` con la chiave del testo.
 Funzioni coperte: SPEC §24.15 (WP1, #91), §13 (ModMail)
-Dipende da: core/repositories/modmail_repo.py, core/ticket_setup.py
+Dipende da: core/repositories/modmail_repo.py, core/ticket/ticket_setup.py
 """
 
 from __future__ import annotations

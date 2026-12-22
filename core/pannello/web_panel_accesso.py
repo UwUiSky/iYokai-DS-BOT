@@ -1,13 +1,13 @@
 """
-core/web_panel_accesso.py
-=========================
+core/pannello/web_panel_accesso.py
+==================================
 Chi può usare il pannello web di un server e con quali limiti. Livelli: «admin» (Gestisci server, ruolo admin
 del bot, proprietario: scrivono sempre e decidono i ruoli del pannello), «scrittura» e «lettura» (ruoli scelti dal
 server, diversi dagli admin di Discord). In più la politica dei comandi del server (spegnere un comando, ruoli
 richiesti o ignorati) vale anche per le scritture del pannello: ogni area del pannello ha il gruppo di comandi
 che la rispecchia.
 Funzioni coperte: SPEC §24.8 (CFG-002, CFG-027, issue #122)
-Dipende da: core/command_policy.py, core/command_groups.py, core/repositories/web_panel_ruoli_repo.py
+Dipende da: core/comandi/command_policy.py, core/comandi/command_groups.py, core/repositories/web_panel_ruoli_repo.py
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ def vieta_alla_blacklist(percorso_canonico: str) -> bool:
 PUBBLICA = "pubblica"          # senza accesso: pagine pubbliche e di ingresso
 SESSIONE = "sessione"          # serve solo aver fatto l'accesso (pagine personali)
 PROPRIETARIO = "proprietario"  # solo il proprietario del bot
-DESKTOP = "desktop"            # API di iYokai Desktop: ha il suo token (core/desktop_api.py)
+DESKTOP = "desktop"            # API di iYokai Desktop: ha il suo token (core/app/desktop_api.py)
 LIVELLI_SERVER = (LETTURA, SCRITTURA, ADMIN)  # per le rotte /server/<id>/...: livello minimo nel server
 
 _SERVER = "/server/{guild_id}"

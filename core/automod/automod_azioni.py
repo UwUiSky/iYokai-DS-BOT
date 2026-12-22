@@ -1,6 +1,6 @@
 """
-core/automod_azioni.py
-======================
+core/automod/automod_azioni.py
+==============================
 Esegue le azioni di una regola AutoMod, una funzione corta per tipo, nell'ordine fisso di D63 (cancella, DM,
 sanzione, ruolo e nickname, canale, avviso, staff). Scudo dei protetti su ogni azione invasiva; chi sta sopra il
 ruolo del bot non si tocca (nemmeno senza scudo); se Discord risponde 403 l'azione si sospende per 10 minuti
@@ -416,7 +416,7 @@ async def _dm_staff(a: Azione, b: Bersaglio) -> bool:
 
 
 async def _decide_staff(a: Azione, b: Bersaglio) -> bool:
-    """AMD-047: le sanzioni della regola aspettano il bottone di un moderatore (vedi core/automod_decisioni.py)."""
+    """AMD-047: le sanzioni della regola aspettano il bottone di un moderatore (vedi core/automod/automod_decisioni.py)."""
     from core.automod_decisioni import chiedi_allo_staff
 
     return await chiedi_allo_staff(b, list(b.rinviate))

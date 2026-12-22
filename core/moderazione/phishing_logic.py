@@ -1,6 +1,6 @@
 """
-core/phishing_logic.py
-======================
+core/moderazione/phishing_logic.py
+==================================
 Riconosce i link di phishing: confronto dei domini con la lista e con alcuni
 segni tipici dei siti truffa (nome di una marca con parole da regalo, nomi
 scritti quasi come quelli veri). Senza Discord e senza rete.

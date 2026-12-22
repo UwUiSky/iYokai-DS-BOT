@@ -1,21 +1,21 @@
 """
-core/web_panel_server.py
-========================
+core/pannello/web_panel_server.py
+=================================
 Il pannello web (iYokai Panel): accesso con Discord (OAuth2 `identify`,
 `state` legato al browser), sessioni nel database, permessi controllati
 a ogni richiesta, configurazione dei moduli, dei ruoli del bot, dei gruppi di comandi nascosti
 per ruolo (#148), del bot con marchio proprio (NF-38), dell'aspetto del bot (CFG-030) e della
 lingua dai punti unici dei comandi (D16), storico, premium e wiki dei comandi, «I miei dati»
 (copia e richiesta di cancellazione, #46), verifica dei membri dalla pagina web (link firmato,
-impronte senza IP), istantanee dei log (`core/web_panel_istantanee.py`), l'interfaccia di iYokai Desktop (`core/desktop_api.py`), link d'invito personali e inviti (`core/web_panel_inviti.py`), tela di pixel pubblica (`core/web_panel_tela.py`),
-ruoli del pannello in lettura e scrittura e panoramica del server (`core/web_panel_accesso.py`, `core/web_panel_panoramica.py`), pagine per area e pagine pubbliche (`core/web_panel_pagine.py`), informativa privacy e termini (pubbliche) e pagina del proprietario del bot
-(moduli premium, server, AI in manutenzione). Pagina di consenso del rientro (`core/web_panel_join.py`), pagine dei backup (`core/web_panel_backup.py`), risposta ai ticket (`core/web_panel_ticket.py`), trascrizioni dei ticket (`core/web_panel_ticket_trascrizioni.py`), archivio dei messaggi di un caso (`core/web_panel_archivio_casi.py`) e ruoli collegati Twitch (`core/web_panel_ruoli_collegati.py`).
+impronte senza IP), istantanee dei log (`core/pannello/web_panel_istantanee.py`), l'interfaccia di iYokai Desktop (`core/app/desktop_api.py`), link d'invito personali e inviti (`core/pannello/web_panel_inviti.py`), tela di pixel pubblica (`core/pannello/web_panel_tela.py`),
+ruoli del pannello in lettura e scrittura e panoramica del server (`core/pannello/web_panel_accesso.py`, `core/pannello/web_panel_panoramica.py`), pagine per area e pagine pubbliche (`core/pannello/web_panel_pagine.py`), informativa privacy e termini (pubbliche) e pagina del proprietario del bot
+(moduli premium, server, AI in manutenzione). Pagina di consenso del rientro (`core/pannello/web_panel_join.py`), pagine dei backup (`core/pannello/web_panel_backup.py`), risposta ai ticket (`core/pannello/web_panel_ticket.py`), trascrizioni dei ticket (`core/pannello/web_panel_ticket_trascrizioni.py`), archivio dei messaggi di un caso (`core/pannello/web_panel_archivio_casi.py`) e ruoli collegati Twitch (`core/pannello/web_panel_ruoli_collegati.py`).
 Pagine HTML semplici (Jinja2 con escape automatico, nessuno script). Unica eccezione: la pagina «radio iYokai»
-dentro Discord (`core/web_panel_attivita.py`, B.8), con script propri e il suo riquadro ammesso solo a Discord.
-Pagina personale Premium con Patreon (`core/web_panel_patreon.py`). Caricamento sicuro delle immagini: `core/web_panel_immagini.py` (aspetto del bot e immagine dei menu dei ruoli, WP2, #91).
+dentro Discord (`core/pannello/web_panel_attivita.py`, B.8), con script propri e il suo riquadro ammesso solo a Discord.
+Pagina personale Premium con Patreon (`core/pannello/web_panel_patreon.py`). Caricamento sicuro delle immagini: `core/pannello/web_panel_immagini.py` (aspetto del bot e immagine dei menu dei ruoli, WP2, #91).
 Funzioni coperte: SPEC §24.1–24.4, §24.6, §24.7, C.1–C.5, §4.2–4.3, §23.15, B.8 (CFG-001, CFG-002, CFG-003, CFG-027, #122; NF-20, issue #91; NF-22, #93; NF-21, #92; NF-38, #109; CFG-030, #122; #46; NF-27 r10; BKP-041, TKT-085, ALR-049 r2web)
-Dipende da: core/panel_bridge.py, core/web_panel_logic.py,
-core/redacted_access_log.py (la query del callback non va nei log)
+Dipende da: core/web/panel_bridge.py, core/pannello/web_panel_logic.py,
+core/log/redacted_access_log.py (la query del callback non va nei log)
 
 `build_app()` riceve le dipendenze come parametri: i test usano un
 OAuth finto e un bot finto, senza rete.
@@ -60,8 +60,8 @@ CHIAVE_UTENTE = web.RequestKey("utente_id", int)
 CHIAVE_TOKEN = web.RequestKey("token", str)
 CHIAVE_DOWNLOAD = web.RequestKey("intestazioni_download", dict)
 CHIAVE_LIVELLO = web.RequestKey("livello_pannello", str)
-CHIAVE_RICHIESTO = web.RequestKey("livello_richiesto", str)  # dalla tabella delle rotte (core/web_panel_accesso.py)
-CHIAVE_LINGUA = web_panel_lingua.CHIAVE_LINGUA  # la lingua di questa richiesta (core/web_panel_lingua.py)
+CHIAVE_RICHIESTO = web.RequestKey("livello_richiesto", str)  # dalla tabella delle rotte (core/pannello/web_panel_accesso.py)
+CHIAVE_LINGUA = web_panel_lingua.CHIAVE_LINGUA  # la lingua di questa richiesta (core/pannello/web_panel_lingua.py)
 # Le categorie dei moduli: il nome mostrato e' la chiave `pw_categoria_<nome>` (altre categorie: il nome com'e').
 CATEGORIE_NOTE = frozenset({"moderation", "security", "automod", "logging", "utility", "community", "tickets", "voice", "music", "leveling", "fun"})
 # Messaggi dopo un salvataggio: nell'URL va solo il codice, mai un testo. Il testo e' la chiave `pw_esito_<codice>` (True = errore).
@@ -299,7 +299,7 @@ def build_app(
     @web.middleware
     async def controllo_rotta(request: web.Request, handler):
         """
-        La tabella unica delle rotte (core/web_panel_accesso.py): una rotta che non c'è si rifiuta; il proprietario del
+        La tabella unica delle rotte (core/pannello/web_panel_accesso.py): una rotta che non c'è si rifiuta; il proprietario del
         bot e chi deve aver fatto l'accesso si controllano qui, prima di qualsiasi handler; per le rotte di un server il
         livello minimo si porta in `_server`. Le rotte che non esistono (404, 405) passano: le risponde aiohttp.
         """
@@ -334,7 +334,7 @@ def build_app(
 
     @web.middleware
     async def lingua_pannello(request: web.Request, handler):
-        """La lingua della richiesta: cookie, poi lingua personale, poi browser, poi italiano (core/web_panel_lingua.py)."""
+        """La lingua della richiesta: cookie, poi lingua personale, poi browser, poi italiano (core/pannello/web_panel_lingua.py)."""
         request[CHIAVE_LINGUA] = await web_panel_lingua.scegli_lingua(
             cookie=request.cookies.get(cookie_lingua), utente_id=request.get(CHIAVE_UTENTE),
             intestazione=request.headers.get("Accept-Language"),
@@ -665,7 +665,7 @@ def build_app(
         return _vai(f"/server/{guild.id}/aspetto?esito={esito}")
 
     async def _modulo_caricamento(request: web.Request, testi: tuple[str, ...] = ()):
-        """Come `_modulo_scrittura` ma per un modulo con un file (`core/web_panel_immagini.py`): tetto di byte, CSRF e limite per utente."""
+        """Come `_modulo_scrittura` ma per un modulo con un file (`core/pannello/web_panel_immagini.py`): tetto di byte, CSRF e limite per utente."""
         try:
             campi = await immagini.leggi_caricamento(request, testi)
         except immagini.CaricamentoRifiutato as errore:

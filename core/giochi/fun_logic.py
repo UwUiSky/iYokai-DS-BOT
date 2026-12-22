@@ -1,6 +1,6 @@
 """
-core/fun_logic.py
-====================
+core/giochi/fun_logic.py
+========================
 Logica pura di Ship (SPEC.md §16.5), Rate (§16.7) e Misura (§23.16, NF-40). Deterministica
 via hash, non random.randint() ad ogni chiamata — stessa coppia di
 utenti o stesso testo devono dare sempre lo stesso risultato,

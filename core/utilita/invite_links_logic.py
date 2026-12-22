@@ -1,6 +1,6 @@
 """
-core/invite_links_logic.py
-==========================
+core/utilita/invite_links_logic.py
+==================================
 Parte pura dei link d'invito personali «finto vanity» (nomi dell'indirizzo, tipo di ingresso,
 chi può avere il link). Niente Discord e niente database: si prova con test semplici.
 Funzioni coperte: SPEC §23 (NF-27, link personali r10)

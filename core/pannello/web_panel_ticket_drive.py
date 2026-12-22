@@ -1,13 +1,13 @@
 """
-core/web_panel_ticket_drive.py
-==============================
+core/pannello/web_panel_ticket_drive.py
+=======================================
 «Collega Google Drive» e «Scollega» della pagina «Ticket: impostazioni» (TKT-073, #157, D16) e il ritorno da Google
-(`/ticket/drive/callback`). Tutto passa da `core/ticket_archivio_drive.py`, lo stesso punto del comando. Solo admin del
+(`/ticket/drive/callback`). Tutto passa da `core/ticket/ticket_archivio_drive.py`, lo stesso punto del comando. Solo admin del
 server; ogni scrittura con CSRF e Origin; lo stato di 10 minuti è legato alla sessione del pannello e al server, e al
 ritorno si ricontrolla che la persona sia ancora admin. Senza le chiavi di Google le rotte rispondono con l'esito
 «spento» e la pagina dice cosa manca. Nell'indirizzo va solo un codice di esito, mai un testo né un token.
 Funzioni coperte: SPEC §13.22 (TKT-073)
-Dipende da: core/ticket_archivio_drive.py, core/panel_bridge.py
+Dipende da: core/ticket/ticket_archivio_drive.py, core/web/panel_bridge.py
 """
 
 from __future__ import annotations

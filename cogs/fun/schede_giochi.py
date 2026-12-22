@@ -2,10 +2,10 @@
 cogs/fun/schede_giochi.py
 =========================
 `/utility-web scheda tipo: nome:` (#131, D70, B9): scheda di un Pokémon (con il bottone «Debolezze»), un anime, un manga,
-una carta di Magic o Hearthstone, un giocatore di osu! o di Fortnite. I dati arrivano da `core/schede_giochi_logic.py`
+una carta di Magic o Hearthstone, un giocatore di osu! o di Fortnite. I dati arrivano da `core/giochi/schede_giochi_logic.py`
 (cache comune, servizi spenti senza chiave). Contenuti per adulti solo nei canali con limite d'età.
 Funzioni coperte: SPEC §16 (B9 di #131: FUN-066..070, 073)
-Dipende da: core/schede_giochi_logic.py, core/repositories/cache_esterna_repo.py
+Dipende da: core/giochi/schede_giochi_logic.py, core/repositories/cache_esterna_repo.py
 """
 
 from __future__ import annotations

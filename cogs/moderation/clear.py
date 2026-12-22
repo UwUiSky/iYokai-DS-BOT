@@ -13,7 +13,7 @@ già internamente. Il limite resta comunque REALE: cancellare molti
 messaggi vecchi può richiedere diversi secondi per via del rate limit
 sulle cancellazioni singole.
 
-Filtri (core/clear_filter_logic.py): utente, ruolo, solo bot, solo persone,
+Filtri (core/moderazione/clear_filter_logic.py): utente, ruolo, solo bot, solo persone,
 allegati, testo contenuto o non contenuto, link, inviti, embed, menzioni,
 salta i fissati, tipo (webhook, iYokai, solo emoji, solo testo,
 sospetti), modo del testo (contiene, inizia, finisce, uguale, regex), prima/dopo un

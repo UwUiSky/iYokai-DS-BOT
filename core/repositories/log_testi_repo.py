@@ -2,7 +2,7 @@
 core/repositories/log_testi_repo.py
 ===================================
 Righe cifrate del testo dei messaggi (LOG-029, D122): scrittura a lotti, lettura per utente in una finestra di giorni,
-potatura per server. Qui entra e esce solo il dato già cifrato; la cifratura sta in `core/log_testi_logic.py`.
+potatura per server. Qui entra e esce solo il dato già cifrato; la cifratura sta in `core/log/log_testi_logic.py`.
 Funzioni coperte: SPEC §8.18 (LOG-029)
 Dipende da: core/migrations/0900_log_messaggi_testi.sql
 """

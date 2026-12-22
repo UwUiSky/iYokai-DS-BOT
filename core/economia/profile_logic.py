@@ -1,6 +1,6 @@
 """
-core/profile_logic.py
-=====================
+core/economia/profile_logic.py
+==============================
 Profilo personale: il catalogo degli oggetti da collezionare (badge e sfondi, comprati o vinti)
 e le regole sul testo di presentazione. Il catalogo è nel codice, uguale per
 tutti i server; cosa possiede ciascuno sta in `profile_repo`.

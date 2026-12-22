@@ -1,8 +1,8 @@
 """
-core/podcast_logic.py
-=====================
+core/musica/podcast_logic.py
+============================
 Cerca un podcast per nome e ne trova il feed (ALR-007). Fonte: l'elenco pubblico di Apple Podcasts
-(nessuna chiave); la richiesta passa da `core/safe_http.py` e ogni feed trovato si ricontrolla prima
+(nessuna chiave); la richiesta passa da `core/web/safe_http.py` e ogni feed trovato si ricontrolla prima
 di salvarlo. Funzioni coperte: SPEC §10.8 (#129 ALR-007)
 """
 

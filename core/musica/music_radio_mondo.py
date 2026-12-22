@@ -1,11 +1,11 @@
 """
-core/music_radio_mondo.py
-=========================
+core/musica/music_radio_mondo.py
+================================
 Radio dal mondo (MUS-010): ricerca di stazioni nell'elenco pubblico radio-browser.info (gratuito, senza
 chiave). Ogni richiesta passa da core/safe_http (`safe_get` con tetto di byte) e ogni indirizzo di stream
 da `url_e_sicuro`. Risultati a pagine, con un tetto di pagine e una piccola memoria per non pesare sul servizio.
 Funzioni coperte: SPEC §9 (catalogo MUS-010)
-Dipende da: core/safe_http.py
+Dipende da: core/web/safe_http.py
 """
 
 from __future__ import annotations

@@ -4,7 +4,7 @@ cogs/security/rete_protezione.py
 Rete di protezione tra server (VER-025, D111, D112): impostazioni del server (`/admin-sicurezza rete impostazioni`,
 `rete ban`, `rete timeout-togli`), blocco dei server scorretti per il proprietario del bot (`/owner rete`), tasti che
 restano validi dopo un riavvio e ascolto dei casi di moderazione gravi. Il lavoro con Discord sta in
-core/rete_protezione.py, le regole in core/rete_protezione_logic.py.
+core/sicurezza/rete_protezione.py, le regole in core/sicurezza/rete_protezione_logic.py.
 Funzioni coperte: SPEC §6.22 (VER-025)
 """
 

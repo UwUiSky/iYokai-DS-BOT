@@ -1,12 +1,12 @@
 """
-core/ac_registrazioni_servizio.py
-=================================
+core/anticheat/ac_registrazioni_servizio.py
+===========================================
 Registrazioni integrali delle partite (D164, #108): il video resta sul PC del giocatore, il servizio tiene solo l'impronta SHA-256 di ogni
 pezzo chiuso durante il match. Se un moderatore (o il regolamento) chiede la registrazione, il giocatore carica i pezzi e il servizio
 controlla che ognuno coincida con l'impronta ricevuta in partita; pezzo mancante, diverso o fuori tempo = segnalazione ai moderatori, che
 decidono. Nessuna decisione automatica sulla persona. Serve il consenso valido del modulo `registrazione`, anche per il caricamento.
 Funzioni coperte: SPEC D.17 (#108, D167)
-Dipende da: core/iyokai_ac_logic.py, core/repositories/tornei_repo.py, core/ac_spazio_servizio.py (controllo dell'oggetto caricato)
+Dipende da: core/anticheat/iyokai_ac_logic.py, core/repositories/tornei_repo.py, core/anticheat/ac_spazio_servizio.py (controllo dell'oggetto caricato)
 """
 
 from __future__ import annotations

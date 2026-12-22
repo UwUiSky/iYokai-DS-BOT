@@ -1,6 +1,6 @@
 """
-core/ac_tpm_certificati.py
-==========================
+core/anticheat/ac_tpm_certificati.py
+====================================
 Catena del certificato EK del TPM verso le radici dei costruttori (D205). Molti certificati EK veri hanno seriali negativi o
 nomi non in ordine, che i lettori severi rifiutano: qui c'è un lettore DER tollerante che prende solo ciò che serve (parte
 firmata, algoritmo, firma, emittente, soggetto, chiave pubblica). Le date di validità e le estensioni non si controllano:

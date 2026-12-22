@@ -8,7 +8,7 @@ messaggi si ricordano 5 minuti e solo nei server che accendono il modulo
 `snipe` (privacy). Il ghost ping non scatta se un moderatore ha cancellato
 il messaggio (registro di controllo).
 Funzioni coperte: SPEC §14.9-§14.12 (NF-03, M 5.9), UTL-205 (opzione `utente`: ognuno vede i suoi, lo staff di tutti)
-Dipende da: core/snipe_logic.py, core/channel_router.py
+Dipende da: core/giochi/snipe_logic.py, core/utilita/channel_router.py
 """
 
 from __future__ import annotations

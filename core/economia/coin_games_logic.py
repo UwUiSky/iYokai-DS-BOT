@@ -1,6 +1,6 @@
 """
-core/coin_games_logic.py
-========================
+core/economia/coin_games_logic.py
+=================================
 Regole dei giochi con le monete del bot (monetina, dadi, slot). Funzioni
 pure: il caso arriva da fuori (`rng`), così ogni esito si prova con un
 seme fisso. Le monete del bot non si comprano con soldi veri: i giochi

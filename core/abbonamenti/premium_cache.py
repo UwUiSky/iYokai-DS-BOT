@@ -1,6 +1,6 @@
 """
-core/premium_cache.py
-=====================
+core/abbonamenti/premium_cache.py
+=================================
 Punto unico per dire "il premium di questo server è cambiato" (#145).
 
 Chi tiene in memoria un verdetto sul premium (oggi i log avanzati, 60 s)

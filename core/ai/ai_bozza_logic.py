@@ -1,6 +1,6 @@
 """
-core/ai_bozza_logic.py
-======================
+core/ai/ai_bozza_logic.py
+=========================
 Bozza di codice per una richiesta di comando approvata dall'owner: istruzioni per l'AI (la richiesta è un dato, non un
 ordine), nome del ramo e del file, testo della pull request in bozza e tetto giornaliero. Tutto ciò che va nel
 repository passa da `per_repo`: niente menzioni, ID, e-mail, telefoni né chiavi. Nessuna rete qui.

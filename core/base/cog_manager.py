@@ -1,6 +1,6 @@
 """
-core/cog_manager.py
-=====================
+core/base/cog_manager.py
+========================
 Scopre automaticamente tutti i cog dentro la cartella cogs/ e li
 carica all'avvio. Così, per aggiungere un nuovo modulo, basta
 creare il file dentro la sottocartella giusta (es.
@@ -65,7 +65,7 @@ async def load_all_cogs(bot: commands.Bot) -> list[str]:
     Carica tutti i cog scoperti. Se UNO fallisce, lo logga e continua con gli altri.
     Restituisce i moduli che NON si sono caricati: chi chiama non deve sincronizzare i
     comandi con Discord finché la lista non è vuota (la sync toglierebbe ai server i
-    comandi del modulo mancante) e deve riprovare a caricarli (core/avvio_sicuro.py).
+    comandi del modulo mancante) e deve riprovare a caricarli (core/sicurezza/avvio_sicuro.py).
     """
     falliti: list[str] = []
     caricati = 0

@@ -1,9 +1,9 @@
 """
-core/immagini_worker.py
-=======================
+core/immagini/immagini_worker.py
+================================
 Processo figlio della sandbox (D62): analizza UN'immagine della quarantena e scrive l'esito su
 stdout (lunghezza + JSON, poi lunghezza + PNG ricodificato). Parte con `python3 -I -B`, con i
-limiti di memoria, tempo e file messi da `core/immagini_sandbox.py`. Non parla con Discord né col
+limiti di memoria, tempo e file messi da `core/immagini/immagini_sandbox.py`. Non parla con Discord né col
 database. Qualunque errore del decoder finisce in un esito «errore»: chi legge lo tratta da sospetto.
 Senza Pillow l'esito e' «non_disponibile» (manca la sandbox, non e' colpa dell'immagine).
 Con `<nome> pixel <lato> <std|png>` rende i pixel grezzi dell'immagine ridotta (per i filtri del bot).

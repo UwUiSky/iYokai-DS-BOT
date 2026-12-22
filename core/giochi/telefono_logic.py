@@ -1,11 +1,11 @@
 """
-core/telefono_logic.py
-======================
+core/giochi/telefono_logic.py
+=============================
 Il telefono tra server (#131, B12): regole di una chiamata, pulizia dei messaggi che passano da un server
 all'altro e il centralino in memoria (chi squilla, chi parla, durata massima e silenzio). Niente Discord qui:
 il cog legge gli eventi e chiama queste funzioni.
 Funzioni coperte: SPEC §16 (FUN-079, FUN-080), §8.16 (D74: allegati come scheda)
-Dipende da: core/fun_extra_logic.py (stili di testo), core/nsfw_filter_logic.py (lista dei minori)
+Dipende da: core/giochi/fun_extra_logic.py (stili di testo), core/nsfw/nsfw_filter_logic.py (lista dei minori)
 """
 
 from __future__ import annotations
@@ -106,7 +106,7 @@ def prepara_testo(testo: str, allegati: list[str], effetto: str = "nessuno", rng
 
 
 def testo_su_minori(*testi: str) -> bool:
-    """True se un testo parla di minori (lista fissa di core/nsfw_filter_logic.py): non passa mai, in nessun canale."""
+    """True se un testo parla di minori (lista fissa di core/nsfw/nsfw_filter_logic.py): non passa mai, in nessun canale."""
     return motivo_vietato(*testi) == "minori"
 
 

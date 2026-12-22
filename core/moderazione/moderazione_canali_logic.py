@@ -1,6 +1,6 @@
 """
-core/moderazione_canali_logic.py
-================================
+core/moderazione/moderazione_canali_logic.py
+============================================
 Regole semplici per canali, nomi e nuovi arrivati: slowmode lungo (oltre le 6 ore di Discord), canali di una
 categoria, nickname, chi è entrato da poco. Nessun accesso a Discord.
 Funzioni coperte: SPEC §5.6 (MOD-098, 099, 100), MOD-101, MOD-007

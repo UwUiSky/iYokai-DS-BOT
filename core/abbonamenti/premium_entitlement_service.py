@@ -1,6 +1,6 @@
 """
-core/premium_entitlement_service.py
-===================================
+core/abbonamenti/premium_entitlement_service.py
+===============================================
 Legge gli abbonamenti Discord (app premium) e li trasforma in accesso premium per il server (NF-22, #93).
 Un abbonamento di server sblocca tutti i moduli premium finché dura. Gli abbonamenti di utente (senza server) si
 ignorano. Il pagamento esterno resta `/owner premium grant`.

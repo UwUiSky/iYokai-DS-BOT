@@ -1,6 +1,6 @@
 """
-core/citazioni_logic.py
-=======================
+core/utilita/citazioni_logic.py
+===============================
 Citazioni del server: limiti, lettura e scrittura del file JSON, testo da mostrare, e quali comandi contano come
 «dello staff» per il registro. Nessun accesso a Discord né al database.
 Funzioni coperte: catalogo #128 UTL-206, 207, 222, 229 (D69, B16)

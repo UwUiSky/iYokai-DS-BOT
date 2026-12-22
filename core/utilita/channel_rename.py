@@ -1,6 +1,6 @@
 """
-core/channel_rename.py
-======================
+core/utilita/channel_rename.py
+==============================
 Rinomina di un canale rispettando il limite di Discord: 2 rinomine ogni
 10 minuti per canale (LIM-3). Alla terza discord.py resterebbe in attesa
 fino a 10 minuti e il comando scadrebbe; qui invece si risponde subito

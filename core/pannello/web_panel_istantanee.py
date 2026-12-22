@@ -1,13 +1,13 @@
 """
-core/web_panel_istantanee.py
-============================
+core/pannello/web_panel_istantanee.py
+=====================================
 Pagina del pannello web per le istantanee di un canale (LOG-028): `/istantanea/<segreto>`. Serve l'accesso con
 Discord; chi può vedere lo si ricontrolla a ogni apertura (gestori del server, oppure chi è nel server e, a seconda
 della scelta, ha un ruolo o ha solo il link). Segreto sbagliato, scaduto, server sparito o accesso negato danno la
 stessa risposta: la pagina non dice se un link esiste. Mai visibile a tutti: senza Discord non si apre.
-Si registra con una riga da `core/web_panel_server.py`.
+Si registra con una riga da `core/pannello/web_panel_server.py`.
 Funzioni coperte: SPEC §8.21 (LOG-028)
-Dipende da: core/log_istantanee_logic.py, core/repositories/log_istantanee_repo.py
+Dipende da: core/log/log_istantanee_logic.py, core/repositories/log_istantanee_repo.py
 """
 
 from __future__ import annotations

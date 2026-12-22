@@ -1,10 +1,10 @@
 """
-core/fun_piccoli_logic.py
-=========================
+core/giochi/fun_piccoli_logic.py
+================================
 Logica pura dei giochi piccoli senza stato (#131, D70, B2): campo minato con spoiler, striscia di monete
 (Pillow), classe a caso di un gioco. Nessuna rete, nessun database.
 Funzioni coperte: SPEC §16 (FUN-009, 026, 072)
-Dipende da: core/safe_image.py, data/giochi_classi.json
+Dipende da: core/immagini/safe_image.py, data/giochi_classi.json
 """
 
 from __future__ import annotations

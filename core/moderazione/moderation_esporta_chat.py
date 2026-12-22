@@ -1,6 +1,6 @@
 """
-core/moderation_esporta_chat.py
-===============================
+core/moderazione/moderation_esporta_chat.py
+===========================================
 Il file di testo con gli ultimi messaggi di un canale (`/mod-canali esporta-chat`). Senza Discord: si prova con messaggi finti.
 Funzioni coperte: UTL-204 (D74: degli allegati restano solo nome pulito, tipo e peso, mai l'originale né il suo indirizzo)
 """

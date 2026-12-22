@@ -1,9 +1,9 @@
 """
-core/music_cerca_view.py
-========================
+core/musica/music_cerca_view.py
+===============================
 Menu di scelta della ricerca (MUS-013): fino a 10 risultati in un menu, legato a chi ha cercato e con scadenza.
 Funzioni coperte: SPEC §9 (catalogo MUS-013)
-Dipende da: core/music_logic.py (format_duration, truncate_title)
+Dipende da: core/musica/music_logic.py (format_duration, truncate_title)
 """
 
 from __future__ import annotations

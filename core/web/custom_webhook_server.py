@@ -1,25 +1,25 @@
 """
-core/custom_webhook_server.py
+core/web/custom_webhook_server.py
 =================================
 Il piccolo server web che riceve i webhook custom in ingresso da
 servizi terzi (SPEC.md §10.8, la parte "webhook" — la parte RSS/Atom
-vive già in core/feed_watcher.py, che invece fa polling). Un solo
+vive già in core/alert/feed_watcher.py, che invece fa polling). Un solo
 endpoint, `POST /webhook/<token>`: il token nell'URL identifica sia
 il server sia il canale di destinazione, e il corpo JSON della
 richiesta diventa il messaggio pubblicato (core.custom_webhook_
 logic.render_webhook_message).
 
 Stesso principio già usato per la callback OAuth2 del restore
-(SPEC.md §11.11, core/restore_web_server.py): `build_app()` accetta
+(SPEC.md §11.11, core/backup/restore_web_server.py): `build_app()` accetta
 le dipendenze come parametri (repository + bot), niente singleton
 importati direttamente qui dentro, così i test possono passare un
 bot/repository finti senza toccare config.py.
 
 SEC-14/BUG-33: ogni token ha un limite di richieste per finestra
-mobile (core/webhook_rate_tracker.py), e ogni IP un limite di
+mobile (core/sicurezza/webhook_rate_tracker.py), e ogni IP un limite di
 tentativi con token inesistenti; entrambi controllati prima di
 interrogare il database.
-Dipende da: core/redacted_access_log.py (SEC-9), core/webhook_rate_tracker.py (SEC-14)
+Dipende da: core/log/redacted_access_log.py (SEC-9), core/sicurezza/webhook_rate_tracker.py (SEC-14)
 """
 
 # DA FARE (issue #67, fase F1): correzioni aperte per questo file in
@@ -48,7 +48,7 @@ logger = logging.getLogger("iyokai.custom_webhook_server")
 def _ip_del_client(request: web.Request) -> str | None:
     """
     L'IP da usare per il limite sui token inesistenti: la regola è una sola per tutti i server web
-    (`ip_del_client`, core/web_panel_logic.py). Se la richiesta arriva da un proxy fidato che non manda l'header
+    (`ip_del_client`, core/pannello/web_panel_logic.py). Se la richiesta arriva da un proxy fidato che non manda l'header
     restituisce None (nessun limite per IP): un limite unico condiviso da tutti i client permetterebbe a uno solo
     di bloccare gli altri.
     """

@@ -1,6 +1,6 @@
 """
-core/immagini_quarantena.py
-===========================
+core/immagini/immagini_quarantena.py
+====================================
 Cartella di quarantena dei byte delle immagini (D61, D62): fuori dal sito, mai aperti dal
 processo del bot. Nome casuale di 32 cifre esadecimali creato con `O_CREAT|O_EXCL`, file `0640`,
 registro nella tabella `quarantena_file` per la cancellazione a scadenza e per `/privacy`.

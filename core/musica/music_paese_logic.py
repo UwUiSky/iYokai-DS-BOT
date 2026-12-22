@@ -1,6 +1,6 @@
 """
-core/music_paese_logic.py
-=========================
+core/musica/music_paese_logic.py
+================================
 Paese delle ricerche (MUS-015, D111): codice ISO del paese, quale vale (server o globale dell'owner) e quali
 brani scartare. Si scarta solo se la fonte dice chiaramente che il brano non e' ascoltabile in quel paese;
 senza dato il brano passa. Nessun Discord e nessuna rete qui dentro.

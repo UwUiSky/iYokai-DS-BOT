@@ -7,7 +7,7 @@ quando la coda finisce; pausa quando il canale resta vuoto (MUS-053); titolo del
 bot della flotta (MUS-061, mai del principale).
 Prepara l'annuncio del brano dopo (D203).
 Funzioni coperte: SPEC §9 (catalogo MUS-057, MUS-058, MUS-038, MUS-053, MUS-061)
-Dipende da: core/music_announce_logic.py, core/music_settings_logic.py
+Dipende da: core/musica/music_announce_logic.py, core/musica/music_settings_logic.py
 """
 
 from __future__ import annotations

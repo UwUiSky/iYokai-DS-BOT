@@ -1,6 +1,6 @@
 """
-core/twitch_eventi.py
-=====================
+core/alert/twitch_eventi.py
+===========================
 Crea gli eventi Discord dal calendario di un canale Twitch (ALR-013), per gli avvisi che hanno l'opzione
 accesa. Una richiesta al calendario per avviso ogni 30 minuti (minimo 10), al massimo 5 puntate per avviso
 e mai oltre i 100 eventi del server. Serve il permesso «Gestisci eventi». Titoli ripuliti e tagliati.

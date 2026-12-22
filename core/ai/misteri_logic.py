@@ -1,6 +1,6 @@
 """
-core/misteri_logic.py
-=====================
+core/ai/misteri_logic.py
+========================
 Misteri nascosti dall'admin: il codice si confronta come impronta (mai in chiaro nel database),
 senza badare a maiuscole, accenti e spazi; limiti dei premi; tentativi per persona.
 Funzioni coperte: SPEC §25.56 (AI-R-061)

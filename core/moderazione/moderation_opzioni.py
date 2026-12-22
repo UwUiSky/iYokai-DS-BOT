@@ -1,6 +1,6 @@
 """
-core/moderation_opzioni.py
-==========================
+core/moderazione/moderation_opzioni.py
+======================================
 Opzioni di moderazione del server, in un solo punto (D16): giorni di
 messaggi cancellati al ban, durata predefinita del timeout, DM per tipo
 di azione, ruoli immuni alla moderazione manuale e casi per le azioni fatte

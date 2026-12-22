@@ -1,6 +1,6 @@
 """
-core/regex_utente.py
-====================
+core/base/regex_utente.py
+=========================
 Un solo punto per compilare le espressioni regolari scritte da chi amministra un server (RE2: tempo lineare, mai
 backtracking), con un tetto di memoria: un'espressione enorme viene rifiutata invece di riempire la RAM del bot.
 Funzioni coperte: SPEC §4 (sicurezza, #150)

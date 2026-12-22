@@ -1,6 +1,6 @@
 """
-core/automod_liste_pannello.py
-==============================
+core/automod/automod_liste_pannello.py
+======================================
 Pannello delle liste con nome dell'AutoMod (`/admin-automod liste`): menu delle liste (al massimo 20 del server
 più 3 di sistema in sola lettura), bottoni per aggiungere, togliere ed eliminare, voci a pagine da 50.
 Messaggio privato di chi lo apre, dura 14 minuti.

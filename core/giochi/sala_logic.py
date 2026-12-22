@@ -1,6 +1,6 @@
 """
-core/sala_logic.py
-==================
+core/giochi/sala_logic.py
+=========================
 Regole pure dei giochi a più giocatori con sala d'attesa (/giochi-sala): roulette, corsa, lotta, bomba, carte a turni,
 bingo, impiccato e quiz. Niente Discord e niente database: ricevono il generatore di numeri casuali, quindi si
 provano con un seme. Il banco (roulette) ha il suo vantaggio; negli altri giochi il piatto va tutto al vincitore.

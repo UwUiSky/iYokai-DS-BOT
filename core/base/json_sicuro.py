@@ -1,6 +1,6 @@
 """
-core/json_sicuro.py
-===================
+core/base/json_sicuro.py
+========================
 L'unico punto per leggere un JSON che arriva da fuori (corpo di una richiesta, file caricato, testo incollato).
 Ogni difetto di lettura, anche un JSON annidato oltre il limite dell'interprete (RecursionError), diventa `ValueError`:
 chi chiama gestisce un solo errore e risponde 400, mai 500.

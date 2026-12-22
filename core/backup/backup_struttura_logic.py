@@ -1,6 +1,6 @@
 """
-core/backup_struttura_logic.py
-==============================
+core/backup/backup_struttura_logic.py
+=====================================
 La struttura del server come dati: si legge (impostazioni, ruoli, canali con i
 permessi, emoji, sticker e, a scelta, ban e membri), si controlla, si esporta in
 JSON o CSV e si ricarica scegliendo le parti. Il caricamento riusa per nome ciò

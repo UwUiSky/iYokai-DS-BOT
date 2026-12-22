@@ -1,17 +1,17 @@
 """
-core/restore_web_server.py
-==============================
+core/backup/restore_web_server.py
+=================================
 Il piccolo server web che riceve la callback OAuth2 di Discord dopo
 che un utente autorizza il restore (SPEC.md §11.11) — un solo
 endpoint, `GET /oauth/callback`, niente di più (nessun pannello,
 nessuna sessione: lo "state" nella query string porta già tutto il
-contesto necessario, vedi core/restore_oauth_logic.py).
+contesto necessario, vedi core/backup/restore_oauth_logic.py).
 
 Costruito con `build_app()` che accetta le dipendenze come parametri
 (dependency injection) — permette ai test di puntare a un server
 Discord finto e a repository in-memory/di test, senza toccare
 config.py o i singleton globali.
-Dipende da: core/redacted_access_log.py (SEC-9), core/role_safety.py (SEC-4/SEC-17)
+Dipende da: core/log/redacted_access_log.py (SEC-9), core/ruoli/role_safety.py (SEC-4/SEC-17)
 """
 
 from __future__ import annotations
@@ -107,7 +107,7 @@ def build_app(
     ruolo verificato prima di assegnarlo.
 
     `permessi_callback(code, raw_state)` (facoltativa) è il ritorno dell'autorizzazione per i
-    permessi dei comandi (#148, core/command_permissions.py): sulla stessa callback OAuth2,
+    permessi dei comandi (#148, core/comandi/command_permissions.py): sulla stessa callback OAuth2,
     perché il redirect registrato è uno solo. Restituisce (stato HTTP, messaggio) o None se lo
     state non è suo.
     """
@@ -126,7 +126,7 @@ def build_app(
                 return _pagina_testo(messaggio, stato_http, lingua or "it")
 
         # SEC-3: state firmato e con scadenza — vedi
-        # core/restore_oauth_logic.py.
+        # core/backup/restore_oauth_logic.py.
         stato = decode_and_verify_state(raw_state, oauth_encryption_key)
         if stato is not None and lingua is None:
             lingua = await _lingua_del_server(stato)

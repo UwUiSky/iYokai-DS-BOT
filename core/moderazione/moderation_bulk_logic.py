@@ -1,6 +1,6 @@
 """
-core/moderation_bulk_logic.py
-=============================
+core/moderazione/moderation_bulk_logic.py
+=========================================
 Azioni di moderazione su più utenti insieme: lettura dell'elenco (ID o
 menzioni), riepilogo dell'esito e tetto di usi all'ora per ban e kick in
 massa e per `/admin-ruoli massa` (il bot agisce al posto dello staff: l'anti-nuke

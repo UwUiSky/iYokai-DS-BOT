@@ -1,8 +1,8 @@
 """
-core/ui_base.py
-===================
+core/base/ui_base.py
+====================
 BaseView e BaseModal (SEC-10, anche LC-4): stessa protezione
-blacklist di core/blacklist_tree.py ma per bottoni, select e modali —
+blacklist di core/moderazione/blacklist_tree.py ma per bottoni, select e modali —
 BlacklistAwareCommandTree copre solo i comandi slash, discord.py
 chiama interaction_check() separatamente per ogni componente UI.
 Ogni View/Modal del progetto eredita da queste invece che
@@ -30,7 +30,7 @@ async def _utente_o_server_in_blacklist(interaction: discord.Interaction) -> boo
     """
     Vero se l'interazione va rifiutata: utente in blacklist (con
     risposta effimera), o server in blacklist (senza risposta — vedi
-    la stessa nota in core/blacklist_tree.py: il bot dovrebbe già
+    la stessa nota in core/moderazione/blacklist_tree.py: il bot dovrebbe già
     essere uscito da quel server, questo è solo un secondo livello di
     difesa).
     """

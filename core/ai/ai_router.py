@@ -1,12 +1,12 @@
 """
-core/ai_router.py
-=================
+core/ai/ai_router.py
+====================
 Lo snodo del motore AI: sceglie il fornitore per tipo di lavoro, fascia e
 quota rimasta; conta richieste e token per finestra (minuto, giorno);
 salta un fornitore oltre l'85 % di una quota o in pausa dopo un errore;
 passa al successivo senza che l'utente se ne accorga.
 Funzioni coperte: SPEC §25.1, §25.10, §25.13, §25.94, §25.95 (AI-R-001..003, AI-R-007, AI-R-008, AI-R-101, AI-R-102)
-Dipende da: core/ai_providers.py (configurazione e trasporto)
+Dipende da: core/ai/ai_providers.py (configurazione e trasporto)
 """
 
 from __future__ import annotations

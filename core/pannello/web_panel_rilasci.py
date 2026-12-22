@@ -1,12 +1,12 @@
 """
-core/web_panel_rilasci.py
-=========================
+core/pannello/web_panel_rilasci.py
+==================================
 I rilasci di iYokai Desktop ospitati dal pannello (AG, D163, #108): `GET /api/desktop/versione?canale=` serve il manifesto
 firmato così com'è, `GET /scarica/<percorso>` serve i file dell'elenco ammesso dal manifesto (installatore, ffmpeg e il
 suo sorgente) con `Content-Length`, `ETag` (lo SHA-256), `Range` per riprendere il download e un limite per indirizzo.
 Dal client arriva solo il percorso: mai un nome di file preso com'è, mai `..`, e il file deve pesare quanto dice il manifesto.
 Funzioni coperte: SPEC D.16 (#108)
-Dipende da: core/rilasci.py, core/web_panel_logic.py
+Dipende da: core/base/rilasci.py, core/pannello/web_panel_logic.py
 """
 
 from __future__ import annotations

@@ -1,11 +1,11 @@
 """
-core/giveaway_immagine.py
-=========================
+core/utilita/giveaway_immagine.py
+=================================
 Immagine dell'annuncio di un giveaway: l'allegato passa dalla pipeline delle immagini (D61, D62) e si
 conserva solo la copia ricodificata. L'URL dell'allegato scade sul CDN di Discord, quindi il messaggio
 la ri-allega ogni volta che serve.
 Funzioni coperte: SPEC §15.5 (NF-28), UTL-126
-Dipende da: core/immagini_pipeline.py, core/repositories/giveaway_repo.py
+Dipende da: core/immagini/immagini_pipeline.py, core/repositories/giveaway_repo.py
 """
 
 from __future__ import annotations

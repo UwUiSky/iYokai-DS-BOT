@@ -1,10 +1,10 @@
 """
-core/music_mondo_view.py
-========================
+core/musica/music_mondo_view.py
+===============================
 Vista a pagine della radio dal mondo (MUS-010): un menu a tendina con le stazioni della pagina
 (al massimo PER_PAGINA, mai oltre 25) e due bottoni per cambiare pagina. La usa solo chi ha dato il comando.
 Funzioni coperte: SPEC §9 (catalogo MUS-010)
-Dipende da: core/music_radio_mondo.py
+Dipende da: core/musica/music_radio_mondo.py
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 """
 core/repositories/verify_ip_repo.py
 ===================================
-IP della verifica web, già cifrati da `core/verify_ip.py` (tabella `verify_ip`, migrazione 0530, D67), e le
+IP della verifica web, già cifrati da `core/verifica/verify_ip.py` (tabella `verify_ip`, migrazione 0530, D67), e le
 scadenze legate a uscite, kick e ban. Qui non c'è mai un IP in chiaro né la chiave.
 Funzioni coperte: SPEC §4.2 (IP solo per il proprietario, D67)
 """

@@ -1,6 +1,6 @@
 """
-core/odio_libreria_logic.py
-===========================
+core/moderazione/odio_libreria_logic.py
+=======================================
 Regole della libreria mondiale delle parole d'odio (D35), in logica pura:
 quando una variante è valida, quando una candidata diventa globale.
 Una variante nuova trovata dall'AI è «candidata» e vale solo nei server che

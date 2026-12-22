@@ -2,7 +2,7 @@
 scripts/nuova_lingua.py
 =======================
 Crea `locales/<codice>/` con tutte le chiavi vuote («da tradurre»). Uso: `python3 scripts/nuova_lingua.py pt-BR`.
-Dopo: aggiungere il codice a `LINGUE` in `core/i18n.py` (e, per salvarlo come lingua personale, una migrazione
+Dopo: aggiungere il codice a `LINGUE` in `core/base/i18n.py` (e, per salvarlo come lingua personale, una migrazione
 che allarga il CHECK di `user_language`).
 Funzioni coperte: SPEC §21 (NF-06, #77, D58).
 """
@@ -28,7 +28,7 @@ def main(argv: list[str]) -> int:
         print(exc)
         return 1
     print("Creati: " + ", ".join(scritti))
-    print("Ora aggiungi il codice a LINGUE in core/i18n.py. Le chiavi vuote usano il ripiego (lingua -> en-US -> it).")
+    print("Ora aggiungi il codice a LINGUE in core/base/i18n.py. Le chiavi vuote usano il ripiego (lingua -> en-US -> it).")
     return 0
 
 

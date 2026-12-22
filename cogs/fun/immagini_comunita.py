@@ -4,7 +4,7 @@ cogs/fun/immagini_comunita.py
 `/immagini post`: un'immagine da una comunità Lemmy dell'elenco chiuso (con il bottone «Segnala») e
 `/admin-giochi servizi`: gli interruttori dei servizi esterni del Divertimento (spenti di base).
 Funzioni coperte: SPEC §16 (FUN-053, FUN-055, FUN-056, FUN-065; B10 di #131)
-Dipende da: core/lemmy_logic.py, core/fun_servizi_logic.py, core/repositories/immagini_segnalazioni_repo.py
+Dipende da: core/alert/lemmy_logic.py, core/giochi/fun_servizi_logic.py, core/repositories/immagini_segnalazioni_repo.py
 """
 
 from __future__ import annotations

@@ -5,7 +5,7 @@ Il combattimento a più giocatori della sala (/giochi-sala combattimento, ECO-10
 avversario ancora in piedi, pozione e scudo se gli oggetti sono ammessi), chi non muove in tempo esce. A partita
 iniziata nessuno annulla (Annulla vale solo nella sala d'attesa): restano il timeout e l'errore, che rimborsano. Le monete le muove solo `SalaCog` (puntate tolte e chiuse in gruppo).
 Funzioni coperte: ECO-105
-Dipende da: core/combattimento_logic.py, cogs/fun/sala.py (chi lo chiama)
+Dipende da: core/giochi/combattimento_logic.py, cogs/fun/sala.py (chi lo chiama)
 """
 
 from __future__ import annotations

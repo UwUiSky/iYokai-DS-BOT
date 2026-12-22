@@ -1,6 +1,6 @@
 """
-core/github_bozze.py
-====================
+core/web/github_bozze.py
+========================
 Apre una pull request in bozza su GitHub con il file della bozza. Il token (`GITHUB_BOZZE_TOKEN`) deve valere solo
 per quel repository (`GITHUB_BOZZE_REPO`, forma `utente/nome`). Spento se manca uno dei due. Non unisce mai.
 Funzioni coperte: SPEC §25.100 (AI-R-107)

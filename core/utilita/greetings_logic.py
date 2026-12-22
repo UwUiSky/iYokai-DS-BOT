@@ -1,6 +1,6 @@
 """
-core/greetings_logic.py
-==========================
+core/utilita/greetings_logic.py
+===============================
 Logica pura di Welcome / Goodbye / Boost messages (SPEC.md
 §14.4-14.6). Sostituzione dei segnaposto in un template testuale —
 nessuna dipendenza da discord.py, il chiamante (cogs/utility/

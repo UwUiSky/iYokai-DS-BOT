@@ -1,11 +1,11 @@
 """
-core/moderation_archivio_utente.py
-==================================
+core/moderazione/moderation_archivio_utente.py
+==============================================
 L'archivio dei messaggi di un utente (LOG-029, D121): a ogni sanzione si copia, legato al caso, ciò che il registro
 eventi ha già salvato sui messaggi di quell'utente negli ultimi 3 giorni, su tutti i canali che il server registra
 (cancellati e modificati). Nessuna raccolta nuova, nessuna chiamata alla cronologia di Discord. Il registro eventi
 non conserva il testo dei messaggi in chiaro: il file dice quando, dove e che cosa è successo. Il TESTO (D122) si copia
-CIFRATO dalla finestra di 7 giorni (`core/log_testi_servizio.py`) in `testi_cifrato`: resta finché esiste il caso e si
+CIFRATO dalla finestra di 7 giorni (`core/log/log_testi_servizio.py`) in `testi_cifrato`: resta finché esiste il caso e si
 decifra solo all'apertura dalla pagina del pannello. Si apre solo dallo staff (`/mod-casi caso chat archivio:sì`).
 Funzioni coperte: LOG-029 (D121, D122)
 """

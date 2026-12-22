@@ -1,12 +1,12 @@
 """
-core/gif_fonti.py
-=================
+core/giochi/gif_fonti.py
+========================
 Le fonti delle GIF di reazione e azione (D70): lettura di `config/gif_fornitori.env` (l'ambiente vince sul
 file, un interruttore per fonte), richieste con `safe_get`, cache con tetto e giro tra le fonti accese con
 ripiego. Solo categorie SFW: gli indirizzi sono costruiti qui, sempre nella parte SFW di ogni servizio, e
 una categoria per adulti non parte mai. Le fonti per adulti stanno in un altro elenco (bot NSFW).
 Funzioni coperte: SPEC §16 (FUN-081..135; D70, #131)
-Dipende da: core/gif_catalogo.py, core/safe_http.py, core/bounded_cache.py
+Dipende da: core/giochi/gif_catalogo.py, core/web/safe_http.py, core/base/bounded_cache.py
 """
 
 from __future__ import annotations

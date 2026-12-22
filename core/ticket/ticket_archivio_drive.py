@@ -1,6 +1,6 @@
 """
-core/ticket_archivio_drive.py
-=============================
+core/ticket/ticket_archivio_drive.py
+====================================
 Google Drive come archivio dei transcript dei ticket (TKT-073, #157, D16): unico punto usato dal pannello (collega,
 scollega, stato), dal comando (`/admin-ticket archivio`) e dalla chiusura del ticket (carica i file). OAuth del server con
 stato monouso legato alla sessione del pannello; ambito solo `drive.file`; il token di rinnovo sta solo cifrato, non si
@@ -8,7 +8,7 @@ esporta mai e «scollega» lo revoca presso Google e lo cancella. Se Google rifi
 lo sa una volta sola (`DriveRifiutato`). Ogni altro errore finisce nel log senza segreti e la chiusura del ticket va avanti.
 La rete passa da `ClienteGoogle`, così i test la sostituiscono. Senza `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` è spento.
 Funzioni coperte: SPEC §13.22 (TKT-073)
-Dipende da: core/ticket_drive_logic.py, core/repositories/ticket_drive_repo.py
+Dipende da: core/ticket/ticket_drive_logic.py, core/repositories/ticket_drive_repo.py
 """
 
 from __future__ import annotations

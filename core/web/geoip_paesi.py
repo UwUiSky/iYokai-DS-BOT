@@ -1,6 +1,6 @@
 """
-core/geoip_paesi.py
-===================
+core/web/geoip_paesi.py
+=======================
 Paese da un IP con una banca dati locale in formato MMDB (DB-IP «IP to Country Lite»,
 CC BY 4.0, o GeoLite2 Country), letta con `maxminddb`. Nessun servizio esterno. Serve
 solo durante la verifica web (D53): l'IP resta in memoria e torna solo il codice del paese.

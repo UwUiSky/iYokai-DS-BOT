@@ -1,6 +1,6 @@
 """
-core/nome_logic.py
-==================
+core/moderazione/nome_logic.py
+==============================
 Il nome corto con cui si ritrova un elemento del server (tag, embed, modulo): minuscole a-z,
 cifre, - e _, da 1 a 32 caratteri. Un solo punto, usato da tutti.
 Funzioni coperte: SPEC §22 (NF-09, NF-17), §23 (NF-34)

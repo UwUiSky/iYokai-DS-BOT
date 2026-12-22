@@ -1,11 +1,11 @@
 """
-core/web_panel_altre.py
-=======================
+core/pannello/web_panel_altre.py
+================================
 Pagina «Altre impostazioni» del pannello (D16, #91): pacchetti delle carte, canale del telefono, eventi casuali, citazioni e link corti, risposte globali,
 eventi della voce AI, azioni di un filtro AutoMod, testo di un avviso, istanza NSFW e nome di un codice invito. Le stesse funzioni dei comandi:
-`core/altre_impostazioni_servizio.py` (e `nsfw_servizio.imposta_autopost`). Solo admin; ogni scrittura con CSRF e Origin (da `scrittura`).
+`core/base/altre_impostazioni_servizio.py` (e `nsfw_servizio.imposta_autopost`). Solo admin; ogni scrittura con CSRF e Origin (da `scrittura`).
 Funzioni coperte: SPEC §24.15 (WP1, #91)
-Dipende da: core/altre_impostazioni_servizio.py
+Dipende da: core/base/altre_impostazioni_servizio.py
 """
 
 from __future__ import annotations

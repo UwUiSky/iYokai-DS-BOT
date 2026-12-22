@@ -1,6 +1,6 @@
 """
-core/gilda_nome_logic.py
-========================
+core/economia/gilda_nome_logic.py
+=================================
 Pulizia del nome e del tag di una gilda (clan) e limiti di creazione: il nome finisce nel nome della
 categoria e nei messaggi pubblici, quindi niente caratteri invisibili o bidirezionali, inviti, menzioni
 né nomi che imitano lo staff o il bot.

@@ -9,7 +9,7 @@ per giustificare una colonna dedicata per ciascuno.
 Il ruolo di quarantena (§7.1) e il canale di alert (condiviso da
 Anti-Raid e Anti-Nuke) vivono anche loro in questa riga: sono
 configurazione, non stato "caldo" — a differenza delle finestre
-mobili di conteggio (core/security_rate_tracker.py), che restano
+mobili di conteggio (core/sicurezza/security_rate_tracker.py), che restano
 deliberatamente in memoria.
 
 Il blocco anti-raid in corso (livello di verifica di prima e scadenza)

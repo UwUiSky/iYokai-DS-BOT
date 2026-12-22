@@ -1,11 +1,11 @@
 """
-core/moderation_prove.py
-========================
+core/moderazione/moderation_prove.py
+====================================
 Prove allegate a un caso o a una nota (MOD-038): quali file si accettano, controlli, e cosa si conserva.
 Immagini: passano dal percorso unico (D61, D62) e si tiene solo la copia ricodificata. PDF e TXT: file
 grezzo conservato cosi' com'e', mai aperto, tolto dopo 180 giorni. Niente Discord qui.
 Funzioni coperte: SPEC §5.2 (MOD-038)
-Dipende da: core/immagini_pipeline.py, core/repositories/moderation_repo.py
+Dipende da: core/immagini/immagini_pipeline.py, core/repositories/moderation_repo.py
 """
 
 from __future__ import annotations

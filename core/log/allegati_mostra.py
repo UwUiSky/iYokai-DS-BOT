@@ -1,12 +1,12 @@
 """
-core/allegati_mostra.py
-=======================
+core/log/allegati_mostra.py
+===========================
 Gli allegati di un utente che il bot mostra o inoltra (D74): mai il link all'originale. Un'immagine vera e pulita
 torna come copia PNG rifatta dalla sandbox; PDF, audio, testo (e video, dove il chiamante lo chiede) tornano come
 copia convertita nel processo a parte; ogni altro file diventa una riga di scheda (nome pulito, tipo vero, peso) o di
 avviso. Le copie di un messaggio non superano 9,5 MiB in tutto. Un file troppo grande non si scarica: scheda dal nome.
 Funzioni coperte: SPEC §8.16 (D74, #160)
-Dipende da: core/immagini_pipeline.py (decisione unica e sandbox)
+Dipende da: core/immagini/immagini_pipeline.py (decisione unica e sandbox)
 """
 
 from __future__ import annotations

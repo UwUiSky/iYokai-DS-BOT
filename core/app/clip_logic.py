@@ -1,6 +1,6 @@
 """
-core/clip_logic.py
-==================
+core/app/clip_logic.py
+======================
 Le regole pure delle clip di iYokai Desktop (CL2, D159, #108): tipo del video letto dai byte (mai dal nome o dal tipo
 dichiarato), titoli puliti, codice di /clip/<codice>, tetti di dimensione e di numero. Niente Discord, niente database.
 Funzioni coperte: SPEC D.14 (#108, D159)

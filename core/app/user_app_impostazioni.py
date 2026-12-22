@@ -1,6 +1,6 @@
 """
-core/user_app_impostazioni.py
-=============================
+core/app/user_app_impostazioni.py
+=================================
 Le impostazioni personali di iYokai App lette dai comandi (SPEC §B.10): risposte private o pubbliche,
 DM sì o no, storico acceso, profilo globale visibile agli altri. Se il database non risponde valgono i
 valori più prudenti (private, DM sì, storico spento, profilo non pubblico).

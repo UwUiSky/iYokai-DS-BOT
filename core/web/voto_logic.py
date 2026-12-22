@@ -1,6 +1,6 @@
 """
-core/voto_logic.py
-==================
+core/web/voto_logic.py
+======================
 Regole pure del modulo «voto»: verifica del segreto o della firma di un sito di elenchi di bot (top.gg), lettura del
 voto dal corpo JSON, durata del bonus XP. Nessun accesso a Discord né al database.
 Funzioni coperte: LIV-019, ECO-048, ECO-049, CFG-039

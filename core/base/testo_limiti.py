@@ -1,6 +1,6 @@
 """
-core/testo_limiti.py
-====================
+core/base/testo_limiti.py
+=========================
 Limiti di testo di Discord per gli embed e un unico modo di tagliare un testo.
 Funzioni coperte: LIM-15
 """

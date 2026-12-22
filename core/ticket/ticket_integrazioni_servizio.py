@@ -1,11 +1,11 @@
 """
-core/ticket_integrazioni_servizio.py
-====================================
+core/ticket/ticket_integrazioni_servizio.py
+===========================================
 Unico punto per la chiave Bloxlink di un server (TKT-088, D66, D16): la usano il comando che apre la finestra, il
 profilo Roblox nel ticket e, più avanti, il pannello web. Senza chiave nel `.env` per cifrare non si salva niente, mai in
 chiaro. Non solleva verso chi mostra il ticket.
 Funzioni coperte: SPEC §13 (TKT-088)
-Dipende da: core/ticket_integrazioni_logic.py, core/repositories/ticket_integrazioni_repo.py
+Dipende da: core/ticket/ticket_integrazioni_logic.py, core/repositories/ticket_integrazioni_repo.py
 """
 
 from __future__ import annotations

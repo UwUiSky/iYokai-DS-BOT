@@ -4,7 +4,7 @@ cogs/music/owner.py
 Comandi musicali riservati al proprietario del bot, in `/owner-radio`: nodi Lavalink, stato dei
 player, riconnessione, log del Lavalink locale, fonti accese o spente, parole vietate in tutto il bot.
 Funzioni coperte: SPEC §9 (catalogo MUS-011, MUS-014, MUS-063, MUS-067, MUS-068, MUS-069, MUS-070)
-Dipende da: core/music_owner_logic.py, core/repositories/music_owner_repo.py, core/music_nodes.py
+Dipende da: core/musica/music_owner_logic.py, core/repositories/music_owner_repo.py, core/musica/music_nodes.py
 """
 
 from __future__ import annotations

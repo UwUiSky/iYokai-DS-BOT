@@ -4,7 +4,7 @@ cogs/music/paese.py
 Paese globale delle ricerche musicali (MUS-015, D111): `/owner-radio paese`. Di base nessun limite (brani ascoltabili
 in tutto il mondo); i server possono scegliere il loro con `/admin-musica impostazioni paese:`.
 Funzioni coperte: SPEC §9 (catalogo MUS-015)
-Dipende da: core/music_paese_logic.py, core/repositories/music_cartella_repo.py (impostazioni globali dell'owner)
+Dipende da: core/musica/music_paese_logic.py, core/repositories/music_cartella_repo.py (impostazioni globali dell'owner)
 """
 
 from __future__ import annotations

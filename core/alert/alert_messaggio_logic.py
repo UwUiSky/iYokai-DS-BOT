@@ -1,6 +1,6 @@
 """
-core/alert_messaggio_logic.py
-=============================
+core/alert/alert_messaggio_logic.py
+===================================
 Il testo di un avviso: segnaposto ammessi per tipo, pulizia dei testi presi da fuori
 (titoli, giochi, descrizioni) e valori dei segnaposto. Nessuna rete e nessun Discord.
 Funzioni coperte: SPEC §10.9, §10.13 (#129 ALR-014, 020, 021, 022, 023, 024, 029)

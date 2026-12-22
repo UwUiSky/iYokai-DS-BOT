@@ -1,6 +1,6 @@
 """
-core/immagini_coda.py
-=====================
+core/immagini/immagini_coda.py
+==============================
 Coda delle analisi immagine (D62): 100 lavori in tutto, 20 per server (un raid non ferma gli altri
 server), un lavoro alla volta. Piena = `CodaPiena`: chi chiama decide cosa fare (i controlli sui
 byte e la libreria delle impronte girano comunque). L'avviso all'owner ha un tetto di uno ogni 10 minuti.

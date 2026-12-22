@@ -1,6 +1,6 @@
 """
-core/music_request_logic.py
-===========================
+core/musica/music_request_logic.py
+==================================
 Canale delle richieste musicali: stato del player, testo del messaggio
 "player", ripetizione a giro, pausa minima tra due aggiornamenti.
 Funzioni coperte: SPEC §23 (NF-19), M 8.19

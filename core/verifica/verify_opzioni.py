@@ -1,10 +1,10 @@
 """
-core/verify_opzioni.py
-======================
+core/verifica/verify_opzioni.py
+===============================
 I punti unici (D16) di due scelte della verifica che non sono un semplice valore: i ruoli extra dati insieme al «non verificato» e la modalità
 cieca (la verifica sospesa per qualche ora). Li usano `/admin-sicurezza-verifica opzioni` e `tempi` e la pagina «Verifica» del pannello.
 Funzioni coperte: VER-020, SPEC §24.15 (WP1, #91)
-Dipende da: core/database.py, core/role_safety.py
+Dipende da: core/base/database.py, core/ruoli/role_safety.py
 """
 
 from __future__ import annotations

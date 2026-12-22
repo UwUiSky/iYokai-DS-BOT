@@ -1,6 +1,6 @@
 """
-core/ai_testi_logic.py
-======================
+core/ai/ai_testi_logic.py
+=========================
 Testi e dati fissi delle funzioni AI: temi pronti della lore, lingue della
 traduzione e bandiere, istruzioni per ogni funzione, elenco dei comandi
 per l'helpdesk, lettura della proposta di struttura del server.

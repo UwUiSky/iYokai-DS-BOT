@@ -1,6 +1,6 @@
 """
-core/log_eventi_logic.py
-========================
+core/log/log_eventi_logic.py
+============================
 Interruttori dei singoli eventi di log (LOG-017): ogni interruttore
 raccoglie uno o più eventi. Senza scelte del server sono tutti accesi.
 Le scelte rapide sono «tutto», «niente» e «predefinito» (tutto tranne

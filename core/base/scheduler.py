@@ -1,6 +1,6 @@
 """
-core/scheduler.py
-====================
+core/base/scheduler.py
+======================
 Scheduler generico per azioni differite: tempban, unmute automatico,
 in futuro anche boost temporanei o promemoria. Backed dal database,
 non dalla memoria del processo — questo è il punto importante:
@@ -110,7 +110,7 @@ class Scheduler:
         volta, con un NUOVO oggetto bound method che punta alla
         nuova istanza del cog (quella vecchia, distrutta dal reload,
         non deve restare agganciata). Stesso identico problema già
-        trovato e corretto in core/premium.py — non ipotizzato,
+        trovato e corretto in core/abbonamenti/premium.py — non ipotizzato,
         verificato con un test reale su un cog vero.
         """
         esistente = self._handlers.get(action_type)
@@ -456,7 +456,7 @@ class Scheduler:
 
 
 async def run_migrations(pool) -> None:
-    """Chiamato da core/database.py in sequenza con le altre migration."""
+    """Chiamato da core/base/database.py in sequenza con le altre migration."""
     await pool.execute(
         """
         CREATE TABLE IF NOT EXISTS scheduled_actions (

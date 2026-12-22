@@ -1,6 +1,6 @@
 """
-core/music_sources.py
-=====================
+core/musica/music_sources.py
+============================
 Registro delle fonti musicali: quali sono, come si riconosce un link, quali
 chiavi servono (solo presenti sì/no, mai il valore), stato di ogni fonte e
 circuito di pausa (8 s di attesa, 2 ripieghi, 3 errori = pausa di 10 minuti).

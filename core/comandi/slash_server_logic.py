@@ -1,6 +1,6 @@
 """
-core/slash_server_logic.py
-==========================
+core/comandi/slash_server_logic.py
+==================================
 Comandi e menu del server che rispondono con un tag (B28): controllo dei nomi, impronta delle definizioni, regole della sync
 (una ogni 5 minuti, 200 creazioni al giorno per server). Funzioni semplici, senza Discord e senza database.
 Funzioni coperte: catalogo #128 UTL-045, UTL-046 (D69, D60, B28)

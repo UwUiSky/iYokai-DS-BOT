@@ -1,6 +1,6 @@
 """
-core/gif_logic.py
-=================
+core/giochi/gif_logic.py
+========================
 Regole delle GIF di azione senza Discord: chi può fare l'azione a chi (bot, sé stessi, privacy del
 bersaglio) e le frasi di accompagnamento.
 Funzioni coperte: SPEC §16 (FUN-110..135, 137; #131)

@@ -8,15 +8,15 @@ eventi senza il testo. Serve il Message Content Intent; un messaggio
 uscito dalla memoria di discord.py si segnala senza contenuto. I messaggi
 cancellati restano in memoria un'ora per l'archivio di un canale, solo se
 l'evento «messaggi cancellati» è acceso. Le immagini vere dei messaggi si copiano
-senza aprirle (`core/allegati_sicuri.py`, D61): nel log del cancellato vanno i link di
+senza aprirle (`core/log/allegati_sicuri.py`, D61): nel log del cancellato vanno i link di
 download firmati e al massimo 3 anteprime PNG ricodificate, mai l'originale. Ogni altro
 file (PDF, audio, video, Office, archivi) resta una scheda con nome, tipo, peso e impronta;
 travestito, eseguibile o sconosciuto lascia solo un avviso (D74). Il TESTO dei messaggi dei canali registrati si salva solo
-cifrato, 7 giorni, a lotti (LOG-029, D122: `core/log_testi_servizio.py`). Fa parte
+cifrato, 7 giorni, a lotti (LOG-029, D122: `core/log/log_testi_servizio.py`). Fa parte
 del Logging Avanzato. Ogni evento si può spegnere (LOG-017).
 Funzioni coperte: SPEC §8.16 (NF-02: LOG-001 cancellati, LOG-002 modificati, LOG-003 in blocco, LOG-004 allegati
 ed embed), §8.18 (LOG-005, LOG-027, LOG-029), D61, D74 (#152, #160)
-Dipende da: core/channel_router.py, core/repositories/log_ignora_repo.py,
+Dipende da: core/utilita/channel_router.py, core/repositories/log_ignora_repo.py,
 core/repositories/log_eventi_repo.py
 """
 

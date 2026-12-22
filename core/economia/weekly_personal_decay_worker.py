@@ -1,6 +1,6 @@
 """
-core/weekly_personal_decay_worker.py
-========================================
+core/economia/weekly_personal_decay_worker.py
+=============================================
 Servizio periodico che applica il decadimento SETTIMANALE del 10%
 sui coin PERSONALI di QUALUNQUE membro con un saldo in
 `leveling_totals` — in un clan o no (SPEC.md §15.15, richiesta

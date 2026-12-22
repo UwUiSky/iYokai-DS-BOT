@@ -1,8 +1,8 @@
 """
-core/kick_watcher.py
-====================
+core/alert/kick_watcher.py
+==========================
 Controlla le dirette su Kick (NF-32, SPEC §10.13): stesso schema di
-core/twitch_watcher.py, con l'API pubblica di Kick (token «client credentials»
+core/alert/twitch_watcher.py, con l'API pubblica di Kick (token «client credentials»
 da KICK_CLIENT_ID e KICK_CLIENT_SECRET, gratuiti). Una richiesta ogni 50
 canali; senza le due variabili il watcher resta inattivo. Si avvia da main.py.
 Funzioni coperte: SPEC §10.13 (NF-32)

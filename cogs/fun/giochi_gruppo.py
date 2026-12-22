@@ -5,7 +5,7 @@ Giochi di gruppo (#131, D70, B7): `/giochi battitura`, `/giochi acronimi` e i te
 (`/admin-giochi battitura aggiungi|elenca|rimuovi`). Partite in memoria (una per canale), solo i punteggi in
 `fun_punteggi`. Il testo della battitura è un'immagine; `on_message` legge solo il canale di una partita.
 Funzioni coperte: SPEC §16 (FUN-010, 011, 012)
-Dipende da: core/gruppo_logic.py, cogs/fun/_lobby.py, core/repositories/battitura_repo.py
+Dipende da: core/comandi/gruppo_logic.py, cogs/fun/_lobby.py, core/repositories/battitura_repo.py
 """
 
 from __future__ import annotations

@@ -3,9 +3,9 @@ cogs/utility/config_risposte.py
 ===============================
 `/admin-bot-config risposte` (CFG-013, CFG-014, CFG-033, CFG-011, #122): il server decide se le risposte del bot sono sempre
 private, dopo quanti secondi si cancellano e (premium) i colori di successo ed errore degli embed.
-La logica e il controllo del premium sono in `core/risposte_server.py` (un solo punto, D16).
+La logica e il controllo del premium sono in `core/base/risposte_server.py` (un solo punto, D16).
 Funzioni coperte: SPEC §20 (NF-05), catalogo #122
-Dipende da: core/risposte_server.py, core/premium.py
+Dipende da: core/base/risposte_server.py, core/abbonamenti/premium.py
 """
 
 from __future__ import annotations

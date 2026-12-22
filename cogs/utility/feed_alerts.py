@@ -128,7 +128,7 @@ class FeedAlertsCog(CogConGruppi, commands.Cog):
             return
 
         # BUG-20: stesso controllo che fa lo scaricamento vero
-        # (core/safe_http.py) — un URL che non verrebbe mai letto va
+        # (core/web/safe_http.py) — un URL che non verrebbe mai letto va
         # rifiutato subito, non salvato. Il controllo risolve il nome
         # host e può superare i 3 secondi di Discord: prima il defer.
         await interaction.response.defer(ephemeral=True)

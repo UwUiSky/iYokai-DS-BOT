@@ -1,6 +1,6 @@
 """
-core/conteggio_logic.py
-=======================
+core/utilita/conteggio_logic.py
+===============================
 Gioco del conteggio, parte pura (D69 B14-B15): leggere il numero scritto in decimale, binario, numeri romani
 o in lettere (italiano, fino a 9.999), con filtro «solo numero» o «numero e poi testo»; scrivere un numero nel modo
 del canale; trovare i traguardi raggiunti; leggere i punteggi da importare (CSV o JSON).

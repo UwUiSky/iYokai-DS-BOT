@@ -1,11 +1,11 @@
 """
-core/music_lyrics_logic.py
-==========================
+core/musica/music_lyrics_logic.py
+=================================
 Testi delle canzoni (MUS-046) da LRCLIB (lrclib.net): servizio gratuito, senza chiave, con testi sincronizzati (LRC).
 Ogni richiesta passa da core/safe_http (`safe_get` con tetto di byte). Qui: pulizia del titolo, richieste, lettura
 del formato LRC, riga corrente per il karaoke e una piccola memoria. Nessuna dipendenza da Discord.
 Funzioni coperte: SPEC §9 (catalogo MUS-046)
-Dipende da: core/safe_http.py
+Dipende da: core/web/safe_http.py
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
-core/animal_api_logic.py
-=============================
+core/giochi/animal_api_logic.py
+===============================
 Interpretazione delle risposte JSON delle tre API pubbliche usate da
 `/immagini animal` (SPEC.md §16.4) — logica pura, testabile senza rete:
 riceve il payload già deserializzato e restituisce l'URL
@@ -10,7 +10,7 @@ un'eccezione che interromperebbe il comando).
 Tutte e tre le API sono gratuite e non richiedono una chiave —
 a differenza di §16.9 (ricerca immagini SFW), che usa Pixabay e
 quindi una chiave opzionale (stesso principio già seguito per
-Twitch/YouTube in core/config.py).
+Twitch/YouTube in core/base/config.py).
 """
 
 from __future__ import annotations

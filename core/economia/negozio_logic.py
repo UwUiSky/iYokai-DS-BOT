@@ -1,6 +1,6 @@
 """
-core/negozio_logic.py
-=====================
+core/economia/negozio_logic.py
+==============================
 Regole pure del negozio avanzato: prezzo effettivo con lo sconto di un'offerta lampo (un solo punto di calcolo,
 usato dalla lista, dalla conferma e dalla scrittura dell'acquisto) e scelta degli oggetti che ruotano.
 Funzioni coperte: ECO-075, ECO-076

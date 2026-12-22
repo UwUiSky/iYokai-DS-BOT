@@ -1,6 +1,6 @@
 """
-core/restore_retention_logic.py
-===================================
+core/backup/restore_retention_logic.py
+======================================
 Logica pura per distinguere un KICK da un'uscita spontanea (SPEC.md
 §11.11) — Discord non lo dice direttamente: `on_member_remove` si
 attiva per QUALSIASI uscita (volontaria, kick, o — separatamente,

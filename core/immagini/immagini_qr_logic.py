@@ -1,11 +1,11 @@
 """
-core/immagini_qr_logic.py
-=========================
+core/immagini/immagini_qr_logic.py
+==================================
 Giudizio sul testo di un QR letto da un'immagine (D62): login con QR di Discord, siti di phishing,
 accorciatori che nascondono la meta, link con frasi da truffa (finti regali Nitro e giveaway, in piu'
 lingue: data/automod/truffe_*.txt) verso siti non ufficiali. Logica pura.
 Funzioni coperte: SPEC §6 (D62)
-Dipende da: core/phishing_logic.py
+Dipende da: core/moderazione/phishing_logic.py
 """
 
 from __future__ import annotations

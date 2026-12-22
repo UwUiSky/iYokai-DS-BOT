@@ -1,6 +1,6 @@
 """
-core/ripristino_differito.py
-============================
+core/backup/ripristino_differito.py
+===================================
 Lavori che servono dopo l'avvio ma NON devono bloccarlo (per esempio rimettere le view dei
 bottoni dei messaggi già pubblicati, che si leggono dal database). Il `setup()` di un cog
 non fa mai I/O: se il database è lento l'avvio resterebbe fermo e i comandi sparirebbero.

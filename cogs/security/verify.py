@@ -23,7 +23,7 @@ utente (VER-031) e vedere le statistiche (VER-030).
 Captcha (`/admin-sicurezza-verifica setup`, opzione `captcha_tipo`): «testo» e' una
 somma scritta nel modulo; «immagine» (NF-18) manda un'immagine con lettere
 storte e un bottone che apre il modulo per ricopiarle. Tempo massimo 3 minuti,
-3 tentativi (core/captcha_image.py).
+3 tentativi (core/verifica/captcha_image.py).
 
 Il membro può verificarsi anche con /utility verifica (VER-010), lo stesso
 percorso del bottone del pannello.
@@ -50,7 +50,7 @@ ripristino (M 12.12/12.14, `proponi_consenso_restore`).
 Modalità «Pagina web» (NF-21, §4.2–4.3): il bottone dà un link personale
 alla pagina di verifica del pannello web; lì il bot salva un'impronta (mai
 l'IP in chiaro) e avvisa lo staff se trova un account doppio
-(`core/panel_bridge.py`, `cogs/security/alt_detection.py`).
+(`core/web/panel_bridge.py`, `cogs/security/alt_detection.py`).
 Funzioni coperte: SPEC §4.1–§4.6 (VER-008…017, 019, 020, 029–031; NF-21)
 """
 
@@ -451,7 +451,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
         Quanti server, TRA QUELLI IN CUI SI TROVA QUESTO BOT, hanno
         anche loro questo utente come membro — non tutti i server
         dell'utente in assoluto (Discord non lo espone a un bot).
-        Segnale debole, non prova — vedi core/verify_logic.py.
+        Segnale debole, non prova — vedi core/verifica/verify_logic.py.
         """
         count = 0
         for guild in self.bot.guilds:
@@ -726,7 +726,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
         """
         I controlli del server e il ruolo. `con_invito` (bottone, captcha, reazione): se la persona non passa,
         il testo per lei dice di scrivere in privato al bot per aprire un ticket (D67); la verifica web lo
-        aggiunge da sé (`core/panel_bridge.py`).
+        aggiunge da sé (`core/web/panel_bridge.py`).
         """
         config = await verify_repo.get_config(guild.id)
 

@@ -1,10 +1,10 @@
 """
-core/giveaway_guidato_logic.py
-==============================
+core/utilita/giveaway_guidato_logic.py
+======================================
 Logica pura della creazione guidata di un giveaway: lettura e controllo di premio, durata, vincitori e
 requisiti scritti nelle finestre, e testo del riepilogo. Nessuna dipendenza da Discord o dal database.
 Funzioni coperte: SPEC §15.5 (UTL-121; D124)
-Dipende da: core/giveaway_logic.py
+Dipende da: core/utilita/giveaway_logic.py
 """
 
 from __future__ import annotations

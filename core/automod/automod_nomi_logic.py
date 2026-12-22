@@ -1,6 +1,6 @@
 """
-core/automod_nomi_logic.py
-==========================
+core/automod/automod_nomi_logic.py
+==================================
 Pulizia dei nomi (MOD-102), senza Discord: «dehoist» (via i simboli all'inizio che fanno salire un nome in cima
 all'elenco) e «simboli» (lettere decorative, testo impilato, caratteri invisibili). Spenti di base (D66).
 Funzioni coperte: SPEC §6 (MOD-102)

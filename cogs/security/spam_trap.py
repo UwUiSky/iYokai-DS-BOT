@@ -24,7 +24,7 @@ Sequenza fissa (vedi PROGRESS.md § Decisioni prese — NON riordinare):
   8. Log completo in #spam-log
 
 Nota sul contenuto dei messaggi: NON richiede il Message Content
-Intent. Vedi la spiegazione completa in core/spam_trap_logic.py —
+Intent. Vedi la spiegazione completa in core/moderazione/spam_trap_logic.py —
 il contenuto viene sempre recuperato via fetch REST esplicito
 (channel.fetch_message), mai letto dall'evento gateway in tempo
 reale. Assunzione sul comportamento reale dell'API Discord, da
@@ -135,7 +135,7 @@ MAX_TESTO_APPELLO = 3500
 # Il testo degli embed dei canali (trappola e log) sta nei file delle lingue: `traplog_embed_trappola` e `traplog_embed_log`.
 
 
-# L'esenzione dello staff sta in core/security_access.py: la usa anche il ban
+# L'esenzione dello staff sta in core/sicurezza/security_access.py: la usa anche il ban
 # globale nei server di destinazione.
 _is_staff_exempt = is_staff_exempt
 
@@ -792,7 +792,7 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
         # da quando anche il Logging Avanzato (SPEC.md §8.8) risolve
         # l'invito usato per lo stesso on_member_join, chiamare la
         # versione mutante da due punti indipendenti causerebbe una
-        # "corsa" — vedi la nota architetturale in core/invite_tracker.py.
+        # "corsa" — vedi la nota architetturale in core/utilita/invite_tracker.py.
         risultato = await invite_tracker.resolve_join_invite(member.guild, member.id)
         code, creator_id = risultato if risultato else (None, None)
         await spam_trap_repo.record_join_invite(member.guild.id, member.id, code, creator_id)
@@ -1060,7 +1060,7 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
         """
         Scarica l'avatar dell'utente bannato UNA SOLA VOLTA per
         l'intero report (non per ogni messaggio — vedi la nota in
-        core/spam_trap_transcript.py sul perché ha senso farlo così).
+        core/moderazione/spam_trap_transcript.py sul perché ha senso farlo così).
         Restituisce None se il download o l'elaborazione falliscono:
         il transcript deve generarsi comunque, senza avatar, non
         fallire per questo dettaglio accessorio.
@@ -1104,7 +1104,7 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
         dell'heartbeat verso Discord su un bot con molti server
         attivi insieme. Il canale trappola riceve messaggi da
         chiunque, quindi anche un'immagine "bomba" può arrivare qui
-        (vedi core/safe_image.py).
+        (vedi core/immagini/safe_image.py).
         """
         data_uris: list[str] = []
         for attachment in attachments:

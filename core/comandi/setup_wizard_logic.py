@@ -1,6 +1,6 @@
 """
-core/setup_wizard_logic.py
-==========================
+core/comandi/setup_wizard_logic.py
+==================================
 Logica pura della configurazione guidata (`/admin-bot setup wizard`): quali passi
 ci sono e quali moduli sono cambiati. Nessuna dipendenza da Discord o dal database.
 Funzioni coperte: SPEC §2.2, M 10.14 (#66), 22.16

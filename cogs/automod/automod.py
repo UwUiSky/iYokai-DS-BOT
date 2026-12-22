@@ -2,7 +2,7 @@
 cogs/automod/automod.py
 ==========================
 Ponte tra la configurazione salvata (core/repositories/automod_repo.py)
-e le regole AutoMod native di Discord (core/automod_sync.py per la
+e le regole AutoMod native di Discord (core/automod/automod_sync.py per la
 logica di decisione). Modulo SEMPRE GRATUITO (MODULE_AUTOMOD), come
 da schema — "Filtri base" è [Free].
 
@@ -23,7 +23,7 @@ I filtri lato bot controllano anche i messaggi MODIFICATI (`on_message_edit`,
 AMD-021): la modifica non conta come messaggio in più per l'anti-spam, e un
 messaggio modificato più volte vale un solo warn per violazione.
 Il blocco del phishing (NF-31, `/admin-automod-filtri phishing`) usa la lista di
-core/phishing_list_fetcher.py: cancella il messaggio e mette in timeout.
+core/moderazione/phishing_list_fetcher.py: cancella il messaggio e mette in timeout.
 Due categorie hanno un interruttore proprio (SIC-042): accorciatori di link
 e inviti a server per adulti (il server dell'invito lo chiede a Discord).
 Filtri in più: messaggi ripetuti, troppo corti, link e menzioni contati nel
@@ -32,9 +32,9 @@ per i filtri dei link, anche quando l'anteprima arriva con una modifica) e
 inoltri (AMD-019/020) e tipi di file vietati (AMD-022, `/admin-automod-filtri
 contenuto`), canali solo media o senza allegati (AMD-023/024, `/admin-automod
 filtri canale-media`; sticker e inoltri con immagine valgono come media), azione kick (AMD-041),
-parole vietate con varianti (AMD-014, core/automod_parole_logic.py: cancella e conta nella scala;
+parole vietate con varianti (AMD-014, core/automod/automod_parole_logic.py: cancella e conta nella scala;
 anche la parola divisa in piu' messaggi brevi di fila, che vengono cancellati tutti),
-parole sospette (cognomi) giudicate dall'AI con richiami e timeout (D35, core/automod_odio_azioni.py).
+parole sospette (cognomi) giudicate dall'AI con richiami e timeout (D35, core/automod/automod_odio_azioni.py).
 Regole native: parole con gli asterischi del modo (AMD-013), inviti da lasciar
 passare e quelli del server nelle eccezioni (AMD-026/027). Violazioni di un
 utente a pagine e una sola da togliere (AMD-062/065). Calore delle regole (AMD-068/069/072) e soglia
@@ -331,9 +331,9 @@ def build_message_signals(
 ) -> MessageSignals:
     """
     Estrae dal messaggio REALE tutto quello che serve alla logica
-    pura (core/automod_advanced_logic.py) — i conteggi "nel tempo"
+    pura (core/automod/automod_advanced_logic.py) — i conteggi "nel tempo"
     (rate) passano dal tracker in memoria, mai persistiti (vedi
-    core/automod_rate_tracker.py). Ogni conteggio usa la finestra in
+    core/automod/automod_rate_tracker.py). Ogni conteggio usa la finestra in
     secondi salvata dall'admin per quel filtro.
 
     `solo_embed`: modifica che aggiunge solo embed (anteprima di un link
@@ -470,7 +470,7 @@ async def _esegui_regola(
     canale_log_id: int | None = None,
 ) -> tuple[str, ...]:
     """
-    Esegue le azioni della regola con il motore unico (core/automod_azioni.py). Restituisce i nomi di quelle
+    Esegue le azioni della regola con il motore unico (core/automod/automod_azioni.py). Restituisce i nomi di quelle
     DAVVERO eseguite (per il log); un'azione che non si applica non ferma le altre.
     """
     async def avvisa_staff(testo: str, ruolo_id: int | None) -> None:
@@ -580,7 +580,7 @@ async def _log_violation(
     await router.invia_a(canale, message.guild, tipo, **await traducibile(message.guild, embed=embed))
 
 # Nomi delle regole che iYokai gestisce, sempre con il prefisso
-# convenzionale (vedi core/automod_sync.py) così non vengono mai
+# convenzionale (vedi core/automod/automod_sync.py) così non vengono mai
 # confuse con regole create a mano dall'admin.
 RULE_NAME_BADWORDS = "iYokai — Parole Vietate"
 RULE_NAME_INVITES = "iYokai — Anti-Invite"
@@ -605,7 +605,7 @@ def _build_desired_rules(
     """
     Costruisce le regole desiderate SEMPRE, anche quando il
     contenuto è vuoto (es. l'admin ha rimosso l'ultima parola): il
-    merge a tre vie in core/automod_sync.py deve comunque poter
+    merge a tre vie in core/automod/automod_sync.py deve comunque poter
     valutare se restano parole "dell'admin" da preservare o se la
     regola va eliminata — vedi compute_sync_plan().
     """
@@ -654,7 +654,7 @@ def _trigger_completo(action: SyncAction) -> discord.AutoModTrigger:
 async def _sync_guild(guild: discord.Guild, lingua: str = "it") -> str | None:
     """
     Allinea le regole AutoMod di Discord alla configurazione salvata:
-    legge le regole, calcola il piano (core/automod_sync.py) ed esegue
+    legge le regole, calcola il piano (core/automod/automod_sync.py) ed esegue
     creazioni, modifiche e cancellazioni. Dopo ogni scrittura riuscita
     salva in `automod_last_synced` la parte voluta da iYokai: serve al
     giro dopo per distinguere le nostre parole da quelle dell'admin.

@@ -1,6 +1,6 @@
 """
-core/moderation_validation_logic.py
-======================================
+core/moderazione/moderation_validation_logic.py
+===============================================
 Logica pura per "reason obbligatorio" (SPEC.md §5.9, BACKLOG.md §5 —
 coincide con una voce che Gemini ha proposto indipendentemente,
 partendo dallo stesso SPEC.md, e che avevamo già segnato come nostra

@@ -1,9 +1,9 @@
 """
-core/tag_gruppi_servizio.py
-===========================
+core/utilita/tag_gruppi_servizio.py
+===================================
 Il punto unico (D16) delle regole di un gruppo di tag: un solo canale e/o un ruolo richiesto. Lo usano `/admin-messaggi-tag gruppi` e la pagina «Tag» del pannello.
 Funzioni coperte: SPEC §24.15 (WP1, #91)
-Dipende da: core/repositories/custom_command_repo.py, core/tag_pacchetti_logic.py
+Dipende da: core/repositories/custom_command_repo.py, core/utilita/tag_pacchetti_logic.py
 """
 
 from __future__ import annotations

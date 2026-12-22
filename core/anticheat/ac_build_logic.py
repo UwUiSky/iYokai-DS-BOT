@@ -1,12 +1,12 @@
 """
-core/ac_build_logic.py
-======================
+core/anticheat/ac_build_logic.py
+================================
 Build di iYokai AC per torneo e per giocatore (D172, D197): forma del manifesto firmato della build (stesso schema di
-`core/rilasci.py`: JSON canonico firmato Ed25519 dall'owner), variante (SHA-256 di driver e servizio), testo della sfida che il
+`core/base/rilasci.py`: JSON canonico firmato Ed25519 dall'owner), variante (SHA-256 di driver e servizio), testo della sfida che il
 servizio firma con il segreto della build per registrare la chiave del torneo, e lettura della sezione `pulizia` del rapporto
 finale. Funzioni pure: niente database, niente rete.
 Funzioni coperte: SPEC D.19 (#179, D172, D197)
-Dipende da: core/rilasci.py (canonico, firma, voci dei file), cryptography
+Dipende da: core/base/rilasci.py (canonico, firma, voci dei file), cryptography
 """
 
 from __future__ import annotations

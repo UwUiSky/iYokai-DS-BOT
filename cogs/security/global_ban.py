@@ -6,7 +6,7 @@ scattato dalla Spam Trap (§7.3) verso ogni altro server che condivide
 il bot E ha aderito alla stessa rete di ban globali. Modulo CANDIDATO
 PREMIUM (come Spam Trap/Anti-Raid/Anti-Nuke).
 
-Vedi core/global_ban_logic.py per la nota di design completa sul
+Vedi core/moderazione/global_ban_logic.py per la nota di design completa sul
 perché questo è distinto dal ban globale via fingerprint/alt-
 detection descritto in SPEC.md §4.3 (quello resta bloccato,
 correttamente, sulla dipendenza da §4.2 — raccolta OAuth2 al momento
@@ -127,7 +127,7 @@ async def _staff_nel_server(target: discord.Guild, user_id: int) -> bool:
 TETTO_PROPAGAZIONI_INSIEME = 2
 _coda_propagazioni = asyncio.Semaphore(TETTO_PROPAGAZIONI_INSIEME)
 
-CATEGORIA_RETE = "ban_globale"  # categoria della proposta nella rete dei ban (core/rete_protezione.py)
+CATEGORIA_RETE = "ban_globale"  # categoria della proposta nella rete dei ban (core/sicurezza/rete_protezione.py)
 TETTO_PROPOSTE_AL_GIORNO = 5  # proposte che un server può ricevere in un giorno, da tutti
 
 
@@ -167,9 +167,9 @@ async def propagate_ban(
     Cancelli, in ordine: il server sorgente deve avere acceso «invia» (di base è spento);
     non deve essere sotto raid o nuke in questo momento; deve essere abbastanza grande
     e vecchio e non bannare a raffica (punteggio di affidabilità, vedi
-    core/global_ban_logic.py). Ogni tentativo lascia una riga nel registro, anche se
+    core/moderazione/global_ban_logic.py). Ogni tentativo lascia una riga nel registro, anche se
     rifiutato. Nei server che hanno acceso «ricevi» il ban arriva come PROPOSTA con
-    i tasti Banna/Ignora (core/rete_protezione.py); il ban parte da solo solo se lo
+    i tasti Banna/Ignora (core/sicurezza/rete_protezione.py); il ban parte da solo solo se lo
     staff di quel server ha scelto il modo automatico E il punteggio è alto.
     Lo staff del server di arrivo e i bot non si propongono mai. Se qualcosa
     fallisce su un server, si salta quello e si va avanti. Se nel frattempo

@@ -1,6 +1,6 @@
 """
-core/web_panel_pubblico.py
-==========================
+core/pannello/web_panel_pubblico.py
+===================================
 Ciò che un server può rendere pubblico dal pannello web, senza rete né Discord vero:
 - statistiche pubbliche (STA-012), con la lista dei membri a parte e l'anonimato di STA-028 (chi ha scelto di
   essere anonimo compare come «utente anonimo»; si mostrano solo canali che @everyone può vedere);

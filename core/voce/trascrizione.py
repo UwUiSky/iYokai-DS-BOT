@@ -1,6 +1,6 @@
 """
-core/trascrizione.py
-====================
+core/voce/trascrizione.py
+=========================
 Riconoscimento vocale dei vocali delle persone (AI-R-111): un servizio compatibile con `/audio/transcriptions`,
 indirizzo e chiave da `.env`. Si accende solo se il servizio dichiara di non addestrarsi sui messaggi (D19:
 `VOCE_TRASCRIZIONE_ADDESTRA=no`); altrimenti resta spento.

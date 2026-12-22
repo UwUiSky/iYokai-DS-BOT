@@ -5,7 +5,7 @@ Il telefono tra server: `/fun telefono chiama|riaggancia|segnala` e `/admin-gioc
 Spento di base, consenso doppio (l'admin lo accende, il server chiamato accetta con i bottoni). I messaggi del canale
 passano all'altro server con un webhook, senza menzioni e con gli allegati come soli indirizzi.
 Funzioni coperte: SPEC §16 (FUN-079, FUN-080; B12 di #131), §8.16 (D74: allegati senza link all'originale)
-Dipende da: core/telefono_logic.py, core/repositories/telefono_repo.py
+Dipende da: core/giochi/telefono_logic.py, core/repositories/telefono_repo.py
 """
 
 from __future__ import annotations

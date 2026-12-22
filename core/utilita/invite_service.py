@@ -1,12 +1,12 @@
 """
-core/invite_service.py
-======================
+core/utilita/invite_service.py
+==============================
 Link d'invito personali «finto vanity» e storico degli inviti. Un solo punto per comandi e
 pannello (D16): ottenere il proprio link, aprirlo (invito Discord vero dedicato, creato una
 volta e riusato, ricreato se scade o viene cancellato), registrare chi ha invitato chi, e le
 opzioni dell'admin (canale del registro, modalità del link D36 e ruolo; acceso/spento è il modulo).
 Funzioni coperte: SPEC §23 (NF-27, link personali r10)
-Dipende da: core/invite_tracker.py (contatori `uses`), core/invite_links_logic.py,
+Dipende da: core/utilita/invite_tracker.py (contatori `uses`), core/utilita/invite_links_logic.py,
 core/repositories/invite_links_repo.py, core/repositories/invite_stats_repo.py
 """
 

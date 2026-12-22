@@ -1,6 +1,6 @@
 """
-core/user_app_bot.py
-====================
+core/app/user_app_bot.py
+========================
 Client di iYokai App (NF-36): applicazione Discord a parte che l'utente
 installa su di sé, con un albero proprio (non tocca i 100 comandi del
 principale). Stesso processo e stesso database, token `YOKAI_APP_TOKEN`:

@@ -1,13 +1,13 @@
 """
-core/alias_comandi.py
-=====================
+core/comandi/alias_comandi.py
+=============================
 Alias a prefisso (#167, D146): `!p ciao` al posto di `/music play ciao`. Qui sta la parte senza
 Discord e senza database: la tabella degli alias di base, le regole dei nomi, il taglio del
 messaggio in nome e argomenti, e la conversione degli argomenti nei tipi delle opzioni del comando
-vero. Chi esegue il comando (con gli stessi controlli dello slash) è `core/alias_esecuzione.py`;
-chi salva gli alias del server è `core/alias_servizio.py`.
+vero. Chi esegue il comando (con gli stessi controlli dello slash) è `core/comandi/alias_esecuzione.py`;
+chi salva gli alias del server è `core/comandi/alias_servizio.py`.
 Funzioni coperte: #167, D146
-Dipende da: core/comandi_diretti.py (percorso vero), core/command_groups.py (gruppi solo owner)
+Dipende da: core/comandi/comandi_diretti.py (percorso vero), core/comandi/command_groups.py (gruppi solo owner)
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
-core/log_forum_logic.py
-=======================
+core/log/log_forum_logic.py
+===========================
 Testi e limiti della vista dei log su un forum (un post per canale o per caso).
 Funzioni pure, senza Discord né database.
 Funzioni coperte: SPEC §8.17

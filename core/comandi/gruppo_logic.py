@@ -1,6 +1,6 @@
 """
-core/gruppo_logic.py
-====================
+core/comandi/gruppo_logic.py
+============================
 Logica pura dei giochi di gruppo (#131, D70, B7): battitura (testo, precisione, parole al minuto, immagine del testo)
 e acronimi (lettere, controllo delle iniziali, voti anonimi, punti).
 Funzioni coperte: SPEC §16 (FUN-010, 011, 012)

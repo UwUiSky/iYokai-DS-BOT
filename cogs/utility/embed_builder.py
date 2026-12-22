@@ -4,7 +4,7 @@ cogs/utility/embed_builder.py
 Costruttore di embed (NF-17, SPEC §22.6): l'admin compone un embed con titolo,
 testo, colore, immagini e campi, lo vede in anteprima, lo pubblica e lo modifica
 anche dopo. Comandi in `/admin-messaggi embed *`. Tutti i limiti si controllano
-al salvataggio (core/embed_builder_logic.py).
+al salvataggio (core/base/embed_builder_logic.py).
 Funzioni coperte: SPEC §22 (NF-17), catalogo #128 UTL-073, 074, 077, 078, 082, 084, 085 (r2utl)
 """
 

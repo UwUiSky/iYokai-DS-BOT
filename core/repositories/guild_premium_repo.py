@@ -13,7 +13,7 @@ Persistenza dello sblocco premium via cassa di server (SPEC.md
   mesi comprati in momenti diversi si accumulano invece di accavallarsi
 
 La logica di prezzo/tempo minimo (SPEC.md §15.14/§15.15) resta in
-core/premium_pricing_logic.py — questo file si occupa solo della
+core/abbonamenti/premium_pricing_logic.py — questo file si occupa solo della
 persistenza, non decide se un acquisto è ammesso.
 """
 

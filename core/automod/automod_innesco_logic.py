@@ -1,6 +1,6 @@
 """
-core/automod_innesco_logic.py
-=============================
+core/automod/automod_innesco_logic.py
+=====================================
 Quando scatta una regola personale su un testo: regex del server (solo re2), lista di parole (stessa lettura
 del filtro delle parole vietate: maiuscole, accenti, simboli al posto delle lettere), domini vietati o permessi,
 sole parole permesse. Logica pura, niente Discord né database.

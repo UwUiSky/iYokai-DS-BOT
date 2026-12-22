@@ -1,13 +1,13 @@
 """
-core/web_panel_archivio_casi.py
-===============================
+core/pannello/web_panel_archivio_casi.py
+========================================
 Pagina dell'archivio di un caso di moderazione nel pannello (LOG-029, D122): i messaggi dell'utente degli ultimi 3 giorni
 copiati al momento della sanzione, decifrati SOLO all'apertura, con una CSP sua (niente script, niente risorse esterne,
 niente cache), come le trascrizioni dei ticket (`web_panel_ticket_trascrizioni`).
 Vede solo chi ADESSO ha su Discord «Gestisci server» o «Modera i membri» (stesso livello di `/mod-casi`), riletto a ogni
 richiesta. Caso inesistente, senza testo, di un altro server, utente non autorizzato o dato illeggibile: la stessa pagina.
 Funzioni coperte: SPEC §8.18 (LOG-029, D122)
-Dipende da: core/moderation_archivio_utente.py, core/log_testi_logic.py, core/panel_bridge.py
+Dipende da: core/moderazione/moderation_archivio_utente.py, core/log/log_testi_logic.py, core/web/panel_bridge.py
 """
 
 from __future__ import annotations

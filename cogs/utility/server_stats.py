@@ -5,7 +5,7 @@ Server Stats: `/utility serverstats` mostra i numeri del server, i grafici (mess
 membri nel tempo, ingressi e uscite, online), le classifiche, la ritenzione e le fonti degli ingressi; si può
 avere anche il CSV. Due menu col tasto destro (membro, canale). Solo chi ha il permesso scelto dall'admin vede.
 Funzioni coperte: SPEC §14.18; STA-001..005, 007, 008, 010, 011, 013..024, 053..056
-Dipende da: core/repositories/activity_stats_repo.py (conteggi), core/server_stats_image.py (grafici)
+Dipende da: core/repositories/activity_stats_repo.py (conteggi), core/utilita/server_stats_image.py (grafici)
 """
 
 from __future__ import annotations

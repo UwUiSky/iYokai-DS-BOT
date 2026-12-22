@@ -1,11 +1,11 @@
 """
-core/ticket_trascrizioni_logic.py
-=================================
+core/ticket/ticket_trascrizioni_logic.py
+========================================
 Trascrizioni dei ticket conservate cifrate (TKT-072, D111): scelta della chiave, cifratura legata al server e al
 ticket (AES-256-GCM di `core/oauth_crypto`), scadenza e filtri di ricerca. Funzioni pure, senza Discord né database.
 Il contenuto (testo e immagini ricodificate) esce dal database solo decifrato in memoria, per lo staff del server.
 Funzioni coperte: SPEC §13.22 (TKT-072)
-Dipende da: core/oauth_crypto.py, core/ticket_transcript_logic.py
+Dipende da: core/web/oauth_crypto.py, core/ticket/ticket_transcript_logic.py
 """
 
 from __future__ import annotations

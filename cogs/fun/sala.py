@@ -7,7 +7,7 @@ insieme, in una sola transazione, quando la partita parte (partite_repo.apri_gru
 è pagato niente, e se il bot si ferma le puntate rimaste tornano indietro all'avvio. Solo i giocatori della sala
 agiscono. Le monete dei giochi non si comprano con soldi veri.
 Funzioni coperte: ECO-091, ECO-093, ECO-101, ECO-102, ECO-103, ECO-105, ECO-110, ECO-111, ECO-112, ECO-113, ECO-114
-Dipende da: core/sala_logic.py, core/combattimento_logic.py, cogs/fun/_combattimento.py, cogs/fun/_lobby.py, core/repositories/partite_repo.py
+Dipende da: core/giochi/sala_logic.py, core/giochi/combattimento_logic.py, cogs/fun/_combattimento.py, cogs/fun/_lobby.py, core/repositories/partite_repo.py
 """
 
 from __future__ import annotations
@@ -781,7 +781,7 @@ class SalaCog(CogConGruppi, commands.Cog):
         giri: app_commands.Range[int, cb.GIRI_MIN, cb.GIRI_MAX] = cb.GIRI_BASE, oggetti: bool = False,
     ) -> None:
         errore = cb.controlla_regole(vite, giri)
-        if errore is not None:  # i limiti stanno in un punto solo (core/combattimento_logic.py)
+        if errore is not None:  # i limiti stanno in un punto solo (core/giochi/combattimento_logic.py)
             await interaction.response.send_message(f"❌ {errore}", ephemeral=True)
             return
         await self._partita(interaction, "combattimento", puntata, SimpleNamespace(vite=vite, giri=giri, oggetti=oggetti))

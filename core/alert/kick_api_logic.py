@@ -1,8 +1,8 @@
 """
-core/kick_api_logic.py
-======================
+core/alert/kick_api_logic.py
+============================
 Legge le risposte dell'API pubblica di Kick (NF-32, SPEC §10.5). Nessuna rete:
-solo interpretazione dei JSON già scaricati da core/kick_watcher.py.
+solo interpretazione dei JSON già scaricati da core/alert/kick_watcher.py.
 L'API ufficiale (docs.kick.com) chiede un'app registrata (client id e secret
 gratuiti) e un token "client credentials": senza le due variabili il watcher
 resta inattivo, come per Twitch e YouTube.

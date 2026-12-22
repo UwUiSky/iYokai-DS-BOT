@@ -1,11 +1,11 @@
 """
-core/log_personalizza_servizio.py
-=================================
+core/log/log_personalizza_servizio.py
+=====================================
 I punti unici (D16) dei log personalizzati: il canale di un singolo evento (LOG-016), il testo scritto dal server per un evento (LOG-026) e
 il forum delle viste (un post per canale o per caso). Li usano i comandi `/admin-log rotta|formato|vista-forum` e la pagina «Log» del pannello.
 Gli errori sono `ErroreTesto` con la chiave del testo: chi li mostra li traduce.
 Funzioni coperte: LOG-016, LOG-026, SPEC §24.15 (WP1, #91)
-Dipende da: core/channel_router.py, core/log_forum_service.py, repository dei log
+Dipende da: core/utilita/channel_router.py, core/log/log_forum_service.py, repository dei log
 """
 
 from __future__ import annotations

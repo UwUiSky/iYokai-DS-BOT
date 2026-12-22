@@ -1,6 +1,6 @@
 """
-core/automod_regole_service.py
-==============================
+core/automod/automod_regole_service.py
+======================================
 Punto unico (D16) per leggere e scrivere le regole AutoMod: usato dai comandi, dal pannello e dal futuro sito.
 Tiene in cache le regole di ogni server (invalidata a ogni salvataggio) e controlla i tetti.
 Funzioni coperte: SPEC §6 (AMD-029..061, AMD-067), D63

@@ -1,8 +1,8 @@
 """
-core/twitch_watcher.py
-=========================
+core/alert/twitch_watcher.py
+============================
 Servizio periodico di Twitch live/offline (SPEC.md §10.1, §10.2) —
-stesso pattern architetturale di core/feed_watcher.py. Gestisce da
+stesso pattern architetturale di core/alert/feed_watcher.py. Gestisce da
 solo il token OAuth (Client Credentials Flow): lo richiede alla
 prima chiamata e lo rinnova prima che scada, senza che il chiamante
 se ne debba preoccupare.
@@ -10,7 +10,7 @@ se ne debba preoccupare.
 URL di base passabili al costruttore (non hardcoded nel corpo dei
 metodi) proprio per poter puntare un test a un server locale finto
 invece che alla vera api.twitch.tv — stesso principio già usato per
-core/feed_watcher.py (lì con aiohttp.test_utils.TestServer).
+core/alert/feed_watcher.py (lì con aiohttp.test_utils.TestServer).
 """
 
 from __future__ import annotations

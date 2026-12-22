@@ -1,6 +1,6 @@
 """
-core/ban_vita.py
-================
+core/moderazione/ban_vita.py
+============================
 Il segno di ban a vita (D183): chi la rete iYokai ha bannato resta segnato anche dopo la cancellazione dei suoi dati e
 la scadenza delle copie. Si tengono solo ID Discord, numero del ban, data e motivo. Un solo punto, usato dai comandi
 dell'owner, dal controllo dei secondi account e dal pannello (D16).

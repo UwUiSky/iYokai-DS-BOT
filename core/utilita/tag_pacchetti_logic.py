@@ -1,6 +1,6 @@
 """
-core/tag_pacchetti_logic.py
-===========================
+core/utilita/tag_pacchetti_logic.py
+===================================
 Pacchetti di tag da condividere (codice valido 7 giorni, o file JSON fino a 1 MiB): scrittura, lettura con controllo di
 ogni riga, sostituzione di un testo. Un pacchetto non porta ruoli né canali (sono di un solo server). Nessun accesso a Discord.
 Funzioni coperte: catalogo #128 UTL-039, 040, 041 (D69, B21)

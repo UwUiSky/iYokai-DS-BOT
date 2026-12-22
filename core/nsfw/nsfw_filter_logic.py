@@ -1,6 +1,6 @@
 """
-core/nsfw_filter_logic.py
-=========================
+core/nsfw/nsfw_filter_logic.py
+==============================
 Filtri dell'istanza NSFW: lista vietata fissa nel codice, lista permessa
 scelta dal server, fonti ammesse, controllo del canale vietato ai minori e
 impronta (hash) di ogni immagine. Funzioni semplici, senza Discord né rete.

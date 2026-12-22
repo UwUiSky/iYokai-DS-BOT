@@ -1,6 +1,6 @@
 """
-core/music_radio_view.py
-============================
+core/musica/music_radio_view.py
+===============================
 Elenco della playlist della radio a pagine (M 8.15, LIM-21): una
 descrizione di embed regge 4096 caratteri, la playlist può avere centinaia
 di brani. 2 componenti (Precedente / Successiva), in una riga.

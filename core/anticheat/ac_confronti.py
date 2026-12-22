@@ -1,12 +1,12 @@
 """
-core/ac_confronti.py
-====================
+core/anticheat/ac_confronti.py
+==============================
 Il punto unico dei confronti tra PC di iYokai AC (AC6): legge i conteggi delle altre persone, ne ricava i segnali (cloni,
 forme diverse dalla maggioranza, firmware diverso per la stessa versione del BIOS) e ricorda le voci del rapporto.
 I valori dei cloni passano sempre da HMAC con la chiave `AC_CONFRONTI_CHIAVE` (solo nel .env); senza chiave si saltano.
 Solo avvisi per lo staff, mai ban (D164, D190 §8).
 Funzioni coperte: SPEC D.19 (#179, D187 §7.1, D190 §7.5, AC6)
-Dipende da: core/ac_confronti_logic.py, core/repositories/ac_confronti_repo.py
+Dipende da: core/anticheat/ac_confronti_logic.py, core/repositories/ac_confronti_repo.py
 """
 
 from __future__ import annotations

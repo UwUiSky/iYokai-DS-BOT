@@ -1,11 +1,11 @@
 """
-core/ruoli_menu_servizio.py
-===========================
+core/ruoli/ruoli_menu_servizio.py
+=================================
 I punti unici (D16) delle scelte di un menu dei ruoli: il gruppo di menu in cui si tiene un solo ruolo (RUO-069), il menu usato come tavolozza dei
 colori del nome (RUO-046) e l'immagine dentro il messaggio (RUO-053, con il rifacimento del messaggio). Li usano `/admin-ruoli-menu gruppo|colori|immagine`
 e la pagina «Menu dei ruoli» del pannello. Errori: `ErroreTesto` con la chiave del testo.
 Funzioni coperte: RUO-046, RUO-053, RUO-069, SPEC §24.15 (WP1, WP2, #91)
-Dipende da: core/repositories/role_menu_repo.py, core/repositories/ruoli_extra_repo.py, core/ruoli_immagini.py
+Dipende da: core/repositories/role_menu_repo.py, core/repositories/ruoli_extra_repo.py, core/ruoli/ruoli_immagini.py
 """
 
 from __future__ import annotations

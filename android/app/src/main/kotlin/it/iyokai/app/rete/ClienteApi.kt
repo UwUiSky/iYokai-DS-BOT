@@ -16,7 +16,7 @@ class Accoppiamento(val id: String, val codice: String, val scadeTraSecondi: Int
 class EsitoRitiro(val collegato: Boolean, val nome: String?, val troppiDispositivi: Boolean)
 
 /**
- * Il collegamento con l'API di iYokai (la stessa del programma per PC, `core/desktop_api.py`) con `piattaforma = android`.
+ * Il collegamento con l'API di iYokai (la stessa del programma per PC, `core/app/desktop_api.py`) con `piattaforma = android`.
  * Il token va solo nell'intestazione `Authorization`, solo verso `base`, mai in un indirizzo né in un log.
  */
 class ClienteApi(

@@ -1,6 +1,6 @@
 """
-core/nsfw_bot.py
-================
+core/nsfw/nsfw_bot.py
+=====================
 Client dell'istanza NSFW (NF-23): applicazione Discord a parte, stesso
 processo e stesso database, token `NSFW_TOKEN`. Carica solo i cog di
 `cogs/nsfw/`, sincronizza il suo albero (ambito `nsfw:global`) e avvia la

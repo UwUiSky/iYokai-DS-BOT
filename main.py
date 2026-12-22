@@ -20,7 +20,7 @@ Ordine di avvio, e perché è in questo ordine:
   5. Connessione a Discord — per ultima, perché tutto il resto deve
      essere pronto PRIMA che arrivino eventi dal gateway
 Funzioni coperte: SPEC §9.1, §11.1, REVIEW.md BUG-7 (avvio isolato dei
-bot e spegnimento ordinato, vedi core/bot_supervisor.py).
+bot e spegnimento ordinato, vedi core/base/bot_supervisor.py).
 """
 
 # DA FARE (issue #70, fase F1): correzioni aperte per questo file in
@@ -131,7 +131,7 @@ def setup_logging() -> None:
       cattura se il bot gira sotto systemd, comodo per un controllo
       rapido dal terminale
     - `logs/iyokai.log`, formato JSON strutturato con rotazione
-      (`core/json_log_formatter.py`) — interrogabile da strumenti
+      (`core/log/json_log_formatter.py`) — interrogabile da strumenti
       (grep su un campo specifico, un futuro dashboard), con la
       dimensione tenuta sotto controllo dalla rotazione invece di
       crescere all'infinito
@@ -157,7 +157,7 @@ def setup_logging() -> None:
     file_handler.setFormatter(JSONFormatter())
 
     # Console e file stanno dietro una coda: la scrittura su disco avviene in un thread a parte e non
-    # ferma il ciclo asyncio quando il disco è lento (core/log_coda.py).
+    # ferma il ciclo asyncio quando il disco è lento (core/log/log_coda.py).
     avvia_log_in_coda([console_handler, file_handler], level)
 
 
@@ -214,7 +214,7 @@ class iYokaiBot(commands.AutoShardedBot):
             # CommandTree personalizzata (SPEC.md §17.4/17.5): blocca
             # globalmente le interazioni di utenti/server in
             # blacklist prima che qualunque comando venga eseguito —
-            # vedi core/blacklist_tree.py per il perché va passata
+            # vedi core/moderazione/blacklist_tree.py per il perché va passata
             # qui e non assegnata dopo (CommandTree.__init__ solleva
             # se il client ha già un tree associato).
             tree_cls=BlacklistAwareCommandTree,
@@ -233,7 +233,7 @@ class iYokaiBot(commands.AutoShardedBot):
 
         # Error handler globale per i comandi slash: gestisce in
         # particolare gli errori sollevati da @requires_module
-        # (core/premium.py), rispondendo con un messaggio coerente
+        # (core/abbonamenti/premium.py), rispondendo con un messaggio coerente
         # invece di lasciare che l'eccezione sparisca in silenzio.
         # Registrato qui nel costruttore, non in setup_hook, perché
         # non dipende dal caricamento dei cog.
@@ -349,7 +349,7 @@ class iYokaiBot(commands.AutoShardedBot):
         # database — stesso pattern di monthly_winners_announcer sopra.
         clan_leaderboard_announcer.start(self)
 
-        # Avvisi all'owner quando un giro cade o torna (core/avvisi_owner.py).
+        # Avvisi all'owner quando un giro cade o torna (core/base/avvisi_owner.py).
         collega_ai_giri(self)
         # Ritardo del ciclo asyncio e metriche di salute nei log ogni 5 minuti.
         salute_avvia_misure(self, lambda: db._pool)
@@ -402,7 +402,7 @@ class iYokaiBot(commands.AutoShardedBot):
             len(self.guilds),
             self.shard_count or 1,
         )
-        # ID dei comandi per le menzioni cliccabili nei testi (core/percorsi_comandi.py): al primo collegamento.
+        # ID dei comandi per le menzioni cliccabili nei testi (core/comandi/percorsi_comandi.py): al primo collegamento.
         if not getattr(self, "_id_comandi_letti", False):
             self._id_comandi_letti = True
             from core.percorsi_comandi import carica_id_comandi
@@ -457,7 +457,7 @@ class iYokaiBot(commands.AutoShardedBot):
         Assicura che ogni nuovo server abbia una riga di
         configurazione, PRIMA che qualsiasi comando venga usato lì,
         e prova a mandare un messaggio di benvenuto con la catena di
-        fallback decisa in core/welcome_logic.py: canale di sistema
+        fallback decisa in core/utilita/welcome_logic.py: canale di sistema
         → primo canale scrivibile → DM al proprietario.
 
         Un server in blacklist (SPEC.md §17.5) viene lasciato SUBITO,
@@ -493,7 +493,7 @@ class iYokaiBot(commands.AutoShardedBot):
     async def on_guild_remove(self, guild: discord.Guild) -> None:
         """
         NF-04 (#19, D6): il bot non è più nel server. I dati non si cancellano
-        subito: parte il conto dei 90 giorni (core/retention_worker.py). Se il
+        subito: parte il conto dei 90 giorni (core/backup/retention_worker.py). Se il
         bot rientra prima, non si perde niente.
         """
         try:
@@ -741,7 +741,7 @@ async def main() -> None:
 
     # iYokai Creator (SPEC.md §11.1): applicazione Discord separata,
     # resta SEMPRE sotto il limite di 10 server (crea senza mai
-    # restare — core/backup_orchestrator.py la fa uscire subito dopo
+    # restare — core/backup/backup_orchestrator.py la fa uscire subito dopo
     # ogni backup completato). bot.backup_creator_client resta None
     # finché setup_hook() non è passato per bot (impostato qui
     # PRIMA di start(), non dopo — on_guild_join potrebbe scattare
@@ -750,7 +750,7 @@ async def main() -> None:
     bot.backup_creator_client = creator
 
     # iYokai Mod (D15): facoltativo. Registrato prima dell'avvio; finché
-    # non è collegato, core/bot_roles.py fa lavorare il principale.
+    # non è collegato, core/base/bot_roles.py fa lavorare il principale.
     mod = ModBot() if config.YOKAI_MOD_TOKEN else None
     bot_roles.registra_mod(mod)
 

@@ -6,7 +6,7 @@ Sala d'attesa da 3 a 10 giocatori, mano di 7 carte aperta da un bottone (ogni cl
 quindi niente scadenza dei 15 minuti), risposte anonime numerate, scelta del giudice o voto di tutti.
 Il pacchetto «adulti» è spento di base e parte solo in un canale con limite d'età.
 Funzioni coperte: SPEC §16 (FUN-007, 008)
-Dipende da: core/carte_logic.py, cogs/fun/_lobby.py, core/repositories/fun_impostazioni_repo.py
+Dipende da: core/giochi/carte_logic.py, cogs/fun/_lobby.py, core/repositories/fun_impostazioni_repo.py
 """
 
 from __future__ import annotations

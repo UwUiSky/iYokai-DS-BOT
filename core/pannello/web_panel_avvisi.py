@@ -1,12 +1,12 @@
 """
-core/web_panel_avvisi.py
-========================
+core/pannello/web_panel_avvisi.py
+=================================
 Avvisi del pannello web (CFG-006): ogni persona sceglie per categoria e per server se riceverli nel sito o in DM
 (nessuno di default). Chi produce un avviso chiama `avvisa`: arriva solo a chi ha scelto quella categoria E ha
 ancora un livello di accesso al pannello di quel server. Nessuna email: manca un servizio di posta configurato e
 la pagina lo dice chiaramente (`email_disponibile`).
 Funzioni coperte: SPEC §24.8 (CFG-006, issue #122)
-Dipende da: core/repositories/web_panel_avvisi_repo.py, core/panel_bridge.py (livello di accesso)
+Dipende da: core/repositories/web_panel_avvisi_repo.py, core/web/panel_bridge.py (livello di accesso)
 """
 
 from __future__ import annotations

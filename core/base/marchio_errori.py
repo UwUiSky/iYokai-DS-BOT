@@ -1,6 +1,6 @@
 """
-core/marchio_errori.py
-======================
+core/base/marchio_errori.py
+===========================
 Registro degli ultimi errori del bot con marchio proprio (CFG-032, D111): per ogni server gli ultimi 20, in memoria.
 Si salvano solo l'ora, l'origine (un codice fisso), il tipo di errore e, per gli errori di Discord, lo stato HTTP e il
 codice. Mai il testo dell'errore, mai il token, mai ID di utenti o messaggi: chi legge il registro è il proprietario del

@@ -1,6 +1,6 @@
 """
-core/immagini_pipeline.py
-=========================
+core/immagini/immagini_pipeline.py
+==================================
 Percorso unico di un'immagine scaricata dal bot (D61, D62): controlli sui byte (nessun decoder) ->
 libreria delle impronte -> quarantena -> coda -> sandbox -> esito {pulita, sospetta, malevola} con la
 copia ricodificata. Il verdetto di una stessa immagine si ricorda per SHA-256 (24 ore): in un raid
@@ -8,7 +8,7 @@ si analizza una volta sola. La libreria per SHA-256 si guarda sempre prima, e un
 (owner, nuova condivisa) rende vecchia la cache. Coda piena o sandbox ferma: i controlli sui byte e la libreria girano
 comunque, il resto e' «non analizzata». Niente Discord qui: lo fa il cog.
 Per ogni altro allegato `esamina_allegato` applica la decisione unica di `allegati_tipo_logic` (D74): mai l'originale;
-PDF, audio, video e testo tornano solo come copia convertita nel processo a parte (`core/allegati_copia.py`).
+PDF, audio, video e testo tornano solo come copia convertita nel processo a parte (`core/log/allegati_copia.py`).
 Funzioni coperte: SPEC §6 (D61, D62, D74)
 """
 

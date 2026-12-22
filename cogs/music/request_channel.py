@@ -8,7 +8,7 @@ le stesse regole dei comandi (D102): pausa, stop, mescola e ripeti seguono la
 modalità DJ; «salta» passa dal voto di `/music skip`.
 Funzioni coperte: SPEC §23 (NF-19), M 8.19, catalogo MUS-009, MUS-089 (canale richieste con messaggio player), MUS-085 (bottone preferito)
 Dipende da: cogs/music/player.py (MusicCog.accoda, ricerca del worker),
-core/music_request_logic.py, core/repositories/music_request_repo.py.
+core/musica/music_request_logic.py, core/repositories/music_request_repo.py.
 """
 
 from __future__ import annotations

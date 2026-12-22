@@ -1,6 +1,6 @@
 """
-core/bot_ready.py
-=================
+core/base/bot_ready.py
+======================
 Attesa "il bot è pronto" sicura anche prima del login, per i
 `before_loop` dei servizi periodici di core/. `wait_until_ready()` prima
 del login solleva RuntimeError e discord.ext.tasks chiude il loop per

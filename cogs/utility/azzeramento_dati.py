@@ -6,7 +6,7 @@ Azzeramento dei dati del bot per un server, con 30 giorni di ritardo (UTL-228, D
 `/admin-bot-config reset` (cogs/utility/config_history.py); qui ci sono la finestra di conferma con il nome del server e
 i lavori dello scheduler.
 Funzioni coperte: SPEC §19 (NF-04), catalogo #128 (UTL-228)
-Dipende da: core/azzeramento_dati_logic.py, core/scheduler.py
+Dipende da: core/backup/azzeramento_dati_logic.py, core/base/scheduler.py
 """
 
 from __future__ import annotations

@@ -1,14 +1,14 @@
 """
-core/rete_protezione.py
-=======================
+core/sicurezza/rete_protezione.py
+=================================
 Rete di protezione tra server (VER-025, D111, D112), il lavoro con Discord. Tre cose separate:
 1) `segnala`: avviso agli owner (o al canale scelto) degli ALTRI server dove ci sono l'utente e il bot;
 2) `compromesso`: timeout in TUTTI i server dove c'è l'utente, con caso scritto e avviso agli owner;
 3) `dopo_ban`: rete facoltativa dei ban, con proposta a tasto o ban automatico, sempre annullabile.
 Mai il contenuto dei messaggi né dati privati. Mai su proprietari dei server, mai sui bot. Le regole pure stanno in
-core/rete_protezione_logic.py, i dati in core/repositories/rete_repo.py.
+core/sicurezza/rete_protezione_logic.py, i dati in core/repositories/rete_repo.py.
 Funzioni coperte: SPEC §6.22 (VER-025)
-Dipende da: core/rete_protezione_logic.py, core/repositories/rete_repo.py, core/repositories/moderation_repo.py
+Dipende da: core/sicurezza/rete_protezione_logic.py, core/repositories/rete_repo.py, core/repositories/moderation_repo.py
 """
 
 from __future__ import annotations
@@ -354,7 +354,7 @@ async def _dopo_caso(bot, guild_id: int, user_id: int, azione: str, origine: str
 
 
 def ascoltatore_casi(bot):
-    """L'ascoltatore da registrare in core/caso_eventi.py: ogni nuovo caso grave arriva qui."""
+    """L'ascoltatore da registrare in core/moderazione/caso_eventi.py: ogni nuovo caso grave arriva qui."""
 
     async def _su_caso(guild_id, case_number, user_id, moderator_id, action_type, origine, motivo):
         await _dopo_caso(bot, guild_id, user_id, action_type, origine, motivo)

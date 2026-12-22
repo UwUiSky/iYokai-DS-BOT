@@ -1,11 +1,11 @@
 """
-core/log_personalizza_logic.py
-==============================
+core/log/log_personalizza_logic.py
+==================================
 Logica pura per personalizzare i log: il testo scritto dal server per un evento (LOG-026) con i segnaposto
-presi dall'embed già pronto, e il formato della data. Il testo passa da `core/template_renderer.py`
+presi dall'embed già pronto, e il formato della data. Il testo passa da `core/base/template_renderer.py`
 (mai `str.format`): un segnaposto sconosciuto resta com'è.
 Funzioni coperte: SPEC §8.20 (LOG-016, LOG-026)
-Dipende da: core/template_renderer.py
+Dipende da: core/base/template_renderer.py
 """
 
 from __future__ import annotations

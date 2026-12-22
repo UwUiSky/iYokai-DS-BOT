@@ -1,12 +1,12 @@
 """
-core/web_panel_patreon.py
-=========================
+core/pannello/web_panel_patreon.py
+==================================
 Pagina personale «Premium» del pannello (`/premium`) con i pulsanti «Collega Patreon» e «Scollega» (CFG-036, #122).
-Il collegamento passa da `core/patreon_service.py` (stato monouso di 10 minuti, token cifrati); il ritorno da Patreon
-lo riceve il piccolo server di `core/patreon_server.py`, che rimanda qui con `?patreon=ok`. Ogni POST ha il CSRF.
+Il collegamento passa da `core/web/patreon_service.py` (stato monouso di 10 minuti, token cifrati); il ritorno da Patreon
+lo riceve il piccolo server di `core/web/patreon_server.py`, che rimanda qui con `?patreon=ok`. Ogni POST ha il CSRF.
 Senza le chiavi di Patreon le rotte non esistono: stessa 404 di una pagina inventata.
 Funzioni coperte: CFG-036
-Dipende da: core/patreon_service.py, core/piani.py
+Dipende da: core/web/patreon_service.py, core/comandi/piani.py
 """
 
 from __future__ import annotations

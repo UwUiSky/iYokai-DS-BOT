@@ -1,11 +1,11 @@
 """
-core/web_editor.py
-==================
+core/web/web_editor.py
+======================
 Editor del pannello web (SPEC §24.5): l'embed salvato del server (stessi controlli, stesso archivio del comando) e il
 messaggio di benvenuto (stesso controllo di lunghezza del comando) con l'anteprima. Nessuna logica propria:
 si leggono i campi del modulo, si chiamano i controlli già esistenti e si scrive nello stesso archivio.
 Funzioni coperte: SPEC §24.5 (NF-20, issue #91)
-Dipende da: core/embed_builder_logic.py, core/repositories/saved_embed_repo.py, core/greetings_logic.py
+Dipende da: core/base/embed_builder_logic.py, core/repositories/saved_embed_repo.py, core/utilita/greetings_logic.py
 """
 
 from __future__ import annotations

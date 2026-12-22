@@ -1,6 +1,6 @@
 """
-core/music_logic.py
-======================
+core/musica/music_logic.py
+==========================
 Logica pura di Music (SPEC.md §9). Nessuna dipendenza da wavelink o
 discord.py qui dentro — solo formattazione e parsing di stringhe.
 
@@ -11,7 +11,7 @@ del bot (che peserebbe centinaia di MB extra su una macchina già
 misurata con cura — vedi scripts/load_simulation.py). wavelink.Pool
 gestisce da solo la scelta del nodo meno carico e il fallback tra
 quelli configurati; qui serve solo interpretare la stringa di
-configurazione (LAVALINK_NODES in core/config.py) in oggetti Python.
+configurazione (LAVALINK_NODES in core/base/config.py) in oggetti Python.
 """
 
 # Fase F2 (issue #64, D10): nodi per bot, versione minima di Lavalink,

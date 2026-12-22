@@ -1,12 +1,12 @@
 """
-core/log_testi_servizio.py
-==========================
+core/log/log_testi_servizio.py
+==============================
 Il testo dei messaggi dei canali registrati, cifrato e scritto a lotti (LOG-029, D122). I listener chiamano `accoda`
 (solo memoria: mai una scrittura per messaggio); un giro periodico chiama `svuota` (una sola transazione) e `pota`
 (tetto per server). A ogni sanzione `testi_per_caso` copia, cifrati, i messaggi dell'utente degli ultimi 3 giorni
 nell'archivio del caso. Senza chiave nel `.env` non si salva nulla (mai in chiaro).
 Funzioni coperte: SPEC §8.18 (LOG-029)
-Dipende da: core/log_testi_logic.py, core/repositories/log_testi_repo.py
+Dipende da: core/log/log_testi_logic.py, core/repositories/log_testi_repo.py
 """
 
 from __future__ import annotations

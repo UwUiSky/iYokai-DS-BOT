@@ -1,6 +1,6 @@
 """
-core/music_indovina_logic.py
-============================
+core/musica/music_indovina_logic.py
+===================================
 Gioco «indovina la canzone» (MUS-019): risposte normalizzate, estratto breve, punti e tempo di una partita.
 Una partita ha da 1 a MAX_ROUND giri, ogni giro un solo punto a chi risponde per primo: i punti non crescono
 oltre il numero di giri e non si salvano. Nessun Discord e nessuna rete qui dentro.

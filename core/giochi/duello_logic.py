@@ -1,6 +1,6 @@
 """
-core/duello_logic.py
-====================
+core/giochi/duello_logic.py
+===========================
 Regole pure del duello tra due utenti con una posta in monete (ECO-104): tre scontri a testa con un
 dado da 20, vince chi ha il totale più alto (parità: si ritira finché cambia). Equo: 50% a testa.
 Il caso arriva da fuori (`rng`).

@@ -1,6 +1,6 @@
 """
-core/moderation_mute_logic.py
-=============================
+core/moderazione/moderation_mute_logic.py
+=========================================
 Regole semplici del mute con ruolo: quali ruoli toglie un hardmute e quando
 un mute a tempo è finito.
 Funzioni coperte: SPEC §5.1 (MOD-014, 015, 021)

@@ -1,11 +1,11 @@
 """
-core/web_panel_ticket_pannelli.py
-=================================
+core/pannello/web_panel_ticket_pannelli.py
+==========================================
 Pagina «Pannelli dei ticket» del pannello (D16, #91): per ogni pannello aspetto, chiusura automatica, voto con questionario, risposte standard e sollecito.
-Le stesse funzioni dei comandi (`/admin-ticket-pannelli aspetto`, `/admin-ticket chiusura-auto|voto|standard|sollecito`): `core/ticket_pannello_opzioni.py`.
+Le stesse funzioni dei comandi (`/admin-ticket-pannelli aspetto`, `/admin-ticket chiusura-auto|voto|standard|sollecito`): `core/ticket/ticket_pannello_opzioni.py`.
 Solo admin; ogni scrittura con CSRF e Origin (da `scrittura`).
 Funzioni coperte: SPEC §24.15 (WP1, #91), TKT-004, TKT-005, TKT-036, TKT-066
-Dipende da: core/ticket_pannello_opzioni.py
+Dipende da: core/ticket/ticket_pannello_opzioni.py
 """
 
 from __future__ import annotations

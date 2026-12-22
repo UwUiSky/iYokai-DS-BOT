@@ -1,10 +1,10 @@
 """
-core/youtube_api_logic.py
-=============================
+core/alert/youtube_api_logic.py
+===============================
 Logica pura di YouTube live (SPEC.md §10.4, D5). Nessuna rete qui
 dentro: interpreta il feed RSS del canale (gli ID dei video recenti) e
 le risposte di `videos.list` (YouTube Data API v3) scaricate da
-core/youtube_watcher.py. Un video e' in diretta se `liveBroadcastContent`
+core/alert/youtube_watcher.py. Un video e' in diretta se `liveBroadcastContent`
 vale "live". Costo: il feed RSS non consuma quota, `videos.list` ne
 consuma 1 unita' per gruppo di 50 ID (search.list ne costava 100 per
 canale, BUG-16).

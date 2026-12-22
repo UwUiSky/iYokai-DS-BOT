@@ -1,6 +1,6 @@
 """
-core/tag_eliminazione.py
-========================
+core/utilita/tag_eliminazione.py
+================================
 Tutto ciò che va tolto quando un tag viene eliminato: errori dello script, inneschi, comandi e menu del server.
 Se c'erano comandi o menu, l'albero si rimonta e la sync si mette in coda.
 Funzioni coperte: catalogo #128 (B25-B28)

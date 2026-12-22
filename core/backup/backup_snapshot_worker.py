@@ -1,6 +1,6 @@
 """
-core/backup_snapshot_worker.py
-==============================
+core/backup/backup_snapshot_worker.py
+=====================================
 Loop settimanale che rifà lo snapshot utenti di ogni server main con un
 backup attivo (membri non bot, verificati se c'è Verify Base). Il primo
 giro aspetta che il bot sia pronto.

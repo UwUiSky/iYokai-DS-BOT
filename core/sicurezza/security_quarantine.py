@@ -1,6 +1,6 @@
 """
-core/security_quarantine.py
-===========================
+core/sicurezza/security_quarantine.py
+=====================================
 Il ruolo "Quarantined" e le operazioni su chi ci sta dentro, condivise
 dall'anti-raid (un sospetto raider appena entrato) e dall'anti-nuke
 (l'autore di un attacco, SIC-002).

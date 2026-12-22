@@ -1,6 +1,6 @@
 """
-core/music_playlist_logic.py
-============================
+core/musica/music_playlist_logic.py
+===================================
 Playlist salvate degli utenti: tetti, controllo del nome, brani da e
 verso il formato salvato, file di esportazione e di importazione.
 Funzioni coperte: SPEC §23 (NF-19), catalogo MUS-082; MUS-071 salva la coda, MUS-078 carica,

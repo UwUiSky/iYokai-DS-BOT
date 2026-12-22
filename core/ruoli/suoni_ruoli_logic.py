@@ -1,6 +1,6 @@
 """
-core/suoni_ruoli_logic.py
-=========================
+core/ruoli/suoni_ruoli_logic.py
+===============================
 Chi può far partire un suono della soundboard (`/music suono`): per ogni suono un elenco di ruoli «consenti» e
 uno di ruoli «vieta» (massimo 20 in tutto). Tolto l'ultimo «consenti», il suono resta bloccato. Regola: chi ha un ruolo vietato non può; se c'è almeno un ruolo
 consentito serve averne uno; senza regole il suono è di tutti. Chi ha il permesso di amministratore passa sempre.

@@ -1,6 +1,6 @@
 """
-core/ban_appeal_logic.py
-========================
+core/moderazione/ban_appeal_logic.py
+====================================
 Regole degli appelli contro i ban manuali (ban e tempban): un appello
 ogni 24 ore, testo limitato, nomi dei bottoni, chi può decidere.
 Funzioni coperte: SPEC §23 (NF-30, issue #101), MOD-008, MOD-063

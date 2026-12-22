@@ -1,12 +1,12 @@
 """
-core/ticket_ai_logic.py
-=======================
+core/ticket/ticket_ai_logic.py
+==============================
 Parte con l'AI di #139 (AI-R-104, AI-R-105): istruzioni e lettura delle risposte
 per (1) il sollecito nella lingua dell'utente, (2) la scelta di una risposta
 standard già approvata quando le parole non bastano, (3) il ruolo da chiamare
 (moderatore o amministratore). L'AI non scrive mai testo libero all'utente:
 traduce un nostro messaggio o sceglie tra le risposte approvate dallo staff.
-Senza AI vale sempre la strada per parole (core/ticket_standard_logic.py).
+Senza AI vale sempre la strada per parole (core/ticket/ticket_standard_logic.py).
 Funzioni coperte: SPEC §25.97, §25.98
 """
 

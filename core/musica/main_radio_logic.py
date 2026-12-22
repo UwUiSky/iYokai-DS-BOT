@@ -1,6 +1,6 @@
 """
-core/main_radio_logic.py
-============================
+core/musica/main_radio_logic.py
+===============================
 Logica pura della radio condivisa del bot principale (SPEC.md §9.11,
 "singolo decoder condiviso" — chiarito dall'utente: una playlist
 UNICA, trasmessa uguale su ogni server dove è attiva, non una

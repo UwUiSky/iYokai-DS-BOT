@@ -1,6 +1,6 @@
 """
-core/account_rubato_logic.py
-============================
+core/sicurezza/account_rubato_logic.py
+======================================
 Riconosce un account probabilmente rubato (D67), in logica pura: immagini malevole, oppure lo stesso messaggio
 (o lo stesso inoltro) in 3 canali diversi, anche di server diversi, in 2 minuti (5 per chi gestisce i messaggi:
 gli annunci dello staff). Testi brevi o senza link non contano. Tiene in memoria, con tetto,

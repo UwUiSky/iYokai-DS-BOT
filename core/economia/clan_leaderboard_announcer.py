@@ -1,10 +1,10 @@
 """
-core/clan_leaderboard_announcer.py
-======================================
+core/economia/clan_leaderboard_announcer.py
+===========================================
 Servizio periodico dell'annuncio della top 3 gilde a fine mese in
 "bacheca clan" (SPEC.md §15.10 — richiesta esplicita dell'utente:
 "ogni mese, il bot pubblica in bacheca clan la top 3"). Stesso
-identico pattern di core/monthly_winners_announcer.py (§15.11,
+identico pattern di core/economia/monthly_winners_announcer.py (§15.11,
 annuncio vincitori personale): tasks.loop avviato una volta da
 main.py, non un Cog, tick ogni ora — l'idempotenza vive nel database
 (last_announced_period), quindi la frequenza del tick non influisce

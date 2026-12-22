@@ -1,8 +1,8 @@
 """
-core/forget_user_service.py
-===========================
+core/backup/forget_user_service.py
+==================================
 Cancella, rende anonimi o esporta i dati di un utente, seguendo il registro in
-core/data_registry.py. Una sola transazione: o tutto o niente.
+core/base/data_registry.py. Una sola transazione: o tutto o niente.
 Funzioni coperte: SPEC §19 (NF-04, GDPR-2, #37)
 
 Che cosa NON si cancella (e si dice all'utente): ban e kick (`retain_for_security`),

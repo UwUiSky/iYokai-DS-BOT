@@ -1,9 +1,9 @@
 """
-core/picarto_watcher.py
-=======================
-Controlla le dirette su Picarto (ALR-008): stesso schema di core/kick_watcher.py. L'interfaccia pubblica di
+core/alert/picarto_watcher.py
+=============================
+Controlla le dirette su Picarto (ALR-008): stesso schema di core/alert/kick_watcher.py. L'interfaccia pubblica di
 Picarto non ha chiavi né richieste a gruppi: una richiesta per canale (uguale per più server), al massimo 40 per
-giro a rotazione, con al massimo 4 insieme. Ogni richiesta passa da `core/safe_http.py`.
+giro a rotazione, con al massimo 4 insieme. Ogni richiesta passa da `core/web/safe_http.py`.
 Si avvia dal cog (cogs/utility/alert_piattaforme.py). Funzioni coperte: SPEC §10.13 (#129 ALR-008)
 """
 

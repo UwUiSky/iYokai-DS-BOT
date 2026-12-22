@@ -6,7 +6,7 @@ scala), statistiche personali e vincite più grosse (/giochi statistiche, record
 sono quelle scelte dal server; la puntata si toglie e la vincita si dà in una scrittura sola.
 Le monete del bot non si comprano con soldi veri.
 Funzioni coperte: ECO-021, ECO-022, ECO-090, ECO-099, ECO-100, ECO-115, ECO-116
-Dipende da: core/coin_games_logic.py, core/repositories/economia_repo.py
+Dipende da: core/economia/coin_games_logic.py, core/repositories/economia_repo.py
 """
 
 from __future__ import annotations

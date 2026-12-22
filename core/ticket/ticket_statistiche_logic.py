@@ -1,6 +1,6 @@
 """
-core/ticket_statistiche_logic.py
-================================
+core/ticket/ticket_statistiche_logic.py
+=======================================
 Le righe di testo delle statistiche avanzate dei ticket (TKT-077): ogni valore sta in un campo di embed (1024).
 Niente Discord, niente database.
 Funzioni coperte: SPEC §13 (TKT-077)

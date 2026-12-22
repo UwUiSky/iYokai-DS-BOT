@@ -1,6 +1,6 @@
 """
-core/duration_logic.py
-=========================
+core/moderazione/duration_logic.py
+==================================
 Parsing e formattazione di durate testuali ("30m", "12h", "7d", "2w")
 — logica pura, nessuna dipendenza da Discord o dal database.
 

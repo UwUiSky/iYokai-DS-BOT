@@ -2,7 +2,7 @@
 cogs/automod/regole.py
 ======================
 Comandi di `/admin-automod` per le regole: riepilogo delle violazioni del server e azzeramento di un contatore.
-La logica sta in core/automod_regole_*.py e core/automod_contatori.py; qui si legge l'interazione e si risponde.
+La logica sta in core/automod_regole_*.py e core/automod/automod_contatori.py; qui si legge l'interazione e si risponde.
 Funzioni coperte: SPEC §6 (AMD-063, 064, 066), D63
 """
 

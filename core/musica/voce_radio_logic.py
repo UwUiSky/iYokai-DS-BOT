@@ -1,6 +1,6 @@
 """
-core/voce_radio_logic.py
-========================
+core/musica/voce_radio_logic.py
+===============================
 La voce di Yokai nella radio (canali vocali via Lavalink): frasi della sigla e dell'annuncio del brano, nome sicuro
 del file audio, ogni quanti brani va la sigla, quali file vecchi togliere. Logica pura, senza Discord né disco.
 Funzioni coperte: SPEC §14.19 (passo 5)

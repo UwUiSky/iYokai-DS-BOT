@@ -1,6 +1,6 @@
 """
-core/counter_worker.py
-======================
+core/utilita/counter_worker.py
+==============================
 Aggiorna i nomi dei canali contatore (NF-16). Un giro ogni 10 minuti (LIM-3: Discord
 permette 2 rinomine ogni 10 minuti per canale): un canale si rinomina solo se il numero
 è cambiato, e se Discord dice di aspettare si riprova al giro dopo. Un errore su un

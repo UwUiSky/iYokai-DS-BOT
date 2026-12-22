@@ -14,7 +14,7 @@ Niente proiezione su Forum per i membri (alta cardinalità — un
 server da 50.000 membri creerebbe 50.000 thread, e un raid farebbe esplodere
 il rate limit proprio quando il logging serve di più). Per canali e casi
 (bassa cardinalità) c'è `/admin-log vista-forum`: dopo ogni scrittura il registro
-avvisa `core/log_forum_service.py`, che non fa nulla se il server non l'ha scelta.
+avvisa `core/log/log_forum_service.py`, che non fa nulla se il server non l'ha scelta.
 Funzioni coperte: SPEC §8.17
 """
 
@@ -249,7 +249,7 @@ class EventLogRepository:
         """
         Elimina globalmente, SENZA distinzione di server — usata solo
         nei test o in una pulizia manuale una tantum. La retention
-        periodica reale (core/event_log_retention.py) usa
+        periodica reale (core/log/event_log_retention.py) usa
         prune_old_events_for_guild(), perché la soglia cambia da
         server a server (Free 30gg, Premium 180gg) — non si può
         applicare la stessa soglia a tutti con questa funzione.

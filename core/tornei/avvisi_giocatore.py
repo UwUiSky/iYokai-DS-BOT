@@ -1,6 +1,6 @@
 """
-core/avvisi_giocatore.py
-========================
+core/tornei/avvisi_giocatore.py
+===============================
 D190 §8: ogni segnale (anticheat o secondo account) diventa un avviso nello storico del giocatore del server, visibile ad
 admin e moderatori con le note del membro. L'avviso è una nota scritta dal bot con la fonte davanti. Lo stesso segnale non
 si ripete nello stesso giorno. Gli avvisi non bannano nessuno: decide una persona.

@@ -3,7 +3,7 @@ core/repositories/spam_trap_repo.py
 ======================================
 Persistenza dello Spam Trap: canali configurati, indice dei messaggi
 (solo id/canale/timestamp — MAI il contenuto, vedi la nota
-architetturale in core/spam_trap_logic.py), cooldown degli appeal,
+architetturale in core/moderazione/spam_trap_logic.py), cooldown degli appeal,
 e i dettagli di ogni incidente (per il log e il transcript).
 
 Il case del ban vero e proprio (chi, quando, motivo) vive nella
@@ -110,7 +110,7 @@ async def run_migrations(pool: asyncpg.Pool) -> None:
             ADD COLUMN IF NOT EXISTS transcript_html TEXT;
 
         -- L'invito usato per entrare va catturato AL MOMENTO DEL
-        -- JOIN (via core/invite_tracker.py) perché al momento di un
+        -- JOIN (via core/utilita/invite_tracker.py) perché al momento di un
         -- eventuale ban, molto più tardi, non è più possibile
         -- risalirci: la cache degli inviti nel frattempo è cambiata.
         -- Una riga per join (non un semplice upsert per utente):
@@ -138,7 +138,7 @@ class SpamTrapRepository:
         # girava senza cache su OGNI messaggio quando lo Spam Trap è
         # attivo, per leggere due valori che cambiano solo quando un
         # admin lancia /setup — stesso identico problema già risolto
-        # per is_module_active_for_guild in core/database.py, qui era
+        # per is_module_active_for_guild in core/base/database.py, qui era
         # rimasto scoperto). Invalidazione esplicita su set_config,
         # mai a scadenza temporale — stesso principio della cache
         # moduli.

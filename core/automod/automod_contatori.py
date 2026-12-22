@@ -1,6 +1,6 @@
 """
-core/automod_contatori.py
-=========================
+core/automod/automod_contatori.py
+=================================
 Contatori delle regole AutoMod: «X violazioni in Y minuti» con scadenza in giorni. Conta le righe del registro
 (`automod_action_log.contatore`) solo quando una regola scatta, mai a ogni messaggio.
 Funzioni coperte: SPEC §6 (AMD-058, 059, 060, 061)

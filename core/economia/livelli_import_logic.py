@@ -1,6 +1,6 @@
 """
-core/livelli_import_logic.py
-============================
+core/economia/livelli_import_logic.py
+=====================================
 Import dei livelli da un file esportato dall'admin (JSON o CSV): ogni campo si controlla, un solo errore blocca tutto.
 Mai da API di altri bot. Funzioni pure, senza Discord né database.
 Funzioni coperte: LIV-072

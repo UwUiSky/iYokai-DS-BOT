@@ -3,7 +3,7 @@ cogs/tickets/inattivita.py
 ==========================
 Giro periodico sui ticket aperti: categoria «in attesa dell'utente» (TKT-029), regole di
 inattività per pannello (TKT-064) e riserva di canali già pronti (TKT-035).
-Le regole stanno in core/ticket_autoclose_worker.py; lo stato nel database (migrazione 0534):
+Le regole stanno in core/ticket/ticket_autoclose_worker.py; lo stato nel database (migrazione 0534):
 un riavvio del bot non perde nulla.
 Funzioni coperte: SPEC §13.20 (TKT-029, TKT-035, TKT-064)
 Dipende da: cogs/tickets/tickets.py (chiusura da sistema)

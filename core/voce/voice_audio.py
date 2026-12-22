@@ -1,6 +1,6 @@
 """
-core/voice_audio.py
-===================
+core/voce/voice_audio.py
+========================
 Dal suono della sintesi (WAV o PCM) al vocale di Discord: OGG Opus 48 kHz mono, durata e forma d'onda (256 punti, base64).
 Usa ffmpeg; il calcolo della forma d'onda è puro.
 Funzioni coperte: SPEC §14.19, §25.102 (AI-R-109)

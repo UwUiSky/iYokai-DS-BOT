@@ -1,6 +1,6 @@
 """
-core/odio_richiami_logic.py
-===========================
+core/moderazione/odio_richiami_logic.py
+=======================================
 Conteggio dei richiami per parole d'odio (D35), in logica pura: N richiami in X
 minuti portano al timeout. Solo in memoria, con tetto; non conta il bot.
 Funzioni coperte: SPEC §6 (D35)

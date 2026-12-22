@@ -1,10 +1,10 @@
 """
-core/bingo_image.py
-===================
+core/giochi/bingo_image.py
+==========================
 La cartella del bingo (ECO-112) come immagine PNG di misura fissa: 3 righe da 5 numeri, quelli usciti cerchiati,
 le righe complete evidenziate. Lavoro Pillow: si chiama sempre con `run_image_task`. Ripiego: `sala_logic.testo_cartella`.
 Funzioni coperte: ECO-112
-Dipende da: core/rank_card_image.py (font), core/sala_logic.py
+Dipende da: core/economia/rank_card_image.py (font), core/giochi/sala_logic.py
 """
 
 from __future__ import annotations

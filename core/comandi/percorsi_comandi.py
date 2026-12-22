@@ -1,13 +1,13 @@
 """
-core/percorsi_comandi.py
-========================
+core/comandi/percorsi_comandi.py
+================================
 I percorsi dei comandi nei testi, nella lingua di chi legge (D1, D58, #77).
 Funzioni coperte: SPEC §21
-Dipende da: core/command_translator.py (nomi tradotti), core/comandi_diretti.py
+Dipende da: core/comandi/command_translator.py (nomi tradotti), core/comandi/comandi_diretti.py
 
 Nei file `testi.json` di ogni lingua un comando non si scrive mai con il suo percorso:
 si scrive il segnaposto `{cmd:percorso italiano}`, per esempio `{cmd:admin-livelli config}`.
-La funzione `t()` di `core/i18n.py` chiama `sostituisci_percorsi`, che lo trasforma in:
+La funzione `t()` di `core/base/i18n.py` chiama `sostituisci_percorsi`, che lo trasforma in:
 
 - la menzione cliccabile `</admin-livelli config:ID>` se l'ID del comando è noto (si impara da Discord
   dopo la sync, vedi `carica_id_comandi`): Discord la mostra con il nome della lingua di chi legge;

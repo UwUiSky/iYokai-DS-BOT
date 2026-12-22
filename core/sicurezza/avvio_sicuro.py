@@ -1,12 +1,12 @@
 """
-core/avvio_sicuro.py
-====================
+core/sicurezza/avvio_sicuro.py
+==============================
 Avvio che non toglie i comandi ai server. Se un cog non si carica, o se non si riesce a leggere
 lo stato della sincronizzazione, il bot parte lo stesso ma NON sincronizza i comandi con Discord
 (la sync è una sovrascrittura in blocco): avvisa l'owner in DM e riprova da solo, con pause
 crescenti, finché tutto è a posto. A quel punto sincronizza e avvisa che è tutto a posto.
 Funzioni coperte: consiglio 25/11/2026, critico 6 (blocco C)
-Dipende da: core/cog_manager.py, core/command_sync.py, core/giro_periodico.py
+Dipende da: core/base/cog_manager.py, core/comandi/command_sync.py, core/base/giro_periodico.py
 """
 
 from __future__ import annotations

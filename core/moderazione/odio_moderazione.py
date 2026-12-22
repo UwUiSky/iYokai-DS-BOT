@@ -1,6 +1,6 @@
 """
-core/odio_moderazione.py
-========================
+core/moderazione/odio_moderazione.py
+====================================
 Giudizio su una parola sospetta (D35): l'AI guarda il contesto («Simone Negri lavora
 al supermercato» passa, un insulto no). Con l'AI ferma, spenta, senza consenso o in
 errore vale il lato sicuro: il messaggio si cancella; cosi' anche un testo troppo lungo
@@ -9,7 +9,7 @@ personali dal servizio AI prima dell'invio (D19); il lavoro e' «moderazione» e
 sulla quota della persona. Le decisioni si ricordano per frase normalizzata.
 Una parola offensiva che l'AI indica e che i filtri non conoscono va in libreria come candidata.
 Funzioni coperte: SPEC §6 (D35)
-Dipende da: core/ai_servizio.py, core/odio_giudizio_logic.py, core/odio_libreria_service.py
+Dipende da: core/ai/ai_servizio.py, core/moderazione/odio_giudizio_logic.py, core/moderazione/odio_libreria_service.py
 """
 
 from __future__ import annotations

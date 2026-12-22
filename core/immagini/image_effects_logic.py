@@ -1,6 +1,6 @@
 """
-core/image_effects_logic.py
-===========================
+core/immagini/image_effects_logic.py
+====================================
 Effetti sull'avatar o su un'immagine (FUN-058..061, 062, 064): arcobaleno, lapide
 R.I.P., manifesto "Ricercato", "triggered" (GIF che trema), "pingato tutti", specchio, seppia,
 pixel art, cornice, vignetta, neon. Grafiche nostre, nessun modello di terzi. Pillow è

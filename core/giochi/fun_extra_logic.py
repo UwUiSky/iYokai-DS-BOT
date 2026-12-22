@@ -1,6 +1,6 @@
 """
-core/fun_extra_logic.py
-=======================
+core/giochi/fun_extra_logic.py
+==============================
 Logica pura delle voci piccole di /fun (FUN-023..048, #131): scelta a caso,
 dadi in formato "3d6+2", numero in un intervallo, testo trasformato,
 contenuti curati (preferiresti, argomenti, consigli, oggetti magici,

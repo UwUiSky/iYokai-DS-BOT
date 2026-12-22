@@ -3,7 +3,7 @@ cogs/utility/ruoli_extra.py
 ===========================
 Funzioni in più dei ruoli: ruoli in più e gruppi di menu, immagine nel menu, tavolozza dei colori e `/utility identita colore`,
 creazione guidata a passi, ruolo personale del membro e immagini proprie del benvenuto.
-La logica sta in core/ruoli_extra_logic.py, core/ruoli_guidata_logic.py, core/ruoli_menu_servizio.py (gruppo, colori, immagine) e core/repositories/ruoli_extra_repo.py.
+La logica sta in core/ruoli/ruoli_extra_logic.py, core/ruoli/ruoli_guidata_logic.py, core/ruoli/ruoli_menu_servizio.py (gruppo, colori, immagine) e core/repositories/ruoli_extra_repo.py.
 Funzioni coperte: SPEC RUO-012, RUO-045, RUO-046, RUO-047, RUO-053, RUO-069, RUO-083
 Dipende da: cogs/utility/role_menus.py (assegnazione dei ruoli e pubblicazione dei menu)
 """

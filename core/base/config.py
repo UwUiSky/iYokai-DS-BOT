@@ -1,6 +1,6 @@
 """
-core/config.py
-================
+core/base/config.py
+===================
 Punto UNICO da cui tutto il resto del bot legge la configurazione.
 
 Perché questo file esiste
@@ -213,7 +213,7 @@ class Config:
     # MUS-069: file di log del Lavalink locale (es. deploy/lavalink/logs/spring.log), letto da `/owner-radio log`.
     LAVALINK_LOG_FILE: str = field(default="")
 
-    # Token dell'istanza NSFW (NF-23, core/nsfw_bot.py): facoltativo.
+    # Token dell'istanza NSFW (NF-23, core/nsfw/nsfw_bot.py): facoltativo.
     # Vuoto = l'istanza non parte. Ha un default, quindi sta dopo i
     # campi obbligatori.
     NSFW_TOKEN: str = field(default="", repr=False)
@@ -222,7 +222,7 @@ class Config:
     # restano sul bot principale, come prima.
     YOKAI_MOD_TOKEN: str = field(default="", repr=False)
 
-    # Token di iYokai App (NF-36, core/user_app_bot.py): applicazione che
+    # Token di iYokai App (NF-36, core/app/user_app_bot.py): applicazione che
     # l'utente installa su di sé. Facoltativo: vuoto = l'app non parte.
     YOKAI_APP_TOKEN: str = field(default="", repr=False)
 
@@ -253,12 +253,12 @@ class Config:
     # risponde con un messaggio che spiega come attivarla finché è
     # vuota, invece di fallire in modo criptico. Pixabay applica il
     # proprio filtro SFW lato server (`safesearch=true`, impostato
-    # sempre da core/image_search_fetcher.py) — non è compito di
+    # sempre da core/immagini/image_search_fetcher.py) — non è compito di
     # questo bot rifiltrare i risultati.
     PIXABAY_API_KEY: str = field(default="", repr=False)
 
     # Controllo dei link (AMD-030, D111): servizi esterni facoltativi. Ognuno si spegne da solo se la chiave manca.
-    # Mai nei log; chi li usa legge solo da qui (core/controllo_link_servizi.py).
+    # Mai nei log; chi li usa legge solo da qui (core/moderazione/controllo_link_servizi.py).
     GOOGLE_SAFE_BROWSING_KEY: str = field(default="", repr=False)
     CLOUDFLARE_API_TOKEN: str = field(default="", repr=False)
     CLOUDFLARE_ACCOUNT_ID: str = field(default="", repr=False)
@@ -281,7 +281,7 @@ class Config:
     # --- Memory Guard --------------------------------------------------
     # Soglia oltre la quale il Memory Guard forza una garbage
     # collection e, se il consumo resta alto, avvisa il proprietario
-    # in DM (con cooldown — vedi core/memory_guard_logic.py). Ha un
+    # in DM (con cooldown — vedi core/base/memory_guard_logic.py). Ha un
     # default (opzionale), quindi va DOPO tutti i campi obbligatori
     # della dataclass — un default seguito da un campo senza default
     # fa fallire la definizione della classe stessa (regola di
@@ -331,7 +331,7 @@ class Config:
     # — in quel caso il restore via OAuth resta disattivato (nessun
     # crash, il chiamante lo controlla esplicitamente).
     OAUTH_ENCRYPTION_KEY: str = field(default="", repr=False)
-    # D67: chiave (AES-256, base64 di 32 byte) che cifra gli IP della verifica web (`core/verify_ip.py`).
+    # D67: chiave (AES-256, base64 di 32 byte) che cifra gli IP della verifica web (`core/verifica/verify_ip.py`).
     # Vuota: gli IP non si salvano affatto (mai in chiaro). Cambiarla rende illeggibili gli IP già salvati.
     VERIFY_IP_ENCRYPTION_KEY: str = field(default="", repr=False)
     # TKT-072 (D111): chiave (AES-256, base64 di 32 byte) che cifra le trascrizioni dei ticket conservate per il
@@ -339,7 +339,7 @@ class Config:
     TICKET_TRASCRIZIONI_KEY: str = field(default="", repr=False)
     # Chiave del testo dei messaggi dei log (LOG-029, D122). Vuota: si usa TICKET_TRASCRIZIONI_KEY; senza nessuna chiave il testo non si salva.
     LOG_TESTI_KEY: str = field(default="", repr=False)
-    # Porta su cui core/restore_web_server.py ascolta le callback
+    # Porta su cui core/backup/restore_web_server.py ascolta le callback
     # OAuth2 di Discord dopo che un utente autorizza il restore
     # (indirizzo: WEB_BIND_HOST, condiviso con il server webhook sotto).
     RESTORE_WEB_PORT: int = field(default=8420)
@@ -365,7 +365,7 @@ class Config:
     GOOGLE_CLIENT_SECRET: str = field(default="", repr=False)
 
     # --- Webhook custom in ricezione (SPEC.md §10.8) --------------------
-    # Porta su cui core/custom_webhook_server.py ascolta i webhook PUSH
+    # Porta su cui core/web/custom_webhook_server.py ascolta i webhook PUSH
     # di servizi terzi — a differenza del server restore sopra, questo
     # parte solo se esiste già almeno un webhook configurato (SEC-14):
     # niente motivo di tenere una porta in ascolto per una funzione mai
@@ -403,7 +403,7 @@ class Config:
     # repository è privato (permesso di sola lettura sul contenuto).
     ENABLE_HOT_PATCH: bool = field(default=False)
     # Segreto TOTP (base32) del secondo fattore di eval, shell, cog load e aggiornamento a caldo
-    # (core/secondo_fattore.py). Vuoto = quei comandi si rifiutano: si fanno solo da console.
+    # (core/base/secondo_fattore.py). Vuoto = quei comandi si rifiutano: si fanno solo da console.
     OWNER_TOTP_SECRET: str = field(default="", repr=False)
     HOT_PATCH_REPO: str = field(default="UwUiSky/iYokai-DS-BOT")
     HOT_PATCH_GITHUB_TOKEN: str = field(default="", repr=False)

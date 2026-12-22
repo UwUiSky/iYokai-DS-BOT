@@ -1,6 +1,6 @@
 """
-core/ac_torneo_logic.py
-=======================
+core/tornei/ac_torneo_logic.py
+==============================
 Messaggio del torneo firmato dal server per il servizio iYokai AC (D210): apertura e chiusura del torneo e autorizzazioni per
 riavvio, sonde spente, pulizia, fine e gioco 0. Testo, firma ECDSA P-256 (la verifica il servizio con CNG, che non ha Ed25519)
 e confronto di un rapporto con lo stato vero del torneo e con l'ultimo elenco firmato pubblicato (W4: data e impronta dal file

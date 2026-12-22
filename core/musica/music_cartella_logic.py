@@ -1,10 +1,10 @@
 """
-core/music_cartella_logic.py
-============================
+core/musica/music_cartella_logic.py
+===================================
 Cartella di brani dell'owner (MUS-018, D111): scansione sicura della cartella, titoli puliti per gli utenti
 e percorso come lo vede il nodo Lavalink locale. Nessun Discord e nessuna rete qui dentro.
 Funzioni coperte: SPEC §9 (catalogo MUS-018)
-Dipende da: core/music_logic.py (percorso e identificatore locali)
+Dipende da: core/musica/music_logic.py (percorso e identificatore locali)
 """
 
 from __future__ import annotations

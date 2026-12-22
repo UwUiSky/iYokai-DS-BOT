@@ -1,13 +1,13 @@
 """
-core/automod_eventi.py
-======================
+core/automod/automod_eventi.py
+==============================
 Regole AutoMod sugli eventi che non sono messaggi (AMD-009 vocali, 010 thread, 017 nomi, 018 stato, 075 ingresso,
 uscita, ruolo dato o tolto, caso): sceglie le regole personali accese di quell'evento, controlla le condizioni e
-l'innesco, esegue le azioni con il motore unico (core/automod_azioni.py) e scrive la riga nel registro. Freni
-contro i giri a vuoto in core/automod_eventi_logic.py (effetti del bot ignorati, al massimo 3 regole per evento).
+l'innesco, esegue le azioni con il motore unico (core/automod/automod_azioni.py) e scrive la riga nel registro. Freni
+contro i giri a vuoto in core/automod/automod_eventi_logic.py (effetti del bot ignorati, al massimo 3 regole per evento).
 Lo stato online e le attività (AMD-018) funzionano solo con l'intent Presenze, spento di base (`stato_attivo`).
 Funzioni coperte: SPEC §6 (AMD-009, 010, 017, 018, 075), D63
-Dipende da: core/automod_eventi_logic.py, core/automod_azioni.py, core/automod_regole_service.py
+Dipende da: core/automod/automod_eventi_logic.py, core/automod/automod_azioni.py, core/automod/automod_regole_service.py
 """
 
 from __future__ import annotations

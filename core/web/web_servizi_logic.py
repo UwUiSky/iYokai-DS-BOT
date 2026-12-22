@@ -1,6 +1,6 @@
 """
-core/web_servizi_logic.py
-=========================
+core/web/web_servizi_logic.py
+=============================
 Servizi esterni di /utility-web: meteo (MET Norway + geocodifica Nominatim con cache su DB e coda a 1 al secondo),
 film e serie (TVmaze, ripiego Wikipedia), giochi Steam, prezzi cripto (CoinGecko, chiave dell'owner) e
 accorciatore is.gd. Tempo massimo 8 secondi, cache in memoria, nessuna chiave nei log.

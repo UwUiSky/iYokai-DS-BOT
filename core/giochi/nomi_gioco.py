@@ -1,11 +1,11 @@
 """
-core/nomi_gioco.py
-==================
+core/giochi/nomi_gioco.py
+=========================
 Nomi di gioco (colture, mobili) come chiavi tradotte (D177): nel database si salva la chiave («zucca», «letto»), chi
 guarda vede il nome nella sua lingua. Un nome che non è una chiave nota (per esempio uno scritto da un admin) si
 mostra com'è. Un solo punto per i nomi; i moduli premium hanno `PremiumModule.nome_in` e `descrizione_in`.
 Funzioni coperte: SPEC §23 (D177, #180)
-Dipende da: core/i18n.py
+Dipende da: core/base/i18n.py
 """
 
 from __future__ import annotations

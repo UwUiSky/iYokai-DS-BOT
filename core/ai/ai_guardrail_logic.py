@@ -1,6 +1,6 @@
 """
-core/ai_guardrail_logic.py
-==========================
+core/ai/ai_guardrail_logic.py
+=============================
 Filtri dell'AI: dati personali tolti prima dell'invio, richieste vietate,
 testo dell'utente messo come dato separato dalle istruzioni, pulizia
 della risposta (niente @everyone, niente inviti, niente link mascherati né URL estranei, lunghezza giusta).

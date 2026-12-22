@@ -5,7 +5,7 @@ Banca e lavoro (/monete conto banca, lavoro, dimettiti) e guadagni a rischio o c
 (/monete rischio colpo, avventura, furto, elemosina, cerca). Il furto è spento di base e colpisce solo i
 contanti. Ogni azione è una transazione sola (core/repositories/rischio_repo.py).
 Funzioni coperte: ECO-004, ECO-029, ECO-030, ECO-031, ECO-032, ECO-040, ECO-041
-Dipende da: core/rischio_logic.py
+Dipende da: core/tornei/rischio_logic.py
 """
 
 from __future__ import annotations

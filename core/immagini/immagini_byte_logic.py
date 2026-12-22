@@ -1,6 +1,6 @@
 """
-core/immagini_byte_logic.py
-===========================
+core/immagini/immagini_byte_logic.py
+====================================
 Controlli sui byte di un allegato immagine, senza mai decodificarlo (D61, D62): tipo vero dai
 primi byte contro estensione e content-type, dimensioni dichiarate nell'intestazione, struttura
 (blocchi PNG e CRC, segmenti JPEG, blocchi GIF, misura RIFF di WEBP, pagine TIFF, voci ICO, intestazione BMP, scatola `ispe` di AVIF e HEIC) e dati in coda dopo la fine

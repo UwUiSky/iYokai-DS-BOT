@@ -1,6 +1,6 @@
 """
-core/global_ban_logic.py
-============================
+core/moderazione/global_ban_logic.py
+====================================
 Logica pura del ban globale (SPEC.md §7.3) — nessuna dipendenza da
 discord.py o dal database, solo la regola: propaga un ban da un
 server all'altro SOLO SE entrambi hanno esplicitamente aderito alla

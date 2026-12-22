@@ -1,6 +1,6 @@
 """
-core/music_sound_logic.py
-=========================
+core/musica/music_sound_logic.py
+================================
 Effetti sonori in vocale: pausa per utente, scelta del suono dal nome,
 valori dell'autocompletamento.
 Funzioni coperte: SPEC §23 (NF-35, FUN-078)

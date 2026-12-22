@@ -1,6 +1,6 @@
 """
-core/voice_text_logic.py
-========================
+core/voce/voice_text_logic.py
+=============================
 Il testo prima della sintesi: via markdown, emoji, indirizzi e menzioni; pause dalla punteggiatura; lunghezza
 limitata; nomi di persona solo se si possono pronunciare. Logica pura, senza Discord.
 Funzioni coperte: SPEC §14.19, §25.102, §25.105 (AI-R-109, AI-R-112)

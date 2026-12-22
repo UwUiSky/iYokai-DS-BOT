@@ -1,6 +1,6 @@
 """
-core/activity_stats_logic.py
-============================
+core/utilita/activity_stats_logic.py
+====================================
 Statistiche di attività (NF-25, #96): aggregazione in memoria per giorno,
 sessioni vocali, esclusioni e calcolo dei ruoli per attività.
 Niente Discord e niente database: il cog legge gli eventi, qui si somma;

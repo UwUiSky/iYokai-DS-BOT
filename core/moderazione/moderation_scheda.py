@@ -1,6 +1,6 @@
 """
-core/moderation_scheda.py
-=========================
+core/moderazione/moderation_scheda.py
+=====================================
 La scheda di moderazione di un utente (date, casi attivi contati, ultimi casi, note, rischio) e l'elenco dei suoi
 casi visibili a lui stesso (`/utility mie-sanzioni`). Funzioni che costruiscono testi e riquadri, senza Discord
 vivo: i comandi e i menu col tasto destro le chiamano. Un riquadro tiene al massimo 25 campi e 6.000 caratteri.

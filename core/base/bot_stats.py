@@ -1,11 +1,11 @@
 """
-core/bot_stats.py
-====================
+core/base/bot_stats.py
+======================
 Contatori a finestra scorrevole per le statistiche globali (SPEC.md
 §17.8): comandi/minuto ed errori/minuto. Logica pura — solo
 timestamp e conteggi, nessuna dipendenza da discord.py. Due istanze
-condivise in fondo al file, sul modello di core/premium.py (registry)
-e core/scheduler.py (scheduler): un unico contatore per tutto il bot,
+condivise in fondo al file, sul modello di core/abbonamenti/premium.py (registry)
+e core/base/scheduler.py (scheduler): un unico contatore per tutto il bot,
 non uno per cog.
 """
 

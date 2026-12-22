@@ -1,17 +1,17 @@
 """
-core/feed_watcher.py
-=======================
+core/alert/feed_watcher.py
+==========================
 Servizio periodico di Custom RSS/Alert (SPEC.md §10.3, §10.7, §10.8)
-— stesso pattern architetturale di core/event_log_retention.py e
-core/memory_guard.py: una classe con un tasks.loop periodico,
+— stesso pattern architetturale di core/log/event_log_retention.py e
+core/base/memory_guard.py: una classe con un tasks.loop periodico,
 avviata una volta da main.py, non un Cog con comandi.
 
-Lo scaricamento vero passa da core/safe_http.py (SEC-8): l'URL è
+Lo scaricamento vero passa da core/web/safe_http.py (SEC-8): l'URL è
 scelto liberamente dall'admin del server, quindi va protetto da SSRF
-prima di essere raggiunto. core/feed_parsing_logic.py fa il resto
+prima di essere raggiunto. core/alert/feed_parsing_logic.py fa il resto
 (analisi XML, cosa è nuovo, rendering del messaggio) — questo file
 coordina soltanto.
-Dipende da: core/safe_http.py (SEC-8)
+Dipende da: core/web/safe_http.py (SEC-8)
 """
 
 from __future__ import annotations
@@ -240,7 +240,7 @@ class FeedWatcherService:
         return await youtube_watcher.durata(video_id_da_voce(voce.entry_id, voce.link) or "")
 
     async def close(self) -> None:
-        # La sessione HTTP e' quella condivisa di core/safe_http.py.
+        # La sessione HTTP e' quella condivisa di core/web/safe_http.py.
         await chiudi_sessione_condivisa()
 
     def start(self, bot: commands.Bot) -> None:
@@ -261,5 +261,5 @@ class FeedWatcherService:
 
 
 # Istanza unica, condivisa da tutto il progetto — coerente con
-# core/memory_guard.py, core/scheduler.py, core/event_log_retention.py.
+# core/base/memory_guard.py, core/base/scheduler.py, core/log/event_log_retention.py.
 feed_watcher = FeedWatcherService()

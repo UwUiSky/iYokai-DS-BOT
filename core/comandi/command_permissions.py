@@ -1,6 +1,6 @@
 """
-core/command_permissions.py
-===========================
+core/comandi/command_permissions.py
+===================================
 Nascondere dalla lista i gruppi di comandi a chi non può usarli (#148, D24).
 
 La lista dei comandi la decide Discord, da `default_permissions` e dalle regole per
@@ -10,7 +10,7 @@ quelle regole: serve il token OAuth2 di un admin con scope
 provare senza Discord vero: lo state firmato, il link, la fusione delle regole,
 il client HTTP e l'applicazione del ruolo scelto.
 Funzioni coperte: SPEC §20 (#148)
-Dipende da: core/command_access.py, core/oauth_crypto.py
+Dipende da: core/comandi/command_access.py, core/web/oauth_crypto.py
 
 Senza autorizzazione resta la base: permessi di Discord + controllo nel codice.
 Le regole si UNISCONO a quelle già impostate dall'admin (la scrittura di Discord

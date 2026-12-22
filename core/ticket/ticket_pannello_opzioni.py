@@ -1,11 +1,11 @@
 """
-core/ticket_pannello_opzioni.py
-===============================
+core/ticket/ticket_pannello_opzioni.py
+======================================
 I punti unici (D16) delle opzioni di un pannello di ticket: aspetto (TKT-004, TKT-005, TKT-036), chiusura automatica, voto con questionario (TKT-066),
 risposte standard e sollecito. Li usano i comandi `/admin-ticket-pannelli aspetto`, `/admin-ticket chiusura-auto|voto|standard|sollecito`
 e la pagina «Pannelli dei ticket» del sito. Errori: `ErroreTesto` con la chiave del testo.
 Funzioni coperte: TKT-004, TKT-005, TKT-036, TKT-066, SPEC §24.15 (WP1, #91)
-Dipende da: core/repositories/ticket_form_repo.py, core/ticket_form_logic.py, core/ticket_standard_logic.py
+Dipende da: core/repositories/ticket_form_repo.py, core/ticket/ticket_form_logic.py, core/ticket/ticket_standard_logic.py
 """
 
 from __future__ import annotations

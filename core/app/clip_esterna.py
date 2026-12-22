@@ -1,13 +1,13 @@
 """
-core/clip_esterna.py
-====================
+core/app/clip_esterna.py
+========================
 Clip oltre il limite di Discord su una piattaforma (D181, #181; completa D159): il Desktop manda il file (mai nell'archivio del bot,
 il file temporaneo si toglie sempre) e il bot lo pubblica con l'account che la persona ha collegato (`mio`) o con quello del bot
 (`bot`, token salvato sotto `BOT_UTENTE`), poi torna un link. Si offrono solo le piattaforme con caricamento ufficiale che restituiscono un
 link (YouTube, X); le altre (Instagram, TikTok: nessun link nella risposta; Twitch e Kick: nessun caricamento) no. Tutto resta spento finché
 la piattaforma non è approvata (`clip_connettori.APPROVATE`). La copia originale resta sul PC della persona.
 Funzioni coperte: SPEC D.14 (#181, D181)
-Dipende da: core/clip_connettori.py, core/safe_http.py
+Dipende da: core/app/clip_connettori.py, core/web/safe_http.py
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
-core/web_panel_logic.py
-=======================
+core/pannello/web_panel_logic.py
+================================
 Regole di sicurezza del pannello web, senza rete né Discord: quando è
 acceso, token e impronte delle sessioni, `state` OAuth2 firmato, token
 CSRF, limite di frequenza, intestazioni di sicurezza.

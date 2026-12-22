@@ -1,6 +1,6 @@
 """
-core/bot_info.py
-================
+core/base/bot_info.py
+=====================
 Informazioni sul bot per `/utility info` (CFG-046, #122): versione del codice e link di
 invito, anche di iYokai Mod (D15).
 Funzioni coperte: SPEC §20 (NF-05), catalogo #122, parte E (D15)

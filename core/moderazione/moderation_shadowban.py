@@ -1,6 +1,6 @@
 """
-core/moderation_shadowban.py
-============================
+core/moderazione/moderation_shadowban.py
+========================================
 Lo shadowban (D127): il membro perde i suoi ruoli, riceve il ruolo «Shadowban» che nega la vista su ogni canale
 tranne due dedicati (uno di testo e uno vocale, visibili solo agli shadowbannati e agli admin) e li riprende al
 rilascio, a mano o alla scadenza. Lo stato (con i ruoli tolti) si scrive prima di toccare il membro, con una chiave

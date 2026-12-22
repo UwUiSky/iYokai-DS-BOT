@@ -1,6 +1,6 @@
 """
-core/role_menu_logic.py
-==========================
+core/ruoli/role_menu_logic.py
+=============================
 Logica pura dei Role Menu (SPEC.md §14.1-14.3: Reaction Roles,
 Button Roles, Select Menu Roles). Le tre modalità condividono lo
 stesso modello dati (un "menu" con delle "opzioni", ciascuna legata

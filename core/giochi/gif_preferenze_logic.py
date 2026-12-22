@@ -1,11 +1,11 @@
 """
-core/gif_preferenze_logic.py
-============================
+core/giochi/gif_preferenze_logic.py
+===================================
 Preferenze delle GIF di ogni persona (FUN-138, D124): genere dei personaggi, personaggi preferiti scelti dal
 catalogo (massimo 10) e tipo (anime, non anime, entrambi). Qui il catalogo, i controlli e il modo in cui le
 preferenze cambiano una voce di ricerca. Senza preferenze la voce resta com'è.
 Funzioni coperte: SPEC §16 (FUN-138; D124)
-Dipende da: core/gif_catalogo.py, core/gif_fonti.py
+Dipende da: core/giochi/gif_catalogo.py, core/giochi/gif_fonti.py
 """
 
 from __future__ import annotations

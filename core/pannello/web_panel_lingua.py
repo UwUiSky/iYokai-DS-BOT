@@ -1,11 +1,11 @@
 """
-core/web_panel_lingua.py
-========================
+core/pannello/web_panel_lingua.py
+=================================
 La lingua del pannello web: segue la lingua scelta per il sito da chi lo usa. Ordine: scelta esplicita (cookie) ->
 lingua personale salvata (la stessa del bot, `core.i18n.lingua_utente`) -> intestazione `Accept-Language` del
 browser -> italiano. Qui ci sono solo funzioni semplici, provabili senza rete; il cablaggio sta in `web_panel_server.py`.
 Funzioni coperte: SPEC §24.1 (lingua del sito), #122
-Dipende da: core/i18n.py
+Dipende da: core/base/i18n.py
 """
 
 from __future__ import annotations

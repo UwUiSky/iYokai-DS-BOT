@@ -1,12 +1,12 @@
 """
-core/account_segnali.py
-=======================
+core/sicurezza/account_segnali.py
+=================================
 D183: IP e impronta del dispositivo di chi si verifica dal sito o dal programma Desktop, per riconoscere i secondi
 account dei bannati. Salvati CIFRATI (AES-256-GCM, chiave `VERIFY_IP_ENCRYPTION_KEY`, fuori dal database) con
 un'impronta HMAC per il confronto. Li vede SOLO il proprietario del bot (`/owner system segnali-account`): mai i
 server, mai i log, mai le eccezioni (nei log finisce al massimo il tipo dell'errore). Senza chiave non si salva niente.
 Funzioni coperte: D183 (#182)
-Dipende da: core/repositories/account_segnali_repo.py, core/oauth_crypto.py, core/alt_detection_logic.py
+Dipende da: core/repositories/account_segnali_repo.py, core/web/oauth_crypto.py, core/sicurezza/alt_detection_logic.py
 """
 
 from __future__ import annotations

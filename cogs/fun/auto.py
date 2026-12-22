@@ -9,7 +9,7 @@ dal controllo automatico dei contenuti per adulti dello snodo AI (D122): se risu
 controllo non c'è la foto passa come prima (D123). Si può togliere (da chi l'ha messa e dallo staff con /admin-giochi auto togli-foto);
 nei messaggi pubblici ha il bottone «Segnala» e con 3 persone sparisce, come le immagini di /immagini post.
 Funzioni coperte: FUN-017
-Dipende da: core/auto_logic.py, core/auto_foto_controllo.py, core/auto_image.py, core/repositories/auto_repo.py, core/immagini_pipeline.py
+Dipende da: core/giochi/auto_logic.py, core/immagini/auto_foto_controllo.py, core/immagini/auto_image.py, core/repositories/auto_repo.py, core/immagini/immagini_pipeline.py
 """
 
 from __future__ import annotations

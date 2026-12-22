@@ -1,6 +1,6 @@
 """
-core/verify_paese_logic.py
-==========================
+core/verifica/verify_paese_logic.py
+===================================
 Paese dell'account nella verifica web (D53), senza rete né Discord: i paesi del
 server, il codice dal record della banca dati e la regola della soglia.
 Il paese è un indizio, mai un motivo di blocco: la regola dice solo quando

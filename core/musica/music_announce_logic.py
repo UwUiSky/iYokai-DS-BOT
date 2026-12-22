@@ -1,6 +1,6 @@
 """
-core/music_announce_logic.py
-============================
+core/musica/music_announce_logic.py
+===================================
 Annuncio «ora in riproduzione» e copertina del brano: scelta dell'indirizzo
 della copertina (solo https, corto), embed del brano, pausa tra due annunci.
 Funzioni coperte: SPEC §9.x, catalogo MUS-057, MUS-058, MUS-060

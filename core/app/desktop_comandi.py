@@ -1,13 +1,13 @@
 """
-core/desktop_comandi.py
-=======================
+core/app/desktop_comandi.py
+===========================
 L'indice dei comandi per iYokai Desktop: l'albero vero del bot, diviso per famiglia, con nome e descrizione nella
 lingua della persona, le opzioni (tipo, scelte, obbligatorie), gli alias del server e, per ogni comando, «puoi usarlo»
 o i motivi per cui no. I motivi si calcolano con gli stessi controlli dei comandi (livello dei gruppi e `@richiedi`,
 permesso predefinito e Integrazioni di Discord, politica del server con il canale, moduli accesi, premium, livello
 della funzione): niente regole copiate. Il programma traduce i codici dei motivi con i suoi testi.
 Funzioni coperte: SPEC D.15 (#108)
-Dipende da: core/command_access.py, core/command_policy.py, core/alias_esecuzione.py, core/command_search_logic.py
+Dipende da: core/comandi/command_access.py, core/comandi/command_policy.py, core/comandi/alias_esecuzione.py, core/comandi/command_search_logic.py
 """
 
 from __future__ import annotations

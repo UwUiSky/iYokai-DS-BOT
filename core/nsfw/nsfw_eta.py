@@ -1,11 +1,11 @@
 """
-core/nsfw_eta.py
-================
+core/nsfw/nsfw_eta.py
+=====================
 Data di nascita dichiarata per usare il bot NSFW (D195, #94). Un solo punto per il sito e per il bot: controllo della
 data, dichiarazione (una volta sola, mai cambiata dalla persona), esito del controllo di chi chiede, segnalazione di un
 minorenne e, solo per lo staff iYokai, sblocco e correzione (sempre scritti nel registro con chi, quando e perché).
 Funzioni coperte: SPEC §16.10 (NF-23, D195)
-Il controllo usa anche l'esito della verifica con selfie (D204, core/verifica_eta.py) quando c'è.
+Il controllo usa anche l'esito della verifica con selfie (D204, core/verifica/verifica_eta.py) quando c'è.
 Dipende da: core/repositories/nsfw_eta_repo.py, core/repositories/nsfw_eta_verifica_repo.py
 """
 

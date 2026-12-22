@@ -1,6 +1,6 @@
 """
-core/blacklist_tree.py
-=========================
+core/moderazione/blacklist_tree.py
+==================================
 CommandTree personalizzata (SPEC.md §17.4/17.5) — il punto di innesto
 scelto per bloccare GLOBALMENTE le interazioni di utenti/server in
 blacklist, prima che qualunque comando (di qualunque cog) venga
@@ -14,7 +14,7 @@ tree_cls=... a commands.Bot(), non basta assegnare una funzione
 all'istanza — l'implementazione di default in discord.py è pensata
 per essere sovrascritta via ereditarietà.
 Dopo la blacklist si applica la politica dei comandi del server
-(core/command_policy.py: comando spento, canale non permesso, ruoli e utenti ignorati).
+(core/comandi/command_policy.py: comando spento, canale non permesso, ruoli e utenti ignorati).
 """
 
 from __future__ import annotations
@@ -99,7 +99,7 @@ class BlacklistAwareCommandTree(discord.app_commands.CommandTree):
             # livello di difesa se per qualche motivo è ancora dentro).
             return False
 
-        # CFG-008/009/010: comando spento, canale non permesso, utente o ruolo ignorato (core/command_policy.py).
+        # CFG-008/009/010: comando spento, canale non permesso, utente o ruolo ignorato (core/comandi/command_policy.py).
         motivo = await valuta_interazione(interaction)
         if motivo is not None:
             try:
@@ -126,7 +126,7 @@ class BlacklistAwareCommandTree(discord.app_commands.CommandTree):
                 pass
             return False
 
-        # CFG-013/014/033: risposte private, cancellate dopo N secondi, colori del server (core/risposte_server.py).
+        # CFG-013/014/033: risposte private, cancellate dopo N secondi, colori del server (core/base/risposte_server.py).
         await applica_regole_risposte(interaction)
 
         # Contato qui, non con un hook "on_completion" dedicato: 

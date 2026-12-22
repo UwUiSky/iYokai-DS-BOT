@@ -6,7 +6,7 @@ bottone che solo lui può premere; con la puntata le monete di entrambi vengono 
 (partite aperte in core/repositories/partite_repo.py, `apri_gruppo`) e chiuse insieme a fine partita
 (`chiudi_gruppo`, una transazione sola: nessuna moneta nasce da un errore a metà). Chi non muove entro 2 minuti perde.
 Funzioni coperte: ECO-107, ECO-108, ECO-109
-Dipende da: core/tavolo_logic.py
+Dipende da: core/giochi/tavolo_logic.py
 """
 
 from __future__ import annotations

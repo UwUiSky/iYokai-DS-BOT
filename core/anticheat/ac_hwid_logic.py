@@ -1,6 +1,6 @@
 """
-core/ac_hwid_logic.py
-=====================
+core/anticheat/ac_hwid_logic.py
+===============================
 HWID cambiati o falsificati (D205, D205-bis): impronte HMAC degli identificativi del PC (EK del TPM, seriali e UUID SMBIOS,
 dischi interni, MAC delle schede fisiche, MachineGuid e data di installazione di Windows) e confronto con le sessioni
 precedenti della stessa persona. La reinstallazione pulita NON scagiona (D205-bis): lo schema di uno «spoofer» è TPM cambiato
@@ -12,7 +12,7 @@ CPU-Z, non arriva mai a 2 coincidenze: le periferiche esterne non sono ID della 
 cambiato, i driver tolti sono solo un dettaglio, un aggiornamento di funzionalità non è un Windows nuovo.
 Restano i segnali di D205: ID cambiati con la stessa installazione, MachineGuid cambiato da solo, SMBIOS nuovi con lo stesso EK.
 Mai valori in chiaro: solo HMAC-SHA256 con la chiave segreta del server. Solo segnali per lo staff (D164, D190).
-Funzioni pure: i dati li legge e scrive `core/ac_hwid.py`.
+Funzioni pure: i dati li legge e scrive `core/anticheat/ac_hwid.py`.
 Funzioni coperte: SPEC D.19 (#179, D205, D205-bis)
 """
 

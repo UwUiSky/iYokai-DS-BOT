@@ -1,6 +1,6 @@
 """
-core/mondo_logic.py
-===================
+core/ai/mondo_logic.py
+======================
 Regole pure di casa, diretta, fattoria, personaggi, avventure e borsa finta. Contenuti da file del repository
 (`data/personaggi_it.json`, `data/avventure_it.json`), il caso arriva da fuori.
 Funzioni coperte: ECO-018, ECO-045, ECO-083, ECO-084, ECO-085, ECO-087, ECO-142, ECO-146, ECO-147

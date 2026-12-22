@@ -1,6 +1,6 @@
 """
-core/guild_clan_voice_worker.py
-===================================
+core/economia/guild_clan_voice_worker.py
+========================================
 Servizio periodico che applica i tick vocali dei membri di clan
 (SPEC.md §15.14) — stesso pattern di feed_watcher.py/leveling
 (_process_guild_voice_xp): tasks.loop avviato una volta da main.py,

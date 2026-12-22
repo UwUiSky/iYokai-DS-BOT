@@ -1,12 +1,12 @@
 """
-core/risposte_server.py
-=======================
+core/base/risposte_server.py
+============================
 Come il server vuole le risposte del bot (#122): sempre private (CFG-013), cancellate dopo N secondi (CFG-014) e
 con i colori di successo ed errore scelti (CFG-033, premium). Un solo punto (D16) per `/admin-bot-config risposte`
 e per il pannello web: legge, controlla, scrive (con lo storico) e applica le regole alle interazioni.
 Il controllo gira in `BlacklistAwareCommandTree.interaction_check`, dopo la politica dei comandi.
 Funzioni coperte: SPEC §20 (NF-05), catalogo #122 (CFG-013, CFG-014, CFG-033); CFG-011 (private fuori dal canale dei bot)
-Dipende da: core/database.py (impostazioni), core/premium.py (colori)
+Dipende da: core/base/database.py (impostazioni), core/abbonamenti/premium.py (colori)
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ MAX_COMANDI_CANALE_BOT = 25
 # Il token di un'interazione dura 15 minuti: si cancella entro 10.
 MAX_CANCELLA_SECONDI = 600
 MAX_CANCELLAZIONI_PENDENTI = 2000
-MODULO_COLORI = "aspetto"  # stesso piano premium dell'aspetto del bot (core/bot_aspetto.py)
+MODULO_COLORI = "aspetto"  # stesso piano premium dell'aspetto del bot (core/base/bot_aspetto.py)
 MANCA = object()
 
 _COLORE_BASE_SUCCESSO = discord.Color.green().value

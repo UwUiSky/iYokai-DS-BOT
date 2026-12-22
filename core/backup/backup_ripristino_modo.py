@@ -1,11 +1,11 @@
 """
-core/backup_ripristino_modo.py
-==============================
+core/backup/backup_ripristino_modo.py
+=====================================
 Il punto unico (D16) di «come questo server raccoglie il consenso al ripristino degli utenti» (OAuth alla verifica, OAuth al bisogno, solo
 invito classico) e del DM automatico ai nuovi membri con l'invito classico. Lo usano `/admin-backup ripristino modo` e la pagina «Pagina di rientro» del pannello.
 Chi chiama ha già controllato il permesso di ripristinare.
 Funzioni coperte: SPEC §24.15 (WP1, #91), BKP-039
-Dipende da: core/database.py, core/restore_batch_logic.py
+Dipende da: core/base/database.py, core/backup/restore_batch_logic.py
 """
 
 from __future__ import annotations

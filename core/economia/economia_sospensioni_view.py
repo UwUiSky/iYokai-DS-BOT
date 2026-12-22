@@ -1,11 +1,11 @@
 """
-core/economia_sospensioni_view.py
-=================================
+core/economia/economia_sospensioni_view.py
+==========================================
 Ciò che vede chi è sospeso dal gioco (ECO-160): il motivo e il bottone «Chiedi una revisione». Il bottone apre una
 finestra con il testo (massimo 500 caratteri) e la richiesta arriva allo staff nel canale dei casi di moderazione,
 con le istruzioni per decidere. Una richiesta sola per sospensione.
 Funzioni coperte: ECO-160
-Dipende da: core/economia_sospensioni.py, cogs/moderation/_shared.py (canale dei casi)
+Dipende da: core/economia/economia_sospensioni.py, cogs/moderation/_shared.py (canale dei casi)
 """
 
 from __future__ import annotations

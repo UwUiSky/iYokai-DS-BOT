@@ -1,9 +1,9 @@
 """
-core/restore_oauth_logic.py
-===============================
+core/backup/restore_oauth_logic.py
+==================================
 Logica del restore utenti via OAuth2: costruzione dell'URL di
 autorizzazione e dello "state" firmato che lo accompagna, senza
-chiamate di rete (quelle vivono in core/restore_orchestrator.py).
+chiamate di rete (quelle vivono in core/backup/restore_orchestrator.py).
 I nonce dei link usati stanno nel database (tabella `restore_nonce`).
 Funzioni coperte: SPEC §11.11 (SEC-3, SEC-19, BUG-21)
 
@@ -16,7 +16,7 @@ scriverne uno a mano. Per questo:
   volta sola, e viene consumato solo quando il restore è riuscito;
 - contiene l'ID del DESTINATARIO PREVISTO del link. Non è l'identità:
   quella si scopre solo dopo lo scambio del code, con `GET /users/@me`
-  (core/restore_orchestrator.py). Lo state dice solo "per chi era" il
+  (core/backup/restore_orchestrator.py). Lo state dice solo "per chi era" il
   link, e la callback rifiuta se chi ha autorizzato è un altro.
 """
 
@@ -58,7 +58,7 @@ class RestoreStateSigningError(RuntimeError):
     """OAUTH_ENCRYPTION_KEY non configurata o non valida — senza una
     chiave non si può firmare né verificare lo state, quindi il
     restore via OAuth2 resta disattivato (stesso principio di
-    OAuthEncryptionNotConfigured in core/oauth_crypto.py)."""
+    OAuthEncryptionNotConfigured in core/web/oauth_crypto.py)."""
 
 
 @dataclass(frozen=True)

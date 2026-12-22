@@ -1,15 +1,15 @@
 """
-core/web_panel_tela.py
-======================
+core/pannello/web_panel_tela.py
+===============================
 Pagina pubblica in sola lettura della tela di pixel di un server: `/tela/<id server>` (HTML senza script) e
 la sua immagine PNG, servita sotto lo stesso indirizzo, disegnata fuori dal ciclo principale). Esiste solo se il server la accende
 (`/admin-giochi tela impostazioni pubblica:sì`); altrimenti, come per un server che non esiste, è «Pagina non trovata».
 Il nome del server passa dall'escape di Jinja2, i numeri della richiesta sono tagliati a interi dentro la tela, nessuno
 script e nessuna risorsa esterna (la CSP del pannello vale anche qui), limite di frequenza per indirizzo e una piccola
 memoria di 15 secondi per non ridisegnare la stessa immagine a ogni richiesta. Si registra con una riga da
-`core/web_panel_server.py`.
+`core/pannello/web_panel_server.py`.
 Funzioni coperte: FUN-013, FUN-014
-Dipende da: core/tela_logic.py, core/tela_image.py, core/repositories/tela_repo.py
+Dipende da: core/giochi/tela_logic.py, core/giochi/tela_image.py, core/repositories/tela_repo.py
 """
 
 from __future__ import annotations

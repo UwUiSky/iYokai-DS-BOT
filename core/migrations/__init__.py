@@ -2,7 +2,7 @@
 core/migrations/__init__.py
 ===============================
 Migrazioni del database, punto di ingresso unico per produzione
-(core/database.py) e test (tests/conftest.py). Prima la base idempotente
+(core/base/database.py) e test (tests/conftest.py). Prima la base idempotente
 (tabelle di configurazione e le run_migrations() dei repository), poi i
 file numerati "NNNN_descrizione.sql"/".py" di questa cartella, ognuno
 applicato una volta sola nella propria transazione. Tutto gira su una
@@ -201,7 +201,7 @@ async def run_core_config_tables(pool: asyncpg.Pool) -> None:
             ADD COLUMN IF NOT EXISTS settings JSONB NOT NULL DEFAULT '{}'::jsonb;
 
         -- Whitelist Premium: server ID aggiunti a mano
-        -- dall'owner del bot. Vedi core/premium.py.
+        -- dall'owner del bot. Vedi core/abbonamenti/premium.py.
         CREATE TABLE IF NOT EXISTS premium_whitelist (
             guild_id  BIGINT PRIMARY KEY,
             added_by  BIGINT NOT NULL,
@@ -211,7 +211,7 @@ async def run_core_config_tables(pool: asyncpg.Pool) -> None:
 
         -- Stato delle flag premium per modulo. Persistito qui
         -- così sopravvive a un riavvio del bot (il registry
-        -- in memoria, core/premium.py, viene ricaricato da
+        -- in memoria, core/abbonamenti/premium.py, viene ricaricato da
         -- questa tabella all'avvio).
         CREATE TABLE IF NOT EXISTS premium_module_flags (
             module_name TEXT PRIMARY KEY,
@@ -223,7 +223,7 @@ async def run_core_config_tables(pool: asyncpg.Pool) -> None:
         -- Config Diff & Rollback (BACKLOG.md §11, estensione
         -- di SPEC.md §2.7): ogni scrittura su modules/settings
         -- passa da set_module_active_for_guild()/
-        -- set_guild_setting() in core/database.py, che registrano
+        -- set_guild_setting() in core/base/database.py, che registrano
         -- qui il valore precedente e quello nuovo PRIMA di
         -- scrivere. change_type distingue "module" da
         -- "setting" (stessa tabella per entrambi, non due
@@ -416,7 +416,7 @@ async def run_all_repo_migrations(pool: asyncpg.Pool) -> None:
 
     # I repository dei singoli moduli aggiungono qui la propria riga
     # mano a mano che vengono scritti — vedi core/repositories/ e la
-    # nota in fondo a core/database.py.
+    # nota in fondo a core/base/database.py.
 
 
 async def run_all_migrations(pool: asyncpg.Pool) -> None:

@@ -1,6 +1,6 @@
 """
-core/ruoli_strumenti_logic.py
-=============================
+core/ruoli/ruoli_strumenti_logic.py
+===================================
 Strumenti sui ruoli per lo staff: chi tocca un'operazione di massa, quanto
 dura, le date scritte dall'admin, il ripristino dei ruoli a tempo e la
 diagnosi di un ruolo che il bot non riesce a dare. Funzioni pure.

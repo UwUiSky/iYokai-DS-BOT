@@ -1,12 +1,12 @@
 """
-core/lemmy_logic.py
-===================
+core/alert/lemmy_logic.py
+=========================
 Immagini dalle comunità Lemmy per `/immagini post` (#131, D70, B10): elenco chiuso in `data/lemmy_comunita.json`,
 lettura di `api/v3/post/list` senza chiave con `safe_get`, solo post con immagine https, mai quelli segnati
 nsfw (del post o della comunità), rimossi o cancellati. Cache comune di 15 minuti; i post segnalati da 3 persone
 non si mostrano più. Il contenuto è di terzi: autore, comunità e link alla fonte sono sempre mostrati.
 Funzioni coperte: SPEC §16 (FUN-053, FUN-055)
-Dipende da: core/safe_http.py, core/repositories/cache_esterna_repo.py, core/repositories/immagini_segnalazioni_repo.py
+Dipende da: core/web/safe_http.py, core/repositories/cache_esterna_repo.py, core/repositories/immagini_segnalazioni_repo.py
 """
 
 from __future__ import annotations

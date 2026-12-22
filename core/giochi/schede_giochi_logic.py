@@ -1,13 +1,13 @@
 """
-core/schede_giochi_logic.py
-===========================
+core/giochi/schede_giochi_logic.py
+==================================
 Schede di giochi, anime e carte per `/utility-web scheda` (#131, D70, B9): Pokémon (PokéAPI), anime e manga (AniList),
 Magic (Scryfall), Hearthstone (HearthstoneJSON), osu! (API v2) e Fortnite (fortnite-api.com).
 Ogni risposta passa da `core/safe_http.safe_richiesta` (timeout, tetto di byte, nessun redirect), entra nella
 cache comune `cache_esterna` e diventa una «scheda» neutra rispetto alla lingua (i nomi dei campi sono chiavi
 del catalogo). Le chiavi si leggono da `config/giochi_servizi.env` o dall'ambiente e non finiscono mai nei log.
 Funzioni coperte: SPEC §16 (B9 di #131: FUN-066..070, 073)
-Dipende da: core/safe_http.py, core/repositories/cache_esterna_repo.py, docs/servizi_giochi.md
+Dipende da: core/web/safe_http.py, core/repositories/cache_esterna_repo.py, docs/servizi_giochi.md
 """
 
 from __future__ import annotations

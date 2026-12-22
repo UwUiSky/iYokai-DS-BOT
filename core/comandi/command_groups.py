@@ -1,13 +1,13 @@
 """
-core/command_groups.py
-======================
+core/comandi/command_groups.py
+==============================
 I gruppi di primo livello della mappa F7 (più quelli nati con D25 e D26), definiti una volta sola e
 usati da tutti i cog. Nomi e descrizioni italiani, `guild_only`,
-permessi predefiniti e livello di accesso (core/command_access.py).
+permessi predefiniti e livello di accesso (core/comandi/command_access.py).
 In più il MODO UNICO per mettere il comando di un cog in un gruppo:
 `@comando_di_gruppo`, `CogConGruppi`.
 Funzioni coperte: SPEC §20 (NF-05)
-Dipende da: core/command_access.py;
+Dipende da: core/comandi/command_access.py;
 revisione/02-piano/MAPPA_COMANDI_F7.md §5
 
 Come si sposta un comando (ricetta)
@@ -262,7 +262,7 @@ def _conflitto_nell_albero(tree: app_commands.CommandTree, nome: str, gruppo: Gr
     if esistente is not None and esistente is not gruppo:
         raise ValueError(
             f"Nell'albero esiste già '/{nome}' e non è il gruppo condiviso di "
-            f"core/command_groups.py: il cog deve smettere di definire il suo Group "
+            f"core/comandi/command_groups.py: il cog deve smettere di definire il suo Group "
             f"e usare @comando_di_gruppo('{nome}', ...)."
         )
 

@@ -1,6 +1,6 @@
 """
-core/drop_logic.py
-======================
+core/giochi/drop_logic.py
+=========================
 Logica pura dei "drop" di coin (SPEC.md §15.6) — una piccola
 probabilità, ad ogni messaggio idoneo, che compaia un drop di coin
 da raccogliere (primo che clicca vince). Nessuna sorgente di

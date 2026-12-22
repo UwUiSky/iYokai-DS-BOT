@@ -1,6 +1,6 @@
 """
-core/animali_avanzati_logic.py
-==============================
+core/giochi/animali_avanzati_logic.py
+=====================================
 Regole pure di animali avanzati (sitter, lotte, incontri, adozioni) e pesca avanzata (abilità, perle, attrezzi,
 pass stagionale, rete). Il caso arriva da fuori (`rng`); niente database.
 Funzioni coperte: ECO-125, ECO-126, ECO-127, ECO-128, ECO-129, ECO-135, ECO-136, ECO-137, ECO-140

@@ -1,11 +1,11 @@
 """
-core/fusione_logic.py
-=====================
+core/giochi/fusione_logic.py
+============================
 `/immagini fusione` (#131, D70, B11, FUN-057): due Pokémon, il nome fuso e le loro immagini ufficiali affiancate.
 Nessuna fusione disegnata: le fusioni dei fan sono opere senza licenza (D18). Le schede vengono da PokéAPI (cache
 comune), le immagini da raw.githubusercontent.com, aperte con `apri_in_sandbox` e composte da Pillow in `run_image_task`.
 Funzioni coperte: SPEC §16 (FUN-057)
-Dipende da: core/schede_giochi_logic.py, core/safe_http.py, core/safe_image.py
+Dipende da: core/giochi/schede_giochi_logic.py, core/web/safe_http.py, core/immagini/safe_image.py
 """
 
 from __future__ import annotations

@@ -1,12 +1,12 @@
 """
-core/smash_logic.py
-===================
+core/giochi/smash_logic.py
+==========================
 «Smash or pass» (#131, D70, B11, FUN-021): un personaggio a caso dai più amati di AniList, sempre e solo
 maggiorenne (l'età di AniList dev'essere un solo numero, almeno 18; vuota, intervallo, «unknown» o testo = escluso;
 esclusi anche descrizione, nome e generi/tag dell'opera che parlano di minori), mostrato come
 link alla pagina di AniList (nessuna immagine ospitata da noi). Voti settimanali: uno a testa per personaggio.
 Funzioni coperte: SPEC §16 (FUN-021)
-Dipende da: core/nsfw_filter_logic.py (lista dei minori), core/safe_http.py, core/repositories/cache_esterna_repo.py, core/repositories/smash_repo.py
+Dipende da: core/nsfw/nsfw_filter_logic.py (lista dei minori), core/web/safe_http.py, core/repositories/cache_esterna_repo.py, core/repositories/smash_repo.py
 """
 
 from __future__ import annotations

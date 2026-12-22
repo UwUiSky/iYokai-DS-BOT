@@ -13,7 +13,7 @@ import secrets
 from dataclasses import dataclass
 from datetime import datetime
 
-MAX_COPIE_PER_SERVER = 10  # predefinito; il tetto vero dipende dal livello del server (core/piani.py, CFG-040)
+MAX_COPIE_PER_SERVER = 10  # predefinito; il tetto vero dipende dal livello del server (core/comandi/piani.py, CFG-040)
 
 
 async def _massimo(guild_id: int) -> int:

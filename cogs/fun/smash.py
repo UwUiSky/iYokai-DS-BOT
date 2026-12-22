@@ -5,7 +5,7 @@ cogs/fun/smash.py
 è un link alla pagina di AniList (Discord mostra l'anteprima: nessuna immagine ospitata da noi); due bottoni, un voto
 a testa; il conteggio è settimanale.
 Funzioni coperte: SPEC §16 (FUN-021; B11 di #131)
-Dipende da: core/smash_logic.py, core/repositories/smash_repo.py, core/repositories/cache_esterna_repo.py
+Dipende da: core/giochi/smash_logic.py, core/repositories/smash_repo.py, core/repositories/cache_esterna_repo.py
 """
 
 from __future__ import annotations

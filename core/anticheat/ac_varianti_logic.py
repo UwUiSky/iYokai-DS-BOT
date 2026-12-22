@@ -1,11 +1,11 @@
 """
-core/ac_varianti_logic.py
-=========================
+core/anticheat/ac_varianti_logic.py
+===================================
 Varianti del programma iYokai AC per torneo (D172): ogni torneo ha le sue impronte SHA-256 dei file, ciascuna con una finestra
 di validità. Un rapporto di un'altra variante, scaduta o non ancora valida si rifiuta. Senza varianti registrate il torneo non
 controlla nulla (come prima); con almeno una, un rapporto senza variante non basta.
 Funzioni coperte: SPEC D.19 (#179, D172)
-Dipende da: core/iyokai_ac_logic.py (ErroreAC)
+Dipende da: core/anticheat/iyokai_ac_logic.py (ErroreAC)
 """
 
 from __future__ import annotations

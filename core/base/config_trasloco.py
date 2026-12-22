@@ -1,12 +1,12 @@
 """
-core/config_trasloco.py
-=======================
+core/base/config_trasloco.py
+============================
 Portare la configurazione di un server su un altro (CFG-043, #122). L'esportazione aggiunge, per ogni canale e
 ruolo citato nelle impostazioni, il suo nome (`riferimenti`). L'importazione non scrive mai ID che non esistono nel
 server di arrivo: un ID che c'è (stesso server) resta, altrimenti si cerca un solo canale o ruolo con lo stesso nome e
 tipo; se non c'è, o ce ne sono due, la voce si toglie e viene contata. Così un file non porta ID di altri server.
 Funzioni coperte: SPEC §20 (NF-05), catalogo #122 (CFG-043)
-Dipende da: core/config_cleanup_logic.py (quali chiavi contengono canali e ruoli)
+Dipende da: core/base/config_cleanup_logic.py (quali chiavi contengono canali e ruoli)
 """
 
 from __future__ import annotations

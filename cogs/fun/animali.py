@@ -4,7 +4,7 @@ cogs/fun/animali.py
 Animali virtuali e pesca: /giochi-animali compra, lista, cura, posto, attivita; /giochi-animali pesca lancia, vendi, guida, classifica.
 Gli animali ben tenuti danno un piccolo bonus a lavoro e premio periodico (applicato in cogs/leveling/leveling.py).
 Funzioni coperte: ECO-122, ECO-123, ECO-124, ECO-130, ECO-131, ECO-132, ECO-133, ECO-134, ECO-138
-Dipende da: core/animali_logic.py, core/repositories/animali_repo.py
+Dipende da: core/giochi/animali_logic.py, core/repositories/animali_repo.py
 """
 
 from __future__ import annotations

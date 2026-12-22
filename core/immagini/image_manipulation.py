@@ -1,13 +1,13 @@
 """
-core/image_manipulation.py
-==============================
+core/immagini/image_manipulation.py
+===================================
 Elaborazione VERA dei byte dell'immagine per SPEC.md §16.2 (Image
-manipulation) — stesso principio di core/image_thumbnail.py: Pillow
+manipulation) — stesso principio di core/immagini/image_thumbnail.py: Pillow
 è sincrono e CPU-bound, il chiamante (il cog) la esegue tramite
 core.safe_image.run_image_task, non qui dentro. Ogni funzione
 restituisce None (non solleva) se l'immagine non è apribile da
 Pillow, incluso un file piccolo con dimensioni dichiarate enormi
-(SEC-11, vedi core/safe_image.py) — un allegato del genere non deve
+(SEC-11, vedi core/immagini/safe_image.py) — un allegato del genere non deve
 far fallire il comando con un errore poco chiaro, solo restituire
 "non è stato possibile elaborare questa immagine". I filtri lavorano
 sempre su un'immagine già ridotta a 2048 px di lato massimo (SEC-20).

@@ -1,6 +1,6 @@
 """
-core/twitch_api_logic.py
-============================
+core/alert/twitch_api_logic.py
+==============================
 Logica pura di Twitch live/offline (SPEC.md §10.1, §10.2). Nessuna
 rete qui dentro — solo interpretazione delle risposte JSON
 dell'API Helix di Twitch, già scaricate dal chiamante (core/

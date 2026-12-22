@@ -16,7 +16,7 @@ Come funziona
 ---------------
 1. Legge dal PremiumRegistry tutti i moduli registrati finora (ogni
    cog si registra da solo al momento del caricamento — vedi
-   core/premium.py e cogs/utility/ping.py per il pattern).
+   core/abbonamenti/premium.py e cogs/utility/ping.py per il pattern).
 2. Per ognuno, controlla lo stato attuale su questo server
    (db.is_module_active_for_guild).
 3. Con `categoria` mostra un menu a tendina multi-selezione dei soli

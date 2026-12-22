@@ -2,7 +2,7 @@
 core/repositories/ticket_trascrizioni_repo.py
 =============================================
 Trascrizioni dei ticket conservate cifrate (TKT-072, D111) e le opzioni del server (accesa/spenta, giorni, canale dell'archivio TKT-073).
-Qui si salva solo il dato già cifrato; la cifratura sta in `core/ticket_trascrizioni_logic.py`.
+Qui si salva solo il dato già cifrato; la cifratura sta in `core/ticket/ticket_trascrizioni_logic.py`.
 Voto, motivo di chiusura e nome del pannello si leggono dal ticket, non si copiano.
 Funzioni coperte: SPEC §13.22 (TKT-072, TKT-073)
 Dipende da: core/migrations/0774_ticket_trascrizioni.sql, 1056_ticket_archivio_canale.sql

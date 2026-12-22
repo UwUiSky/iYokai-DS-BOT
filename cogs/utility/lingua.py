@@ -3,7 +3,7 @@ cogs/utility/lingua.py
 ======================
 `/utility lingua`: ogni utente sceglie la sua lingua per le risposte che vede solo lui. Quelle
 pubbliche seguono la lingua del server (`/admin-bot lingua set`). Il bottone «Chiedi una lingua» apre
-un modulo e manda la richiesta all'owner (`core/lingua_richieste.py`, una al giorno per utente).
+un modulo e manda la richiesta all'owner (`core/comandi/lingua_richieste.py`, una al giorno per utente).
 Funzioni coperte: SPEC §21 (NF-06, #77, D58). Dati: tabella `user_language` (0130, registro dei dati).
 Nessun controllo di modulo: è una preferenza personale, non una funzione del server.
 """

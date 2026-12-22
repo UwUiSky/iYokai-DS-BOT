@@ -1,6 +1,6 @@
 """
-core/database.py
-==================
+core/base/database.py
+=====================
 Layer UNICO di accesso al database. Regola ferrea del progetto:
 
     NESSUN cog scrive mai SQL direttamente.
@@ -116,7 +116,7 @@ class Database:
             raise RuntimeError("Il pool del database è già aperto.")
 
         # PoolConCorsie: attesa massima per ogni connessione e una corsia per gli eventi
-        # (core/pool_db.py). Gli argomenti sono quelli di asyncpg.create_pool.
+        # (core/base/pool_db.py). Gli argomenti sono quelli di asyncpg.create_pool.
         self._pool = await PoolConCorsie(
             config.DATABASE_URL,
             min_size=config.DB_POOL_MIN,

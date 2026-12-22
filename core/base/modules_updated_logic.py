@@ -1,6 +1,6 @@
 """
-core/modules_updated_logic.py
-=================================
+core/base/modules_updated_logic.py
+==================================
 L'evento `modules_updated` (guild_id, modulo, attivo, utente) parte da OGNI
 percorso che cambia lo stato dei moduli (M 10.13): salvataggio di
 `/admin-bot setup attiva`, wizard, importazione, reset e rollback. Chi cambia

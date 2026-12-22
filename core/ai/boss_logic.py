@@ -1,6 +1,6 @@
 """
-core/boss_logic.py
-==================
+core/ai/boss_logic.py
+=====================
 Regole del World Boss, senza Discord e senza database: vita secondo i membri
 attivi, danno secondo il livello, magia a monete, difesa e cura, contrattacco,
 premi con tetti, orario di comparsa, mostri pronti per ogni tema, lettura del

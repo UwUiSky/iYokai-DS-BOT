@@ -3,7 +3,7 @@ core/repositories/fingerprint_repo.py
 =====================================
 Impronte della verifica web e doppi trovati (tabelle `verify_impronte` e
 `verify_doppi`, migrazione 0210). Solo impronte HMAC, mai IP in chiaro.
-Le righe vecchie le toglie il lavoro giornaliero (`core/data_registry.py`).
+Le righe vecchie le toglie il lavoro giornaliero (`core/base/data_registry.py`).
 Funzioni coperte: SPEC §4.2, §4.3 (NF-21)
 """
 

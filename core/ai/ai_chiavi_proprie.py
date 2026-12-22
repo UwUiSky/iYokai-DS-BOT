@@ -1,6 +1,6 @@
 """
-core/ai_chiavi_proprie.py
-=========================
+core/ai/ai_chiavi_proprie.py
+============================
 Chiave API propria (AI-003, D59, D127): un server o una persona mette la chiave di un servizio AI e usa quella al
 posto delle chiavi dell'owner. Avere almeno una chiave verificata dà il livello VIP a chi l'ha messa (e al suo server).
 Al salvataggio la chiave si prova presso il servizio (solo servizi della tabella dei fornitori, chiamata che non
@@ -9,7 +9,7 @@ Regole: la chiave si salva solo cifrata (AES-GCM con OAUTH_ENCRYPTION_KEY, legat
 si legge in chiaro solo in `chiave_per` (per il router AI, mai nei log né nelle risposte), vale solo per chi l'ha
 messa e si toglie con `togli`. Senza chiave di cifratura non si salva niente.
 Funzioni coperte: AI-003, D59, D127
-Dipende da: core/oauth_crypto.py, core/migrations/0911_ai_chiavi_proprie.sql
+Dipende da: core/web/oauth_crypto.py, core/migrations/0911_ai_chiavi_proprie.sql
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
-core/automod_odio_azioni.py
-===========================
+core/automod/automod_odio_azioni.py
+===================================
 Azioni della difesa dalle parole d'odio (D35) che parlano con Discord: la regola nativa
 di blocco preventivo (creata e tenuta allineata dal bot) e il trattamento di una parola
 sospetta (giudizio dell'AI, messaggio cancellato, richiamo all'utente che si cancella da

@@ -1,6 +1,6 @@
 """
-core/music_stato_logic.py
-=========================
+core/musica/music_stato_logic.py
+================================
 Titolo del brano come stato dei bot musicali della flotta (MUS-061) con un tetto di aggiornamenti: Discord
 permette poche modifiche di stato ogni pochi secondi per connessione, quindi al massimo una ogni
 `PAUSA_STATO` secondi per bot, e vale sempre l'ultima richiesta. Mai il bot principale (è in molti server).

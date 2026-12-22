@@ -1,6 +1,6 @@
 """
-core/music_capitoli_logic.py
-============================
+core/musica/music_capitoli_logic.py
+===================================
 Video lunghi (MUS-017, D111): analizzatore dell'elenco di brani con gli orari (descrizione del video o capitoli
 dati da Lavalink o da YouTube) e calcolo di inizio e fine di ogni brano. Il video non si scarica e non si
 taglia: ogni voce della coda fa ripartire lo stesso video al punto giusto e lo ferma all'orario del brano dopo.

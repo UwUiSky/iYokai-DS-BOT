@@ -1,11 +1,11 @@
 """
-core/greetings_uscite_logic.py
-==============================
+core/utilita/greetings_uscite_logic.py
+======================================
 Messaggi di ban e di addio (D37): chi esce tra «entrambi», «solo ban», «solo addio», «nessuno»,
 i testi di base, la grafica (link https o file) e l'ordine «prima il martello, poi l'addio»
 quando un ban fa scattare due eventi. Niente Discord: si prova con test semplici.
 Funzioni coperte: SPEC §14.4 (RUO-016, D37)
-Dipende da: core/safe_http.py (link), core/safe_image.py (file)
+Dipende da: core/web/safe_http.py (link), core/immagini/safe_image.py (file)
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
-core/user_app_assistente_logic.py
-=================================
+core/app/user_app_assistente_logic.py
+=====================================
 Scoperta delle funzioni dentro iYokai App (comandi e menu sul messaggio) e istruzioni per l'assistente personale.
 Nessun accesso a Discord né alla rete.
 Funzioni coperte: SPEC §25.85, §25.86 (AI-R-092, AI-R-093)

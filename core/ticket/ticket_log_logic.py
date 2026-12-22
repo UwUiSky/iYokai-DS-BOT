@@ -1,6 +1,6 @@
 """
-core/ticket_log_logic.py
-========================
+core/ticket/ticket_log_logic.py
+===============================
 Il log delle azioni sui ticket (TKT-076): quali azioni esistono, come si leggono dal comando e come si
 puliscono i testi che finiscono nel log. Niente Discord, niente database.
 Funzioni coperte: SPEC §13 (TKT-076)

@@ -1,6 +1,6 @@
 """
-core/allegati_sicuri.py
-=======================
+core/log/allegati_sicuri.py
+===========================
 Copia sicura degli allegati nei log dei messaggi e nei transcript di ticket e ModMail (D61, D62, D74, #152, #160). Il tipo si decide dai primi byte
 (`allegati_tipo_logic`). Mai l'originale: delle immagini vere si salva la copia PNG rifatta dalla sandbox, di PDF, audio
 e testo la copia convertita nel processo a parte (`allegati_copia`; il video solo con `con_video`: ticket e ModMail, non i log di massa); nome casuale,
@@ -10,7 +10,7 @@ ricodificata (`immagini_pipeline`); un'immagine sospetta non si conserva (resta 
 `/privacy` dal registro dei dati, link di download firmati e a scadenza (serviti dal pannello con `attachment`,
 `nosniff`, CSP `sandbox`).
 Funzioni coperte: SPEC §8.16 (D61, D74, #152, #160)
-Dipende da: core/allegati_tipo_logic.py, core/allegati_copia.py, core/immagini_pipeline.py, core/immagini_byte_logic.py, core/migrations/0304_allegati_copie.sql
+Dipende da: core/log/allegati_tipo_logic.py, core/log/allegati_copia.py, core/immagini/immagini_pipeline.py, core/immagini/immagini_byte_logic.py, core/migrations/0304_allegati_copie.sql
 """
 
 from __future__ import annotations
@@ -182,7 +182,7 @@ async def conserva(
     """
     Conserva per 30 giorni la copia sicura di un allegato Discord di un ticket o di ModMail (come i log, D74).
     Troppo grande da scaricare: solo scheda. Il posto per scaricare si chiede PRIMA al cancello comune del bot
-    (`core/allegati_cancello.py`): senza posto non si scarica nulla, resta la scheda e `sotto_carico` e' vero.
+    (`core/log/allegati_cancello.py`): senza posto non si scarica nulla, resta la scheda e `sotto_carico` e' vero.
     Non solleva mai: un allegato che non si legge non ferma il transcript.
     """
     try:

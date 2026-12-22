@@ -1,8 +1,8 @@
 """
-core/phishing_azione_logic.py
-=============================
+core/moderazione/phishing_azione_logic.py
+=========================================
 Azione in più sul filtro phishing (timeout, kick o ban), spenta di base. Solo logica pura:
-lo scudo (staff, proprietario, chi sta sopra il bot) lo applica il motore unico di core/automod_azioni.py.
+lo scudo (staff, proprietario, chi sta sopra il bot) lo applica il motore unico di core/automod/automod_azioni.py.
 Funzioni coperte: SPEC SIC-041
 """
 

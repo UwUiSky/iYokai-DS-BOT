@@ -1,6 +1,6 @@
 """
-core/lockdown_logic.py
-======================
+core/sicurezza/lockdown_logic.py
+================================
 Cosa bloccare e come ripristinare, senza Discord: quali permessi di @everyone
 si tolgono per tipo di canale, come si salva lo stato di prima e come si
 rimette, chi puo' usare i comandi durante il panico.

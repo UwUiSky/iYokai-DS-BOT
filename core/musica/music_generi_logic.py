@@ -1,10 +1,10 @@
 """
-core/music_generi_logic.py
-==========================
+core/musica/music_generi_logic.py
+=================================
 Playlist per genere (MUS-014): controlli di genere, titolo e link scelti dall'owner, tetti e raggruppamento
 per il menu. Nessun Discord e nessuna rete qui dentro.
 Funzioni coperte: SPEC §9 (catalogo MUS-014)
-Dipende da: core/music_sources.py (classifica_link)
+Dipende da: core/musica/music_sources.py (classifica_link)
 """
 
 from __future__ import annotations

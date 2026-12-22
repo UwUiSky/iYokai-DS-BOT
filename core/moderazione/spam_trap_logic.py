@@ -1,7 +1,7 @@
 """
-core/spam_trap_logic.py
-==========================
-Logica pura dello Spam Trap — stesso principio di core/permissions.py
+core/moderazione/spam_trap_logic.py
+===================================
+Logica pura dello Spam Trap — stesso principio di core/base/permissions.py
 e affini: solo numeri/date/stringhe qui dentro, niente discord.py.
 
 Nota architetturale importante, da conoscere prima di leggere il

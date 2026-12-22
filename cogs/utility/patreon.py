@@ -3,9 +3,9 @@ cogs/utility/patreon.py
 =======================
 Patreon (CFG-036): avvia il piccolo server web dei webhook e del ritorno OAuth, ma solo se nel .env ci sono
 PATREON_CLIENT_ID, PATREON_CLIENT_SECRET e PATREON_WEBHOOK_SECRET. Senza chiavi non apre nessuna porta e non
-scrive errori. Nessun comando: il collegamento parte dal pannello (`core/patreon_service.py`).
+scrive errori. Nessun comando: il collegamento parte dal pannello (`core/web/patreon_service.py`).
 Funzioni coperte: CFG-036
-Dipende da: core/patreon_server.py, core/patreon_service.py
+Dipende da: core/web/patreon_server.py, core/web/patreon_service.py
 """
 
 from __future__ import annotations

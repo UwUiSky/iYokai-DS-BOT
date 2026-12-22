@@ -1,6 +1,6 @@
 """
-core/inviti_codici_logic.py
-===========================
+core/utilita/inviti_codici_logic.py
+===================================
 Logica pura dei codici d'invito (D69 B12): righe dell'elenco, pagine, quali inviti cancellare.
 Nessuna dipendenza da discord.py: gli inviti sono oggetti con code, uses, max_uses, channel_id, expires_at.
 Funzioni coperte: catalogo UTL-166, 167, 174, 180, 181

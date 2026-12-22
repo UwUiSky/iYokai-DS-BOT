@@ -1,6 +1,6 @@
 """
-core/ticket_gestione_logic.py
-=============================
+core/ticket/ticket_gestione_logic.py
+====================================
 Regole pure del menu «Gestisci» dei ticket: etichette colorate (TKT-068), spostamento in un altro pannello
 (TKT-067) e articoli della base di conoscenza (TKT-079). Niente Discord, niente database.
 Funzioni coperte: SPEC §13.23

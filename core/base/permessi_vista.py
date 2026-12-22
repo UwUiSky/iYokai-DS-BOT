@@ -1,11 +1,11 @@
 """
-core/permessi_vista.py
-======================
+core/base/permessi_vista.py
+===========================
 Chi può fare cosa nel bot (#122): l'elenco dei ruoli scelti per lo staff con i gruppi che aprono (CFG-022, CFG-023)
 e il livello di permesso di un membro con il motivo (CFG-026). Non decide niente di nuovo: usa le stesse regole di
-`core/command_access.py`, così la risposta coincide con ciò che il bot farà davvero.
+`core/comandi/command_access.py`, così la risposta coincide con ciò che il bot farà davvero.
 Funzioni coperte: SPEC §20 (NF-05), catalogo #122 (CFG-022, CFG-023, CFG-026)
-Dipende da: core/command_access.py, core/command_permissions.py (gruppi di ogni ruolo)
+Dipende da: core/comandi/command_access.py, core/comandi/command_permissions.py (gruppi di ogni ruolo)
 """
 
 from __future__ import annotations

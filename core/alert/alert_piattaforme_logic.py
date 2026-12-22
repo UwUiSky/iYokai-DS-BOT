@@ -1,6 +1,6 @@
 """
-core/alert_piattaforme_logic.py
-===============================
+core/alert/alert_piattaforme_logic.py
+=====================================
 Scorciatoie che costruiscono l'indirizzo di un feed per piattaforme senza una interfaccia dedicata:
 Bluesky (ALR-006), subreddit (ALR-014, 016), notizie di anime e manga (ALR-015), giochi gratis (ALR-017).
 Solo testo: nessuna rete qui. Funzioni coperte: SPEC §10.8 (#129 ALR-006, 014, 015, 016, 017)

@@ -1,14 +1,14 @@
 """
-core/web_panel_inviti.py
-========================
+core/pannello/web_panel_inviti.py
+=================================
 Rotte del pannello web per i link d'invito personali «finto vanity» e lo storico degli inviti:
 `/invito/<slug>` (pubblico: porta all'invito Discord dedicato), «I miei inviti» (`/miei-inviti`)
 e la pagina dell'admin `/server/<id>/inviti` (opzioni, classifica, ultimi ingressi). Le opzioni
-passano da `core/invite_service.py`, lo stesso punto dei comandi (D16).
-Si registra con una riga da `core/web_panel_server.py`; i controlli comuni (sessione, permessi
+passano da `core/utilita/invite_service.py`, lo stesso punto dei comandi (D16).
+Si registra con una riga da `core/pannello/web_panel_server.py`; i controlli comuni (sessione, permessi
 sul server a ogni richiesta, CSRF, limite di scritture, escape) sono quelli del pannello.
 Funzioni coperte: SPEC §23 (NF-27, link personali r10), §24 (pannello)
-Dipende da: core/invite_service.py, core/web_panel_logic.py
+Dipende da: core/utilita/invite_service.py, core/pannello/web_panel_logic.py
 """
 
 from __future__ import annotations

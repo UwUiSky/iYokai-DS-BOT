@@ -1,6 +1,6 @@
 """
-core/moderation_quarantena.py
-=============================
+core/moderazione/moderation_quarantena.py
+=========================================
 La quarantena a mano (`/mod-sanzioni quarantena` e `libera`): il membro perde i suoi ruoli, riceve il ruolo
 «Quarantined» dell'anti-raid e li riprende al rilascio, a mano o alla scadenza. Lo stato si scrive prima di toccare
 il membro. Un rilascio rimette solo ruoli che il bot può ridare oggi (non gestiti, sotto il bot, ancora esistenti).

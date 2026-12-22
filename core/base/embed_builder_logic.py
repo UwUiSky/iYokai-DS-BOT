@@ -1,6 +1,6 @@
 """
-core/embed_builder_logic.py
-===========================
+core/base/embed_builder_logic.py
+================================
 Controllo dei limiti e costruzione dell'embed (NF-17, SPEC §22.6). Tutti i
 limiti di Discord si controllano QUANDO l'admin salva, non quando Discord
 rifiuta il messaggio. Funzioni pure, usate anche dal pannello web (D16).

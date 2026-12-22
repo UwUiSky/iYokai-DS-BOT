@@ -1,6 +1,6 @@
 """
-core/ac_tpm_logic.py
-====================
+core/anticheat/ac_tpm_logic.py
+==============================
 TPM nel rapporto di iYokai AC (D205): attivazione della chiave di attestazione (AIK) con l'EK (MakeCredential del server:
 solo il TPM con quell'EK sa aprire il segreto, e solo per quella AIK), verifica della quote dei PCR di avvio (firma della
 AIK attivata nella sessione, nonce del server, PCR rifatti dal log TCG), certificato EK verso le radici dei costruttori e
@@ -13,7 +13,7 @@ Funzioni pure: il chiamante passa il rapporto già ripulito.
 W1 (D210): la chiave del torneo certificata dalla AIK (`chiave_attestata`) e la quote su H(nonce || H(corpo)); «attestata» solo con
 la catena intera, altrimenti `tpm_non_attestato`. Il segreto della build dice solo quale build, non che il PC è a posto.
 Funzioni coperte: SPEC D.19 (#179, D205, D210)
-Dipende da: core/ac_tpm_certificati.py
+Dipende da: core/anticheat/ac_tpm_certificati.py
 """
 
 from __future__ import annotations

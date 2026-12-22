@@ -1,10 +1,10 @@
 """
-core/ticket_autoclose_worker.py
-===============================
+core/ticket/ticket_autoclose_worker.py
+======================================
 Regole pure dei ticket fermi: categoria «in attesa dell'utente» (TKT-029), regole di inattività
 per pannello (TKT-064) e riserva di canali già pronti (TKT-035). Niente oggetti Discord.
 Funzioni coperte: SPEC §13.20 (TKT-029, TKT-035, TKT-064)
-Dipende da: core/ticket_opzioni_logic.py (opzioni del pannello)
+Dipende da: core/ticket/ticket_opzioni_logic.py (opzioni del pannello)
 """
 
 from __future__ import annotations

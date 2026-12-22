@@ -3,7 +3,7 @@ cogs/utility/web.py
 ===================
 Gruppo `/utility-web`: Wikipedia, Wikizionario, numeri di emergenza (e, nei blocchi
 seguenti, meteo, film, giochi, prezzi, accorciatore). Ogni richiesta esterna
-passa da core/safe_http.py con defer() subito e cache.
+passa da core/web/safe_http.py con defer() subito e cache.
 Funzioni coperte: catalogo #128 UTL-215, 214, 220 (B1), 213, 217, 218, 219, 208 (B2, D69)
 """
 

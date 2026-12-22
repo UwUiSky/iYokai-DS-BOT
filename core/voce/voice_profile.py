@@ -1,6 +1,6 @@
 """
-core/voice_profile.py
-=====================
+core/voce/voice_profile.py
+==========================
 La voce di Yokai: i profili di contesto (PUBLIC, WELCOME, MODERATION, ANNOUNCEMENT, NSFW) e i quattro toni che sceglie
 l'admin (dolce, scherzosa, provocante, piccante). I profili cambiano solo l'espressione (lentezza, variazione, pause,
 equalizzazione): il timbro e l'intonazione di base no. `piccante` vale solo nei canali segnati NSFW.

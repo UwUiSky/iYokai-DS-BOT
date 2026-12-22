@@ -1,11 +1,11 @@
 """
-core/web_panel_pagine.py
-========================
+core/pannello/web_panel_pagine.py
+=================================
 Pagine del pannello web per area: vocali temporanei (VOC-020), statistiche pubbliche (STA-012), classifica web con
 indirizzo breve (LIV-062), avvisi del pannello (CFG-006), chiave e API di sola lettura (STA-061). Le pagine pubbliche e l'API non usano la sessione:
 hanno limiti di frequenza propri e rispondono uguale a «non esiste» e «non puoi». Ogni pagina legge e scrive solo dai punti unici
 della sua area (D16), mai SQL diretto. I controlli (accesso con il livello giusto, CSRF, limite) arrivano da
-`server` e `scrittura` di `core/web_panel_server.py`.
+`server` e `scrittura` di `core/pannello/web_panel_server.py`.
 Funzioni coperte: SPEC §24.8 (VOC-020, issue #127; STA-012, STA-061, issue #130; LIV-062, issue #124; CFG-006, issue #122)
 """
 

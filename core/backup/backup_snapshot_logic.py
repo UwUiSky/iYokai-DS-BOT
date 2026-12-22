@@ -1,6 +1,6 @@
 """
-core/backup_snapshot_logic.py
-=================================
+core/backup/backup_snapshot_logic.py
+====================================
 Logica pura (nessun I/O) dello snapshot settimanale utenti (SPEC.md
 §11.10) — decide chi entra nello snapshot, senza toccare discord.py
 né il database.

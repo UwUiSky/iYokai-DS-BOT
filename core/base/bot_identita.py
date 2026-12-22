@@ -1,13 +1,13 @@
 """
-core/bot_identita.py
-====================
+core/base/bot_identita.py
+=========================
 Identità dei bot secondari in un server (MUS-090, D111): per ognuno (Mod, Creator, NSFW, App) il server sceglie se tenere
 nickname e logo originali o metterne di suoi. Si cambia il PROFILO DEL BOT NEL SERVER (nickname del server e avatar del
 server: `Member.edit`, cioè PATCH /guilds/{id}/members/@me), mai il nome vero del bot. I bot musicali sono esclusi: restano
 «iYokai Music» con il loro logo e ai comandi risponde sempre il bot principale. Punto unico (D16) per il comando e per il
 pannello. Il logo passa dai controlli delle immagini di D74 (byte, peso, sandbox) e si carica solo la copia ricodificata.
 Funzioni coperte: SPEC §23 (MUS-090, D111), catalogo #126
-Dipende da: core/immagini_pipeline.py, core/web_panel_logic.py
+Dipende da: core/immagini/immagini_pipeline.py, core/pannello/web_panel_logic.py
 """
 
 from __future__ import annotations

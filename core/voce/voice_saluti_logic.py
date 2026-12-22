@@ -1,6 +1,6 @@
 """
-core/voice_saluti_logic.py
-==========================
+core/voce/voice_saluti_logic.py
+===============================
 Saluti a voce: riconoscimento del saluto con regole (senza AI), raccolta di chi saluta in pochi secondi per rispondere
 con un solo vocale, pausa per canale, frasi fisse. Solo nei canali scelti dall'admin.
 Funzioni coperte: SPEC §25.105 (AI-R-112); risposta nella lingua del saluto (it, en)

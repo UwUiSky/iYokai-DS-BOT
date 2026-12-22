@@ -2,11 +2,11 @@
 cogs/user_app/supporto.py
 =========================
 Assistenza di iYokai da qualsiasi server (SPEC §B.9): `/supporto apri|rispondi|elenco` di iYokai App.
-La richiesta apre un thread nel canale dello staff (core/support_service.py); le risposte dello staff
+La richiesta apre un thread nel canale dello staff (core/web/support_service.py); le risposte dello staff
 arrivano in DM. Senza `SUPPORT_CHANNEL_ID` l'app rimanda al server di supporto. Si carica solo sul client
-dell'app (core/user_app_bot.py).
+dell'app (core/app/user_app_bot.py).
 Funzioni coperte: SPEC §B.9 (NF-36, #107)
-Dipende da: core/support_service.py
+Dipende da: core/web/support_service.py
 """
 
 from __future__ import annotations

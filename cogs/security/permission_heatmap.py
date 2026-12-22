@@ -12,7 +12,7 @@ Due parti:
 - alert automatico: quando un membro riceve (via ruolo) un permesso
   critico che prima non aveva, un DM al proprietario del server —
   nessun comando di setup necessario, stesso principio di
-  core/memory_guard.py (allarme diretto, non un canale da configurare
+  core/base/memory_guard.py (allarme diretto, non un canale da configurare
   prima che serva davvero)
 """
 

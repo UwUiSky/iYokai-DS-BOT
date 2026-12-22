@@ -1,6 +1,6 @@
 """
-core/bot_supervisor.py
-======================
+core/base/bot_supervisor.py
+===========================
 Avvio isolato dei bot nello stesso processo e spegnimento ordinato:
 un bot secondario che cade non ferma gli altri, la caduta del principale
 fa uscire il processo con un errore, e su SIGTERM/SIGINT si chiude tutto

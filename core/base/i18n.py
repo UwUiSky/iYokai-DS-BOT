@@ -1,6 +1,6 @@
 """
-core/i18n.py
-============
+core/base/i18n.py
+=================
 NF-06 / D58 (#77, SPEC §21): tutti i testi del bot in una cartella per lingua
 (file `testi.json` in `locales`, una cartella per lingua; codici di Discord: it, en-US, de, es-ES, fr, ja, ko, ru, uk, zh-CN).
 Le lingue nuove partono vuote: ripiego lingua -> en-US -> it. Un solo modulo legge le lingue.
@@ -16,7 +16,7 @@ Quale lingua si usa
 
 `t(chiave, lingua, **valori)` non solleva mai: lingua o chiave sconosciute
 ricadono sull'italiano e poi sulla chiave stessa.
-Un comando si cita con il segnaposto `{cmd:percorso italiano}`, mai scritto a mano (core/percorsi_comandi.py).
+Un comando si cita con il segnaposto `{cmd:percorso italiano}`, mai scritto a mano (core/comandi/percorsi_comandi.py).
 Un testo nuovo si aggiunge in it e en-US; un test fallisce se le chiavi o i segnaposto non coincidono.
 `scripts/controlla_lingue.py` riassume lo stato di ogni lingua.
 """
@@ -107,7 +107,7 @@ def t(key: str, language: str | None = None, **valori: Any) -> str:
     if testo is None:
         return key
     if "{cmd:" in testo:
-        # I percorsi dei comandi si scrivono nella lingua di chi legge (core/percorsi_comandi.py).
+        # I percorsi dei comandi si scrivono nella lingua di chi legge (core/comandi/percorsi_comandi.py).
         from core.percorsi_comandi import sostituisci_percorsi
 
         testo = sostituisci_percorsi(testo, lingua)

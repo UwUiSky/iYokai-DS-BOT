@@ -1,9 +1,9 @@
 """
-core/guild_clan_expiry_worker.py
-====================================
+core/economia/guild_clan_expiry_worker.py
+=========================================
 Servizio periodico che elimina automaticamente le gilde/clan la cui
 finestra di 24h per colmare il deficit di creazione (SPEC.md §15.14,
-CREATION_GRACE_HOURS in core/guild_clan_logic.py) è scaduta senza che
+CREATION_GRACE_HOURS in core/economia/guild_clan_logic.py) è scaduta senza che
 il deficit sia stato colmato — stesso pattern degli altri worker
 periodici del progetto (tick con controllo orario, non serve più
 frequente: la finestra è di ore, non minuti).

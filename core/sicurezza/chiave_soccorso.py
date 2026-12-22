@@ -1,6 +1,6 @@
 """
-core/chiave_soccorso.py
-=======================
+core/sicurezza/chiave_soccorso.py
+=================================
 La chiave di soccorso dell'owner (SIC-021, D121): un codice per riprendere il controllo del bot se l'owner perde il
 suo account. Si mostra una volta sola, nel database resta solo l'impronta (scrypt con sale). La verifica non passa
 da Discord (chi ha perso l'account non può usare `/owner`): si fa a mano sul server con

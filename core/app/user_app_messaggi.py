@@ -1,11 +1,11 @@
 """
-core/user_app_messaggi.py
-=========================
+core/app/user_app_messaggi.py
+=============================
 Logica dei menu sul messaggio di iYokai App (SPEC §B.2): controllo dei link, citazione come immagine,
 testo del segnalibro, testo della segnalazione alla rete e istruzioni per l'AI. Funzioni semplici, senza
 Discord e senza rete.
 Funzioni coperte: SPEC §B.2 (NF-36, #107)
-Dipende da: core/phishing_logic.py, core/rank_card_image.py
+Dipende da: core/moderazione/phishing_logic.py, core/economia/rank_card_image.py
 """
 
 from __future__ import annotations

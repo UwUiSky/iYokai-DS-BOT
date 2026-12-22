@@ -1,6 +1,6 @@
 """
-core/rischio_logic.py
-=====================
+core/tornei/rischio_logic.py
+============================
 Regole pure dei guadagni a rischio: colpo (ECO-030/032), furto (ECO-031), elemosina (ECO-040),
 cerca (ECO-041) e scala dei lavori (ECO-029). Il caso arriva da fuori (`rng`), così ogni esito
 si prova con un seme fisso. Nessuna moneta nasce da un importo negativo o zero.

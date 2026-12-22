@@ -5,7 +5,7 @@ Logging semplificato: join, leave, ban, unban, creazione/eliminazione
 ruoli, cambi di ruolo e nickname sui membri. Modulo SEMPRE GRATUITO
 (MODULE_LOGGING). Comandi /admin-log canale (anche per messaggi, voce e server,
 con canale di testo o forum) e /admin-log stato. Dove scrive lo decide
-core/channel_router.py.
+core/utilita/channel_router.py.
 Funzioni coperte: SPEC §8.1-§8.5, §8.17, §8.18 (catalogo log: regex RE2, canali per tipo), §18
 
 Ogni evento, oltre a mandare l'embed live nel canale configurato

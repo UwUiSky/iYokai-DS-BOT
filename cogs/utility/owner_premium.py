@@ -5,7 +5,7 @@ Comandi riservati al proprietario del bot: premium dei moduli (accendere, spegne
 blacklist, eval e shell, memoria, annunci, estensioni (carica, scarica, ricarica e aggiornamento a caldo da GitHub o da
 file, #141). Il controllo di identità è il primo di ogni comando.
 Funzioni coperte: SPEC §3 (NF-22), §17 (§17.11 aggiornamento a caldo)
-Dipende da: core/premium_code_service.py, core/hot_patch.py
+Dipende da: core/abbonamenti/premium_code_service.py, core/base/hot_patch.py
 """
 
 from __future__ import annotations
@@ -118,7 +118,7 @@ async def _reply_if_eval_disabled(interaction: discord.Interaction) -> bool:
 
 async def _richiedi_secondo_fattore(interaction: discord.Interaction, codice: str | None) -> bool:
     """
-    Blocco A, voce 12: i comandi che eseguono codice sulla macchina vogliono anche un codice TOTP (core/secondo_fattore.py).
+    Blocco A, voce 12: i comandi che eseguono codice sulla macchina vogliono anche un codice TOTP (core/base/secondo_fattore.py).
     True se il codice è giusto; altrimenti risponde (senza dire se il segreto manca o il codice è sbagliato oltre al
     necessario) e False: il chiamante si ferma. Senza `OWNER_TOTP_SECRET` il comando si rifiuta: solo da console.
     """

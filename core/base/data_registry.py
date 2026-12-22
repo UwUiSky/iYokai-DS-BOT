@@ -1,6 +1,6 @@
 """
-core/data_registry.py
-=====================
+core/base/data_registry.py
+==========================
 Elenco di tutte le tabelle con dati personali e di server, e di cosa farne:
 cancellazione di un utente, esportazione, pulizia di un server uscito da 90
 giorni, scadenza delle righe vecchie.
@@ -412,7 +412,7 @@ REGISTRO: tuple[TabellaDati, ...] = (
        filtro_esportazione=("target_user_id = $1 OR (actor_id = $1 AND "
                             "(target_user_id IS NULL OR target_user_id = actor_id))"),
        escludi_dall_esportazione=("details",),
-       esporta=True, gestita_da="core/event_log_retention.py (30 giorni, 180 con il premium)"),
+       esporta=True, gestita_da="core/log/event_log_retention.py (30 giorni, 180 con il premium)"),
     _t("log_ignora", "Canali, utenti e prefissi ignorati dai log", colonna_server="guild_id"),
     _t("log_eventi_spenti", "Eventi di log spenti dal server", colonna_server="guild_id"),
     _t("log_rotte", "Canale scelto per un singolo evento di log (LOG-016)", colonna_server="guild_id"),
@@ -738,11 +738,11 @@ REGISTRO: tuple[TabellaDati, ...] = (
     _t("tornei_sessioni_reg", "Tornei con l'AC: la registrazione cifrata dell'intera sessione di un giocatore (stato, catena, chiave avvolta, scadenza)",
        colonne_utente=("user_id",), utente="conserva", esporta=True, escludi_dall_esportazione=("chiave_avvolta", "ultima_catena"),
        filtro_server="torneo_id IN (SELECT id FROM tornei WHERE guild_id = $1)",
-       gestita_da="core/tornei_sessione_servizio.py pulisci (alla fine della finestra di revisione: pezzi dal disco e riga)",
+       gestita_da="core/tornei/tornei_sessione_servizio.py pulisci (alla fine della finestra di revisione: pezzi dal disco e riga)",
        nota="Prova per la revisione del torneo: resta fino a `scade_il` anche se la persona chiede la cancellazione, poi si cancella tutto."),
     _t("tornei_sessioni_pezzi", "Tornei con l'AC: i pezzi della registrazione (numero, dimensione, impronte e firma; il video sta cifrato sul disco)",
        filtro_server="sessione_id IN (SELECT s.id FROM tornei_sessioni_reg s JOIN tornei t ON t.id = s.torneo_id WHERE t.guild_id = $1)",
-       gestita_da="core/tornei_sessione_servizio.py pulisci (si cancellano con la sessione)", nota="Nessun dato di persone: solo impronte."),
+       gestita_da="core/tornei/tornei_sessione_servizio.py pulisci (si cancellano con la sessione)", nota="Nessun dato di persone: solo impronte."),
     _t("tornei_iscritti", "Tornei: chi si è iscritto",
        colonne_utente=("user_id",), utente="cancella", esporta=True,
        filtro_server="torneo_id IN (SELECT id FROM tornei WHERE guild_id = $1)"),
@@ -1075,7 +1075,7 @@ REGISTRO: tuple[TabellaDati, ...] = (
             "con la cancellazione il proprietario diventa 0, e la soglia diventa solo più difficile"),
     _t("quarantena_file", "File di immagini in quarantena (D61, D62): impronta, nome casuale, scadenza",
        colonna_server="guild_id", scadenza=Scadenza("scade_il", 0),
-       nota="nessun dato dell'autore; il file vero sta su disco e lo cancella core/immagini_quarantena.py alla scadenza (72 ore al massimo)"),
+       nota="nessun dato dell'autore; il file vero sta su disco e lo cancella core/immagini/immagini_quarantena.py alla scadenza (72 ore al massimo)"),
     _t("immagini_trappola", "Libreria mondiale delle immagini trappola: impronte SHA-256 e dHash (D62)",
        nota="globale: solo impronte, nessun file, nessun dato di utenti né di server; lo stato lo decide il proprietario del bot"),
     _t("immagini_trappola_segnalazioni", "Quali server hanno segnalato un'immagine trappola (D62)", colonna_server="guild_id",
@@ -1432,7 +1432,7 @@ REGISTRO: tuple[TabellaDati, ...] = (
        nota="un avviso allo staff, mai un ban automatico; 90 giorni; la copia non dice chi è l'altro account"),
     # ---------------------------------------------------------------- istanza NSFW (NF-23)
     # Le tabelle del server le cancella l'istanza NSFW 90 giorni dopo la SUA uscita (nsfw_presenza,
-    # core/nsfw_autopost_worker.py): l'uscita del bot principale non le tocca.
+    # core/nsfw/nsfw_autopost_worker.py): l'uscita del bot principale non le tocca.
     _t("nsfw_config", "Scelte del server per l'istanza NSFW (attiva, lista permessa)", colonne_attore=("attivato_da",),
        colonna_server="guild_id", server="conserva", nota="D6 sulla presenza del bot NSFW (nsfw_presenza)"),
     _t("nsfw_autopost", "Pubblicazione automatica NSFW per canale", colonne_attore=("creato_da",),

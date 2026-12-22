@@ -1,6 +1,6 @@
 """
-core/restore_orchestrator.py
-================================
+core/backup/restore_orchestrator.py
+===================================
 Le due sole chiamate di rete REALI del restore utenti via OAuth2
 (SPEC.md §11.11) — scambio del `code` per un token, e l'aggiunta
 effettiva dell'utente al server tramite l'endpoint "Add Guild

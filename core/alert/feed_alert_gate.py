@@ -1,6 +1,6 @@
 """
-core/feed_alert_gate.py
-===========================
+core/alert/feed_alert_gate.py
+=============================
 Controllo comune ai watcher di avvisi (feed, Twitch, YouTube): il
 modulo `feed_alerts` deve essere attivo sul server ad ogni giro, non
 solo quando si crea la sottoscrizione (LC-7, M 11.4). Se è spento il

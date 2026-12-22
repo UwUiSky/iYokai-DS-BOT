@@ -2,7 +2,7 @@
 core/repositories/activity_stats_repo.py
 ========================================
 Conteggi giornalieri di attività (NF-25). Tabelle: core/migrations/0120_activity_stats.sql.
-Solo aggregati per giorno; la pulizia a 90 giorni sta in core/data_registry.py.
+Solo aggregati per giorno; la pulizia a 90 giorni sta in core/base/data_registry.py.
 Funzioni coperte: SPEC §23 (NF-25); STA-006, 008, 013, 025..028, 032 (tabelle della migrazione 0700)
 """
 

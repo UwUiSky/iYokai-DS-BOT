@@ -1,6 +1,6 @@
 """
-core/s3_firma.py
-================
+core/web/s3_firma.py
+====================
 Firma AWS Signature Version 4 scritta a mano (solo la libreria standard) per parlare con uno spazio S3 compatibile (R2, B2, MinIO,
 S3): intestazione `Authorization` per le richieste del servizio (HEAD, GET, DELETE, PUT di prova) e URL firmati a tempo (query string)
 per il PUT del giocatore e il GET del moderatore. I vettori di prova ufficiali di AWS stanno in `tests/test_s3_firma.py`.

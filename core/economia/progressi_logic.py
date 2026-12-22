@@ -1,6 +1,6 @@
 """
-core/progressi_logic.py
-=======================
+core/economia/progressi_logic.py
+================================
 Missioni (del giorno, della settimana, di tutto il server), serie di giorni con protezione, traguardi
 (a categorie, anche nascosti), pass di 90 giorni con 50 livelli e traccia premium, profilo globale con
 soli dati positivi. Funzioni pure, senza Discord né database.

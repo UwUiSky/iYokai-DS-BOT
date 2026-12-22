@@ -3,7 +3,7 @@ core/repositories/web_panel_session_repo.py
 ===========================================
 Sessioni del pannello web (tabella `web_panel_sessions`, migrazione 0150).
 Si salva solo l'impronta del token del cookie. Le righe scadute le toglie
-il lavoro giornaliero (`core/data_registry.py`, scadenza su `expires_at`).
+il lavoro giornaliero (`core/base/data_registry.py`, scadenza su `expires_at`).
 Funzioni coperte: SPEC §24.1 (NF-20, issue #91)
 """
 

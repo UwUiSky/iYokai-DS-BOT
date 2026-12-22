@@ -1,10 +1,10 @@
 """
-core/tornei_flusso_servizio.py
-==============================
+core/tornei/tornei_flusso_servizio.py
+=====================================
 Il flusso di un torneo con l'AC (D197): consenso entro 10 minuti dall'inizio, uscita automatica di chi non ha accettato (con la sua
 squadra), avvisi del Desktop a 5 minuti e fine del torneo. Una sola funzione per ogni passo: la usano il giro del bot, i comandi e l'API.
 Funzioni coperte: SPEC D.17 (#179, D197)
-Dipende da: core/iyokai_ac_servizio.py, core/tornei_flusso_logic.py, core/repositories/tornei_repo.py
+Dipende da: core/anticheat/iyokai_ac_servizio.py, core/tornei/tornei_flusso_logic.py, core/repositories/tornei_repo.py
 """
 
 from __future__ import annotations

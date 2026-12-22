@@ -1,6 +1,6 @@
 """
-core/automod_modelli.py
-=======================
+core/automod/automod_modelli.py
+===============================
 Regole pronte da cui partire (Solo YouTube, parolacce, siti-vetrina degli inviti, account nuovi senza link).
 Sono solo bozze: l'admin le guarda nel pannello e le salva.
 Funzioni coperte: SPEC §6 (AMD-015, AMD-025, AMD-028, AMD-032), D63

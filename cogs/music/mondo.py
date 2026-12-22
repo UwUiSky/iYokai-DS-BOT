@@ -4,7 +4,7 @@ cogs/music/mondo.py
 Scoprire musica: `/music radio` cerca stazioni di tutto il mondo (MUS-010), `/music genere` apre il menu delle
 playlist per genere scelte dall'owner (MUS-014).
 Funzioni coperte: SPEC §9 (catalogo MUS-010, MUS-014)
-Dipende da: cogs/music/player.py (MusicCog.accoda e controlli comuni), core/music_radio_mondo.py
+Dipende da: cogs/music/player.py (MusicCog.accoda e controlli comuni), core/musica/music_radio_mondo.py
 """
 
 from __future__ import annotations

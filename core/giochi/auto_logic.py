@@ -1,6 +1,6 @@
 """
-core/auto_logic.py
-==================
+core/giochi/auto_logic.py
+=========================
 Regole pure delle auto da collezione (FUN-017): catalogo, potenziamenti e gara in tre prove (rettilineo,
 partenza, curve). Senza Discord e senza database; il caso entra da fuori (`rng`). I nomi sono di fantasia.
 Funzioni coperte: FUN-017

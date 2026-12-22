@@ -1,6 +1,6 @@
 """
-core/caso_eventi.py
-===================
+core/moderazione/caso_eventi.py
+===============================
 Un solo punto da cui chi vuole sapere che è nato un caso di moderazione si fa avvisare (AMD-075, evento `caso`):
 `moderation_repo.create_case` chiama `notifica`, gli altri moduli si registrano con `registra`. Gli ascoltatori
 girano dopo, in un compito a parte: il comando di moderazione non aspetta le regole AutoMod. Un ascoltatore

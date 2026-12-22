@@ -1,6 +1,6 @@
 """
-core/music_queue_logic.py
-=============================
+core/musica/music_queue_logic.py
+================================
 Logica pura della coda musicale (catalogo MUS, issue #126): chi ha messo
 cosa, brano precedente, mescola solo i propri, ordine equo (MUS-037),
 cerca (MUS-035), salta per intervallo o utente (MUS-030), pulisci chi

@@ -5,7 +5,7 @@ Giochi piccoli del gruppo /giochi (#131, D70): `/giochi minato`, `/giochi dado-d
 `/giochi mazzo` e `/admin-giochi punteggi azzera`. Nessuna puntata e nessuna moneta: i giochi di fortuna
 non si monetizzano.
 Funzioni coperte: SPEC §16 (FUN-003, 009, 015, 016, 018)
-Dipende da: core/fun_piccoli_logic.py, core/fun_gare_logic.py, core/repositories/fun_gare_repo.py
+Dipende da: core/giochi/fun_piccoli_logic.py, core/giochi/fun_gare_logic.py, core/repositories/fun_gare_repo.py
 """
 
 from __future__ import annotations

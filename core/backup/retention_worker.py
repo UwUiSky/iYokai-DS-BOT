@@ -1,10 +1,10 @@
 """
-core/retention_worker.py
-========================
+core/backup/retention_worker.py
+===============================
 Pulizia giornaliera (NF-04, GDPR-1/3, D6): i dati dei server in cui il bot non
 c'è più da 90 giorni, e le righe vecchie delle tabelle che crescono.
 Funzioni coperte: SPEC §19 (NF-04, #19, #75)
-Dipende da: core/data_registry.py, core/repositories/guild_presence_repo.py
+Dipende da: core/base/data_registry.py, core/repositories/guild_presence_repo.py
 
 Un server si cancella a lotti di 5.000 righe, ognuno in una transazione corta che ricontrolla la presenza;
 ban e kick di sicurezza restano (`conserva_se`). Se il bot rientra prima dei 90 giorni non si cancella niente.

@@ -1,6 +1,6 @@
 """
-core/ac_controllo.py
-====================
+core/anticheat/ac_controllo.py
+==============================
 Cosa fa il server quando l'AC di un giocatore non torna (D197, aggiunta del 13/12/2026), in casi ben distinti:
 - `copia_trovata`: la pulizia ha trovato copie dei file dell'AC sui dischi. Solo un avviso allo staff del torneo, che decide.
 - segnali (`segnala_staff`): build della persona già sostituita che si ripete, risposte tardive o lente alle domande a sorpresa, rapporto

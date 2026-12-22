@@ -5,7 +5,7 @@ GIF di reazione e di azione (#131, D70): `/immagini gif reazione`, `/immagini gi
 `/immagini gif preferenze` (FUN-138), `/immagini gif privacy` (chi non vuole ricevere azioni) e `/immagini gif cerca` (ricerca libera: spenta di base e solo con una
 chiave). Gratuite per tutti, solo SFW; la fonte e il credito sono sempre mostrati. Le azioni tra utenti si spengono con `/admin-bot politica` su `gif azione`.
 Funzioni coperte: SPEC §16 (FUN-081..135, 137, 139; D70)
-Dipende da: core/gif_catalogo.py, core/gif_fonti.py, core/gif_logic.py, core/repositories/gif_privacy_repo.py, core/gif_preferenze_logic.py
+Dipende da: core/giochi/gif_catalogo.py, core/giochi/gif_fonti.py, core/giochi/gif_logic.py, core/repositories/gif_privacy_repo.py, core/giochi/gif_preferenze_logic.py
 """
 
 from __future__ import annotations

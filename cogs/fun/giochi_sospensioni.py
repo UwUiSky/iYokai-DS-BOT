@@ -3,10 +3,10 @@ cogs/fun/giochi_sospensioni.py
 ==============================
 `/admin-giochi sospensione`: lo staff del server sospende una persona dai comandi di gioco (`/monete`, `/giochi`,
 `/monete-clan`), la riabilita, vede l'elenco e decide sulle richieste di revisione (ECO-160). Il bottone per chiedere la
-revisione lo vede la persona sospesa (core/economia_sospensioni_view.py). Non si sospendono bot, se stessi né chi
+revisione lo vede la persona sospesa (core/economia/economia_sospensioni_view.py). Non si sospendono bot, se stessi né chi
 può gestire il server.
 Funzioni coperte: ECO-160
-Dipende da: core/economia_sospensioni.py
+Dipende da: core/economia/economia_sospensioni.py
 """
 
 from __future__ import annotations

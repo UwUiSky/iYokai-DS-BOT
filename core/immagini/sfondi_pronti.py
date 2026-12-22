@@ -1,10 +1,10 @@
 """
-core/sfondi_pronti.py
-=====================
+core/immagini/sfondi_pronti.py
+==============================
 Sfondi pronti per la rank card e il profilo (LIV-053): sfumature disegnate con Pillow, senza file esterni. Il risultato
 è uno sfondo come quello che si carica a mano (JPEG della misura di `LATO_SFONDO`, sotto `MAX_BYTE_SFONDO`).
 Funzioni coperte: LIV-053
-Dipende da: core/rank_card_image.py
+Dipende da: core/economia/rank_card_image.py
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
-core/config_history_logic.py
-============================
+core/base/config_history_logic.py
+=================================
 Storico delle modifiche alla configurazione: filtri, vista «prima / dopo» e CSV (CFG-004, CFG-005, #122).
 Logica pura, provabile senza Discord. La lettura con i filtri è `db.get_config_history_filtrato`.
 """

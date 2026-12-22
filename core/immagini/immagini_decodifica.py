@@ -1,11 +1,11 @@
 """
-core/immagini_decodifica.py
-===========================
-Apertura di un'immagine con Pillow: gira SOLO dentro il processo figlio della sandbox (`core/immagini_worker.py`),
+core/immagini/immagini_decodifica.py
+====================================
+Apertura di un'immagine con Pillow: gira SOLO dentro il processo figlio della sandbox (`core/immagini/immagini_worker.py`),
 mai nel bot (un test lo controlla). Controlla larghezza x altezza PRIMA di decodificare i pixel e riduce subito
 l'immagine al lato massimo, cosi' ogni filtro lavora su un'immagine piccola (SEC-11, SEC-20).
 Funzioni coperte: REVIEW.md SEC-11, SEC-20; SPEC §6 (D62)
-Dipende da: core/safe_image.py (i limiti)
+Dipende da: core/immagini/safe_image.py (i limiti)
 """
 
 from __future__ import annotations

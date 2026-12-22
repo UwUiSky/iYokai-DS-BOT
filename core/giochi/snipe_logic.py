@@ -1,6 +1,6 @@
 """
-core/snipe_logic.py
-=======================
+core/giochi/snipe_logic.py
+==========================
 Logica pura per Snipe ed Editsnipe (SPEC.md §14.9, §14.10), Reactionsnipe
 (§14.11) e Ghost ping detection (§14.12) — solo stringhe, numeri e date,
 niente discord.py.

@@ -1,12 +1,12 @@
 """
-core/economia_autolavoro.py
-===========================
+core/economia/economia_autolavoro.py
+====================================
 Il lavoro automatico (ECO-050, D121): chi lo accende (premium del server) lavora da solo ogni 4 ore con la stessa
 paga di `/monete work`. Un giro ogni 5 minuti prende i turni scaduti e li sposta di 4 ore nella stessa istruzione:
 un secondo giro, o un riavvio, non paga due volte. Se l'attesa del lavoro manuale non è finita, il turno salta.
 Senza premium, o con il modulo livelli spento, la riga si toglie. Nessun messaggio: il movimento è nello storico.
 Funzioni coperte: ECO-050
-Dipende da: core/premium.py, core/repositories/leveling_repo.py
+Dipende da: core/abbonamenti/premium.py, core/repositories/leveling_repo.py
 """
 
 from __future__ import annotations

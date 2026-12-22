@@ -1,6 +1,6 @@
 """
-core/automod_eventi_logic.py
-============================
+core/automod/automod_eventi_logic.py
+====================================
 Quando scatta una regola personale su un evento che non è un messaggio (D63, AMD-009/010/017/018/075): spostamenti
 continui tra vocali, thread a raffica, nome o stato vietato, ingresso, uscita, ruolo dato o tolto, caso di
 moderazione. In più i freni contro i giri a vuoto: gli eventi causati dalle azioni del bot si ignorano per 30

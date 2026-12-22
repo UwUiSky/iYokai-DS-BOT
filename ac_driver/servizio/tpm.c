@@ -17,7 +17,7 @@
  * - la chiave del torneo nel TPM certificata dalla AIK della sessione (NCryptCreateClaim AUTHORITY_AND_SUBJECT, cioè
  *   TPM2_Certify, con il nonce del rapporto): `chiave_attestata`. Il server la dice «attestata» solo con la catena intera
  *   (EK verificato, AIK attivata, quote legata al corpo, chiave certificata); il segreto della build dice solo QUALE build.
- * Il server verifica firma della AIK attivata, nonce, PCR e catena dell'EK (core/ac_tpm_logic.py). Sezione `tpm` del rapporto.
+ * Il server verifica firma della AIK attivata, nonce, PCR e catena dell'EK (core/anticheat/ac_tpm_logic.py). Sezione `tpm` del rapporto.
  * Funzioni coperte: SPEC D.18, D187, D205, D210 (W1).
  */
 #include "iyac_servizio.h"

@@ -1,6 +1,6 @@
 """
-core/ai_providers.py
-====================
+core/ai/ai_providers.py
+=======================
 Elenco dei fornitori AI letto dal `.env` e chiamata HTTP verso di loro.
 Ogni fornitore parla il formato "compatibile OpenAI" (chat, immagini,
 elenco dei modelli): lo usano quasi tutti i servizi, anche quelli locali.

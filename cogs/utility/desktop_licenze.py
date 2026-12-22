@@ -3,9 +3,9 @@ cogs/utility/desktop_licenze.py
 ===============================
 La licenza di iYokai Desktop di una persona, gestita dall'owner (AG, D163, #108): `/owner desktop licenza` mostra lo stato, revoca
 (spegne tutti i dispositivi), ripristina, cambia il limite dei dispositivi per piattaforma, Windows e Android (da 1 a 10, di base 2: D179) e il piano. Passa da
-`core/desktop_licenze.py`, lo stesso punto del pannello (D16). Un account in blacklist ha già tutti i dispositivi spenti.
+`core/app/desktop_licenze.py`, lo stesso punto del pannello (D16). Un account in blacklist ha già tutti i dispositivi spenti.
 Funzioni coperte: SPEC D.16 (#108)
-Dipende da: core/desktop_licenze.py, core/command_groups.py
+Dipende da: core/app/desktop_licenze.py, core/comandi/command_groups.py
 """
 
 from __future__ import annotations

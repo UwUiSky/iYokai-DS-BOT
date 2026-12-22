@@ -1,12 +1,12 @@
 """
-core/motivi_salvati.py
-======================
+core/moderazione/motivi_salvati.py
+==================================
 Testi liberi che il bot salva da solo (motivo predefinito, nota di un'azione esterna, chiusura di massa) e motivi
 che scrive nel registro di Discord (`reason=`): si scrivono in italiano nei server italiani e in inglese in tutti
 gli altri (D176). Chi legge li traduce con il bottone «Traduci». Un solo punto per scegliere la lingua dei dati
 salvati (`testo_salvato`) e un solo punto per i motivi del registro (`motivo_registro`, chiavi `reg_*`, tetto 512).
 Funzioni coperte: SPEC §5.13 (D176, #180)
-Dipende da: core/i18n.py
+Dipende da: core/base/i18n.py
 """
 
 from __future__ import annotations

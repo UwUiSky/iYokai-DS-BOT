@@ -1,6 +1,6 @@
 """
-core/voice_ticket_logic.py
-==========================
+core/voce/voice_ticket_logic.py
+===============================
 Il saluto vocale di Yokai quando si apre un ticket: frase scelta con regole (senza AI), con il nome di chi apre
 solo se si può pronunciare; senza nome la frase è fissa e resta in cache. Logica pura, senza Discord.
 Funzioni coperte: SPEC §14.19 (passo 2, ticket)

@@ -4,7 +4,7 @@ cogs/utility/schede.py
 `/utility scheda`: schede di un utente, del server, di un canale e di un
 ruolo; elenco dei ruoli; membri con un ruolo; classifiche di anzianità;
 permessi di un membro o del bot in un canale. I testi sono in
-core/schede_logic.py; gli elenchi lunghi vanno a pagine.
+core/utilita/schede_logic.py; gli elenchi lunghi vanno a pagine.
 Funzioni coperte: SPEC §14 (catalogo #128: UTL-195, 197-200, 202; #123: RUO-110-112); STA-058, 059, 060
 """
 

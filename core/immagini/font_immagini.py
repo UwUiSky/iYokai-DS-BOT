@@ -1,6 +1,6 @@
 """
-core/font_immagini.py
-=====================
+core/immagini/font_immagini.py
+==============================
 Sceglie il font delle immagini (profili, classifiche, carte) dal testo da disegnare: Noto Sans (OFL) per il
 cirillico, Noto Sans CJK per giapponese, coreano e cinese. Un testo latino resta con il font di base. La scelta
 parte dalle lettere del testo e non dalla lingua del server; la lingua serve solo per i testi di soli ideogrammi,

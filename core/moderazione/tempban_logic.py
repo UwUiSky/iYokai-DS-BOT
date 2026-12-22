@@ -1,6 +1,6 @@
 """
-core/tempban_logic.py
-=====================
+core/moderazione/tempban_logic.py
+=================================
 Regole semplici del ban temporaneo con rientro e del ban in isolamento:
 quali ruoli salvare al momento del ban e quali ridare al ritorno.
 Funzioni coperte: SPEC §5.11, §5.12 (issue #138)

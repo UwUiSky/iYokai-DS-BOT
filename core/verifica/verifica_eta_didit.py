@@ -1,13 +1,13 @@
 """
-core/verifica_eta_didit.py
-==========================
+core/verifica/verifica_eta_didit.py
+===================================
 Adattatore di Didit (https://didit.me) per la verifica dell'età con selfie (D204, #94). Scelto perché ha una quota gratuita
 al mese (la verifica «Free KYC»: 500 al mese, poi a pagamento), una pagina ospitata (il selfie va dal browser a Didit, mai da
 noi), i webhook firmati con HMAC-SHA256 e la cancellazione della sessione. Fonti: docs.didit.me (sessioni `POST /v3/session/`,
 esito `GET /v3/session/{id}/decision/`, webhook con `X-Signature` e `X-Timestamp`). Da provare dal vivo con le chiavi vere
 (VERIFICA_LIVE): la forma esatta della decisione può cambiare, per questo l'adattatore non dà mai «maggiorenne» senza un'età.
 Funzioni coperte: SPEC §16.10 (NF-23, D204)
-Dipende da: core/verifica_eta.py
+Dipende da: core/verifica/verifica_eta.py
 """
 
 from __future__ import annotations

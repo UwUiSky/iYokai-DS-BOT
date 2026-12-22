@@ -5,7 +5,7 @@ I tuoi dati personali: esportazione (art. 15) e richiesta di cancellazione
 (art. 17), più il lavoro del proprietario sulle richieste.
 Comandi: `/utility privacy esporta|cancella`, `/owner privacy richieste|approva|rifiuta`.
 Funzioni coperte: SPEC §19 (NF-04, #37, #75)
-Dipende da: core/forget_user_service.py, core/data_registry.py, core/invio_file.py
+Dipende da: core/backup/forget_user_service.py, core/base/data_registry.py, core/utilita/invio_file.py
 
 Ban e kick di sicurezza non si cancellano (#37, #46): la risposta lo dice chiaro.
 """

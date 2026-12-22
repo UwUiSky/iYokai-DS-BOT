@@ -5,7 +5,7 @@ Interfaccia della configurazione guidata (`/admin-bot setup wizard`): un passo p
 ruoli del bot, poi un passo per ogni categoria di moduli. I ruoli si salvano
 subito (`imposta_ruolo`, punto unico D16); i moduli alla fine (`imposta_modulo`).
 Funzioni coperte: SPEC §2.2, 22.16, M 10.14 (#66), #148
-Dipende da: core/setup_wizard_logic.py
+Dipende da: core/comandi/setup_wizard_logic.py
 
 Limiti: menu con al massimo 25 opzioni; tre menu dei ruoli (righe 0-2) più la riga
 dei bottoni (riga 4); embed sotto i 4096 caratteri.

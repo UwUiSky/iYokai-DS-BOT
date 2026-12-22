@@ -1,12 +1,12 @@
 """
-core/web_panel_ticket_impostazioni.py
-=====================================
+core/pannello/web_panel_ticket_impostazioni.py
+==============================================
 Pagina «Ticket: impostazioni» del pannello (D16, #91): categoria dei ticket, ruolo di supporto, profilo Roblox, ruoli di supporto con il livello,
-chiave Bloxlink (mai rimostrata: la pagina dice solo «impostata»), canale dell'archivio dei transcript e collegamento a Google Drive (le rotte stanno in `core/web_panel_ticket_drive.py`). Stesse funzioni dei comandi
-(`/admin-ticket setup|ruolo|bloxlink|archivio`): `core/ticket_setup.py`, `core/ticket_integrazioni_servizio.py`, `core/ticket_archivio_canale.py`, `core/ticket_archivio_drive.py`.
+chiave Bloxlink (mai rimostrata: la pagina dice solo «impostata»), canale dell'archivio dei transcript e collegamento a Google Drive (le rotte stanno in `core/pannello/web_panel_ticket_drive.py`). Stesse funzioni dei comandi
+(`/admin-ticket setup|ruolo|bloxlink|archivio`): `core/ticket/ticket_setup.py`, `core/ticket/ticket_integrazioni_servizio.py`, `core/ticket/ticket_archivio_canale.py`, `core/ticket/ticket_archivio_drive.py`.
 Solo admin; ogni scrittura con CSRF e Origin (da `scrittura`).
 Funzioni coperte: SPEC §24.15 (WP1, #91), TKT-073, TKT-088, §13.13
-Dipende da: core/ticket_setup.py, core/ticket_integrazioni_servizio.py, core/ticket_archivio_canale.py, core/ticket_archivio_drive.py
+Dipende da: core/ticket/ticket_setup.py, core/ticket/ticket_integrazioni_servizio.py, core/ticket/ticket_archivio_canale.py, core/ticket/ticket_archivio_drive.py
 """
 
 from __future__ import annotations

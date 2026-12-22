@@ -1,12 +1,12 @@
 """
-core/ac_dettagli_servizio.py
-============================
+core/anticheat/ac_dettagli_servizio.py
+======================================
 Quello che il programma iYokai Desktop chiede sul match e sulla classifica (D167): avversari e squadre con il nome visibile, orario
 previsto, regola del microfono, fine della finestra di revisione, classifica con i nomi e il suo ETag. I nomi vengono dal server
 Discord (con ripiego sulla persona e poi su un numero breve), puliti prima di uscire. Vede il match chi ci gioca, chi organizza il torneo
 e i moderatori; per tutti gli altri la stessa risposta di «non esiste».
 Funzioni coperte: SPEC D.17 (#108, D167)
-Dipende da: core/ac_registrazioni_servizio.py, core/tornei_punteggi_servizio.py
+Dipende da: core/anticheat/ac_registrazioni_servizio.py, core/tornei/tornei_punteggi_servizio.py
 """
 
 from __future__ import annotations

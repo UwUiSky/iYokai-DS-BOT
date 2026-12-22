@@ -1,6 +1,6 @@
 """
-core/rete_protezione_logic.py
-=============================
+core/sicurezza/rete_protezione_logic.py
+=======================================
 Regole pure della rete di protezione tra server (VER-025, D111, D112): quali motivi sono «gravi», chi può segnalare,
 tetti anti-spam, durata del timeout, chi non si colpisce mai. Nessun Discord e nessun database: si prova con i test.
 Funzioni coperte: SPEC §6.22 (VER-025)

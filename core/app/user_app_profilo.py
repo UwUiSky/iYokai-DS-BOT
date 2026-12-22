@@ -1,11 +1,11 @@
 """
-core/user_app_profilo.py
-========================
+core/app/user_app_profilo.py
+============================
 Profilo globale di iYokai App (SPEC §B.6): livello (dalla somma degli XP di tutti i server), clan, medaglie
 (i badge del catalogo) e la rank card. Gli altri lo vedono solo se la persona lo ha acceso
 (`/impostazioni profilo`); per sé lo vede sempre.
 Funzioni coperte: SPEC §B.6 (NF-36, #107)
-Dipende da: core/repositories/user_app_repo.py, core/profile_logic.py, core/rank_card_image.py
+Dipende da: core/repositories/user_app_repo.py, core/economia/profile_logic.py, core/economia/rank_card_image.py
 """
 
 from __future__ import annotations

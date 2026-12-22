@@ -1,12 +1,12 @@
 """
-core/ac_rischio_logic.py
-========================
+core/anticheat/ac_rischio_logic.py
+==================================
 Punteggio di rischio di un rapporto di iYokai AC (D189, D190 §8): segnali pesati, profili di riferimento per modello di
 scheda madre e versione del BIOS (si riempiono da soli con i rapporti puliti), soglie in un solo punto. Il punteggio non
 bandisce nessuno: serve a mettere un avviso davanti allo staff (D164). Pesi e soglie sono PROVVISORI fino al confronto
 con PC veri (vedi `ac_driver/docs/FIRMWARE_SMM.md` §6).
 Funzioni coperte: SPEC D.19 (#179, D189, D190, AC6, D205)
-Dipende da: core/ac_rapporto_logic.py (RapportoAC)
+Dipende da: core/anticheat/ac_rapporto_logic.py (RapportoAC)
 """
 
 from __future__ import annotations
@@ -91,14 +91,14 @@ SEGNALI: dict[str, tuple[int, str]] = {
     # DMA che manca (AC6 voce 3, D190 7.4-7.5): errori dell'IOMMU e identità
     "iommu_errore_cancellato_senza_whea": (40, "pci"), "iommu_errore_da_id_inesistente": (25, "pci"),
     "iommu_errori_nella_sessione": (10, "pci"), "identita_mac_locale": (3, "pci"),
-    # confronti tra PC fatti dal server (AC6, core/ac_confronti_logic.py)
+    # confronti tra PC fatti dal server (AC6, core/anticheat/ac_confronti_logic.py)
     "identita_dsn_su_altri_pc": (35, "confronto"), "identita_mac_su_altri_pc": (35, "confronto"),
     "identita_disco_su_altri_pc": (25, "confronto"), "input_seriale_su_altri_pc": (25, "confronto"),
     "identita_oui_insolito": (15, "confronto"), "identita_dsn_non_da_mac": (25, "confronto"),
     "input_descrittore_diverso_dal_modello": (25, "confronto"), "input_stringhe_diverse_dal_modello": (15, "confronto"),
     "bios_impronta_diversa_dalla_versione": (35, "confronto"), "mouse_ps2_insolito_per_la_scheda": (15, "confronto"),
     "emulazione_usb_legacy_insolita_per_la_scheda": (10, "confronto"), "bios_log_tcg_non_valido": (15, "firmware"),
-    # TPM e HWID (D205, core/ac_tpm_logic.py e core/ac_hwid_logic.py): pesi provvisori, solo avvisi per lo staff
+    # TPM e HWID (D205, core/anticheat/ac_tpm_logic.py e core/anticheat/ac_hwid_logic.py): pesi provvisori, solo avvisi per lo staff
     "tpm_quote_assente": (5, "tpm"), "tpm_quote_non_valida": (40, "tpm"), "tpm_quote_nonce_diverso": (40, "tpm"),
     "tpm_pcr_diversi_dal_log": (30, "tpm"), "tpm_ek_assente": (5, "tpm"), "tpm_ek_certificato_non_valido": (30, "tpm"),
     "tpm_ek_radice_sconosciuta": (5, "tpm"), "tpm_ek_emittente_diverso_dal_produttore": (30, "tpm"),
@@ -240,7 +240,7 @@ def segnali_del_profilo(dati: dict, riferimento: dict | None) -> list[Segnale]:
 def valuta(rapporto: RapportoAC, riferimento: dict | None = None, confronti=()) -> Valutazione:
     """
     Il punteggio del rapporto: i segnali del programma (solo quelli con un peso), quelli del server, quelli del profilo e i nomi
-    in `confronti` (confronti tra PC, `core/ac_confronti.py`).
+    in `confronti` (confronti tra PC, `core/anticheat/ac_confronti.py`).
     """
     trovati: dict[str, Segnale] = {}
     for nome in confronti:

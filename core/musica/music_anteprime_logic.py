@@ -1,10 +1,10 @@
 """
-core/music_anteprime_logic.py
-=============================
+core/musica/music_anteprime_logic.py
+====================================
 Brani della cartella dell'owner (MUS-018) pronti per la coda: il brano letto da Lavalink perde percorso,
 nome del file e copertina e prende il titolo pulito. Gli utenti vedono solo questo.
 Funzioni coperte: SPEC §9 (catalogo MUS-018)
-Dipende da: core/music_cartella_logic.py
+Dipende da: core/musica/music_cartella_logic.py
 """
 
 from __future__ import annotations

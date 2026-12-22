@@ -1,9 +1,9 @@
 """
-core/automod_sync.py
-======================
+core/automod/automod_sync.py
+============================
 Logica di sincronizzazione tra ciò che iYokai vuole configurare
 nell'AutoMod nativo di Discord e ciò che esiste già su un server —
-come funzioni PURE, sullo stesso principio di core/permissions.py:
+come funzioni PURE, sullo stesso principio di core/base/permissions.py:
 niente oggetti discord.py qui dentro, solo dataclass con liste di
 stringhe. Il cog (cogs/automod/automod.py) fa da ponte, leggendo le
 regole vere da Discord e convertendole in ExistingRule prima di

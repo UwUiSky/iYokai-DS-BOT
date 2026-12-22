@@ -2,12 +2,12 @@
 cogs/user_app/ponte.py
 ======================
 Comandi di iYokai App che servono il bot principale nel server (ponte, D154): `/canale riassumi|traduci|cerca|promemoria`.
-Leggono la storia e scrivono nel canale tramite il bot (core/app_ponte.py): senza il bot principale nel server, o se
+Leggono la storia e scrivono nel canale tramite il bot (core/app/app_ponte.py): senza il bot principale nel server, o se
 l'utente non può leggere il canale, rispondono che qui non si può. Valgono la politica dei comandi del server e le
 regole AI del server. Le risposte sono private; con «pubblica» sono visibili a tutti e il testo che non entra nei
-6 messaggi di un'interazione lo scrive il bot nel canale. Si carica solo sul client dell'app (core/user_app_bot.py).
+6 messaggi di un'interazione lo scrive il bot nel canale. Si carica solo sul client dell'app (core/app/user_app_bot.py).
 Funzioni coperte: SPEC §B.2 (NF-36, #107)
-Dipende da: core/app_ponte.py, core/user_app_ai.py, core/user_app_logic.py
+Dipende da: core/app/app_ponte.py, core/app/user_app_ai.py, core/app/user_app_logic.py
 """
 
 from __future__ import annotations

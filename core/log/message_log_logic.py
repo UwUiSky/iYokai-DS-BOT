@@ -1,6 +1,6 @@
 """
-core/message_log_logic.py
-=========================
+core/log/message_log_logic.py
+=============================
 Prepara il testo dei log dei messaggi: tagli ai limiti di Discord,
 regole su cosa ignorare, riepilogo di una cancellazione in blocco,
 archivio di un canale in file sotto i 10 MiB con i messaggi cancellati
@@ -304,7 +304,7 @@ class CancellatiRecenti:
 
 
 # L'unica memoria dei cancellati del processo: la scrive il log dei messaggi,
-# la legge /admin-log archivio-canale, la svuota core/forget_user_service.py.
+# la legge /admin-log archivio-canale, la svuota core/backup/forget_user_service.py.
 cancellati_recenti = CancellatiRecenti(time.monotonic)
 
 

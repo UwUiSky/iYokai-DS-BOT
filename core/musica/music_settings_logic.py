@@ -1,6 +1,6 @@
 """
-core/music_settings_logic.py
-================================
+core/musica/music_settings_logic.py
+===================================
 Impostazioni musicali per server (issue #126: MUS-047 volume massimo,
 MUS-044 durata massima, MUS-055 restare a coda finita, MUS-059 canale
 vocale permesso, MUS-066 riepilogo, MUS-054 attesa prima di uscire,

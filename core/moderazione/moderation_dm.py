@@ -1,6 +1,6 @@
 """
-core/moderation_dm.py
-=====================
+core/moderazione/moderation_dm.py
+=================================
 Un solo punto per il messaggio privato che l'utente riceve con una sanzione (M6): titolo, server, moderatore,
 caso, durata e motivo. Lo usano i comandi di moderazione e l'AutoMod. Il server può nascondere il nome del
 moderatore (`mod_anonimo`, MOD-050) e scrivere un testo suo per ogni azione con i segnaposto {server} {motivo}

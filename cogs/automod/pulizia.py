@@ -5,7 +5,7 @@ Pulizia di un canale a intervalli (AMD-073) per tipo di messaggio (AMD-074): com
 ciclo ogni 5 minuti che fa i giri dovuti (al massimo 10 canali per ciclo) e uscita della riga quando il canale
 viene cancellato. Dopo tre rifiuti 403 la pulizia si spegne e lo staff è avvisato una volta.
 Funzioni coperte: SPEC §6 (AMD-073, 074), D63
-Dipende da: core/automod_pulizia.py, core/automod_pulizia_service.py
+Dipende da: core/automod/automod_pulizia.py, core/automod/automod_pulizia_service.py
 """
 
 from __future__ import annotations

@@ -4,7 +4,7 @@ cogs/fun/coin_games.py
 Giochi con le monete (/giochi gioca) e misuratore a tema libero (/fun misura). Le monete del bot
 non si comprano con soldi veri. Il gioco del conteggio è in cogs/utility/conteggio.py.
 Funzioni coperte: SPEC §23.16 (NF-40)
-Dipende da: core/coin_games_logic.py
+Dipende da: core/economia/coin_games_logic.py
 """
 
 from __future__ import annotations

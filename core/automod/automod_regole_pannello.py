@@ -1,8 +1,8 @@
 """
-core/automod_regole_pannello.py
-===============================
+core/automod/automod_regole_pannello.py
+=======================================
 Pannello a embed, menu e bottoni per le regole AutoMod (`/admin-automod regole`). Messaggio privato di chi lo apre,
-dura 14 minuti. Ogni modifica va in una bozza; «Salva» chiama il punto unico `core/automod_regole_service.py`.
+dura 14 minuti. Ogni modifica va in una bozza; «Salva» chiama il punto unico `core/automod/automod_regole_service.py`.
 Le finestre hanno al massimo 5 campi, ogni campo ha `max_length`, le etichette stanno sotto i 45 caratteri.
 Funzioni coperte: SPEC §6 (AMD-029..056, AMD-067), D63
 """

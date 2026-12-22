@@ -1,12 +1,12 @@
 """
-core/youtube_watcher.py
-===========================
+core/alert/youtube_watcher.py
+=============================
 Servizio periodico di YouTube live (SPEC.md §10.4, D5, M 11.1) —
-stesso pattern architetturale di core/twitch_watcher.py.
+stesso pattern architetturale di core/alert/twitch_watcher.py.
 
 Quota: `search.list` costa 100 unita' a chiamata (BUG-16, LIM-45) e
 finiva i 10.000 gratuiti in poche ore. Ora, per ogni giro:
-  1. feed RSS del canale (nessuna quota, via core/safe_http.py), uno
+  1. feed RSS del canale (nessuna quota, via core/web/safe_http.py), uno
      solo anche se piu' server seguono lo stesso canale;
   2. gli ID dei video piu' recenti di tutti i canali, senza doppioni,
      vanno in UNA `videos.list` (1 unita') per gruppo di 50 ID;

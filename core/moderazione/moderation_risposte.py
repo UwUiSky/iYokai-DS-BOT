@@ -1,6 +1,6 @@
 """
-core/moderation_risposte.py
-===========================
+core/moderazione/moderation_risposte.py
+=======================================
 Come il bot risponde dopo una sanzione (messaggio normale, riga compatta, cancellato dopo N secondi) e
 conferma a due tasti prima di sanzionare. Solo logica semplice, senza Discord.
 Funzioni coperte: SPEC §5.13 (MOD-066, MOD-067)

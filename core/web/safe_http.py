@@ -1,6 +1,6 @@
 """
-core/safe_http.py
-====================
+core/web/safe_http.py
+=====================
 `safe_get(url)`: scarica un URL scelto da un utente (feed RSS/Atom
 custom, e in futuro ogni altro fetch di un URL non fidato) senza
 essere usato come proxy verso indirizzi interni — SSRF (SEC-8,

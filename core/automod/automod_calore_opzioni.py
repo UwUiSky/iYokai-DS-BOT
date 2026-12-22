@@ -1,6 +1,6 @@
 """
-core/automod_calore_opzioni.py
-==============================
+core/automod/automod_calore_opzioni.py
+======================================
 Impostazioni del calore AutoMod di un server: un solo punto di lettura e scrittura, usato dal comando
 `/admin-automod calore` e dal futuro pannello web.
 Funzioni coperte: SPEC §6 (AMD-068, 069, 072), D16

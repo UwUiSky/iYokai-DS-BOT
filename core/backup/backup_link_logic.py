@@ -1,6 +1,6 @@
 """
-core/backup_link_logic.py
-=========================
+core/backup/backup_link_logic.py
+================================
 Collegamento tra server principale e server di backup (D8): codice monouso
 a tempo, esiti del collegamento e permessi dei link d'invito. Nessuna chiamata
 a Discord: si prova senza connessione.

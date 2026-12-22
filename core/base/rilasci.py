@@ -1,6 +1,6 @@
 """
-core/rilasci.py
-===============
+core/base/rilasci.py
+====================
 I rilasci di iYokai Desktop ospitati dal bot (AG, D163, #108): la cartella `data/rilasci/`, il manifesto firmato con
 Ed25519 e i controlli che il servizio fa sulle versioni. Il bot NON firma mai: serve il manifesto fatto dall'owner
 (`scripts/firma_rilascio.py`) e lo mostra solo se la firma vale con la chiave pubblica scritta nel `.env`

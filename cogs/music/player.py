@@ -2,21 +2,21 @@
 cogs/music/player.py
 =======================
 Music (SPEC.md §9), via wavelink 3.x + Lavalink. Caricato SOLO sul
-bot principale — le 5 istanze worker (core/music_worker_bot.py) non
+bot principale — le 5 istanze worker (core/musica/music_worker_bot.py) non
 hanno nessun comando proprio, esistono solo per avere una propria
 connessione voce.
 
 Architettura chiarita dall'utente: un solo punto di ingresso comandi
 (qui, sul bot principale). Per /music play e i comandi che agiscono su una
 riproduzione, il bot principale non entra MAI in vocale lui stesso —
-instrada verso una delle 5 istanze worker tramite core/music_fleet.py
+instrada verso una delle 5 istanze worker tramite core/musica/music_fleet.py
 (quella già assegnata a questo server, o la prima libera). Il bot
 principale entra in vocale SOLO per /owner-radio (streaming 24/7
 dalla playlist personale dell'utente) — un comando completamente
 separato dal resto.
 
 Nodi Lavalink (D10, F2): ogni bot (principale + 5 worker) ha il SUO
-nodo per ogni server Lavalink (core/music_nodes.py): un nodo è legato a
+nodo per ogni server Lavalink (core/musica/music_nodes.py): un nodo è legato a
 un solo utente bot. Nodi pubblici solo da LAVALINK_NODES (.env), nodo
 locale/self-hostato per ultimo; ogni player nasce sul nodo del suo bot
 (`wavelink.Player(nodes=[nodo])`) e la ricerca usa quel nodo.
@@ -39,9 +39,9 @@ routing verso il worker giusto (con bot finti), la logica pura. Il
 resto va verificato una volta distribuito, con le credenziali vere.
 
 Radio con la voce di Yokai (SPEC §14.19 passo 5): sul nodo locale, con voce accesa e interruttore `radio`, la coda della
-radio riceve prima di ogni brano un clip «Ora in onda» e ogni 4 brani una sigla (file in cache, core/voce_radio.py).
+radio riceve prima di ogni brano un clip «Ora in onda» e ogni 4 brani una sigla (file in cache, core/musica/voce_radio.py).
 
-Annuncio vocale prima dei brani (D203, #142): `core/music_annuncio.py`; /skip, voto, salta-a, previous e subito lo rifiutano.
+Annuncio vocale prima dei brani (D203, #142): `core/musica/music_annuncio.py`; /skip, voto, salta-a, previous e subito lo rifiutano.
 
 Funzioni coperte: SPEC §9 (catalogo MUS, #126), tra cui la coda: /music coda; MUS-043 (/music coda mostra file:)
 (cerca, salta, pulisci), coda equa (impostazione) e mescola fisso.

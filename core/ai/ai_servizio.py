@@ -1,6 +1,6 @@
 """
-core/ai_servizio.py
-===================
+core/ai/ai_servizio.py
+======================
 La sola porta dei moduli verso l'AI. Ogni funzione dice tipo di lavoro,
 fascia e se il testo contiene messaggi di utenti; qui si fanno, in ordine:
 AI configurata e accesa nel server (consenso dell'admin), canale non
@@ -10,8 +10,8 @@ della risposta, conti. Se l'AI non può rispondere, `AINonDisponibile`
 porta il motivo e il testo da mostrare: ogni funzione ha la sua risposta
 locale.
 Funzioni coperte: SPEC §25.1–§25.4, §25.9, §25.12, §25.18–§25.20, §25.22, §25.23, §25.33, §25.48 (NF-24)
-Dipende da: core/ai_router.py, core/ai_cache_logic.py, core/ai_guardrail_logic.py,
-core/ai_cost_logic.py, core/ai_coda_logic.py, core/repositories/ai_repo.py
+Dipende da: core/ai/ai_router.py, core/ai/ai_cache_logic.py, core/ai/ai_guardrail_logic.py,
+core/ai/ai_cost_logic.py, core/ai/ai_coda_logic.py, core/repositories/ai_repo.py
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
-core/reputazione_logic.py
-=========================
+core/economia/reputazione_logic.py
+==================================
 Regole pure della reputazione: chi può dare o ricevere (ruoli richiesti ed esclusi), chi può togliere,
 riconoscere «grazie @utente». Nessun accesso a Discord né al database.
 Funzioni coperte: LIV-078, LIV-085

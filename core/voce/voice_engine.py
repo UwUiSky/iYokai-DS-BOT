@@ -1,6 +1,6 @@
 """
-core/voice_engine.py
-====================
+core/voce/voice_engine.py
+=========================
 Il motore della voce di Yokai dietro un'interfaccia sola: riceve frasi e un profilo, restituisce un WAV già filtrato.
 Motore di partenza: Piper (voce italiana Paola) via sherpa-onnx, sul processore, in un thread a parte. Si accende
 solo se `VOCE_MODELLO_DIR` indica la cartella del modello; cambiare motore non tocca il resto.

@@ -13,15 +13,15 @@ passano tutti da `_rispondi_con_immagine` (SEC-20): allegato
 controllato prima di scaricarlo, `defer()`, risposta con followup.
 
 Funzioni coperte: SPEC §16.1-16.4, §16.8-16.9; M 15.1, M 15.2; FUN-035, 049-052, 054 (#131).
-Tutti i comandi stanno nel gruppo condiviso `/fun` (core/command_groups.py);
+Tutti i comandi stanno nel gruppo condiviso `/fun` (core/comandi/command_groups.py);
 `/fun ship` e `/fun rate` sono in cogs/fun/ship_rate.py.
 
 Terzo lotto (§16.4 Comandi animal, §16.9 Ricerca immagini SFW):
 `/immagini animal` (fino a 5 immagini) usa tre API pubbliche gratuite senza chiave
-(dog.ceo, thecatapi.com, randomfox.ca — core/animal_fetcher.py) e Pixabay per l'uccello;
-`/immagini foto` (cibo, buonumore) usa Pixabay; `/immagini xkcd` core/xkcd_fetcher.py;
+(dog.ceo, thecatapi.com, randomfox.ca — core/giochi/animal_fetcher.py) e Pixabay per l'uccello;
+`/immagini foto` (cibo, buonumore) usa Pixabay; `/immagini xkcd` core/giochi/xkcd_fetcher.py;
 `/immagini search-image` usa Pixabay, che invece richiede una chiave
-gratuita (PIXABAY_API_KEY in core/config.py, stesso principio di
+gratuita (PIXABAY_API_KEY in core/base/config.py, stesso principio di
 sblocco opzionale già usato per Twitch/YouTube) — a differenza delle
 altre integrazioni opzionali di questo bot, senza quella chiave il
 comando non può funzionare affatto, quindi risponde con un messaggio
@@ -29,7 +29,7 @@ che spiega come attivarla invece di restare silenziosamente
 inutilizzabile. Entrambi i fetcher sono iniettabili nel costruttore
 del cog (default ai singleton di modulo) per essere sostituiti nei
 test con un server aiohttp finto, stesso schema già usato per
-core/twitch_watcher.py/core/youtube_watcher.py.
+core/alert/twitch_watcher.py/core/alert/youtube_watcher.py.
 """
 
 from __future__ import annotations

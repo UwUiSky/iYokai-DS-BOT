@@ -1,11 +1,11 @@
 """
-core/memory_guard_logic.py
-=============================
+core/base/memory_guard_logic.py
+===============================
 Logica pura del Memory Guard — stesso principio di
-core/permissions.py, core/automod_sync.py, core/voice_temp_logic.py,
-core/leveling_logic.py: solo numeri qui dentro, niente psutil, niente
+core/base/permissions.py, core/automod/automod_sync.py, core/voce/voice_temp_logic.py,
+core/economia/leveling_logic.py: solo numeri qui dentro, niente psutil, niente
 oggetti discord.py. La lettura vera della memoria (psutil) e l'invio
-del DM vivono in core/memory_guard.py, che chiama queste funzioni per
+del DM vivono in core/base/memory_guard.py, che chiama queste funzioni per
 decidere COSA fare con il numero letto.
 
 Quattro livelli (BACKLOG.md §4, ultima priorità del backlog accettato
@@ -36,7 +36,7 @@ from enum import Enum
 
 # Tra un alert DM e il successivo deve passare almeno questo tempo,
 # anche se la soglia resta superata ad ogni giro del tick (che gira
-# ogni 60s — vedi core/memory_guard.py): altrimenti l'owner riceve un
+# ogni 60s — vedi core/base/memory_guard.py): altrimenti l'owner riceve un
 # DM ogni minuto finché la RAM non scende, che è rumore, non un alert.
 # Non si applica al livello EMERGENCY, che bypassa sempre il cooldown.
 ALERT_COOLDOWN_SECONDS = 30 * 60  # 30 minuti

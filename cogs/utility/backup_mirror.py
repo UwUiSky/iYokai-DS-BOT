@@ -3,7 +3,7 @@ cogs/utility/backup_mirror.py
 =================================
 Listener che collega on_message al BackupMirrorDispatcher (SPEC.md
 §11.9) — nessun comando qui, solo il ponte tra gli eventi di
-discord.py e la logica testata in core/backup_mirror_dispatch.py.
+discord.py e la logica testata in core/backup/backup_mirror_dispatch.py.
 Cancellazioni e modifiche del principale seguono la copia nel backup (#175).
 Funzioni coperte: SPEC §11.9, BKP-028
 """

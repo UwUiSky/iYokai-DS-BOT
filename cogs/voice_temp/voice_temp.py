@@ -26,7 +26,7 @@ ragione già registrata sopra sulle due modalità sempre visibili.
 Anche questi bottoni sono persistenti.
 
 Gestione del canale (/vocali …): la rinomina rispetta il limite di
-Discord di 2 ogni 10 minuti (core/channel_rename.py); /vocali transfer
+Discord di 2 ogni 10 minuti (core/utilita/channel_rename.py); /vocali transfer
 sposta anche i permessi del canale; all'avvio i canali rimasti vuoti
 mentre il bot era spento vengono cancellati.
 Funzioni coperte: SPEC §12, §22 (claim, permit, deny, bitrate, nascondi, invita,
@@ -35,7 +35,7 @@ stato, opzioni, aspetto del pannello, copia del generatore e altri generatori di
 
 SPEC.md §12.8: il cap per categoria (/admin-vocali cap) è sempre
 troncato al limite hard di Discord di 50 canali per categoria — vedi
-core/voice_temp_logic.py:effective_category_cap/is_category_full.
+core/voce/voice_temp_logic.py:effective_category_cap/is_category_full.
 """
 
 from __future__ import annotations

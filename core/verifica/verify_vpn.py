@@ -1,12 +1,12 @@
 """
-core/verify_vpn.py
-==================
+core/verifica/verify_vpn.py
+===========================
 VPN e proxy nella verifica web (D64): mette insieme gli strati e dice se bloccare e con quale metodo.
 Prima i controlli locali (ASN di hosting, nodi Tor, reti di VPN e data center, intestazioni di proxy,
 fuso orario), poi, solo se nessuno ha già deciso e c'è una chiave, il servizio esterno.
 L'IP vive solo in questa chiamata: la cache del servizio usa un'impronta, non si salva niente.
 Funzioni coperte: SPEC §4.2 (VPN e proxy, D64)
-Dipende da: core/verify_vpn_logic.py, core/verify_vpn_dati.py, core/verify_vpn_esterno.py, core/geoip_paesi.py
+Dipende da: core/verifica/verify_vpn_logic.py, core/verifica/verify_vpn_dati.py, core/verifica/verify_vpn_esterno.py, core/web/geoip_paesi.py
 """
 
 from __future__ import annotations

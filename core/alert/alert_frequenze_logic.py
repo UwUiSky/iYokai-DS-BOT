@@ -1,6 +1,6 @@
 """
-core/alert_frequenze_logic.py
-=============================
+core/alert/alert_frequenze_logic.py
+===================================
 Ogni quanti secondi controllano i watcher degli avvisi (ALR-034, 035). L'owner del bot può cambiarli con
 variabili d'ambiente, ma mai sotto un minimo che protegge le quote dei servizi esterni (LIM-16, LIM-46).
 Funzioni coperte: SPEC §10.1, §10.13 (#129 ALR-034, 035)

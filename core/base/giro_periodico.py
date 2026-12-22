@@ -1,6 +1,6 @@
 """
-core/giro_periodico.py
-======================
+core/base/giro_periodico.py
+===========================
 Classe comune per tutti i lavori periodici del bot (al posto di `tasks.loop`).
 Un giro che va in errore non muore più: l'errore si scrive nel log, si aspetta una pausa
 sempre più lunga (5 s, 10 s, 20 s... fino a 15 minuti) e si riprova. L'ultimo giro riuscito
@@ -29,7 +29,7 @@ PAUSA_MASSIMA_SECONDI = 900
 SOGLIA_RIPRESA_SECONDI = 300
 # Il database si aggiorna al massimo una volta al minuto per giro (alcuni girano ogni 5 secondi).
 SALVATAGGIO_MINIMO_SECONDI = 60
-# Dopo quanti errori di fila si avvisa chi ascolta (l'owner, vedi core/avvisi_owner.py).
+# Dopo quanti errori di fila si avvisa chi ascolta (l'owner, vedi core/base/avvisi_owner.py).
 ERRORI_PER_AVVISO = 3
 # Chiave del lock di leadership (uguale in ogni processo).
 CHIAVE_LEADERSHIP = 0x1409A1

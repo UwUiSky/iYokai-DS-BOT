@@ -2,7 +2,7 @@
 scripts/percorsi_nei_testi.py
 =============================
 Converte i percorsi dei comandi scritti a mano nei testi delle lingue (`locales/<lingua>/testi.json`) nel segnaposto
-`{cmd:percorso italiano}` (vedi core/percorsi_comandi.py). Riconosce il percorso vero, quello vecchio (riordini D60 e
+`{cmd:percorso italiano}` (vedi core/comandi/percorsi_comandi.py). Riconosce il percorso vero, quello vecchio (riordini D60 e
 D137, letti dalle migrazioni 0488 e 0972) e il percorso scritto con i nomi tradotti della lingua.
 Funzioni coperte: SPEC §21
 Dipende da: scripts/albero_comandi.py (albero vero)

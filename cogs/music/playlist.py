@@ -6,7 +6,7 @@ ricaricarla in ogni server, elencarle, cancellarle, scaricarle come file
 e ricaricarle da un file.
 Funzioni coperte: SPEC §23 (NF-19), catalogo MUS-082
 Dipende da: cogs/music/player.py (MusicCog.accoda e controlli comuni),
-core/music_playlist_logic.py, core/repositories/music_playlist_repo.py.
+core/musica/music_playlist_logic.py, core/repositories/music_playlist_repo.py.
 """
 
 from __future__ import annotations

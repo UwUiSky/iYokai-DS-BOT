@@ -1,6 +1,6 @@
 """
-core/music_annuncio.py
-======================
+core/musica/music_annuncio.py
+=============================
 L'annuncio vocale «Ora in onda: …» prima di ogni brano dei player musicali (D203). L'annuncio è un elemento della coda
 segnato come annuncio (`music_queue_logic.e_annuncio`), non un brano: sta in attesa dentro `CodaConAnnunci`, è
 visibile in `/music coda mostra`, suona prima del brano a cui appartiene e non si può saltare (salvo piano a pagamento).
@@ -13,7 +13,7 @@ Interruttore: evento `annunci` della voce AI del server (spento di base); ogni s
 spegne (D206). Da acceso non si salta sui server gratuiti; i piani a pagamento possono saltarlo.
 Con gli annunci accesi il player nuovo si collega di preferenza al nodo locale, se pronto (`music_logic.scegli_nodo_player`).
 Funzioni coperte: SPEC §9 (D203, #142)
-Dipende da: core/voce_radio.py, core/music_queue_logic.py, core/piani.py
+Dipende da: core/musica/voce_radio.py, core/musica/music_queue_logic.py, core/comandi/piani.py
 """
 
 from __future__ import annotations

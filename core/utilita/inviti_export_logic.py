@@ -1,6 +1,6 @@
 """
-core/inviti_export_logic.py
-===========================
+core/utilita/inviti_export_logic.py
+===================================
 Esportazione degli inviti in CSV o JSON (D69 B13): righe semplici in byte, entro il limite degli allegati.
 Una cella che comincia con =, +, -, @ si neutralizza (i fogli di calcolo la prenderebbero per una formula).
 Funzioni coperte: catalogo UTL-183

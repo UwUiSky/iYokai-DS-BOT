@@ -1,6 +1,6 @@
 """
-core/spam_trap_rate_tracker.py
-==================================
+core/moderazione/spam_trap_rate_tracker.py
+==========================================
 Limite in memoria sui DM di appello dello spam-trap: al massimo un DM
 ELABORATO ogni N secondi per utente (SEC-12, BUG-22). I DM scartati
 non contano, così chi scrive spesso viene comunque ascoltato appena

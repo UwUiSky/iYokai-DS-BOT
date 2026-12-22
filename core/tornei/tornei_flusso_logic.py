@@ -1,10 +1,10 @@
 """
-core/tornei_flusso_logic.py
-===========================
+core/tornei/tornei_flusso_logic.py
+==================================
 Regole pure del flusso di un torneo con l'AC (D197): orari previsti, finestre dei 10 e dei 5 minuti, motivo fisso dell'esclusione.
 Niente database e niente Discord: si prova con date finte.
 Funzioni coperte: SPEC D.17 (#179, D197)
-Dipende da: core/iyokai_ac_logic.py
+Dipende da: core/anticheat/iyokai_ac_logic.py
 """
 
 from __future__ import annotations

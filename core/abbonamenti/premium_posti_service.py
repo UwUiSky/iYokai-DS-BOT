@@ -1,6 +1,6 @@
 """
-core/premium_posti_service.py
-=============================
+core/abbonamenti/premium_posti_service.py
+=========================================
 Posti premium legati a una persona (CFG-034, CFG-035, #122). L'owner concede N posti a una persona (`concedi_posti`,
 dopo aver incassato fuori dal bot); la persona li assegna ai server che amministra (`assegna`) e li toglie (`togli`).
 Un server con un posto attivo ha il premium, come per un abbonamento (`posto_attivo`, letto da `guild_has_premium_access`).
@@ -10,7 +10,7 @@ Regole, tutte controllate qui sul server e mai dal lato utente:
 - al massimo un cambio all'ora per persona, così i posti non si "prestano" a rotazione;
 - chi toglie può togliere solo un posto suo.
 Funzioni coperte: SPEC §3 (NF-22), catalogo #122
-Dipende da: core/migrations/0720_premium_posti.sql, core/premium_cache.py
+Dipende da: core/migrations/0720_premium_posti.sql, core/abbonamenti/premium_cache.py
 """
 
 from __future__ import annotations

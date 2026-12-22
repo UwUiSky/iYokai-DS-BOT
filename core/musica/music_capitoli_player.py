@@ -1,12 +1,12 @@
 """
-core/music_capitoli_player.py
-=============================
+core/musica/music_capitoli_player.py
+====================================
 Video lunghi (MUS-017): le voci della coda che vengono da un elenco di brani con orari sono lo stesso video, con un
 inizio e una fine in `extras`. Il player le fa partire dal punto giusto (`start`) e le ferma all'orario del brano
 dopo (`end`) con le funzioni di Lavalink: il video non si scarica e non si taglia. Posizione e `seek` sono
 relativi al brano, cosi' barra di avanzamento, `vai-a` e `ricomincia` non cambiano.
 Funzioni coperte: SPEC §9 (catalogo MUS-017)
-Dipende da: core/music_capitoli_logic.py, core/music_annuncio.py
+Dipende da: core/musica/music_capitoli_logic.py, core/musica/music_annuncio.py
 """
 
 from __future__ import annotations

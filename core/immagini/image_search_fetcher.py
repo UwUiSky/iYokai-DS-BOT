@@ -1,12 +1,12 @@
 """
-core/image_search_fetcher.py
-============================
+core/immagini/image_search_fetcher.py
+=====================================
 Ricerca di un'immagine SFW su Pixabay (SPEC §16.9), con le condizioni
 d'uso di Pixabay: risultati in cache per 24 ore, immagine scaricata e
 restituita come byte (mai collegata), link alla pagina Pixabay per il
 credito. `safesearch=true` è sempre impostato: il filtro SFW è di Pixabay.
 Funzioni coperte: M 15.2 (LIM-48).
-Dipende da: PIXABAY_API_KEY (core/config.py), core/image_search_logic.py.
+Dipende da: PIXABAY_API_KEY (core/base/config.py), core/immagini/image_search_logic.py.
 """
 
 from __future__ import annotations

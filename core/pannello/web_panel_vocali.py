@@ -1,12 +1,12 @@
 """
-core/web_panel_vocali.py
-========================
+core/pannello/web_panel_vocali.py
+=================================
 Configurazione dei vocali temporanei dal pannello web (VOC-020): nome dei nuovi canali, blocco alla nascita,
 registro, tetto per categoria, copia del generatore e aspetto del pannello. Valida con le stesse funzioni di
-`/admin-vocali opzioni` e `/admin-vocali cap` (`core/voice_temp_logic.py`) e scrive con lo stesso repository.
+`/admin-vocali opzioni` e `/admin-vocali cap` (`core/voce/voice_temp_logic.py`) e scrive con lo stesso repository.
 Generatore e categoria si scelgono con `/admin-vocali` (servono i canali veri di Discord).
 Funzioni coperte: SPEC §24.8 (VOC-020, issue #127)
-Dipende da: core/voice_temp_logic.py, core/repositories/voice_temp_repo.py
+Dipende da: core/voce/voice_temp_logic.py, core/repositories/voice_temp_repo.py
 """
 
 from __future__ import annotations

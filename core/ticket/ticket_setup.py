@@ -1,11 +1,11 @@
 """
-core/ticket_setup.py
-====================
+core/ticket/ticket_setup.py
+===========================
 Il punto unico (D16) della configurazione di base dei ticket: categoria dei canali, ruolo di supporto storico, profilo Roblox acceso
 e ruoli di supporto con il loro livello. Lo usano `/admin-ticket setup`, `/admin-ticket ruolo aggiungi|togli` e la pagina
 «Ticket: impostazioni» del pannello. Chi chiama ha già controllato il permesso. Gli esiti sono codici (`Esito`), mai frasi.
 Funzioni coperte: SPEC §13 (TKT-088, §13.13), SPEC §24.15 (WP1, #91)
-Dipende da: core/database.py, core/ticket_roblox.py, core/repositories/ticket_repo.py
+Dipende da: core/base/database.py, core/ticket/ticket_roblox.py, core/repositories/ticket_repo.py
 """
 
 from __future__ import annotations

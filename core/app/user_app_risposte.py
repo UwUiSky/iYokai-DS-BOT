@@ -1,10 +1,10 @@
 """
-core/user_app_risposte.py
-=========================
+core/app/user_app_risposte.py
+=============================
 Risposte salvate personali di iYokai App (SPEC §B.5): nome, colore e immagine si controllano qui, senza
 Discord. Il testo si scrive come risposta dell'app, mai a nome della persona.
 Funzioni coperte: SPEC §B.5 (NF-36, #107)
-Dipende da: core/user_app_strumenti.py
+Dipende da: core/app/user_app_strumenti.py
 """
 
 from __future__ import annotations

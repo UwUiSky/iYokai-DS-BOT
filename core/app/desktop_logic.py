@@ -1,6 +1,6 @@
 """
-core/desktop_logic.py
-=====================
+core/app/desktop_logic.py
+=========================
 Regole pure di iYokai Desktop (SPEC D.1, D.5, D.6): token personale (solo l'impronta si salva), ambiti del token
 (`base`, `staff`), nome del dispositivo, codice breve di accoppiamento, parole chiave, chi va avvisato per un
 messaggio, link per saltare al messaggio. Niente Discord e niente database qui.

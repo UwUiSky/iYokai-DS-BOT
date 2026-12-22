@@ -1,6 +1,6 @@
 """
-core/log_ignora_filtro.py
-=========================
+core/log/log_ignora_filtro.py
+=============================
 Applica l'elenco di /admin-log ignora (canali, categorie, utenti, ruoli) agli
 eventi dei log che non sono messaggi: voce, canali, thread, membri.
 Non nasconde mai ruoli, timeout, permessi dei canali, canali cancellati e

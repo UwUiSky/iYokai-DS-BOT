@@ -1,6 +1,6 @@
 """
-core/fun_gare_logic.py
-======================
+core/giochi/fun_gare_logic.py
+=============================
 Logica pura delle gare con classifica e del mazzo di carte (#131, D70, B3): periodi (giorno, settimana),
 righe di classifica sotto i 100 caratteri, mazzo da 52 carte come stringa, durata dello spinner.
 Funzioni coperte: SPEC §16 (FUN-015, 016, 018, 003)

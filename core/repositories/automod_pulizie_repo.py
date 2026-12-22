@@ -2,7 +2,7 @@
 core/repositories/automod_pulizie_repo.py
 =========================================
 Righe della tabella `automod_pulizie` (pulizia di un canale a intervalli). Solo lettura e scrittura; le regole stanno
-in core/automod_pulizia_logic.py. La tabella nasce nella migrazione 0509.
+in core/automod/automod_pulizia_logic.py. La tabella nasce nella migrazione 0509.
 Funzioni coperte: SPEC §6 (AMD-073, 074)
 """
 

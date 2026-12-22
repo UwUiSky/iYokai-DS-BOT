@@ -1,6 +1,6 @@
 """
-core/verify_vpn_logic.py
-========================
+core/verifica/verify_vpn_logic.py
+=================================
 VPN e proxy nella verifica web (D64), senza rete né Discord: IP controllabili, elenchi di reti
 (IPv4 e IPv6), ASN, nodi Tor, intestazioni di proxy, fuso orario del browser e la regola che decide.
 Un segnale forte blocca; uno debole (fuso, intestazione Via) da solo no, due insieme sì.

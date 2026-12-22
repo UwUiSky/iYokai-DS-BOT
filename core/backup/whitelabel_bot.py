@@ -1,14 +1,14 @@
 """
-core/whitelabel_bot.py
-======================
+core/backup/whitelabel_bot.py
+=============================
 Bot con marchio proprio (NF-38, #109): un server premium collega un'applicazione Discord sua, con il suo nome e il suo
 avatar. Il client del marchio resta connesso solo a quel server (esce da ogni altro), appare online con il nome
 dell'applicazione e mostra il testo di stato scelto.
 I comandi sono quelli del bot principale: all'avvio si registrano sull'applicazione del marchio, solo in quel server
-(`core/command_sync.py`, impronta per marchio), e ogni interazione che il client del marchio riceve passa al bot
+(`core/comandi/command_sync.py`, impronta per marchio), e ogni interazione che il client del marchio riceve passa al bot
 principale, che la esegue con i suoi cog. La risposta esce con il nome e l'avatar del marchio.
 Funzioni coperte: SPEC §23 (NF-38)
-Dipende da: core/repositories/whitelabel_repo.py, core/command_sync.py, core/migrations/0133_whitelabel.sql
+Dipende da: core/repositories/whitelabel_repo.py, core/comandi/command_sync.py, core/migrations/0133_whitelabel.sql
 """
 
 from __future__ import annotations

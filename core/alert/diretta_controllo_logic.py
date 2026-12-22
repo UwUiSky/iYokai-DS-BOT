@@ -1,6 +1,6 @@
 """
-core/diretta_controllo_logic.py
-===============================
+core/alert/diretta_controllo_logic.py
+=====================================
 «Questo canale è in diretta adesso?» a richiesta (ALR-040): una lettura a Twitch, Kick o YouTube con
 la memoria di 60 secondi per canale e una pausa per server, così nessuno finisce la quota dei servizi.
 Usa i servizi dei watcher (stesse chiavi, stessa sessione). Funzioni coperte: SPEC §10.13 (#129 ALR-040)

@@ -25,7 +25,7 @@ class NsfwEtaVerificaRepository:
         return await self._pool.fetchrow("SELECT * FROM nsfw_eta_verifica WHERE user_id = $1", user_id)
 
     async def togli(self, user_id: int) -> None:
-        """Solo lo staff (core/nsfw_eta.py): toglie l'esito verificato e le sessioni aperte della persona."""
+        """Solo lo staff (core/nsfw/nsfw_eta.py): toglie l'esito verificato e le sessioni aperte della persona."""
         async with self._pool.acquire() as conn, conn.transaction():
             await conn.execute("DELETE FROM nsfw_eta_verifica WHERE user_id = $1", user_id)
             await conn.execute("DELETE FROM nsfw_eta_sessioni WHERE user_id = $1", user_id)

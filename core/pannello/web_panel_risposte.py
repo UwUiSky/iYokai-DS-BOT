@@ -1,11 +1,11 @@
 """
-core/web_panel_risposte.py
-==========================
+core/pannello/web_panel_risposte.py
+===================================
 Pagina «Risposte del bot» del pannello (#122, D16): risposte private, cancellate dopo N secondi, colori degli embed (premium), canale dei bot
 e comandi che ci restano pubblici. Stessa funzione di `/admin-bot-config risposte` (`core/risposte_server.imposta_risposte`): il pannello non ha
 una logica sua, nemmeno per la regola dei colori premium. Solo admin; ogni scrittura con CSRF e Origin (da `scrittura`).
 Funzioni coperte: SPEC §24.15 (WP1, #91), catalogo #122 (CFG-011, CFG-013, CFG-014, CFG-033)
-Dipende da: core/risposte_server.py, core/premium.py
+Dipende da: core/base/risposte_server.py, core/abbonamenti/premium.py
 """
 
 from __future__ import annotations

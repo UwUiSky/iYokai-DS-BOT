@@ -1,11 +1,11 @@
 """
-core/web_panel_log.py
-=====================
+core/pannello/web_panel_log.py
+==============================
 Pagina «Log personalizzati» del pannello (D16): per ogni evento il canale tutto suo (LOG-016) e il testo scritto dal server (LOG-026); i due
 forum delle viste. Le stesse funzioni di `/admin-log rotta|formato|vista-forum` (`log_personalizza_servizio.imposta_rotta|imposta_formato|imposta_forum`).
 Solo admin; ogni scrittura con CSRF e Origin (da `scrittura`).
 Funzioni coperte: SPEC §24.15 (WP1, #91), LOG-016, LOG-026
-Dipende da: core/log_personalizza_servizio.py
+Dipende da: core/log/log_personalizza_servizio.py
 """
 
 from __future__ import annotations

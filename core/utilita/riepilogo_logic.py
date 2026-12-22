@@ -1,6 +1,6 @@
 """
-core/riepilogo_logic.py
-=======================
+core/utilita/riepilogo_logic.py
+===============================
 Riepilogo del server a orario: quando è il momento, quali numeri servono, il testo fatto di soli conteggi
 (l'AI scrive solo il tono) e gli avvisi su parole chiave quando una discussione si accende.
 Funzioni coperte: SPEC §25.41, §25.42, §25.43 (AI-R-044, AI-R-045, AI-R-046)

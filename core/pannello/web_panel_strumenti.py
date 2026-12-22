@@ -1,10 +1,10 @@
 """
-core/web_panel_strumenti.py
-===========================
+core/pannello/web_panel_strumenti.py
+====================================
 Pagina «Strumenti» del pannello (D16, #91): gruppo di canali del lockdown, pesi dei ruoli nei sondaggi e colore predefinito degli embed.
-Le stesse funzioni dei comandi: `core/strumenti_servizio.py`. Solo admin; ogni scrittura con CSRF e Origin (da `scrittura`).
+Le stesse funzioni dei comandi: `core/utilita/strumenti_servizio.py`. Solo admin; ogni scrittura con CSRF e Origin (da `scrittura`).
 Funzioni coperte: SPEC §24.15 (WP1, #91), MOD-092
-Dipende da: core/strumenti_servizio.py
+Dipende da: core/utilita/strumenti_servizio.py
 """
 
 from __future__ import annotations

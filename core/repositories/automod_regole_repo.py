@@ -2,7 +2,7 @@
 core/repositories/automod_regole_repo.py
 ========================================
 Righe della tabella `automod_regole` (filtri e regole personali dei server). Solo lettura e scrittura:
-i controlli e la cache stanno in core/automod_regole_service.py. Una riga illeggibile si salta, le altre valgono.
+i controlli e la cache stanno in core/automod/automod_regole_service.py. Una riga illeggibile si salta, le altre valgono.
 La tabella nasce nella migrazione 0500.
 Funzioni coperte: SPEC §6 (AMD-029..061), D63
 """

@@ -1,6 +1,6 @@
 """
-core/automod_decisioni.py
-=========================
+core/automod/automod_decisioni.py
+=================================
 «Decide lo staff» (AMD-047): quando una regola ha l'azione `decide_staff`, le sanzioni non partono da sole.
 Il bot scrive nel log AutoMod un riquadro con due bottoni persistenti, «Applica» e «Ignora». Le azioni leggere
 (cancella, avviso, log) partono subito; le sanzioni aspettano la scelta di un moderatore.

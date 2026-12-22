@@ -1,12 +1,12 @@
 """
-core/voice_azioni_ruoli.py
-==========================
+core/voce/voice_azioni_ruoli.py
+===============================
 Quali azioni sul proprio canale vocale temporaneo può fare il proprietario, per ruolo (VOC-017). Si guarda al
 contrario: per ogni azione l'elenco dei ruoli a cui è tolta. Chi non ha nessun ruolo nell'elenco può tutto, come
 prima. Chi ha il permesso «Gestisci canali» non è mai fermato (è lo staff). Un solo punto (D16): `/admin-vocali
 opzioni` e il pannello web leggono e scrivono da qui.
 Funzioni coperte: VOC-017
-Dipende da: core/database.py (impostazioni del server)
+Dipende da: core/base/database.py (impostazioni del server)
 """
 
 from __future__ import annotations

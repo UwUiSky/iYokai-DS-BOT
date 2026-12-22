@@ -1,6 +1,6 @@
 """
-core/backup_copia_logic.py
-==========================
+core/backup/backup_copia_logic.py
+=================================
 Copia di un canale (per una categoria anche i canali dentro) e di un ruolo
 (a scelta con i suoi permessi nei canali) dentro lo stesso server, una
 chiamata alla volta e nei tetti di Discord (500 canali, 250 ruoli).

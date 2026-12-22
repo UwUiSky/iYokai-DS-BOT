@@ -1,6 +1,6 @@
 """
-core/blackjack_logic.py
-=======================
+core/giochi/blackjack_logic.py
+==============================
 Regole pure del blackjack contro il banco (ECO-088, ECO-089): mazzo da 52, il banco si ferma su tutti i 17,
 blackjack naturale paga 3 a 2, raddoppio sulle prime due carte, resa (torna metà puntata). Il caso arriva
 da fuori (`rng`). Le carte sono numeri 1-13 (1 = asso, 11-13 = figure da 10).

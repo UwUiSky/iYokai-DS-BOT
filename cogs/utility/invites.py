@@ -5,7 +5,7 @@ Inviti (NF-27, SPEC §23): ogni ingresso viene attribuito all'invito usato (via
 core/invite_tracker.resolve_join_invite) e registrato con il tipo di link (personale dal sito,
 normale, vanity, sconosciuto); si vede quante persone ha invitato un membro, la classifica del
 server (10 righe), lo storico di un membro e da chi è stato invitato. Ogni membro può avere il
-suo link personale «finto vanity» sul sito (core/invite_service.py). L'attribuzione è "giusta o
+suo link personale «finto vanity» sul sito (core/utilita/invite_service.py). L'attribuzione è "giusta o
 sconosciuta", ma con ingressi simultanei può mancare: lo diciamo sempre (LC-6).
 Comandi: `/utility-server inviti utente|classifica|storico|link`; per lo staff `/admin-inviti impostazioni|bonus|escludi`.
 Funzioni coperte: SPEC §23 (NF-27, link personali r10); catalogo #128 UTL-163, 164, 165, 168, 177 (r2utl)

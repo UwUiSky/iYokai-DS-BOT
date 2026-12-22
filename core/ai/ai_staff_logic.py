@@ -1,6 +1,6 @@
 """
-core/ai_staff_logic.py
-======================
+core/ai/ai_staff_logic.py
+=========================
 Strumenti dello staff con l'AI, senza Discord: riassunto di un incidente (con l'elenco in ordine di tempo quando
 l'AI è ferma) e ricerca nei log con una domanda (l'AI propone i filtri, la ricerca la fa il database).
 Funzioni coperte: SPEC §25.39, §25.44 (AI-R-041, AI-R-047)

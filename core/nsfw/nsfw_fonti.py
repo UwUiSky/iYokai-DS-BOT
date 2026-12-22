@@ -1,11 +1,11 @@
 """
-core/nsfw_fonti.py
-==================
+core/nsfw/nsfw_fonti.py
+=======================
 Ricerca sulle fonti ammesse dell'istanza NSFW (oggi RedGifs) e scarico
 dell'anteprima, per calcolarne l'impronta. Cache dei risultati per tag:
 poche richieste alla fonte. Mai un'eccezione verso il chiamante.
 Funzioni coperte: SPEC §16.10 (NF-23)
-Dipende da: core/nsfw_filter_logic.py
+Dipende da: core/nsfw/nsfw_filter_logic.py
 """
 
 from __future__ import annotations

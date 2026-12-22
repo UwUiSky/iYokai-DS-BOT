@@ -1,12 +1,12 @@
 """
-core/ruoli_collegati_rete.py
-============================
+core/ruoli/ruoli_collegati_rete.py
+==================================
 Le chiamate di rete dei ruoli collegati (ALR-049): token e profilo di Twitch, token, utente e collegamento di Discord,
 registrazione dei metadati dell'applicazione. Ogni chiamata ha un limite di tempo e ritorna None/False se qualcosa va
 storto: mai un'eccezione, mai un segreto nei log (si scrive solo il codice di risposta). I test mettono un finto al posto
 di questa classe.
 Funzioni coperte: SPEC §24.9 (ALR-049, issue #129), §24.11 (VER-027)
-Dipende da: core/ruoli_collegati_logic.py
+Dipende da: core/ruoli/ruoli_collegati_logic.py
 """
 
 from __future__ import annotations

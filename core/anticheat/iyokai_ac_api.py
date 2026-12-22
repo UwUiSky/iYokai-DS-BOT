@@ -1,11 +1,11 @@
 """
-core/iyokai_ac_api.py
-=====================
+core/anticheat/iyokai_ac_api.py
+===============================
 Le rotte `/api/ac/` del programma iYokai AC (D164). Usano il token del dispositivo di iYokai Desktop (stesso accoppiamento,
-stessi limiti di corpo): chi manda è sempre la persona del token. Tutto passa da `core/iyokai_ac_servizio.py` e `core/ac_registrazioni_servizio.py`. Il contratto per il client è in
-`revisione/02-piano/CONTRATTO_API_AC.md`. `GET /api/ac/elenco` dà l'elenco firmato letto da `core/ac_elenco_file.py`.
+stessi limiti di corpo): chi manda è sempre la persona del token. Tutto passa da `core/anticheat/iyokai_ac_servizio.py` e `core/anticheat/ac_registrazioni_servizio.py`. Il contratto per il client è in
+`revisione/02-piano/CONTRATTO_API_AC.md`. `GET /api/ac/elenco` dà l'elenco firmato letto da `core/anticheat/ac_elenco_file.py`.
 Funzioni coperte: SPEC D.17 (#108, D167)
-Dipende da: core/iyokai_ac_servizio.py, core/desktop_api.py (le registra)
+Dipende da: core/anticheat/iyokai_ac_servizio.py, core/app/desktop_api.py (le registra)
 """
 
 from __future__ import annotations

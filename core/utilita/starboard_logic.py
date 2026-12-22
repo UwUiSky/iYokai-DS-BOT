@@ -1,6 +1,6 @@
 """
-core/starboard_logic.py
-=======================
+core/utilita/starboard_logic.py
+===============================
 Logica pura della bacheca (starboard, NF-08, SPEC §22.4): conteggio delle
 stelle e embed entro i limiti di Discord.
 Funzioni coperte: SPEC §22 (NF-08)

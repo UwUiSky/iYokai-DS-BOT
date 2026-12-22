@@ -8,7 +8,7 @@ False), coerente con lo schema di progetto ("Azioni base" è [Free]).
 Ogni comando segue lo stesso schema:
   1. ensure_module_enabled — il server ha attivato la moderazione?
   2. check_can_moderate — chi comanda può agire su questo bersaglio?
-     (gerarchia ruoli, owner, bot stesso — vedi core/permissions.py)
+     (gerarchia ruoli, owner, bot stesso — vedi core/base/permissions.py)
   3. `defer()` prima di parlare con Discord (kick, ban, tempban)
   4. azione vera su Discord (kick/ban/timeout...)
   5. solo se l'azione è riuscita: caso, log, DM all'utente, risposta
@@ -16,7 +16,7 @@ Funzioni coperte: SPEC §5.1, §5.8, §5.9, §5.10
 
 Il tempban è l'unico caso "speciale": non esiste un ban a tempo
 nativo su Discord, quindi banniamo normalmente e PIANIFICHIAMO lo
-sblocco tramite core/scheduler.py, che sopravvive a un riavvio del
+sblocco tramite core/base/scheduler.py, che sopravvive a un riavvio del
 bot (vedi quel file per il perché serve, non un semplice
 asyncio.sleep). Tre modi (#138): fuori, fuori con rientro (invito mandato
 prima del ban, ruoli ridati al ritorno), isolamento (resta nel server,
@@ -1722,7 +1722,7 @@ async def setup(bot: commands.Bot) -> None:
     # Collega l'handler del tempban allo scheduler. Fatto qui e non
     # dentro il costruttore del cog: lo scheduler è uno stato globale
     # condiviso, registrarlo nel punto di caricamento del cog (setup)
-    # è coerente con come core/scheduler.py descrive il pattern d'uso.
+    # è coerente con come core/base/scheduler.py descrive il pattern d'uso.
     scheduler.register_handler(
         SCHEDULED_TEMPBAN_EXPIRE, cog.handle_tempban_expire
     )

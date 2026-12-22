@@ -1,19 +1,19 @@
 """
-core/ac_build_servizio.py
-=========================
+core/anticheat/ac_build_servizio.py
+===================================
 Build di iYokai AC per torneo e per giocatore e chiave del torneo (D172, D197). Registra la build fatta dal costruttore (manifesto
 firmato dall'owner), la dà al Desktop di chi è iscritto a un torneo con l'AC (`GET /api/ac/pacchetto`), registra la chiave del torneo
 nata nel servizio (`POST /api/ac/sessione`, firmata con il segreto della build), controlla che un rapporto venga da quella chiave e da
 quella build, riceve il rapporto finale della pulizia (`POST /api/ac/pulizia`). La build vale solo finché il torneo non è chiuso.
 Il driver viene dalla riserva di varianti attestate (lotti mensili dell'owner, scelta a caso a ogni download, ritiro immediato); il
 servizio si ricostruisce per ogni download e si ricambia ogni ROTAZIONE_S nella stessa sessione (D187); il server manda domande a
-sorpresa ogni pochi minuti, a cui risponde solo la build della sessione, a tempo misurato (`/api/ac/domanda`). Un'impronta sbagliata o una firma non valida è una manomissione (`core/ac_controllo.py`).
+sorpresa ogni pochi minuti, a cui risponde solo la build della sessione, a tempo misurato (`/api/ac/domanda`). Un'impronta sbagliata o una firma non valida è una manomissione (`core/anticheat/ac_controllo.py`).
 Con la sessione parte anche l'attivazione della AIK del TPM (D205): credenziale nella risposta, segreto aperto dal TPM con
-`POST /api/ac/attiva` (`core/ac_tpm_attivazione.py`). «Torneo aperto» e le azioni pericolose nel servizio (riavvio, sonde spente,
-pulizia, fine) le autorizza il server con un messaggio firmato (`POST /api/ac/torneo`, D210, `core/ac_torneo_logic.py`). Segnali per
+`POST /api/ac/attiva` (`core/anticheat/ac_tpm_attivazione.py`). «Torneo aperto» e le azioni pericolose nel servizio (riavvio, sonde spente,
+pulizia, fine) le autorizza il server con un messaggio firmato (`POST /api/ac/torneo`, D210, `core/tornei/ac_torneo_logic.py`). Segnali per
 lo staff (W5): risposta giusta ma oltre RISPOSTA_LENTA_MS, stessa EK attivata da un'altra persona in un torneo aperto.
 Funzioni coperte: SPEC D.19 (#179, D172, D197, D205, D210)
-Dipende da: core/ac_build_logic.py, core/rilasci.py, core/repositories/tornei_repo.py
+Dipende da: core/anticheat/ac_build_logic.py, core/base/rilasci.py, core/repositories/tornei_repo.py
 """
 
 from __future__ import annotations

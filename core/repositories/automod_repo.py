@@ -6,7 +6,7 @@ parole vietate personalizzate e se il blocco automatico degli inviti
 Discord è attivo. Non salva le REGOLE Discord in sé (quelle vivono
 su Discord, lette al bisogno con guild.fetch_automod_rules()) — qui
 c'è solo l'INTENZIONE dell'amministratore, che poi il sync
-(core/automod_sync.py + cogs/automod/automod.py) traduce in regole
+(core/automod/automod_sync.py + cogs/automod/automod.py) traduce in regole
 reali.
 """
 
@@ -42,7 +42,7 @@ async def run_migrations(pool: asyncpg.Pool) -> None:
         -- Traccia, per ogni regola AutoMod che iYokai gestisce
         -- (indicizzata per nome regola), cosa iYokai stesso ha
         -- scritto nell'ultimo sync riuscito. Serve al merge a tre
-        -- vie in core/automod_sync.py per distinguere "parole
+        -- vie in core/automod/automod_sync.py per distinguere "parole
         -- aggiunte a mano dall'admin" (da preservare per sempre) da
         -- "parole che erano nostre e che ora vogliamo poter
         -- rimuovere" (altrimenti /admin-automod parole remove non
@@ -182,7 +182,7 @@ class AutomodRepository:
         Restituisce (keywords, regex_patterns) che iYokai aveva
         scritto nell'ultimo sync riuscito per questa regola. Tuple
         vuote se questa regola non è mai stata sincronizzata prima
-        — core/automod_sync.py tratta questo caso trattando TUTTO
+        — core/automod/automod_sync.py tratta questo caso trattando TUTTO
         il contenuto esistente come "dell'admin" (la scelta prudente).
         """
         row = await self._pool.fetchrow(

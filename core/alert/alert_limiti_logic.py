@@ -1,6 +1,6 @@
 """
-core/alert_limiti_logic.py
-==========================
+core/alert/alert_limiti_logic.py
+================================
 Quanti avvisi può avere un server: un tetto per tipo e uno in tutto, più alti con il premium (ALR-041).
 I servizi esterni hanno quote (LIM-16, LIM-46): il tetto le protegge. Funzioni coperte: SPEC §10.9 (#129 ALR-041)
 """

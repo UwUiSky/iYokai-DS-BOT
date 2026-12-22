@@ -1,6 +1,6 @@
 """
-core/ticket_opzioni_logic.py
-============================
+core/ticket/ticket_opzioni_logic.py
+===================================
 Regole pure delle opzioni dei pannelli dei ticket (catalogo #120): chi può aprire,
 limiti, pausa, orari, nome del canale, testi con segnaposto, permessi dell'utente.
 Niente oggetti Discord: il cog passa numeri e stringhe.

@@ -3,7 +3,7 @@ core/repositories/rete_repo.py
 ==============================
 Accesso al database della rete di protezione tra server (VER-025): impostazioni, segnalazioni e consegne, server
 bloccati dal proprietario del bot, timeout messi per account compromessi, proposte della rete dei ban.
-Tabelle: migrazione 0820, dichiarate in core/data_registry.py. Valori sempre come parametri.
+Tabelle: migrazione 0820, dichiarate in core/base/data_registry.py. Valori sempre come parametri.
 Funzioni coperte: SPEC §6.22 (VER-025)
 """
 

@@ -1,6 +1,6 @@
 """
-core/command_search_logic.py
-================================
+core/comandi/command_search_logic.py
+====================================
 Logica pura di cerca-comando e del suo pannello (issue #147; nessuna
 infrastruttura di embedding/NLP disponibile): punteggio per sovrapposizione di
 parole tra la query e nome+descrizione di ogni comando, con un bonus
@@ -327,7 +327,7 @@ def _punteggio(query: str, info: ComandoInfo) -> float:
     return migliore
 
 
-punteggio = _punteggio  # punteggio di un comando per una richiesta (usato anche da core/ai_ricerca_logic.py)
+punteggio = _punteggio  # punteggio di un comando per una richiesta (usato anche da core/ai/ai_ricerca_logic.py)
 
 
 def cerca(

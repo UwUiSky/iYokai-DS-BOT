@@ -1,6 +1,6 @@
 """
-core/intent_usage.py
-====================
+core/log/intent_usage.py
+========================
 Elenco delle funzioni che usano ogni intent privilegiato (SPEC §19.8, D11): serve per la domanda a
 Discord quando il bot supera i 10.000 utenti. Dati e testo in inglese (la domanda a Discord è in
 inglese); `tests/test_intent_usage.py` controlla che ogni cog con un ascoltatore di quegli eventi sia
@@ -145,7 +145,7 @@ def genera_documento() -> str:
     righe = [
         "# Privileged intents: where and why iYokai uses them",
         "",
-        "Generated from `core/intent_usage.py` (`tests/test_intent_usage.py` keeps it in sync). "
+        "Generated from `core/log/intent_usage.py` (`tests/test_intent_usage.py` keeps it in sync). "
         "Used for the privileged intents application to Discord (D11).",
     ]
     for intent, usi in USI.items():

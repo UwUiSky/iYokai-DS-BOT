@@ -2,7 +2,7 @@
 cogs/utility/reminders.py
 ============================
 Reminder personali (SPEC.md §14.16). Riusa lo scheduler generico
-(core/scheduler.py): nessuna tabella nuova, nessun timer in memoria
+(core/base/scheduler.py): nessuna tabella nuova, nessun timer in memoria
 che sparirebbe a un riavvio del bot.
 
 Consegna: DM all'utente, oppure nel canale se lo chiede. Se i DM sono

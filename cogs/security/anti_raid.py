@@ -7,7 +7,7 @@ automatica (quarantena e/o innalzamento del livello di verifica),
 più alert allo staff. Modulo CANDIDATO PREMIUM (come Spam Trap,
 §7.3): protezione avanzata del server.
 
-Logica di valutazione PURA in core/security_logic.py — qui solo
+Logica di valutazione PURA in core/sicurezza/security_logic.py — qui solo
 l'estrazione dei segnali dal `discord.Member` reale e l'esecuzione
 della risposta (assegnazione ruolo quarantena, innalzamento
 verification_level, alert, log).
@@ -16,7 +16,7 @@ Il blocco scatta solo quando gli ingressi superano la soglia. Il
 livello di verifica alzato torna quello di prima alla scadenza del
 blocco (salvata nel database, controllata ogni minuto).
 
-Quarantena: il ruolo "Quarantined" (core/security_quarantine.py) si crea
+Quarantena: il ruolo "Quarantined" (core/sicurezza/security_quarantine.py) si crea
 quando si attiva il modulo, non durante il raid. Con il "blocco della
 quarantena" attivo chi non è fidato non può liberare un membro a mano né
 dargli altri ruoli (si usa /admin-sicurezza-antiraid rilascia, che è la stessa
@@ -124,7 +124,7 @@ logger = logging.getLogger("iyokai.anti_raid")
 MODULE_ANTI_RAID = "anti_raid"
 
 # Il ruolo di quarantena e i suoi permessi stanno in
-# core/security_quarantine.py (li usa anche l'anti-nuke, SIC-002).
+# core/sicurezza/security_quarantine.py (li usa anche l'anti-nuke, SIC-002).
 
 # Durata del blocco dopo l'ultimo ingresso del raid: passato questo
 # tempo il livello di verifica torna quello di prima. Vale anche come

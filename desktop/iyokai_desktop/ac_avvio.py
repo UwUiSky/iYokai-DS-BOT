@@ -392,7 +392,7 @@ class ClientAc:
     def pacchetto(servizio, torneo: int) -> dict:
         """
         Il pacchetto AC costruito per questo torneo e per questa persona (`GET /api/ac/pacchetto`): manifesto firmato (schema di
-        `core/rilasci.py`), firma, nonce. Solo per chi è iscritto a un torneo con l'AC. Il controllo del manifesto lo fa chi installa.
+        `core/base/rilasci.py`), firma, nonce. Solo per chi è iscritto a un torneo con l'AC. Il controllo del manifesto lo fa chi installa.
         """
         if isinstance(torneo, bool) or not isinstance(torneo, int) or not 0 < torneo <= MAX_TORNEO:
             raise ErroreAc("richiesta_non_valida")

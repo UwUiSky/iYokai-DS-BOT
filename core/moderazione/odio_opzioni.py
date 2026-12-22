@@ -1,6 +1,6 @@
 """
-core/odio_opzioni.py
-====================
+core/moderazione/odio_opzioni.py
+================================
 Impostazioni della difesa dalle parole d'odio (D35), in un solo punto (D16):
 blocco preventivo con l'AutoMod nativo (acceso, testo del banner) e richiami
 (quanti, in quanti minuti, quanto dura il timeout).

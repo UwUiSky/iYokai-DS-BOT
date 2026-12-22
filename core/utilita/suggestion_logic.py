@@ -1,6 +1,6 @@
 """
-core/suggestion_logic.py
-===========================
+core/utilita/suggestion_logic.py
+================================
 Logica pura del Suggestion System (SPEC.md §14.14 — per i server
 clienti, distinto da §14.8 che manda richieste al server dello
 sviluppatore): gli stati di un suggerimento e quali si possono ancora

@@ -1,9 +1,9 @@
 """
-core/security_logic.py
-==========================
+core/sicurezza/security_logic.py
+================================
 Logica PURA (nessuna dipendenza da discord.py, nessun I/O) della
 Security Suite (SPEC.md §7.1/§7.2/§7.5): Anti-Raid, Anti-Nuke,
-Security Score. Stesso principio di core/automod_advanced_logic.py —
+Security Score. Stesso principio di core/automod/automod_advanced_logic.py —
 testabile con semplici input/output, il motore che legge Discord/DB
 vive nei cog.
 

@@ -1,6 +1,6 @@
 """
-core/altre_impostazioni_servizio.py
-===================================
+core/base/altre_impostazioni_servizio.py
+========================================
 I punti unici (D16) di alcune scelte dei comandi di giochi, economia, messaggi automatici, AI, AutoMod, avvisi dei feed e NSFW: pacchetti delle carte,
 canale del telefono, eventi casuali, citazioni e link corti, risposte globali, eventi della voce AI, azioni di un filtro AutoMod, testo di un avviso,
 istanza NSFW. Li usano i comandi e la pagina «Altre impostazioni» del sito. Errori: `ErroreTesto` con la chiave del testo.

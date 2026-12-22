@@ -2,12 +2,12 @@
 cogs/automod/immagini.py
 ========================
 Filtro delle immagini sospette (D62): ogni allegato immagine di un server con il filtro acceso passa
-dal percorso unico (core/immagini_pipeline.py: byte, libreria, quarantena, sandbox) e l'esito si applica
+dal percorso unico (core/immagini/immagini_pipeline.py: byte, libreria, quarantena, sandbox) e l'esito si applica
 con cancella, avviso o timeout, DM all'autore e riga nel log (senza ripubblicare il file). Vale per
 tutti, staff e canali o ruoli esenti compresi: un account staff rubato e' il caso tipico (D63). In piu' il
 comando dell'owner `/owner immagini-trappola` per la libreria condivisa (D39 per le immagini).
 Funzioni coperte: SPEC §6 (D62)
-Dipende da: core/immagini_pipeline.py, core/immagini_azione_logic.py, core/immagini_trappola_service.py
+Dipende da: core/immagini/immagini_pipeline.py, core/immagini/immagini_azione_logic.py, core/immagini/immagini_trappola_service.py
 """
 
 from __future__ import annotations
@@ -137,7 +137,7 @@ class ImmaginiCog(CogConGruppi, commands.Cog):
                 return
 
     async def _applica(self, message: discord.Message, esito: EsitoImmagine, d: azioni.Decisione, opzioni) -> None:
-        """Le azioni passano dal motore unico (core/automod_azioni.py, regola di sistema «immagini_sospette»)."""
+        """Le azioni passano dal motore unico (core/automod/automod_azioni.py, regola di sistema «immagini_sospette»)."""
         guild, membro = message.guild, message.author
         if esito.verdetto == MALEVOLA and await self._account_rubato(message):
             return  # D67: un solo avviso riassuntivo per persona, niente log per ogni immagine

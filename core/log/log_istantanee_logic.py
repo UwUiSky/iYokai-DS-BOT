@@ -1,11 +1,11 @@
 """
-core/log_istantanee_logic.py
-============================
+core/log/log_istantanee_logic.py
+================================
 Logica pura delle istantanee di un canale consultabili sul pannello web (LOG-028): il segreto del link, chi può
 vedere, quali righe entrano. Il segreto non si salva mai: solo la sua impronta. Il testo dei messaggi è già
 quello del log (solo nomi dei file allegati, mai i file, D74); qui si pulisce e si taglia.
 Funzioni coperte: SPEC §8.21 (LOG-028)
-Dipende da: core/message_log_logic.py
+Dipende da: core/log/message_log_logic.py
 """
 
 from __future__ import annotations

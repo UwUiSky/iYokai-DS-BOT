@@ -1,6 +1,6 @@
 """
-core/music_jukebox_logic.py
-===========================
+core/musica/music_jukebox_logic.py
+==================================
 Jukebox (MUS-065): mettere un brano in coda costa monete. `esegui_con_addebito` fa pagare, esegue
 l'azione e, se il brano non entra in coda (esito negativo, errore o comando annullato), rimborsa.
 Nessun Discord e nessun database qui dentro: addebito e rimborso sono funzioni passate da chi chiama.

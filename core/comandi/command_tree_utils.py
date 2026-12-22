@@ -1,6 +1,6 @@
 """
-core/command_tree_utils.py
-=============================
+core/comandi/command_tree_utils.py
+==================================
 walk_commands() cammina ricorsivamente l'albero comandi: un
 app_commands.Group (es. /owner, /utility reminder) contiene
 sottocomandi che bot.tree.get_commands() da solo non espande.

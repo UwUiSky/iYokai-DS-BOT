@@ -1,12 +1,12 @@
 """
-core/voce_radio.py
-==================
+core/musica/voce_radio.py
+=========================
 La voce di Yokai nella radio dei canali vocali, senza un nuovo client vocale: sigle e annunci del brano sono file
 OGG nella cartella locale che il nodo Lavalink già legge (`local:`), messi in coda tra un brano e l'altro dal player
 della radio. La sintesi usa il servizio e la cache della voce (in coda, fuori dal ciclo principale); un file già
 scritto non si rifà. Parte solo con voce accesa, interruttore `radio` e motore attivo; altrimenti la radio è quella di prima.
 Funzioni coperte: SPEC §14.19 (passo 5)
-Dipende da: core/voice_client.py, core/voce_radio_logic.py
+Dipende da: core/voce/voice_client.py, core/musica/voce_radio_logic.py
 """
 
 from __future__ import annotations

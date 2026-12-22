@@ -1,6 +1,6 @@
 """
-core/command_sync.py
-====================
+core/comandi/command_sync.py
+============================
 Sincronizza i comandi con Discord solo se l'albero è cambiato: si calcola
 l'impronta (sha256) dei comandi di ogni ambito e la si confronta con
 quella salvata nel database (tabella `command_sync_state`). Un errore di

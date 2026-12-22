@@ -1,6 +1,6 @@
 """
-core/form_logic.py
-==================
+core/utilita/form_logic.py
+==========================
 Domande, controllo e riepilogo dei moduli (NF-34). Funzioni pure, nessun Discord:
 le usano il cog e (in futuro) il pannello web.
 Limiti Discord: modale con 5 campi, titolo e etichette da 45, campo embed da 1024,

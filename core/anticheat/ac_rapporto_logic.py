@@ -1,11 +1,11 @@
 """
-core/ac_rapporto_logic.py
-=========================
+core/anticheat/ac_rapporto_logic.py
+===================================
 Controllo del rapporto di iYokai AC (ABI 1 e ABI 2): solo i campi dichiarati, tipi e tetti di dimensione, testi puliti,
 campi sconosciuti scartati. Un rapporto ABI 1 (senza copertura, registro, PCIe, SMM e overlay) resta valido.
 TPM (quote, EK, log) e HWID (D205) sono sezioni ABI 2: i blob binari arrivano in esadecimale con un tetto.
 Funzioni coperte: SPEC D.17 (#179, D164, D187-D190, AC6, D205)
-Dipende da: core/iyokai_ac_logic.py (pulisci, ErroreAC)
+Dipende da: core/anticheat/iyokai_ac_logic.py (pulisci, ErroreAC)
 """
 
 from __future__ import annotations

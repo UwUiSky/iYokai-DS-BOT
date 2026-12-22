@@ -1,13 +1,13 @@
 """
-core/comandi_diretti.py
-=======================
+core/comandi/comandi_diretti.py
+===============================
 I comandi diretti (D137): comandi di primo livello (`/play`, `/ban`, ...) che sono il comando
 lungo (`/music play`, `/mod-ban ban`, ...) con un altro nome. Chiamano LA STESSA funzione, con gli
 stessi controlli (permesso predefinito, livello del gruppo, lista nera, abbonamento). La politica
 dei comandi spenti, le statistiche e i livelli delle funzioni guardano il PERCORSO VERO.
 Una sola tabella: `DIRETTI` (nome -> percorso vero). Il nome è uguale in tutte le lingue.
 Funzioni coperte: D137
-Dipende da: core/command_access.py (il controllo di livello, caricato al primo uso)
+Dipende da: core/comandi/command_access.py (il controllo di livello, caricato al primo uso)
 """
 
 from __future__ import annotations

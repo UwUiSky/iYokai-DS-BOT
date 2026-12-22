@@ -2,7 +2,7 @@
 cogs/moderation/_shared.py
 =============================
 Helper condivisi da tutti i cog del modulo moderazione. Il nome
-inizia con "_" apposta: core/cog_manager.py salta i file che
+inizia con "_" apposta: core/base/cog_manager.py salta i file che
 iniziano con underscore (non sono cog, sono supporto — vedi
 discover_cog_modules in quel file).
 
@@ -220,7 +220,7 @@ def actor_from_member(member: discord.Member) -> ModerationActor:
     """
     Converte un discord.Member vero nei soli dati semplici che
     core.permissions.can_moderate() si aspetta. Questa è la
-    conversione di cui parla il commento in cima a core/permissions.py:
+    conversione di cui parla il commento in cima a core/base/permissions.py:
     la logica di decisione è lì, testata in isolamento; qui c'è solo
     l'estrazione dei valori dall'oggetto Discord reale.
     """
@@ -243,7 +243,7 @@ async def check_can_moderate(
     questo server. Se non può, risponde con il motivo e restituisce
     False. Il bersaglio del bot stesso, il proprietario del server,
     ruoli pari o superiori, ecc. — tutta la logica reale è in
-    core/permissions.py, qui c'è solo il collegamento con l'oggetto
+    core/base/permissions.py, qui c'è solo il collegamento con l'oggetto
     Interaction per rispondere all'utente.
     Con `azione_su_discord=False` (solo un caso registrato) la posizione
     del bot non conta: valgono gerarchia e ruoli immuni.

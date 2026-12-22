@@ -1,6 +1,6 @@
 """
-core/user_app_strumenti.py
-==========================
+core/app/user_app_strumenti.py
+==============================
 Strumenti personali di iYokai App (SPEC §B.4): calcolatrice, conversioni, fusi orari, colori e codice QR.
 Funzioni semplici, senza Discord e senza database. Ogni errore è `ErroreStrumento` con la chiave del
 messaggio nel catalogo delle lingue.

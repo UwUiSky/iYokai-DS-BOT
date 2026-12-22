@@ -6,7 +6,7 @@ server dopo aver scritto il nome del server, con copia di sicurezza di 30 giorni
 chi esce o viene bannato; blocca gli XP a mano e gli azzeramenti al proprietario; spiega perché un
 membro non prende XP.
 Funzioni coperte: SPEC §15 (LIV-068, 069, 070, 071, 075; catalogo #124)
-Dipende da: core/leveling_azzera_logic.py, core/repositories/leveling_copie_repo.py
+Dipende da: core/economia/leveling_azzera_logic.py, core/repositories/leveling_copie_repo.py
 """
 
 from __future__ import annotations

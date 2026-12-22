@@ -2,9 +2,9 @@
 cogs/fun/fusione.py
 ===================
 `/immagini fusione a: b:`: due Pokémon, il nome fuso e le loro immagini ufficiali affiancate (nessuna fusione
-disegnata: vedi D18 in `core/fusione_logic.py`). Pillow fuori dal ciclo principale, pausa per utente.
+disegnata: vedi D18 in `core/giochi/fusione_logic.py`). Pillow fuori dal ciclo principale, pausa per utente.
 Funzioni coperte: SPEC §16 (FUN-057; B11 di #131)
-Dipende da: core/fusione_logic.py, core/schede_giochi_logic.py
+Dipende da: core/giochi/fusione_logic.py, core/giochi/schede_giochi_logic.py
 """
 
 from __future__ import annotations

@@ -3,9 +3,9 @@ cogs/user_app/risposte.py
 =========================
 Risposte salvate personali di iYokai App (SPEC §B.5): `/risposta salva|usa|elenco|rimuovi` e, sul menu del
 messaggio, «Salva come risposta pronta». La risposta esce come messaggio dell'app (testo o embed), mai a nome
-della persona. Si carica solo sul client dell'app (core/user_app_bot.py).
+della persona. Si carica solo sul client dell'app (core/app/user_app_bot.py).
 Funzioni coperte: SPEC §B.5 (NF-36, #107)
-Dipende da: core/user_app_risposte.py, core/repositories/user_app_repo.py
+Dipende da: core/app/user_app_risposte.py, core/repositories/user_app_repo.py
 """
 
 from __future__ import annotations

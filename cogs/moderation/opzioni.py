@@ -5,7 +5,7 @@ Opzioni di moderazione del server (`/mod-sanzioni opzioni`): giorni di messaggi
 cancellati al ban, durata predefinita del timeout, DM per tipo di azione,
 ruoli immuni alla moderazione manuale, casi per le azioni fatte fuori da
 iYokai, avvisi allo staff. La logica e il salvataggio sono in
-core/moderation_opzioni.py (un solo punto, anche per il pannello web).
+core/moderazione/moderation_opzioni.py (un solo punto, anche per il pannello web).
 Funzioni coperte: SPEC §5.13 (MOD-010, MOD-017, MOD-018, MOD-019, MOD-057, MOD-060, MOD-068), CFG-024, §5.2 (MOD-047), §5.3 (MOD-036, MOD-064)
 """
 

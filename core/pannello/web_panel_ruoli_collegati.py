@@ -1,6 +1,6 @@
 """
-core/web_panel_ruoli_collegati.py
-=================================
+core/pannello/web_panel_ruoli_collegati.py
+==========================================
 Pagina «Ruoli collegati» del pannello (ALR-049, VER-027): ognuno collega il proprio canale Twitch a Discord, così i server
 possono chiedere «affiliato» o «partner» come requisito di un ruolo (Impostazioni del server → Ruoli → Collegamenti), e
 collega la verifica (verifica superata, età dell'account, avatar presente) con un solo passo su Discord.
@@ -11,7 +11,7 @@ stesso indirizzo di ritorno di Discord, con un `state` di altro scopo. I token s
 e il resto del pannello non cambia. Il bot non automatizza account: è il normale OAuth2 di Discord.
 Facoltativo (D127): con il permesso `connections` si guarda solo se il profilo ha Twitch o Kick (due sì/no, token revocato subito)
 e si propone il collegamento. Funzioni coperte: SPEC §24.9 (ALR-049, issue #129), §24.11 (VER-027, issue #118)
-Dipende da: core/ruoli_collegati_logic.py, core/ruoli_collegati_rete.py, core/ruoli_collegati_verifica.py, core/repositories/ruoli_collegati_repo.py
+Dipende da: core/ruoli/ruoli_collegati_logic.py, core/ruoli/ruoli_collegati_rete.py, core/ruoli/ruoli_collegati_verifica.py, core/repositories/ruoli_collegati_repo.py
 """
 
 from __future__ import annotations

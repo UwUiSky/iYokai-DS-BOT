@@ -1,6 +1,6 @@
 """
-core/verify_blocchi.py
-======================
+core/verifica/verify_blocchi.py
+===============================
 Blocchi della verifica e ticket in privato (D65, D67): ogni volta che la verifica non va (VPN/proxy, paese,
 captcha, bottone su Discord, controlli del server) si ricorda server e motivo, e il testo per la persona la invita a scrivere in privato
 al bot. Il blocco si toglie quando la persona in quel server si verifica. Quel messaggio apre il ticket ModMail con lo staff del server, con il motivo allegato

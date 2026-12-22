@@ -1,6 +1,6 @@
 """
-core/command_translator.py
-==========================
+core/comandi/command_translator.py
+==================================
 Nomi e descrizioni dei comandi tradotti da Discord (NF-06, #77, SPEC §21, D1, D58).
 
 Come funziona
@@ -28,7 +28,7 @@ Come funziona
   duplicato tra fratelli, limiti di Discord (nome 32, descrizione 100, 8000 con la versione più lunga
   tra tutte le lingue presenti).
 
-L'impronta della sync (core/command_sync.py) include le traduzioni: cambiare un testo in un
+L'impronta della sync (core/comandi/command_sync.py) include le traduzioni: cambiare un testo in un
 comandi.json fa risincronizzare i comandi al prossimo avvio.
 """
 
@@ -145,7 +145,7 @@ def menu_tradotto(nome: str, lingua: str = LINGUA_RIPIEGO) -> str | None:
 
 
 def _con_percorsi(testo: str | None, lingua: str) -> str | None:
-    """I segnaposto `{cmd:percorso}` di una descrizione diventano il percorso con la barra, nella lingua (core/percorsi_comandi.py)."""
+    """I segnaposto `{cmd:percorso}` di una descrizione diventano il percorso con la barra, nella lingua (core/comandi/percorsi_comandi.py)."""
     if not testo:
         return testo
     from core.percorsi_comandi import sostituisci_percorsi_semplici

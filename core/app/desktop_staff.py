@@ -1,13 +1,13 @@
 """
-core/desktop_staff.py
-=====================
+core/app/desktop_staff.py
+=========================
 Pannello rapido dello staff di iYokai Desktop (SPEC D.9): il programma chiede, il **bot** agisce, dopo aver
 controllato con i permessi veri della persona nel server. Azioni: blocca e sblocca un canale, timeout a un
 membro, annuncio in un canale. Prima di agire passa dagli stessi controlli dei comandi (modulo acceso, politica dei
 comandi del server, panico); un timeout scrive anche il caso di moderazione. Ogni richiesta lascia una riga in
 `desktop_azioni` e un motivo nel registro di Discord. Il risultato è un codice breve: il programma lo traduce.
 Funzioni coperte: SPEC D.9 (#108)
-Dipende da: core/repositories/desktop_repo.py, core/web_panel_accesso.py (politica dei comandi), core/panel_bridge.py
+Dipende da: core/repositories/desktop_repo.py, core/pannello/web_panel_accesso.py (politica dei comandi), core/web/panel_bridge.py
 """
 
 from __future__ import annotations

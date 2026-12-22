@@ -1,11 +1,11 @@
 """
-core/tornei_sessione_servizio.py
-================================
+core/tornei/tornei_sessione_servizio.py
+=======================================
 Registrazione cifrata dell'intera sessione di un torneo con l'AC (D197, D16): avvio e ripresa (il PC riceve la chiave, che qui resta avvolta),
 pezzi in catena con firma, caricamento con tetto e riprese sul nostro server, chiusura, visione dei moderatori con controllo della catena e
 pulizia alla fine della finestra di revisione. Serve il consenso valido del modulo `registrazione`. Nessuna decisione sulla persona.
 Funzioni coperte: SPEC D.20 (TR1, #179)
-Dipende da: core/tornei_sessione_logic.py, core/repositories/tornei_sessioni_repo.py, core/ac_spazio_servizio.py (solo i token a tempo)
+Dipende da: core/tornei/tornei_sessione_logic.py, core/repositories/tornei_sessioni_repo.py, core/anticheat/ac_spazio_servizio.py (solo i token a tempo)
 """
 
 from __future__ import annotations

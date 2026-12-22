@@ -1,12 +1,12 @@
 """
-core/web_panel_raccolta.py
-==========================
+core/pannello/web_panel_raccolta.py
+===================================
 Raccolta pubblica dei modelli di server nel pannello (BKP-022/023, D127): elenco pubblico dei modelli APPROVATI in sola
 lettura (pagina «modelli», con voti e conteggi, mai la struttura intera) e revisione del proprietario del bot (`/proprietario/modelli`:
 approva, rifiuta, modifica nome, descrizione e struttura, sempre ricontrollata come una proposta). Un modello in revisione o
 rifiutato non si vede mai fuori dalle pagine del proprietario. Sessione, CSRF e limiti sono quelli del pannello.
 Funzioni coperte: BKP-022, BKP-023 (D127, D130)
-Dipende da: core/backup_raccolta_logic.py, core/repositories/backup_raccolta_repo.py
+Dipende da: core/backup/backup_raccolta_logic.py, core/repositories/backup_raccolta_repo.py
 """
 
 from __future__ import annotations

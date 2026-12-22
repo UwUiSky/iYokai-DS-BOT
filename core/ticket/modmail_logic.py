@@ -1,6 +1,6 @@
 """
-core/modmail_logic.py
-=====================
+core/ticket/modmail_logic.py
+============================
 Regole pure del ModMail (ticket via messaggio privato): a quale server
 appartiene un DM, nome del canale, testo da inoltrare, limite di messaggi.
 Nessun accesso a Discord né al database.

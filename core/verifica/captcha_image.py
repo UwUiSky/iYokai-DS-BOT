@@ -1,6 +1,6 @@
 """
-core/captcha_image.py
-=====================
+core/verifica/captcha_image.py
+==============================
 Captcha a immagine: genera il codice, lo disegna storto con un po' di
 disturbo e dice se la risposta e' giusta, scaduta o se i tentativi sono finiti.
 Funzioni coperte: SPEC §22 (NF-18), VER-002 (lunghezza, misura e colore regolabili), VER-003 (codice nuovo a richiesta, con i tentativi già usati)

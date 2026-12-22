@@ -1,6 +1,6 @@
 """
-core/backup_pulizia_logic.py
-============================
+core/backup/backup_pulizia_logic.py
+===================================
 Cancellazione facoltativa di canali e ruoli già presenti, prima di caricare
 una struttura (BKP-004, D133). Spenta di base, solo per il proprietario del
 server. Non tocca mai: ruoli gestiti, @everyone, ruoli pari o sopra il bot,

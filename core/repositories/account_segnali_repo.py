@@ -1,7 +1,7 @@
 """
 core/repositories/account_segnali_repo.py
 =========================================
-IP e impronta del dispositivo già cifrati da `core/account_segnali.py` (tabella `account_segnali`, migrazione 1011,
+IP e impronta del dispositivo già cifrati da `core/sicurezza/account_segnali.py` (tabella `account_segnali`, migrazione 1011,
 D183). Qui non c'è mai un valore in chiaro né la chiave.
 Funzioni coperte: D183 (#182)
 """

@@ -1,6 +1,6 @@
 """
-core/eventi_logic.py
-====================
+core/utilita/eventi_logic.py
+============================
 Regole degli eventi con iscrizioni, senza Discord: limiti, lettura della data, testi dei posti, pagine.
 Funzioni coperte: catalogo #128 UTL-113 (D69, B24)
 """

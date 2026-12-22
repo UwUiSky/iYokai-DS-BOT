@@ -3,9 +3,9 @@ cogs/user_app/impostazioni.py
 =============================
 Impostazioni personali e storico dei propri comandi di iYokai App (SPEC §B.10, §D.7): `/impostazioni
 mostra|lingua|risposte|dm|storico|profilo` e `/storico elenco|azzera`. Lo storico si salva solo se la persona lo
-accende (90 giorni, 100 righe). Si carica solo sul client dell'app (core/user_app_bot.py).
+accende (90 giorni, 100 righe). Si carica solo sul client dell'app (core/app/user_app_bot.py).
 Funzioni coperte: SPEC §B.10, §D.7 (NF-36, #107)
-Dipende da: core/repositories/user_app_repo.py, core/user_app_impostazioni.py
+Dipende da: core/repositories/user_app_repo.py, core/app/user_app_impostazioni.py
 """
 
 from __future__ import annotations

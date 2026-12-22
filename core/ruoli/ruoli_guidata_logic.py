@@ -1,6 +1,6 @@
 """
-core/ruoli_guidata_logic.py
-===========================
+core/ruoli/ruoli_guidata_logic.py
+=================================
 Creazione guidata di un menu di ruoli, a passi (RUO-047): ordine dei passi, controllo di ciò che si scrive
 e testo delle coppie «emoji ruolo» da passare al menu. Solo logica pura.
 Funzioni coperte: SPEC RUO-047

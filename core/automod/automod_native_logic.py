@@ -1,6 +1,6 @@
 """
-core/automod_native_logic.py
-============================
+core/automod/automod_native_logic.py
+====================================
 Funzioni semplici per le regole AutoMod native: come una parola vietata
 diventa una voce con gli asterischi (AMD-013) e quali voci della lista
 delle eccezioni servono per lasciar passare certi inviti (AMD-026/027).

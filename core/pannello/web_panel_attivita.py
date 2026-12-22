@@ -1,10 +1,10 @@
 """
-core/web_panel_attivita.py
-==========================
+core/pannello/web_panel_attivita.py
+===================================
 Activity «radio iYokai» (Embedded App SDK): la pagina che Discord apre dentro il client e lo stato della
 radio condivisa in JSON. Le regole sono pure (provabili senza rete); `registra_rotte` le collega al pannello.
 Funzioni coperte: SPEC B.8 (C17, C18; issue #107)
-Dipende da: core/main_radio_logic.py, core/repositories/main_radio_repo.py
+Dipende da: core/musica/main_radio_logic.py, core/repositories/main_radio_repo.py
 """
 
 from __future__ import annotations

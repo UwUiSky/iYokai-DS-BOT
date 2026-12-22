@@ -3,10 +3,10 @@ cogs/utility/greetings.py
 ============================
 Messaggi di benvenuto, addio, boost e ban (martello più addio, D37). Modulo gratuito.
 Funzioni coperte: SPEC §14.4-14.6
-Dipende da: core/greetings_logic.py, core/greetings_uscite_logic.py
+Dipende da: core/utilita/greetings_logic.py, core/utilita/greetings_uscite_logic.py
 """
 
-# L'immagine di benvenuto (NF-11) si disegna in core/welcome_image.py.
+# L'immagine di benvenuto (NF-11) si disegna in core/utilita/welcome_image.py.
 
 from __future__ import annotations
 

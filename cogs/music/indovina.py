@@ -5,7 +5,7 @@ cogs/music/indovina.py
 della playlist dell'owner (i file locali sono esclusi) e chi scrive per primo il titolo nel canale prende un punto.
 Una partita per server alla volta, da 1 a 10 giri, nessun punteggio salvato.
 Funzioni coperte: SPEC §9 (catalogo MUS-019)
-Dipende da: cogs/music/player.py (MusicCog.accoda), core/music_indovina_logic.py, core/repositories/main_radio_repo.py
+Dipende da: cogs/music/player.py (MusicCog.accoda), core/musica/music_indovina_logic.py, core/repositories/main_radio_repo.py
 """
 
 from __future__ import annotations

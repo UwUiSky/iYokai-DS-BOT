@@ -2,7 +2,7 @@
 scripts/opzioni_comandi.py
 ==========================
 Aiuta a tradurre i NOMI delle opzioni e delle scelte dei comandi (sezioni `opzioni` e `scelte` di
-locales/<lingua>/comandi.json, vedi core/command_translator.py).
+locales/<lingua>/comandi.json, vedi core/comandi/command_translator.py).
 Funzioni coperte: SPEC §21
 Dipende da: scripts/albero_comandi.py (albero vero)
 

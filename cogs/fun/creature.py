@@ -6,7 +6,7 @@ Le creature nascono dagli oggetti del negozio (/monete usa, ECO-101). Lo sfidato
 (solo lui); posta, forze e storico passano in una sola transazione che controlla i saldi di entrambi.
 Le monete del bot non si comprano con soldi veri.
 Funzioni coperte: ECO-101
-Dipende da: core/creature_logic.py, core/repositories/creature_repo.py
+Dipende da: core/ai/creature_logic.py, core/repositories/creature_repo.py
 """
 
 from __future__ import annotations

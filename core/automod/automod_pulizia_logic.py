@@ -1,6 +1,6 @@
 """
-core/automod_pulizia_logic.py
-=============================
+core/automod/automod_pulizia_logic.py
+=====================================
 Pulizia di un canale a intervalli (AMD-073) e per tipo di messaggio (AMD-074). Logica pura: intervallo, tipi,
 quali messaggi cancellare e come dividerli fra cancellazione in blocco (2-100 messaggi, meno di 14 giorni) e una
 per una (al massimo 100 per giro), con l'alt dopo tre rifiuti 403.

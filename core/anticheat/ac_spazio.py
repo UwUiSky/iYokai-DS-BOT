@@ -1,13 +1,13 @@
 """
-core/ac_spazio.py
-=================
+core/anticheat/ac_spazio.py
+===========================
 Lo spazio S3 compatibile (R2, B2, MinIO, S3) che il server che ospita sceglie per le registrazioni dei tornei (D167): controlli di
 ciò che l'admin scrive, credenziali cifrate (`core/oauth_crypto`, legate al server), URL firmati a tempo per caricare e leggere un
 pezzo, richieste firmate del servizio (HEAD, GET con impronta in streaming, DELETE) e prova di collegamento. L'indirizzo è scelto da
-un utente: solo https, mai IP né nomi interni, DNS controllato dal resolver sicuro di `core/safe_http.py`. Chiave e segreto non
+un utente: solo https, mai IP né nomi interni, DNS controllato dal resolver sicuro di `core/web/safe_http.py`. Chiave e segreto non
 tornano mai indietro e non finiscono in log né in errori.
 Funzioni coperte: SPEC D.17 (#108, D167)
-Dipende da: core/s3_firma.py, core/safe_http.py, core/oauth_crypto.py
+Dipende da: core/web/s3_firma.py, core/web/safe_http.py, core/web/oauth_crypto.py
 """
 
 from __future__ import annotations

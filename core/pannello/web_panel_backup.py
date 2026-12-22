@@ -1,13 +1,13 @@
 """
-core/web_panel_backup.py
-========================
+core/pannello/web_panel_backup.py
+=================================
 Pagina dei backup nel pannello web (BKP-041): elenco delle copie, scheda di una copia (solo i conteggi, mai i dati)
 ed eliminazione con pagina di conferma. Stessi permessi dei comandi (BKP-018, azione «crea», come `lista` ed
 `elimina`): il proprietario del server, oppure un admin se il livello del server lo consente. Nessun caricamento
 di un backup dal web: caricare cambia il server e resta al comando, con il consenso di chi lo lancia.
-Si registra con una riga da `core/web_panel_server.py`; sessione, CSRF e limiti sono quelli del pannello.
+Si registra con una riga da `core/pannello/web_panel_server.py`; sessione, CSRF e limiti sono quelli del pannello.
 Funzioni coperte: SPEC §24.9 (BKP-041, issue #121)
-Dipende da: core/backup_permessi_logic.py, core/repositories/backup_struttura_repo.py, core/panel_bridge.py
+Dipende da: core/backup/backup_permessi_logic.py, core/repositories/backup_struttura_repo.py, core/web/panel_bridge.py
 """
 
 from __future__ import annotations

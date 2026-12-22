@@ -1,13 +1,13 @@
 """
-core/command_access.py
-======================
+core/comandi/command_access.py
+==============================
 Chi può usare i gruppi di comandi (D24). UNA sola strada, usata dai
 comandi e dal futuro pannello web (D16): decisione pura
 (`decidi_accesso`), controllo per le interazioni (`controlla`,
 `puo_usare`), `richiedi` per i comandi, `GruppoYokai` per i gruppi, e le
 funzioni che leggono e scrivono i ruoli scelti dall'admin del server.
 Funzioni coperte: NF-05 (issue #76), CFG-024 (azioni di moderazione date a un ruolo)
-Dipende da: core/config.py (OWNER_ID), core/database.py (impostazioni)
+Dipende da: core/base/config.py (OWNER_ID), core/base/database.py (impostazioni)
 
 REGOLA PER GLI AUTOCOMPLETE: discord.py NON esegue i controlli dei
 comandi né dei gruppi sugli autocomplete. Ogni autocomplete di un comando
@@ -18,7 +18,7 @@ protetto un sotto-gruppo deve essere un `GruppoYokai` (un `Group`
 semplice viene rifiutato con TypeError).
 
 Il rifiuto non risponde da solo: solleva `AccessoNegato`, che il gestore
-globale degli errori (core/premium.py) trasforma in UNA risposta effimera.
+globale degli errori (core/abbonamenti/premium.py) trasforma in UNA risposta effimera.
 """
 
 from __future__ import annotations
@@ -155,7 +155,7 @@ async def leggi_ruolo(guild_id: int, tipo: TipoRuolo) -> int | None:
 
 
 # #148: chi vuole sapere quando l'admin cambia un ruolo (oggi: la scrittura dei permessi
-# dei comandi su Discord, core/command_permissions.py) si registra qui. Un errore del
+# dei comandi su Discord, core/comandi/command_permissions.py) si registra qui. Un errore del
 # callback non impedisce di salvare il ruolo.
 _dopo_imposta_ruolo = None
 

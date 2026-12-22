@@ -6,7 +6,7 @@ Lo sfidato accetta con un bottone che solo lui può premere; ogni turno agisce s
 abilità) entro 40 secondi, altrimenti perde. Con la puntata le monete di entrambi si tolgono insieme in una sola
 transazione (partite_repo.apri_gruppo) e si pagano insieme a fine partita. Il blocco personale è rispettato.
 Funzioni coperte: FUN-019
-Dipende da: core/battaglia_logic.py, core/repositories/battaglie_repo.py, core/repositories/partite_repo.py
+Dipende da: core/giochi/battaglia_logic.py, core/repositories/battaglie_repo.py, core/repositories/partite_repo.py
 """
 
 from __future__ import annotations

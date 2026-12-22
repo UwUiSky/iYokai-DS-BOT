@@ -1,14 +1,14 @@
 """
-core/ruoli_collegati_logic.py
-=============================
+core/ruoli/ruoli_collegati_logic.py
+===================================
 Ruoli collegati (Linked Roles) di Discord per affiliati e partner Twitch (ALR-049) e per la verifica del server
 (VER-027, D111): configurazione, `state` firmato a scadenza breve e monouso, indirizzi di autorizzazione, metadati
 dell'applicazione, lettura delle risposte di Twitch e corpo del collegamento (che unisce i valori di Twitch e della
 verifica: Discord tiene un solo collegamento per persona e applicazione). Niente rete qui: la rete sta in
-`core/ruoli_collegati_rete.py` (si sostituisce nei test).
+`core/ruoli/ruoli_collegati_rete.py` (si sostituisce nei test).
 I token si cifrano con `core/oauth_crypto` (AES-256-GCM) e legati all'utente e al campo (dati aggiuntivi autenticati).
 Funzioni coperte: SPEC §24.9 (ALR-049, issue #129), §24.11 (VER-027, issue #118)
-Dipende da: core/oauth_crypto.py
+Dipende da: core/web/oauth_crypto.py
 """
 
 from __future__ import annotations

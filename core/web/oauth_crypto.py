@@ -1,5 +1,5 @@
 """
-core/oauth_crypto.py
+core/web/oauth_crypto.py
 ========================
 Cifratura a riposo dei token OAuth2 altrui salvati per il restore
 massivo utenti (SPEC.md §11.11). Algoritmo standard e verificato

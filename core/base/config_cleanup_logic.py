@@ -1,10 +1,10 @@
 """
-core/config_cleanup_logic.py
-============================
+core/base/config_cleanup_logic.py
+=================================
 Pulizia della configurazione di un server (CFG-019, #122): trova e toglie canali, categorie e ruoli
 che non esistono più. Un solo punto per il comando e per il futuro pannello (D16).
 Funzioni coperte: SPEC §20 (NF-05), catalogo #122
-Dipende da: core/database.py (`get_full_config`, `set_guild_setting`, `remove_guild_setting`)
+Dipende da: core/base/database.py (`get_full_config`, `set_guild_setting`, `remove_guild_setting`)
 
 Regole: si guardano solo le chiavi note (che nome portano: canale, categoria o ruolo). Una voce si toglie solo se
 Discord conferma che non c'è: se il server non è in memoria (guild None) non si tocca niente. Ogni modifica

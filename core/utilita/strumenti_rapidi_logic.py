@@ -1,6 +1,6 @@
 """
-core/strumenti_rapidi_logic.py
-==============================
+core/utilita/strumenti_rapidi_logic.py
+======================================
 Logica senza Discord degli strumenti rapidi: caratteri Unicode, cronometro,
 novità del bot, numeri di emergenza, Wikipedia e Wikizionario.
 Funzioni coperte: catalogo #128 UTL-203, 212, 221, 220, 215, 214 (blocco B1, D69)

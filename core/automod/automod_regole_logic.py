@@ -1,6 +1,6 @@
 """
-core/automod_regole_logic.py
-============================
+core/automod/automod_regole_logic.py
+====================================
 Logica pura (niente discord.py, niente database) delle regole AutoMod: una regola ha condizioni
 (chi, dove, quando) e azioni (cosa fare), con un contatore facoltativo. Legge e scrive il JSON,
 rifiuta chiavi sconosciute e tetti superati, decide se una regola vale per un messaggio.

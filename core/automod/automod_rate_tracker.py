@@ -1,11 +1,11 @@
 """
-core/automod_rate_tracker.py
-================================
+core/automod/automod_rate_tracker.py
+====================================
 Finestra mobile in memoria per i filtri AutoMod basati su un
 conteggio nel tempo (messaggi/sticker/allegati ripetuti in pochi
 secondi — SPEC.md §6.4/§6.6/§6.10). Deliberatamente NON persistito
 su database: è uno stato "caldo" (secondi, non giorni), lo stesso
-principio già usato per `core/invite_tracker.py` — una `BoundedCache`
+principio già usato per `core/utilita/invite_tracker.py` — una `BoundedCache`
 con dimensione massima, così non cresce senza limiti con il numero
 di server/utenti (SPEC.md §1.3 Memory Guard).
 

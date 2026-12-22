@@ -1,6 +1,6 @@
 """
-core/birthday_logic.py
-======================
+core/utilita/birthday_logic.py
+==============================
 Date e testo degli auguri (NF-26, SPEC §23.4). Solo giorno e mese; tutto in UTC.
 Funzioni pure.
 Funzioni coperte: SPEC §23 (NF-26)

@@ -1,6 +1,6 @@
 """
-core/patreon_logic.py
-=====================
+core/web/patreon_logic.py
+=========================
 Regole pure di Patreon (CFG-036): il modulo è acceso solo con le tre chiavi nel .env, la firma del webhook
 (HMAC-MD5 del corpo, come la manda Patreon) si controlla a tempo costante, il corpo JSON:API diventa un
 evento semplice, i livelli Patreon diventano livelli del bot. Nessun Discord, nessun database, nessuna rete.

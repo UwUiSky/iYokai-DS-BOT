@@ -1,16 +1,16 @@
 """
-core/web_panel_join.py
-======================
+core/pannello/web_panel_join.py
+===============================
 Pagina di consenso per il rientro dopo un ripristino (BKP-039, D113): indirizzo «join» più il nome, con nome, icona e colori del server.
 Il server la accende dal pannello (pagina «join» del server), sceglie un nome breve unico (3-32 caratteri: minuscole, cifre e trattini,
 nomi riservati esclusi; senza nome vale l'ID) e due colori. La persona entra con Discord, poi autorizza: da lì parte lo STESSO
-flusso OAuth del ripristino utenti (`core/restore_oauth_logic.py`, `state` firmato e monouso, legato a chi l'ha chiesto,
+flusso OAuth del ripristino utenti (`core/backup/restore_oauth_logic.py`, `state` firmato e monouso, legato a chi l'ha chiesto,
 solo consenso, stessa callback): niente cambia nella sua sicurezza. Pagina e colori sono pubblici, con limite per IP; nome
 inesistente, pagina spenta, server senza il bot, ripristino «solo invito» e funzione non configurata hanno la STESSA 404.
 Regola di ammissione (BKP-040, D127, D130): il server può chiedere il controllo VPN e di rete della verifica web (VER-026) prima
 del consenso. Il controllo usa gli stessi servizi e scarta l'indirizzo: non si salva né si registra niente (nessun IP, nessun esito).
 Funzioni coperte: SPEC §24.12 (BKP-039, BKP-040, D113, D130, issue #121)
-Dipende da: core/web_panel_pubblico.py (stessa validazione degli indirizzi brevi, LIV-062), core/restore_oauth_logic.py
+Dipende da: core/pannello/web_panel_pubblico.py (stessa validazione degli indirizzi brevi, LIV-062), core/backup/restore_oauth_logic.py
 """
 
 from __future__ import annotations

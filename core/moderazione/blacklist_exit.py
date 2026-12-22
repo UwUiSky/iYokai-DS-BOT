@@ -1,6 +1,6 @@
 """
-core/blacklist_exit.py
-======================
+core/moderazione/blacklist_exit.py
+==================================
 Un server in blacklist fa uscire TUTTI i bot: il principale e i worker
 musicali (M 13.2, REVIEW §12, SPEC 17.5).
 """

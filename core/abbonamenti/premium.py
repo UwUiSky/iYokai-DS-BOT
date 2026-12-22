@@ -1,6 +1,6 @@
 """
-core/premium.py
-=================
+core/abbonamenti/premium.py
+===========================
 Sistema Premium — PREDISPOSTO ma inizialmente disattivato per tutti.
 
 Come funziona in breve
@@ -295,7 +295,7 @@ async def guild_has_premium_access(
 
     Meccanismi di sblocco attivi oggi (SPEC.md §3.1):
     - override ALPHA (`config.PREMIUM_ALPHA_UNLOCK_ALL`, temporaneo,
-      vedi il commento sul campo in core/config.py): se attivo,
+      vedi il commento sul campo in core/base/config.py): se attivo,
       sblocca SEMPRE tutto per tutti, controllato PRIMA di ogni
       altra condizione
     - whitelist manuale (owner del bot, permanente) — sblocca tutto
@@ -312,10 +312,10 @@ async def guild_has_premium_access(
       `/owner premium grant` dopo averlo incassato fuori dal bot
       (vedi il file del repository)
     - abbonamento Discord (app premium, NF-22,
-      `core/premium_entitlement_service.py`) — sblocca TUTTI i moduli
+      `core/abbonamenti/premium_entitlement_service.py`) — sblocca TUTTI i moduli
       finché dura
     - posto premium di una persona (CFG-034,
-      `core/premium_posti_service.py`) — sblocca TUTTI i moduli finché
+      `core/abbonamenti/premium_posti_service.py`) — sblocca TUTTI i moduli finché
       l'abbonamento della persona non scade
     """
     if config.PREMIUM_ALPHA_UNLOCK_ALL:
@@ -357,7 +357,7 @@ async def get_guild_premium_breakdown(guild_id: int, bot=None) -> dict:
     differenza di guild_has_premium_access (un True/False per un
     singolo modulo), qui servono TUTTI i meccanismi insieme, per
     capire perché un server ha (o non ha) accesso — usato da
-    /owner premium status-all insieme a core/premium_status_logic.py
+    /owner premium status-all insieme a core/abbonamenti/premium_status_logic.py
     per la formattazione.
     """
     from datetime import datetime, timezone
@@ -430,7 +430,7 @@ def requires_module(module_name: str):
     Se un comando usa `app_commands.Range[int, 1, UNA_COSTANTE_LOCALE]`
     definita nel file del cog, discord.py deve risolvere quel nome
     leggendo `callback.__globals__` — e con il vecchio wrapper, quei
-    globals erano quelli di QUESTO file (core/premium.py), non quelli
+    globals erano quelli di QUESTO file (core/abbonamenti/premium.py), non quelli
     del cog: `UNA_COSTANTE_LOCALE` non veniva trovata e il caricamento
     del cog falliva con un NameError. È successo per davvero con
     MAX_CLEAR_AMOUNT in cogs/moderation/clear.py durante lo sviluppo
@@ -520,7 +520,7 @@ async def handle_app_command_error(
     elif isinstance(error, AccessoNegato):
         message = t(error.chiave, lingua) if error.chiave else error.messaggio
     elif isinstance(getattr(error, "original", error), (asyncio.TimeoutError, TimeoutError)):
-        # Pool del database pieno (core/pool_db.py): non è un bug del comando, basta riprovare.
+        # Pool del database pieno (core/base/pool_db.py): non è un bug del comando, basta riprovare.
         logger.warning("Comando fallito per attesa troppo lunga del database: %s", error)
         message = t("err_bot_occupato", lingua)
     elif isinstance(error, (PremiumCheckOutsideGuildError, app_commands.NoPrivateMessage)):

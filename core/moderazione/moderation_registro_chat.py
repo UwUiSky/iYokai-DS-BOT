@@ -1,6 +1,6 @@
 """
-core/moderation_registro_chat.py
-================================
+core/moderazione/moderation_registro_chat.py
+============================================
 Il registro degli ultimi messaggi del canale, salvato insieme al caso (MOD-051): spento di base, 100 messaggi, tenuto
 30 giorni, letto con `/mod-casi caso chat`. Serve il permesso di leggere i messaggi e il Message Content Intent.
 Degli allegati restano nome pulito, tipo e peso (D74), come per `/mod-canali esporta-chat`.

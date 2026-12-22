@@ -1,6 +1,6 @@
 """
-core/creature_logic.py
-======================
+core/ai/creature_logic.py
+=========================
 Regole pure delle creature di fantasia (yokai e spiriti) comprate al negozio e dei loro scontri con posta (ECO-101).
 Forza da 50 a 70 alla nascita, +1 a ogni vittoria fino a 90, -10 a ogni sconfitta: sotto 30 la creatura fugge.
 Vince chi estrae sotto la sua quota di forza (forza A / somma delle due). Il caso arriva da fuori (`rng`).

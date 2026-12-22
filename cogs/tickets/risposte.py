@@ -12,11 +12,11 @@ Parte senza AI di #139 (AI-R-104, AI-R-105), accesa per pannello:
    cosa ha bisogno; se la richiesta non ha una risposta standard, chiama il ruolo scelto
    per il pannello (o i ruoli di supporto).
 
-Con l'AI accesa nel server (core/ai_servizio.py, la porta unica): sollecito nella lingua
+Con l'AI accesa nel server (core/ai/ai_servizio.py, la porta unica): sollecito nella lingua
 dell'utente, scelta tra le risposte approvate quando le parole non bastano, ruolo da
 chiamare (moderatore o amministratore). L'AI non scrive mai testo libero all'utente
-(core/ticket_ai_logic.py). Con l'AI ferma resta tutto per parole
-(core/ticket_standard_logic.py). Il timer passa dallo scheduler (azione `ticket_sollecito`).
+(core/ticket/ticket_ai_logic.py). Con l'AI ferma resta tutto per parole
+(core/ticket/ticket_standard_logic.py). Il timer passa dallo scheduler (azione `ticket_sollecito`).
 Con la voce di Yokai accesa (interruttore `ticket`, cogs/ai/voce.py) il sollecito e la risposta standard sono detti
 anche a voce, sempre con il testo nel ticket (§14.19).
 Comandi: `/admin-ticket risposte standard|sollecito|risposte-lista|risposta-modifica|risposta-elimina`.

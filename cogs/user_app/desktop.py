@@ -5,9 +5,9 @@ Il collegamento di iYokai Desktop dall'app (SPEC D.1, D.5): `/desktop collega` c
 programma (con conferma) collega un dispositivo; senza codice crea un token da incollare a mano (si vede solo nella
 risposta privata che lo crea). `dispositivi` elenca e scollega, `staff` accende o spegne l'ambito staff di un dispositivo
 (con conferma), `scollega` toglie tutto, `avvisi` e `parole` scelgono gli avvisi, `stato` riassume. Si carica solo sul
-client dell'app (core/user_app_bot.py).
+client dell'app (core/app/user_app_bot.py).
 Funzioni coperte: SPEC D.1, D.5 (#108)
-Dipende da: core/desktop_logic.py, core/desktop_dispositivi.py, core/repositories/desktop_repo.py
+Dipende da: core/app/desktop_logic.py, core/app/desktop_dispositivi.py, core/repositories/desktop_repo.py
 """
 
 from __future__ import annotations

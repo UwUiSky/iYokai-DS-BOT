@@ -1,6 +1,6 @@
 """
-core/ac_hwid.py
-===============
+core/anticheat/ac_hwid.py
+=========================
 Il punto unico di TPM e HWID nel rapporto di iYokai AC (D205): segnali della quote (valida solo con la AIK attivata nella
 sessione), del certificato EK e del tipo di TPM,
 poi confronto degli identificativi con l'ultima sessione e con la prima della stessa installazione di Windows, punti di
@@ -8,7 +8,7 @@ D205-bis che coincidono (con le tracce del PC) e salvataggio delle impronte (HMA
 chiave il confronto degli HWID si salta). Solo segnali per lo staff, mai ban.
 `cambi_in_torneo`: EK o HWID cambiati durante il torneo (W5, segnale per lo staff).
 Funzioni coperte: SPEC D.19 (#179, D205, D205-bis, D210)
-Dipende da: core/ac_tpm_logic.py, core/ac_hwid_logic.py, core/repositories/ac_hwid_repo.py
+Dipende da: core/anticheat/ac_tpm_logic.py, core/anticheat/ac_hwid_logic.py, core/repositories/ac_hwid_repo.py
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ async def cambi_in_torneo(dati: dict, user_id: int, dal, pool=None) -> list[str]
 async def segnali(dati: dict, user_id: int, pool=None, legata: ac_tpm_logic.Legame | None = None) -> list[str]:
     """
     I nomi dei segnali di TPM e HWID per questo rapporto (già ripulito). Ricorda le impronte della sessione. `legata`: la AIK
-    attivata nella sessione (core/ac_tpm_attivazione.py).
+    attivata nella sessione (core/anticheat/ac_tpm_attivazione.py).
     """
     tpm = ac_tpm_logic.valuta(dati, legame=legata)
     trovati = set(tpm.segnali)

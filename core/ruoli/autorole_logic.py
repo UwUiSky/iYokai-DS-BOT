@@ -1,6 +1,6 @@
 """
-core/autorole_logic.py
-======================
+core/ruoli/autorole_logic.py
+============================
 Decide quali ruoli dare e quando (NF-07, SPEC §22.1-22.3), con le
 condizioni su altri ruoli e il ruolo ridato se tolto (catalogo #123,
 RUO-034..038). Funzioni semplici, provabili senza Discord.

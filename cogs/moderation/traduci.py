@@ -2,7 +2,7 @@
 cogs/moderation/traduci.py
 ==========================
 Registra il bottone persistente «Traduci» dei messaggi pubblici di moderazione, cosi' continua a rispondere
-dopo un riavvio. La logica sta in core/moderazione_traduci.py.
+dopo un riavvio. La logica sta in core/moderazione/moderazione_traduci.py.
 Funzioni coperte: SPEC §5.13 (#115, D110)
 """
 

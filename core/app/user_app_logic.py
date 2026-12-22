@@ -1,6 +1,6 @@
 """
-core/user_app_logic.py
-======================
+core/app/user_app_logic.py
+==========================
 Logica di iYokai App (NF-36), l'applicazione che l'utente installa su di
 sé: testo pulito di un messaggio (A11) e promemoria personali.
 Funzioni semplici, senza Discord.

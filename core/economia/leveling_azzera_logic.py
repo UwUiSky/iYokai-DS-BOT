@@ -1,6 +1,6 @@
 """
-core/leveling_azzera_logic.py
-=============================
+core/economia/leveling_azzera_logic.py
+======================================
 Logica pura per azzerare gli XP (copia di sicurezza, azzeramento di chi esce o viene bannato,
 blocco al proprietario) e per la diagnosi «perché non prendo XP». Niente oggetti discord.py.
 Funzioni coperte: SPEC §15 (LIV-068, 069, 070, 071, 075; catalogo #124)

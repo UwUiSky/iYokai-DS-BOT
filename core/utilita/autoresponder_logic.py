@@ -1,6 +1,6 @@
 """
-core/autoresponder_logic.py
-===========================
+core/utilita/autoresponder_logic.py
+===================================
 Quando un messaggio fa scattare una risposta automatica (NF-10, SPEC §14.7):
 corrispondenza esatta o parziale (parola intera, senza espressioni
 regolari), jolly `*` dentro la parola, canale e ruolo come condizioni.

@@ -5,7 +5,7 @@ Inneschi dei tag (B27): `/admin-automazioni inneschi aggiungi|elenco|togli|avvia
 a intervalli, a un orario (cron), con un bottone di un embed, quando un ruolo viene dato o tolto. A tempo: scheduler (il giro
 dopo si prenota prima di eseguire). Al massimo 25 inneschi per server.
 Funzioni coperte: catalogo #128 UTL-047, 048, 049, 050, 052, 054; UTL-070 (r2utl: canale scorciatoia) (D69, B27)
-Dipende da: cogs/utility/custom_commands.py (esegui_innesco), core/tag_inneschi_logic.py
+Dipende da: cogs/utility/custom_commands.py (esegui_innesco), core/utilita/tag_inneschi_logic.py
 """
 
 from __future__ import annotations

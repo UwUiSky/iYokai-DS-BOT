@@ -1,6 +1,6 @@
 """
-core/guild_clan_logic.py
-============================
+core/economia/guild_clan_logic.py
+=================================
 Logica pura del Sistema Gilde/Clan (SPEC.md §15.14) — nessuna rete,
 nessun Discord, nessuna query qui dentro. Numeri e regole confermati
 con l'utente in conversazione prima di scrivere questo file:
@@ -8,7 +8,7 @@ con l'utente in conversazione prima di scrivere questo file:
 - Tick al MINUTO (non ai 2 minuti — la finestra 23:59->00:01 è solo
   manutenzione/reset giornaliero, non un tick vero).
 - Tasso base: ×2 letterale rispetto al vocale normale (5 XP + 2 coin
-  al minuto, `core/leveling_logic.py`) — quindi 10 XP + 4 coin di
+  al minuto, `core/economia/leveling_logic.py`) — quindi 10 XP + 4 coin di
   gilda per membro attivo per tick (corretto in una sessione
   successiva: la prima calibrazione usava 30 XP/2 coin, un target
   assoluto mensile invece del ×2 dichiarato in SPEC.md §15.14 —
@@ -28,7 +28,7 @@ con l'utente in conversazione prima di scrivere questo file:
   gilda -> membro MAI (nessun prelievo individuale dalla tesoreria).
 - Lato TESTUALE (chiuso nella stessa sessione del punto sopra): ×2
   letterale rispetto al testo normale (15 XP a messaggio, cooldown
-  60s, nessuna coin — `core/leveling_logic.py`), quindi 30 XP di
+  60s, nessuna coin — `core/economia/leveling_logic.py`), quindi 30 XP di
   gilda a messaggio, stesso cooldown, ancora nessuna coin. NESSUN
   boost applicato qui (individuale e di gilda restano scoped al solo
   tick vocale, confermato in Fase 54).

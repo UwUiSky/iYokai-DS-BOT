@@ -1,6 +1,6 @@
 """
-core/live_alert_flow.py
-=======================
+core/alert/live_alert_flow.py
+=============================
 Il passo comune dei watcher «in diretta» (Twitch, YouTube, Kick) quando lo
 stato cambia: trova il canale, pubblica l'avviso (o la chiusura), poi fa
 avanzare lo stato, ricorda il messaggio e dà o toglie il ruolo «in diretta».

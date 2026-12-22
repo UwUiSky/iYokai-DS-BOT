@@ -2,7 +2,7 @@
 ac_driver/tests/test_ac_torneo.py
 =================================
 «Torneo aperto» e azioni pericolose decise dal server (D210, SC4-2, W2, W6): il messaggio firmato dal server (scritto da
-core/ac_torneo_logic.py) letto dal vero `torneo_analisi.c` con gcc, ogni campo storto rifiutato, i controlli dopo la firma;
+core/tornei/ac_torneo_logic.py) letto dal vero `torneo_analisi.c` con gcc, ogni campo storto rifiutato, i controlli dopo la firma;
 il resto è controllo statico: AVVIO e RIAVVIO senza messaggio rifiutati, RIAVVIO solo dalla console, SONDE spegni, GIOCO 0,
 PULIZIA e FINE a torneo aperto solo con l'autorizzazione, sfida monouso, apertura riverificata a ogni lettura.
 Si lancia insieme a un file di tests/ (importa core).

@@ -1,6 +1,6 @@
 """
-core/schede_logic.py
-====================
+core/utilita/schede_logic.py
+============================
 Schede informative di utente, server, canale e ruolo, elenco dei ruoli,
 classifiche di anzianità e permessi in un canale: i testi già pronti per
 un embed (campi entro 1024, al massimo 25). Funzioni pure.

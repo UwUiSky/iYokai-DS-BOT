@@ -1,10 +1,10 @@
 """
-core/web_panel_panoramica.py
-============================
+core/pannello/web_panel_panoramica.py
+=====================================
 La pagina iniziale di un server nel pannello: stato dei sistemi (moduli accesi e spenti), problemi trovati
 (i consigli del punteggio di sicurezza, gli stessi di `/admin-sicurezza score`) e azioni rapide.
 Funzioni coperte: SPEC §24.8 (CFG-003, issue #122)
-Dipende da: core/security_logic.py, cogs/security/security_score.py (raccolta dei segnali)
+Dipende da: core/sicurezza/security_logic.py, cogs/security/security_score.py (raccolta dei segnali)
 """
 
 from __future__ import annotations

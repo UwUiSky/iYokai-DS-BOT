@@ -1,12 +1,12 @@
 """
-core/nome_caso.py
-=================
+core/moderazione/nome_caso.py
+=============================
 D185: chi chiede la cancellazione dei dati non lascia il suo nome nello storico dei messaggi salvati (istantanee dei log,
 copie e chat di backup): l'autore diventa `ban_<numero>.<caso>` se è bannato dalla rete iYokai, `caso_<caso>` per gli
 altri. Spariscono nome, tag e menzione; il legame tra i messaggi resta (stesso codice). Il codice di una persona è sempre
 lo stesso. La tabella codice -> ID la legge solo il proprietario (`/owner system codice-caso`).
 Funzioni coperte: D185 (#182)
-Dipende da: core/repositories/codici_caso_repo.py, core/forget_user_service.py (lo chiama prima di cancellare)
+Dipende da: core/repositories/codici_caso_repo.py, core/backup/forget_user_service.py (lo chiama prima di cancellare)
 """
 
 from __future__ import annotations

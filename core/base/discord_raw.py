@@ -1,6 +1,6 @@
 """
-core/discord_raw.py
-===================
+core/base/discord_raw.py
+========================
 Invio di un vero messaggio vocale di Discord con la chiamata diretta all'API (discord.py 2.7.1 non lo fa):
 un solo allegato OGG Opus, flag 8192, durata e forma d'onda. Un vocale non porta testo né bottoni.
 Funzioni coperte: SPEC §14.19, §25.102 (AI-R-109)

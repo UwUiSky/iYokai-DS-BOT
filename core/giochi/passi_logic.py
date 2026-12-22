@@ -1,6 +1,6 @@
 """
-core/passi_logic.py
-===================
+core/giochi/passi_logic.py
+==========================
 Regole pure di due giochi a più passi con incasso libero: «più alto o più basso» (ECO-094) e «torre»
 (ECO-098). In entrambi il moltiplicatore è 0,95 diviso la probabilità vera di ogni passo: la resa media
 è sempre 95% qualunque sia il momento in cui si incassa (nessuna strategia batte il banco).

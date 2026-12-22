@@ -1,6 +1,6 @@
 """
-core/hot_patch.py
-=================
+core/base/hot_patch.py
+======================
 Aggiornamento a caldo del bot, riservato al proprietario (#141, D21, SPEC §17.11). Due sorgenti: i file cambiati di un
 commit di `main` su GitHub, oppure file allegati dal proprietario (un `.py` per un cog, o uno `.zip`).
 Regole di sicurezza:
@@ -37,7 +37,7 @@ import aiohttp
 logger = logging.getLogger("iyokai.hot_patch")
 
 RADICE = Path(__file__).resolve().parent.parent.parent
-# Cog caricati dai client separati (core/nsfw_bot.py, core/user_app_bot.py): si aggiornano solo con il riavvio.
+# Cog caricati dai client separati (core/nsfw/nsfw_bot.py, core/app/user_app_bot.py): si aggiornano solo con il riavvio.
 COG_DI_ALTRI_CLIENT = ("cogs/nsfw/", "cogs/user_app/")
 CARTELLE_AMMESSE = ("cogs", "core")
 # Il modulo che fa l'aggiornamento non si aggiorna da solo (per nome: vale in qualunque cartella di core).

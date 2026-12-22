@@ -1,13 +1,13 @@
 """
-core/verify_paese_staff.py
-==========================
+core/verifica/verify_paese_staff.py
+===================================
 Paese nella verifica web (D53): valuta chi si verifica, mette in attesa quando troppe verifiche
 vengono da fuori paese e chiede allo staff di approvare o rifiutare con due bottoni persistenti.
 Mai un blocco automatico: il paese è un indizio, decide lo staff (come D50).
-Impostazioni (punto unico: SETTINGS_SCHEMA e `core/config_impostazioni.py`): `verify_paesi`,
+Impostazioni (punto unico: SETTINGS_SCHEMA e `core/base/config_impostazioni.py`): `verify_paesi`,
 `verify_paesi_soglia`, `verify_paesi_minuti`, `verify_paesi_canale_id`.
 Funzioni coperte: SPEC §4.2 (paese, D53)
-Dipende da: core/geoip_paesi.py, core/repositories/verify_paese_repo.py
+Dipende da: core/web/geoip_paesi.py, core/repositories/verify_paese_repo.py
 """
 
 from __future__ import annotations

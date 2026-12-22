@@ -1,6 +1,6 @@
 """
-core/security_join_logic.py
-===========================
+core/sicurezza/security_join_logic.py
+=====================================
 Logica degli ingressi per l'anti-raid, senza Discord: filtri con azione
 propria (età, bot non verificati, nomi pubblicitari, nomi vietati), segnali
 di raid sugli ultimi ingressi (account creati vicini, nomi simili), registro

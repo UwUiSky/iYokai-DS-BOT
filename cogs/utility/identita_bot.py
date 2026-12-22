@@ -3,9 +3,9 @@ cogs/utility/identita_bot.py
 ============================
 `/admin-bot setup identita-bot` (MUS-090, D111): il server sceglie per ogni bot secondario (Mod, Creator, NSFW, App)
 se tenere nome e logo originali o metterne di suoi, solo in questo server. I bot musicali sono esclusi.
-La logica è in `core/bot_identita.py` (la stessa userà il pannello web).
+La logica è in `core/base/bot_identita.py` (la stessa userà il pannello web).
 Funzioni coperte: SPEC §23 (MUS-090, D111)
-Dipende da: core/bot_identita.py
+Dipende da: core/base/bot_identita.py
 """
 
 from __future__ import annotations

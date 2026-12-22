@@ -1,6 +1,6 @@
 """
-core/tornei_piattaforme_logic.py
-================================
+core/tornei/tornei_piattaforme_logic.py
+=======================================
 La piattaforma del giocatore nei tornei (D202): quali sono, come si controllano, chi usa l'anticheat e quali tipi di account collegati si mostrano
 allo staff. Funzioni pure, senza Discord né database.
 Funzioni coperte: SPEC D.17 (#179, D202)

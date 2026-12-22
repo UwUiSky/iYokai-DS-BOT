@@ -1,12 +1,12 @@
 """
-core/premium_status_logic.py
-================================
+core/abbonamenti/premium_status_logic.py
+========================================
 Logica pura di formattazione per SPEC.md §3.2: "elencare i server in
 whitelist" e "visualizzare lo stato premium di tutti i server".
 Nessuna chiamata al database o a Discord qui dentro — solo funzioni
 che prendono dati già letti e restituiscono una riga di testo, così
 sono testabili senza un bot vero o una connessione al database (stesso
-principio già seguito da core/ticket_logic.py, core/snipe_logic.py).
+principio già seguito da core/ticket/ticket_logic.py, core/giochi/snipe_logic.py).
 """
 
 from __future__ import annotations

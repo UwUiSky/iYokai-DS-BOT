@@ -1,6 +1,6 @@
 """
-core/staff_rischio_logic.py
-===========================
+core/tornei/staff_rischio_logic.py
+==================================
 Il punteggio di rischio di un membro (unisce i segnali di sicurezza che il bot già ha) e
 la misura del carico dello staff. Servono a chi decide, non decidono: nessuna sanzione
 parte da qui e nessun premio. Funzioni pure.

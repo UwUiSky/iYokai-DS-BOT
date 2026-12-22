@@ -1,6 +1,6 @@
 """
-core/lockdown_service.py
-========================
+core/sicurezza/lockdown_service.py
+==================================
 Il lavoro con Discord del blocco totale e del panico (NF-29, #100): chiudere
 i canali, il livello di verifica e gli inviti, salvare cio' che c'era prima
 e riaprire tutto com'era. Lo usano i comandi (`/mod-canali blocco`, `/admin-sicurezza

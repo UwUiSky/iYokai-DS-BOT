@@ -1,6 +1,6 @@
 """
-core/backup_queue_worker.py
-===========================
+core/backup/backup_queue_worker.py
+==================================
 Coda dei job di backup (SPEC.md §11.2) e aggiornamento continuo (§11.17): un loop periodico avviato da main.py.
 Un job alla volta. Il job nasce dal collegamento con il codice (D8) già legato
 al server di backup creato da un admin; il Creator lo porta allo stato

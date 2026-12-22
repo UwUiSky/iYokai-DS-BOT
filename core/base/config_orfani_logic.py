@@ -1,12 +1,12 @@
 """
-core/config_orfani_logic.py
-===========================
+core/base/config_orfani_logic.py
+================================
 Pulizia ritardata della configurazione (UTL-226, D111): quando un canale o un ruolo citato nelle impostazioni sparisce
 si segna la data, senza toccare niente. Se dopo 7 giorni non è tornato (stesso ID, o rimappato da un ripristino che ha
 cambiato le impostazioni) si toglie dalla configurazione, con una riga nello storico. Un server colpito da un nuke ha
 così 7 giorni per ripristinare tutto. Un solo punto per il lavoro automatico, il comando e il pannello (D16).
 Funzioni coperte: SPEC §20 (NF-05), catalogo #128 (UTL-226)
-Dipende da: core/config_cleanup_logic.py, core/repositories/config_orfani_repo.py
+Dipende da: core/base/config_cleanup_logic.py, core/repositories/config_orfani_repo.py
 """
 
 from __future__ import annotations

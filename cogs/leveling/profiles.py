@@ -5,7 +5,7 @@ Profilo personale (/level profilo, come immagine con l'eventuale sfondo
 proprio di /level rank) e collezione di badge e sfondi comprati con le coin
 (/level collezione).
 Funzioni coperte: SPEC §23.16 (NF-40)
-Dipende da: core/profile_logic.py, core/repositories/profile_repo.py, core/rank_card_image.py
+Dipende da: core/economia/profile_logic.py, core/repositories/profile_repo.py, core/economia/rank_card_image.py
 """
 
 from __future__ import annotations

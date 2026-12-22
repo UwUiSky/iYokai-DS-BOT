@@ -1,6 +1,6 @@
 """
-core/verify_vpn_esterno.py
-==========================
+core/verifica/verify_vpn_esterno.py
+===================================
 Servizio esterno facoltativo per riconoscere VPN e proxy (D64): proxycheck.io (livello gratuito con
 chiave: 1.000 richieste al giorno; i termini li controlla l'owner). La chiave sta solo nel `.env`
 (`VPN_PROXYCHECK_KEY`, globale); senza chiave il servizio non c'è. L'IP esce dal server solo se è
@@ -8,7 +8,7 @@ pubblico, nessuno strato locale ha già deciso e il tetto del giorno (`VPN_SERVI
 non è finito. Risposte in cache con tetto, per impronta dell'IP; un errore o un timeout vuol dire
 «non so»: la verifica prosegue. La chiave non va mai nei log.
 Funzioni coperte: SPEC §4.2 (VPN e proxy, D64)
-Dipende da: core/bounded_cache.py
+Dipende da: core/base/bounded_cache.py
 """
 
 from __future__ import annotations

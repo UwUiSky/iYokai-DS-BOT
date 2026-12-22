@@ -1,11 +1,11 @@
 """
-core/animal_fetcher.py
-============================
+core/giochi/animal_fetcher.py
+=============================
 Recupero on-demand di un'immagine casuale di animale (SPEC.md
 §16.4) da tre API pubbliche GRATUITE, nessuna chiave richiesta:
 dog.ceo (cane), thecatapi.com (gatto), randomfox.ca (volpe).
 
-A differenza di core/twitch_watcher.py e core/youtube_watcher.py,
+A differenza di core/alert/twitch_watcher.py e core/alert/youtube_watcher.py,
 questo servizio non ha un `tasks.loop` periodico: la richiesta
 avviene una sola volta, sincronamente con l'esecuzione del comando
 `/immagini animal`, perché non c'è nulla da monitorare nel tempo — è solo

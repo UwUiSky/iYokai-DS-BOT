@@ -1,6 +1,6 @@
 """
-core/automod_assistente_logic.py
-================================
+core/automod/automod_assistente_logic.py
+========================================
 L'admin scrive cosa vuole ("niente link dai nuovi"): l'AI, o in sua assenza le parole, propone un filtro tra quelli
 che AutoMod ha già. Qui si leggono e si controllano le proposte e si calcolano le nuove impostazioni; non si salva nulla:
 la proposta la conferma una persona con il bottone.

@@ -1,6 +1,6 @@
 """
-core/cartelle.py
-================
+core/utilita/cartelle.py
+========================
 Le cartelle di lavoro del bot si creano da sole all'avvio, in un punto solo (AU, D161): `logs/`, `data/` e le sue
 sottocartelle, la cache della voce e la cartella della radio locale. Un errore (permessi) non ferma l'avvio: si
 scrive un avviso e il modulo che ne ha bisogno dirà il suo.

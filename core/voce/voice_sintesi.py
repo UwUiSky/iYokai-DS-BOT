@@ -1,6 +1,6 @@
 """
-core/voice_sintesi.py
-=====================
+core/voce/voice_sintesi.py
+==========================
 Il motore di sintesi come fornitore `audio` dello snodo AI: gira sulla macchina del bot, senza chiave e senza quota.
 Interfaccia unica `sintetizza(testo, lingua, tono) -> PCM`. Motore locale: Kokoro (Apache 2.0), caricato solo se è
 installato (`requirements-voce.txt`, mai obbligatorio). Il lavoro pesante gira in un thread a parte, in coda, al

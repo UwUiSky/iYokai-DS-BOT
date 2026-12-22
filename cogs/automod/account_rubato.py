@@ -1,11 +1,11 @@
 """
 cogs/automod/account_rubato.py
 ==============================
-Ascolta i messaggi dei server e passa a core/account_rubato.py quelli che servono a riconoscere un account
+Ascolta i messaggi dei server e passa a core/sicurezza/account_rubato.py quelli che servono a riconoscere un account
 rubato (D67): lo stesso messaggio o inoltro in più canali o server in poco tempo. Le immagini malevole le
 segnala il filtro immagini (cogs/automod/immagini.py) allo stesso modulo.
 Funzioni coperte: SPEC §6.20 (D67, #153)
-Dipende da: core/account_rubato.py
+Dipende da: core/sicurezza/account_rubato.py
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
-core/tavolo_logic.py
-====================
+core/giochi/tavolo_logic.py
+===========================
 Regole pure di tris (ECO-108) e forza 4 (ECO-107) tra due giocatori. Le griglie sono liste di righe;
 0 = vuoto, 1 e 2 = i due giocatori.
 Funzioni coperte: ECO-107, ECO-108

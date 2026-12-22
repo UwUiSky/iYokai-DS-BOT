@@ -1,10 +1,10 @@
 """
-core/negozio_servizio.py
-========================
+core/economia/negozio_servizio.py
+=================================
 I punti unici (D16) del negozio: quanti oggetti ruotano in vetrina (ECO-075), quali oggetti ruotano e cosa fa un oggetto quando lo si usa (ECO-060, ECO-101).
 Li usano `/admin-economia-negozio rotazione quanti|rotazione oggetto|oggetto-azione` e la pagina «Negozio» del sito. Errori: `ErroreTesto` con la chiave del testo.
 Funzioni coperte: ECO-060, ECO-075, ECO-101, SPEC §24.15 (WP1, #91)
-Dipende da: core/repositories/negozio_repo.py, core/repositories/shop_repo.py, core/role_safety.py
+Dipende da: core/repositories/negozio_repo.py, core/repositories/shop_repo.py, core/ruoli/role_safety.py
 """
 
 from __future__ import annotations

@@ -4,9 +4,9 @@ cogs/fun/tela.py
 La tela di pixel del server (/giochi tela ...): ognuno colora un pixel ogni tanto (di base ogni 5 minuti; chi vuole può pagare
 monete per saltare la pausa), `/giochi tela vedi` disegna la tela o una zona ingrandita fuori dal ciclo principale. Per lo
 staff (FUN-014): `/admin-giochi tela azzera|togli-utente|blocca|sblocca|impostazioni`. La pagina pubblica in sola
-lettura è `/tela/<server>` del pannello web (core/web_panel_tela.py), solo se il server la accende.
+lettura è `/tela/<server>` del pannello web (core/pannello/web_panel_tela.py), solo se il server la accende.
 Funzioni coperte: FUN-013, FUN-014
-Dipende da: core/tela_logic.py, core/tela_image.py, core/repositories/tela_repo.py
+Dipende da: core/giochi/tela_logic.py, core/giochi/tela_image.py, core/repositories/tela_repo.py
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
-core/immagini_impronte.py
-=========================
+core/immagini/immagini_impronte.py
+==================================
 Impronta percettiva delle immagini (dHash a 64 bit, scritta a mano con Pillow) e distanza tra
 impronte. Si usa `tobytes()` e non `getdata()`, che sparisce con Pillow 14. Gira nel processo
 figlio della sandbox, mai nel bot.

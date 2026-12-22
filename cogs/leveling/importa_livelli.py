@@ -5,7 +5,7 @@ Il comando «importa» di admin-livelli (azzera): carica gli XP da un file JSON 
 altri bot). Ogni campo si controlla prima di scrivere; l'import non toglie mai XP e si può ripetere. Funzione a
 livello di abbonamento scelto dall'owner (D57, D71: di base premium).
 Funzioni coperte: LIV-072
-Dipende da: core/livelli_import_logic.py, core/repositories/livelli_import_repo.py
+Dipende da: core/economia/livelli_import_logic.py, core/repositories/livelli_import_repo.py
 """
 
 from __future__ import annotations

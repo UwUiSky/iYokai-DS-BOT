@@ -2,7 +2,7 @@
 cogs/utility/clip.py
 ====================
 Clip di iYokai Desktop (CL2, D159): registra il bottone persistente «Qualità troppo bassa» sotto le clip condivise, così
-funziona anche dopo il riavvio. La logica sta in `core/clip_bottone.py` e `core/clip_servizio.py`; i comandi non ci sono:
+funziona anche dopo il riavvio. La logica sta in `core/app/clip_bottone.py` e `core/app/clip_servizio.py`; i comandi non ci sono:
 il caricamento e la condivisione partono dal programma (rotte `/api/desktop/clip…`).
 Funzioni coperte: SPEC D.14 (#108, D159)
 """

@@ -1,13 +1,13 @@
 """
-core/backup_raccolta_logic.py
-=============================
+core/backup/backup_raccolta_logic.py
+====================================
 Raccolta pubblica dei modelli di server (BKP-022/023, D127): un server propone la sua struttura (ruoli, categorie, canali,
 permessi), l'owner del bot la approva o la rifiuta, i modelli approvati si votano e si usano. Qui la parte senza rete né
 Discord: la struttura si RICOSTRUISCE campo per campo (niente ID, membri, messaggi, ban né altro dato personale), i nomi si
 puliscono, i tetti si controllano e si dice quali ruoli hanno permessi pericolosi (servono la conferma del proprietario
 del server al momento dell'uso) e che cosa manca in un server.
 Funzioni coperte: BKP-022, BKP-023 (D127, D130)
-Dipende da: core/backup_struttura_logic.py
+Dipende da: core/backup/backup_struttura_logic.py
 """
 
 from __future__ import annotations

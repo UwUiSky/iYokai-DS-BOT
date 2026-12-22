@@ -1,8 +1,8 @@
 """
-core/minigames_logic.py
-===========================
+core/giochi/minigames_logic.py
+==============================
 Logica pura dei mini-giochi (SPEC.md §16.1): testa/croce, dado, carta/
-forbice/sasso, palla magica 8. A differenza di core/fun_logic.py
+forbice/sasso, palla magica 8. A differenza di core/giochi/fun_logic.py
 (Ship/Rate, deterministici via hash — stessa coppia/stesso testo
 danno sempre lo stesso risultato), qui il risultato DEVE essere
 genuinamente casuale ad ogni chiamata: è il punto di un mini-gioco.

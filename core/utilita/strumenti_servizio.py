@@ -1,6 +1,6 @@
 """
-core/strumenti_servizio.py
-==========================
+core/utilita/strumenti_servizio.py
+==================================
 I punti unici (D16) di tre scelte dei comandi: il gruppo di canali del lockdown (MOD-092), i pesi dei ruoli nei sondaggi e il colore predefinito degli embed.
 Li usano i comandi (`/admin-messaggi embed colore`, i pesi dei sondaggi, il menu del lockdown) e la pagina «Strumenti» del sito. Errori: `ErroreTesto` con la chiave.
 Funzioni coperte: MOD-092, SPEC §24.15 (WP1, #91)

@@ -3,9 +3,9 @@ cogs/tornei/tornei.py
 =====================
 I tornei con iYokai AC (D164, D16): `/torneo` (elenco, iscriviti, ritirati, consenso, revoca, dati, cancella) per i giocatori e
 `/admin-torneo` (crea, apri, chiudi, elenco, spazio, impostazioni, match crea|inizia|fine|verdetti|visione) per chi organizza. Qui si legge l'interazione e si
-risponde; le regole stanno in `core/iyokai_ac_servizio.py`. Il giro della coda verso i partner parte da qui.
+risponde; le regole stanno in `core/anticheat/iyokai_ac_servizio.py`. Il giro della coda verso i partner parte da qui.
 Funzioni coperte: SPEC D.17 (#108, D167)
-Dipende da: core/iyokai_ac_servizio.py, core/iyokai_ac_logic.py, core/ac_spazio_servizio.py
+Dipende da: core/anticheat/iyokai_ac_servizio.py, core/anticheat/iyokai_ac_logic.py, core/anticheat/ac_spazio_servizio.py
 """
 
 from __future__ import annotations

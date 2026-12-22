@@ -1,13 +1,13 @@
 """
-core/nsfw_autopost_worker.py
-============================
+core/nsfw/nsfw_autopost_worker.py
+=================================
 Pubblicazione automatica dell'istanza NSFW: ogni 5 minuti prende i canali
 scaduti, ricontrolla server attivo, canale vietato ai minori e tag permesso,
 e pubblica un contenuto che passa i filtri. Chi l'ha impostata deve avere la dichiarazione
 maggiorenne (D195): bloccato = si toglie subito, senza dichiarazione = non pubblica. Dopo 5
 errori di fila la pubblicazione di quel canale si toglie da sola.
 Funzioni coperte: SPEC §16.10 (NF-23, D195)
-Dipende da: core/nsfw_servizio.py, core/nsfw_eta.py
+Dipende da: core/nsfw/nsfw_servizio.py, core/nsfw/nsfw_eta.py
 """
 
 from __future__ import annotations

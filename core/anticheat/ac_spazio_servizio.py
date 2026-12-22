@@ -1,12 +1,12 @@
 """
-core/ac_spazio_servizio.py
-==========================
+core/anticheat/ac_spazio_servizio.py
+====================================
 Dove vanno le registrazioni dei tornei (D167, D16): lo spazio S3 del server che ospita (impostazione unica per `/admin-torneo spazio` e
 pannello), gli URL firmati per i pezzi richiesti (solo con una richiesta aperta, il consenso del modulo registrazione e l'impronta già
 ricevuta in partita), il controllo diretto dell'oggetto caricato, il ripiego sul nostro server con quota per torneo, la visione a tempo
 per i moderatori e la cancellazione alla fine della finestra di revisione.
 Funzioni coperte: SPEC D.17 (#108, D167)
-Dipende da: core/ac_spazio.py, core/ac_registrazioni_servizio.py, core/repositories/tornei_repo.py
+Dipende da: core/anticheat/ac_spazio.py, core/anticheat/ac_registrazioni_servizio.py, core/repositories/tornei_repo.py
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
-core/tag_inneschi_logic.py
-==========================
+core/utilita/tag_inneschi_logic.py
+==================================
 Inneschi dei tag (B27): quando un tag parte da solo. Reazione, intervallo (minimo 10 minuti), orario (cron a 5 campi,
 minimo 10 minuti tra due giri), bottone di un embed, ruolo dato o tolto. Leggere e controllare i valori, calcolare il giro
 dopo, ore e giorni da saltare. Funzioni semplici, senza Discord e senza database.

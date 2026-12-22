@@ -1,12 +1,12 @@
 """
-core/voto_server.py
-===================
+core/web/voto_server.py
+=======================
 Il piccolo server web che riceve il voto al bot dal sito di elenchi (top.gg): un solo indirizzo, `POST` sul percorso «voto», con
 il segreto del .env (intestazione Authorization o firma). Parte solo se il segreto c'è. I tentativi con un segreto
 sbagliato sono limitati per indirizzo, e si contano prima di guardare il corpo. Niente dipendenze importate qui:
 `registra` e `dopo_voto` arrivano come parametri, così i test passano funzioni finte.
 Funzioni coperte: LIV-019, ECO-048, ECO-049, CFG-039
-Dipende da: core/voto_logic.py, core/webhook_rate_tracker.py
+Dipende da: core/web/voto_logic.py, core/sicurezza/webhook_rate_tracker.py
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ FINESTRA_SECONDI = 600
 
 
 def _ip(request: web.Request) -> str:
-    return ip_del_client(request)  # una sola regola per tutti i server web (core/web_panel_logic.py)
+    return ip_del_client(request)  # una sola regola per tutti i server web (core/pannello/web_panel_logic.py)
 
 
 def build_app(*, segreto: str, registra, dopo_voto=None, sito: str = SITO_TOPGG) -> web.Application:

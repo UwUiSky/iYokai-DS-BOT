@@ -1,6 +1,6 @@
 """
-core/birthday_worker.py
-=======================
+core/utilita/birthday_worker.py
+===============================
 Auguri giornalieri e ruolo a tempo (NF-26). Il giro gira ogni mezz'ora; per ogni server con
 il canale degli auguri, chi festeggia oggi (UTC) e non ha ancora ricevuto gli auguri
 quest'anno viene "prenotato" nel database (due giri insieme non mandano due volte) e

@@ -1,6 +1,6 @@
 """
-core/alt_detection_logic.py
-===========================
+core/sicurezza/alt_detection_logic.py
+=====================================
 Verifica su pagina web e riconoscimento degli account doppi, senza rete né
 Discord: il link firmato che il bot dà al membro, le impronte (mai l'IP in
 chiaro) e il livello di somiglianza tra due account.
@@ -10,7 +10,7 @@ Privacy (D19, NF-04): l'impronta è un HMAC-SHA256 con un sale segreto del bot
 e l'id del server. Lo stesso IP dà impronte diverse in server diversi: chi
 legge il database non può né risalire all'IP né collegare due server.
 Il confronto avviene solo dentro lo stesso server. Le impronte scadono dopo
-`GIORNI_IMPRONTE` (lavoro giornaliero, `core/data_registry.py`). Nessun ban
+`GIORNI_IMPRONTE` (lavoro giornaliero, `core/base/data_registry.py`). Nessun ban
 automatico: il bot avvisa lo staff.
 """
 

@@ -1,6 +1,6 @@
 """
-core/support_service.py
-=======================
+core/web/support_service.py
+===========================
 Assistenza di iYokai da qualsiasi server (SPEC §B.9) e segnalazioni alla rete (§B.2): ogni richiesta apre un
 thread nel canale dello staff (`SUPPORT_CHANNEL_ID`); le risposte dello staff arrivano all'utente in DM e
 l'utente risponde con il comando dell'app. Il client che scrive nel thread è il bot principale (ha il canale).

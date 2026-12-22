@@ -2,7 +2,7 @@
 core/repositories/ticket_integrazioni_repo.py
 =============================================
 Le chiavi dei servizi esterni dei ticket, per server (TKT-088, D66). Qui si salva solo il dato già cifrato; la cifratura
-sta in `core/ticket_integrazioni_logic.py`.
+sta in `core/ticket/ticket_integrazioni_logic.py`.
 Funzioni coperte: SPEC §13 (TKT-088)
 Dipende da: core/migrations/1055_ticket_integrazioni.sql
 """

@@ -1,6 +1,6 @@
 """
-core/custom_command_logic.py
-============================
+core/comandi/custom_command_logic.py
+====================================
 Logica pura dei comandi personalizzati (tag, NF-09, SPEC §22.5): nomi,
 prefissi (quelli del server, D146), testo con segnaposto, pausa, azione sul ruolo.
 Funzioni coperte: SPEC §22 (NF-09)

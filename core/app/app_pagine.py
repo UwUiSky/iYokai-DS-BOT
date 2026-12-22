@@ -1,6 +1,6 @@
 """
-core/app_pagine.py
-==================
+core/app/app_pagine.py
+======================
 Liste a pagine di iYokai App con i bottoni Precedente e Successiva. Ogni clic è un'interazione nuova (token nuovo,
 nessun messaggio successivo consumato), quindi funziona anche dove l'app non è nel server. Solo chi ha aperto la
 lista può girare le pagine. Dopo 14 minuti (il token dura 15) i bottoni si spengono.

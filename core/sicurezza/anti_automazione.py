@@ -1,6 +1,6 @@
 """
-core/anti_automazione.py
-========================
+core/sicurezza/anti_automazione.py
+==================================
 Controllo anti-automazione nei comandi di guadagno (ECO-158): con una probabilità scelta dal server (di base spento)
 il comando si ferma e chiede di premere il bottone con il risultato giusto di una somma semplice; chi risponde
 bene è «verificato» per 10 minuti e può ripetere il comando. Niente moneta si muove prima della verifica.

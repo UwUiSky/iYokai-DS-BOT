@@ -1,14 +1,14 @@
 """
-core/account_rubato.py
-======================
+core/sicurezza/account_rubato.py
+================================
 Difesa dagli account rubati (D67): quando una persona manda immagini malevole o lo stesso messaggio in più
 canali o server in poco tempo, il bot (1) manda allo staff UN SOLO avviso riassuntivo per persona, aggiornato
 invece di nuovi messaggi, senza allegati né copie delle immagini; (2) la limita subito con il timeout di Discord
 e cancella quello che ha mandato; (3) le scrive in privato di mettere al sicuro l'account; il suo messaggio
-privato dopo apre il ticket ModMail con lo staff (core/verify_blocchi.py). Nessuna esenzione dello staff (un
-account staff rubato è il caso tipico): per lui servono solo più canali; i canali annunci non contano. Opzione per server accesa di base e minuti di timeout (core/account_rubato_opzioni.py).
+privato dopo apre il ticket ModMail con lo staff (core/verifica/verify_blocchi.py). Nessuna esenzione dello staff (un
+account staff rubato è il caso tipico): per lui servono solo più canali; i canali annunci non contano. Opzione per server accesa di base e minuti di timeout (core/sicurezza/account_rubato_opzioni.py).
 Funzioni coperte: SPEC §6.20 (D67, #153)
-Dipende da: core/account_rubato_logic.py, core/automod_azioni.py, core/verify_blocchi.py
+Dipende da: core/sicurezza/account_rubato_logic.py, core/automod/automod_azioni.py, core/verifica/verify_blocchi.py
 """
 
 from __future__ import annotations

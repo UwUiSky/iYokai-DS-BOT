@@ -1,6 +1,6 @@
 """
-core/strumenti_server_logic.py
-==============================
+core/utilita/strumenti_server_logic.py
+======================================
 Emoji e sticker aggiunti da un allegato o da un'emoji di un messaggio, thread e vocale: nomi validi, limiti di peso,
 posti liberi per livello di boost, chi può entrare in un vocale. Nessun accesso alla rete.
 Funzioni coperte: catalogo #128 UTL-209, 210, 211 (D69, B17)

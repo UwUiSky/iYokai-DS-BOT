@@ -1,6 +1,6 @@
 """
-core/music_nodes.py
-=======================
+core/musica/music_nodes.py
+==========================
 Nodi Lavalink dei bot musicali (F2, issue #64, D10, LIM-40/41/42/54).
 
 Un nodo wavelink è legato a UN solo utente bot (l'header `User-Id` del

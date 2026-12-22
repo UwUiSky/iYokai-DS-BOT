@@ -1,6 +1,6 @@
 """
-core/web_panel_ticket.py
-========================
+core/pannello/web_panel_ticket.py
+=================================
 Risposta a un ticket dal sito (TKT-085, D127): elenco dei ticket aperti, scheda con il modulo di risposta e invio nel
 canale del ticket. Possono rispondere solo i membri dello staff di quel ticket (come `_membro_staff` dei comandi: «Gestisci
 server», oppure un ruolo della squadra del pannello o i ruoli di supporto del server; con «solo admin» solo gli admin dei
@@ -11,7 +11,7 @@ non cambia nulla): stato, chi ha in carico, ultimo messaggio dell'utente. Il tes
 non si mostra (D74): la pagina scrive soltanto. Ticket inesistente, di un altro server, chiuso o non tuo da gestire: la
 stessa pagina «non trovato».
 Funzioni coperte: SPEC §24.9 (TKT-085, issue #120), §24.14 (D127)
-Dipende da: core/ticket_logic.py, core/repositories/ticket_repo.py, core/repositories/ticket_opzioni_repo.py
+Dipende da: core/ticket/ticket_logic.py, core/repositories/ticket_repo.py, core/repositories/ticket_opzioni_repo.py
 """
 
 from __future__ import annotations

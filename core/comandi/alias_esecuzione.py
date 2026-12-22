@@ -1,6 +1,6 @@
 """
-core/alias_esecuzione.py
-========================
+core/comandi/alias_esecuzione.py
+================================
 Esegue un alias (`!b @utente spam`) come se fosse il comando slash vero. Si costruisce un'interazione
 finta fatta dal messaggio (`InterazioneMessaggio`) le cui risposte sono messaggi nel canale, poi si
 passa dagli STESSI controlli dello slash, nello stesso ordine:
@@ -13,7 +13,7 @@ Un alias non salta mai un controllo. Cosa cambia rispetto allo slash: una rispos
 corpo del comando arriva in messaggio privato (nel canale solo se è un rifiuto o un errore); un comando che apre
 una finestra (modal) o vuole un allegato non si può fare da testo: si risponde di usare il comando slash.
 Funzioni coperte: #167, D146
-Dipende da: core/alias_comandi.py, core/alias_servizio.py, core/blacklist_tree.py
+Dipende da: core/comandi/alias_comandi.py, core/comandi/alias_servizio.py, core/moderazione/blacklist_tree.py
 """
 
 from __future__ import annotations

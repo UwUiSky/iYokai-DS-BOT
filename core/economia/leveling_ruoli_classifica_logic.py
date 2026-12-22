@@ -1,6 +1,6 @@
 """
-core/leveling_ruoli_classifica_logic.py
-=======================================
+core/economia/leveling_ruoli_classifica_logic.py
+================================================
 Logica pura dei ruoli di classifica: chi sta in quale fascia (primo, primi 3, primi 10) e cosa dare o
 togliere. Niente oggetti discord.py.
 Funzioni coperte: SPEC §15 (LIV-044, 045; catalogo #124)

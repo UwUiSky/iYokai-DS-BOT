@@ -6,7 +6,7 @@ Aiuti per il ban temporaneo con rientro e per il ban in isolamento
 ruolo e canale di isolamento, ruoli salvati e ridati, rientro con OAuth, membro dalla cache o
 da Discord, stato ripristinato se l'azione fallisce.
 Funzioni coperte: SPEC §5.11, §5.12 (issue #138)
-Dipende da: core/tempban_logic.py
+Dipende da: core/moderazione/tempban_logic.py
 """
 
 from __future__ import annotations

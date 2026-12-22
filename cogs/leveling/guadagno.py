@@ -5,7 +5,7 @@ cogs/leveling/guadagno.py
 Formula dei livelli, XP a parola e bonus impegno, XP dei comandi slash, prefissi di altri bot
 da ignorare, elenco dei canali come lista bianca.
 Funzioni coperte: SPEC §15 (LIV-004, 006, 007, 017, 018, 021; catalogo #124)
-Dipende da: core/leveling_logic.py, core/repositories/leveling_settings_repo.py
+Dipende da: core/economia/leveling_logic.py, core/repositories/leveling_settings_repo.py
 """
 
 from __future__ import annotations

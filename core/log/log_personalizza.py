@@ -1,12 +1,12 @@
 """
-core/log_personalizza.py
-========================
+core/log/log_personalizza.py
+============================
 Il punto unico dove un evento di log prende la sua rotta (LOG-016: un canale per quell'evento al posto di quello
 del gruppo) e il suo formato (LOG-026: il testo scritto dal server). Lo chiamano i tre punti da cui escono i log:
 basic_logs, advanced_logs e message_logs. Mai solleva: con un errore il log esce come sempre.
 Un server non vede mai il canale di un altro: la rotta si risolve con `guild.get_channel` del server dell'evento.
 Funzioni coperte: SPEC §8.20 (LOG-016, LOG-026)
-Dipende da: core/channel_router.py, core/repositories/log_personalizza_repo.py
+Dipende da: core/utilita/channel_router.py, core/repositories/log_personalizza_repo.py
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
-core/rank_card_image.py
-=======================
+core/economia/rank_card_image.py
+================================
 Disegna la rank card (avatar, nome, livello, barra dell'XP, posizione e coin)
 e la card del profilo (con presentazione e collezione), con colore, tema e
 sfondo con un'immagine propria. Lavoro di Pillow: va chiamato fuori dal ciclo

@@ -1,9 +1,9 @@
 """
-core/music_capitoli_view.py
-===========================
+core/musica/music_capitoli_view.py
+==================================
 Video lunghi (MUS-017): i due bottoni sotto la proposta «usa l'elenco dei brani» (solo per chi ha messo il video).
 Funzioni coperte: SPEC §9 (catalogo MUS-017)
-Dipende da: core/ui_base.py
+Dipende da: core/base/ui_base.py
 """
 
 from __future__ import annotations

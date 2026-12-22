@@ -1,10 +1,10 @@
 """
-core/music_owner_servizio.py
-============================
+core/musica/music_owner_servizio.py
+===================================
 I punti unici (D16) delle scelte globali del proprietario sulla musica: una fonte accesa, spenta o come da ambiente (MUS-011), le parole vietate
 nei titoli (MUS-063) e il paese delle ricerche. Li usano `/owner-radio sorgente|blocca-parola|paese` e la pagina del proprietario.
 Funzioni coperte: MUS-011, MUS-063, SPEC §24.15 (WP1, #91)
-Dipende da: core/music_sources.py, repository della musica
+Dipende da: core/musica/music_sources.py, repository della musica
 """
 
 from __future__ import annotations

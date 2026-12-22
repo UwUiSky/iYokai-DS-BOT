@@ -1,13 +1,13 @@
 """
-core/azzeramento_dati_logic.py
-==============================
+core/backup/azzeramento_dati_logic.py
+=====================================
 Azzerare tutti i dati del bot per un server, con 30 giorni di ritardo (UTL-228, D111). Solo il proprietario del server
 la chiede (scrivendo il nome del server); i dati restano per 30 giorni e la richiesta si può annullare (proprietario del
 server o proprietario del bot). Avviso all'inizio e 3 giorni prima. Se il proprietario del server cambia, la richiesta si
 sospende e il nuovo proprietario deve confermarla (account rubato). Allo scadere si cancella tutto con il registro dei
-dati (`core/data_registry.py`, cancellazione per server). Un solo punto per il comando e per il futuro pannello (D16).
+dati (`core/base/data_registry.py`, cancellazione per server). Un solo punto per il comando e per il futuro pannello (D16).
 Funzioni coperte: SPEC §19 (NF-04), catalogo #128 (UTL-228)
-Dipende da: core/data_registry.py, core/repositories/azzeramento_repo.py, core/scheduler.py
+Dipende da: core/base/data_registry.py, core/repositories/azzeramento_repo.py, core/base/scheduler.py
 """
 
 from __future__ import annotations

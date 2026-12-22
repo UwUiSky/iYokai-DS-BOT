@@ -1,6 +1,6 @@
 """
-core/classic_entertainment_logic.py
-=======================================
+core/giochi/classic_entertainment_logic.py
+==========================================
 Logica pura di "altri comandi di intrattenimento classici" (SPEC.md
 §16.8): barzelletta, citazione, curiosità casuali. Liste curate a
 mano, incorporate qui — nessuna chiamata di rete per questi tre

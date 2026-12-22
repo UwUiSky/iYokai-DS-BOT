@@ -1,6 +1,6 @@
 """
-core/command_policy.py
-======================
+core/comandi/command_policy.py
+==============================
 Politica dei comandi di un server (CFG-008, CFG-009, CFG-010 del catalogo #122; diagnosi CFG-018).
 
 Cosa può decidere l'admin, con `/admin-bot politica ...`:

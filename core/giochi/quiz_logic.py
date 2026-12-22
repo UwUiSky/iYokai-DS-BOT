@@ -1,6 +1,6 @@
 """
-core/quiz_logic.py
-==================
+core/giochi/quiz_logic.py
+=========================
 Logica pura del quiz (#131, D70, B6): lettura del file di domande (CSV o JSON), controllo dei campi,
 mescolata delle risposte, domande integrate, punti di una partita.
 Funzioni coperte: SPEC §16 (FUN-001, 004, 005, 006)

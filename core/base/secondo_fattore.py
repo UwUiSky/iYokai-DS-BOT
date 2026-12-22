@@ -1,6 +1,6 @@
 """
-core/secondo_fattore.py
-=======================
+core/base/secondo_fattore.py
+============================
 Il secondo fattore dei comandi che eseguono codice sulla macchina del bot (`/owner system eval`, `/owner system shell`,
 `/owner cog load`, aggiornamento a caldo): un codice TOTP a 6 cifre (RFC 6238, SHA-1, 30 secondi) da un'app di
 autenticazione, con il segreto in `OWNER_TOTP_SECRET` (base32). Senza segreto questi comandi si rifiutano: si fanno

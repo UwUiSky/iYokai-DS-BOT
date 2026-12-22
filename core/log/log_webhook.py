@@ -1,6 +1,6 @@
 """
-core/log_webhook.py
-===================
+core/log/log_webhook.py
+=======================
 Log via webhook (#113, D33): se il server lo ha acceso (`/admin-log webhook`), le righe di log di un canale di testo
 escono da un webhook del canale, raggruppate fino a 10 embed in un solo messaggio (attesa massima 2 secondi).
 I webhook hanno limiti di frequenza propri, separati da quelli del bot: un picco di log non consuma le richieste

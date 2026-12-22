@@ -1,12 +1,12 @@
 """
-core/automod_pulizia.py
-=======================
+core/automod/automod_pulizia.py
+===============================
 Un giro di pulizia su un canale (AMD-073, 074): legge fino a 500 messaggi, sceglie quelli del tipo voluto (i
 fissati restano, salvo scelta del server), cancella in blocco i recenti e uno per uno i vecchi (al massimo 100),
 con una pausa fra una cancellazione e l'altra. Dopo tre rifiuti 403 si ferma. Non ripete mai la stessa
 cancellazione e non esce dai limiti di Discord.
 Funzioni coperte: SPEC §6 (AMD-073, 074)
-Dipende da: core/automod_pulizia_logic.py
+Dipende da: core/automod/automod_pulizia_logic.py
 """
 
 from __future__ import annotations

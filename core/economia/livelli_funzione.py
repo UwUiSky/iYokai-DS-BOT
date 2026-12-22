@@ -1,6 +1,6 @@
 """
-core/livelli_funzione.py
-========================
+core/economia/livelli_funzione.py
+=================================
 Il livello di abbonamento di ogni funzione (gratuito, premium, Ultra, VIP; D59): un solo
 punto che lo legge e lo scrive (D16), usato da `/premium`, `/vip`, dal controllo all'avvio
 di ogni comando e dal futuro pannello. Di default tutto è gratuito. I livelli stanno nella
@@ -8,10 +8,10 @@ tabella `livelli_funzione`; chi li cambia passa da `imposta_livello`: gli ascolt
 (il cog dei comandi) registrano o tolgono i gruppi `/premium` e `/vip` senza riavvio.
 I comandi premium restano nel loro gruppo: si controlla il livello quando partono.
 L'elenco è paginato: il numero di funzioni non tocca mai i limiti dell'albero.
-Chi ha cosa (whitelist, acquisto, boost, abbonamento) lo dice `core/premium.py` e `core/piani.py`; qui si decide
+Chi ha cosa (whitelist, acquisto, boost, abbonamento) lo dice `core/abbonamenti/premium.py` e `core/comandi/piani.py`; qui si decide
 se un server può usare un modulo (`server_puo_usare`) o una funzione (`ha_livello`, `motivo_negato`).
 Funzioni coperte: D57, D16
-Dipende da: core/migrations/0486_livelli_funzione.sql, core/database.py
+Dipende da: core/migrations/0486_livelli_funzione.sql, core/base/database.py
 """
 
 from __future__ import annotations
@@ -224,7 +224,7 @@ def funzione_del_comando(percorso: str, funzioni: dict | None = None) -> str | N
 async def ha_livello(interaction, livello: str, chiave: str | None = None) -> bool:
     """
     Il server o l'utente ha il livello? Gratuito: sempre. L'owner del bot: sempre.
-    Altrimenti decide `core/piani.py` (un solo punto, D59): il massimo tra il livello del server e quello
+    Altrimenti decide `core/comandi/piani.py` (un solo punto, D59): il massimo tra il livello del server e quello
     della persona (concessioni, Patreon, boost, abbonamenti, posti, chiave propria).
     """
     from core import piani

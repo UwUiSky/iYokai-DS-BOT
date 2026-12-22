@@ -1,15 +1,15 @@
 """
-core/ticket_roblox.py
-=====================
+core/ticket/ticket_roblox.py
+============================
 Il profilo Roblox di chi apre un ticket (TKT-088, D66, D121). Il collegamento tra l'account Discord e quello Roblox lo dà
-Bloxlink, con la chiave che ogni server inserisce da una finestra (salvata cifrata, `core/ticket_integrazioni_servizio.py`);
+Bloxlink, con la chiave che ogni server inserisce da una finestra (salvata cifrata, `core/ticket/ticket_integrazioni_servizio.py`);
 senza chiave o spenta la funzione non fa niente. Il profilo (nome, nome visto, data di creazione, sospensione) viene dall'API
-pubblica di Roblox, senza chiave. Le chiamate passano da `core/safe_http.py` con un tempo massimo complessivo, la chiave va
+pubblica di Roblox, senza chiave. Le chiamate passano da `core/web/safe_http.py` con un tempo massimo complessivo, la chiave va
 solo a Bloxlink e non finisce mai in un log o in un errore, i valori letti si controllano (cifre, lunghezze) e il risultato
 resta in memoria 24 ore, anche quando la persona non è collegata. Se Bloxlink rifiuta la chiave (401/403) l'integrazione si
 spegne e chi chiama avvisa lo staff una volta sola. Nessun dato personale va nel database.
 Funzioni coperte: TKT-088
-Dipende da: core/safe_http.py, core/bounded_cache.py, core/ticket_integrazioni_servizio.py
+Dipende da: core/web/safe_http.py, core/base/bounded_cache.py, core/ticket/ticket_integrazioni_servizio.py
 """
 
 from __future__ import annotations

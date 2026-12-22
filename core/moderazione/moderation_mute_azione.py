@@ -1,6 +1,6 @@
 """
-core/moderation_mute_azione.py
-==============================
+core/moderazione/moderation_mute_azione.py
+==========================================
 Il mute con il ruolo «muto» dato da un gradino della scala delle sanzioni: ruolo, stato con la fine, caso e
 scadenza nello scheduler (la fine resta valida anche dopo un riavvio, la riprende il database).
 Funzioni coperte: D127 (mute a ruolo a tempo come gradino della scala), MOD-014

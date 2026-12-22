@@ -1,12 +1,12 @@
 """
-core/auto_foto_controllo.py
-===========================
+core/immagini/auto_foto_controllo.py
+====================================
 Controllo automatico delle foto delle auto per contenuti per adulti (FUN-017, D122). La foto, già ricodificata in
 sandbox (D74), va allo snodo AI (`ServizioAI.modera_immagine`), mai a un servizio chiamato direttamente. Tre esiti:
 «adulti» (rifiutata o tolta), «pulita» (passa e si segna come controllata), «non disponibile» (nessun fornitore di
 moderazione o servizio fermo: passa come prima, con segnalazioni e staff, D123).
 Funzioni coperte: SPEC §24 (FUN-017, D122, D123)
-Dipende da: core/ai_servizio.py
+Dipende da: core/ai/ai_servizio.py
 """
 
 from __future__ import annotations

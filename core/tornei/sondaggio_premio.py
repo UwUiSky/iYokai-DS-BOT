@@ -1,6 +1,6 @@
 """
-core/sondaggio_premio.py
-========================
+core/tornei/sondaggio_premio.py
+===============================
 Il premio di un sondaggio (ECO-051, D121): quando il sondaggio finisce, il bot estrae a sorte da 1 a 10 persone tra chi
 ha votato (mai i bot, una persona una volta sola anche con più opzioni) e dà loro le monete scelte dallo staff (da 1 a
 100.000 a testa), con un annuncio nel canale. Si dà una volta sola. Si legge al massimo 5.000 votanti.

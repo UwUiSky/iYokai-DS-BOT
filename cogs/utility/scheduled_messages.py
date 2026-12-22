@@ -2,7 +2,7 @@
 cogs/utility/scheduled_messages.py
 ======================================
 Scheduled Messages (SPEC.md §14.17). Riusa lo stesso scheduler
-generico già usato per i Reminder (core/scheduler.py) — nessuna
+generico già usato per i Reminder (core/base/scheduler.py) — nessuna
 tabella nuova. Diversamente dai Reminder (personali, consegnati via
 DM), questi sono uno strumento admin: un messaggio programmato per
 un CANALE del server, non per un singolo utente.

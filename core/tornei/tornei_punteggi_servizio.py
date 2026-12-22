@@ -1,12 +1,12 @@
 """
-core/tornei_punteggi_servizio.py
-================================
+core/tornei/tornei_punteggi_servizio.py
+=======================================
 Punteggi e classifiche dei tornei (D164, D16): calendario (girone all'italiana, eliminazione diretta), risultato a fine partita da tre
 fonti in quest'ordine (ufficiale del gioco; dichiarazione di un giocatore con screenshot, confermata dall'avversario; contestazione che
 decidono i moderatori), classifica dai soli risultati confermati o decisi e diretta (chi ascolta riceve ogni cambio). Nessuna decisione
 automatica su una persona: il sistema somma punti, non punisce.
 Funzioni coperte: SPEC D.17 (#108)
-Dipende da: core/tornei_punteggi_logic.py, core/iyokai_ac_servizio.py
+Dipende da: core/tornei/tornei_punteggi_logic.py, core/anticheat/iyokai_ac_servizio.py
 """
 
 from __future__ import annotations

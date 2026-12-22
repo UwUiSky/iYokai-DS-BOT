@@ -1,13 +1,13 @@
 """
-core/iyokai_ac_servizio.py
-==========================
+core/anticheat/iyokai_ac_servizio.py
+====================================
 Il punto unico di iYokai AC (D164, D16): tornei, iscrizioni, consenso, ciclo del match, verdetto e coda verso i partner.
 Usato dai comandi, dalle rotte `/api/ac/` e dal giro che svuota la coda. Regole: il verdetto si salva SOLO durante un
 match in corso, di un giocatore atteso e con un consenso valido in quel momento; la segnalazione al partner parte SOLO se
 la persona ha accettato anche l'invio e il partner è configurato dall'owner nel `.env` (mai nel codice); il payload ha i dati minimi.
 Il rapporto si confronta anche con lo stato vero del torneo e con gli identificativi di inizio torneo (D210): solo segnali per lo staff.
 Funzioni coperte: SPEC D.17 (#108), D.19 (D210)
-Dipende da: core/iyokai_ac_logic.py, core/repositories/tornei_repo.py
+Dipende da: core/anticheat/iyokai_ac_logic.py, core/repositories/tornei_repo.py
 """
 
 from __future__ import annotations

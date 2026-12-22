@@ -1,12 +1,12 @@
 """
-core/config_schema.py
-=====================
+core/base/config_schema.py
+==========================
 Il punto unico (D16) per le impostazioni che comandi e pannello web
 cambiano allo stesso modo: accendere o spegnere un modulo e la lingua
 del server. Valida, scrive (con lo storico) e avvisa il bot.
 I ruoli del bot hanno già il loro punto unico: `core.command_access.imposta_ruolo`.
 Funzioni coperte: SPEC §24.3 (NF-20, issue #91)
-Dipende da: core/database.py, core/premium.py (registro dei moduli), core/i18n.py
+Dipende da: core/base/database.py, core/abbonamenti/premium.py (registro dei moduli), core/base/i18n.py
 """
 
 from __future__ import annotations

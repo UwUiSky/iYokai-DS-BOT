@@ -1,6 +1,6 @@
 """
-core/lingua_richieste.py
-========================
+core/comandi/lingua_richieste.py
+================================
 Richiesta di una lingua mancante: un utente scrive il nome della lingua (e una nota) e la richiesta
 arriva in DM all'owner del bot. Un solo punto per controlli e invio (D16, D58).
 Funzioni coperte: SPEC §21 (NF-06, #77).

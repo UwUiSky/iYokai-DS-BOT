@@ -1,10 +1,10 @@
 """
-core/event_log_retention.py
-==============================
+core/log/event_log_retention.py
+===============================
 Pulizia periodica del log eventi unificato (BACKLOG.md §3): elimina
 le voci più vecchie della retention di ciascun server (30 giorni
-Free, 180 Premium — core/event_log_retention_logic.py), una volta al
-giorno. Stesso pattern architetturale di core/memory_guard.py: una
+Free, 180 Premium — core/log/event_log_retention_logic.py), una volta al
+giorno. Stesso pattern architetturale di core/base/memory_guard.py: una
 classe con un tasks.loop periodico, avviata una volta da main.py, non
 un Cog con comandi.
 
@@ -85,5 +85,5 @@ class EventLogRetentionService:
 
 
 # Istanza unica, condivisa da tutto il progetto — coerente con
-# core/memory_guard.py, core/scheduler.py, core/database.py.
+# core/base/memory_guard.py, core/base/scheduler.py, core/base/database.py.
 event_log_retention = EventLogRetentionService()

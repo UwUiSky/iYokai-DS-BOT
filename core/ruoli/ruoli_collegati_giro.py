@@ -1,6 +1,6 @@
 """
-core/ruoli_collegati_giro.py
-============================
+core/ruoli/ruoli_collegati_giro.py
+==================================
 Giro periodico dei ruoli collegati Twitch (ALR-049, D127): ogni 12 ore, per chi ha già collegato Twitch, rinnova il token
 di Twitch, rilegge il tipo di canale (affiliato, partner) e, se è cambiato, riscrive il collegamento su Discord con il
 token di quella persona. Se il token è revocato (Twitch o Discord) il collegamento si cancella e i valori di Twitch
@@ -8,7 +8,7 @@ tornano a «no». Tetti: al massimo `MAX_PER_GIRO` persone per giro, una pausa t
 ferma al primo «troppe richieste» (429). I guasti passeggeri (rete, 5xx) non scollegano nessuno. Niente rete qui:
 si usa `ReteRuoliCollegati` (finta nei test). Kick non c'è: vedi D131.
 Funzioni coperte: SPEC §24.9 (ALR-049, issue #129)
-Dipende da: core/ruoli_collegati_logic.py, core/ruoli_collegati_rete.py, core/ruoli_collegati_verifica.py, core/repositories/ruoli_collegati_repo.py
+Dipende da: core/ruoli/ruoli_collegati_logic.py, core/ruoli/ruoli_collegati_rete.py, core/ruoli/ruoli_collegati_verifica.py, core/repositories/ruoli_collegati_repo.py
 """
 
 from __future__ import annotations

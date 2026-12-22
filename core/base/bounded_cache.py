@@ -1,13 +1,13 @@
 """
-core/bounded_cache.py
-========================
+core/base/bounded_cache.py
+==========================
 Cache LRU (Least Recently Used) con dimensione massima —
 SPEC.md §1.5, e il pezzo che sblocca "Limitazione dimensione cache"
 sotto §1.3 Memory Guard.
 
 Perché serve: alcune strutture del progetto tengono stato in memoria
 per tutta la durata del processo — l'esempio reale è
-core/invite_tracker.py, che tiene un dizionario per ogni server in
+core/utilita/invite_tracker.py, che tiene un dizionario per ogni server in
 cui il bot si trova (`{guild_id: {invite_code: uses}}`). Con un
 bot che punta a 10.000 server, quel dizionario cresce con il numero
 di server e NON si riduce mai da solo — un server che il bot lascia

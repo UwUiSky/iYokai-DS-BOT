@@ -1,6 +1,6 @@
 """
-core/ai_pannello_logic.py
-=========================
+core/ai/ai_pannello_logic.py
+============================
 Dati per le pagine AI del pannello web: righe di «Uso dell'AI» dal registro dei dati e lettura sicura dei campi dei
 moduli. Nessun accesso a Discord né alla rete.
 Funzioni coperte: SPEC §25.91, §25.93 (AI-R-098, AI-R-100)

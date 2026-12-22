@@ -1,6 +1,6 @@
 """
-core/music_owner_logic.py
-=========================
+core/musica/music_owner_logic.py
+================================
 Comandi musicali dell'owner: descrizione dei nodi Lavalink (senza password), conteggio dei player
 attivi, parola vietata in tutto il bot, coda del log di Lavalink ripulita dalle chiavi.
 Funzioni coperte: SPEC §9 (catalogo MUS-067, MUS-068, MUS-069, MUS-070, MUS-063, MUS-011)

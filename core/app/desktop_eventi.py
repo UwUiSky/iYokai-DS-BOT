@@ -1,6 +1,6 @@
 """
-core/desktop_eventi.py
-======================
+core/app/desktop_eventi.py
+==========================
 Chi produce un avviso per iYokai Desktop (promemoria, risposte dell'assistenza, avvisi dello staff) lo registra
 da qui: si salva solo se la persona ha collegato il programma, così la tabella non si riempie per nessuno.
 Qui c'è anche il controllo «la persona vede questo canale», comune agli avvisi e all'interfaccia del programma.

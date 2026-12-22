@@ -1,6 +1,6 @@
 """
-core/music_sorveglianza.py
-==========================
+core/musica/music_sorveglianza.py
+=================================
 Due controlli periodici per la musica, che girano da soli:
 - ogni 30 secondi: i nodi Lavalink caduti ripartono (con pause crescenti) e, quando tornano,
   i player nuovi li riusano (i nodi preferiti vengono per primi); se un Lavalink che prima
@@ -8,7 +8,7 @@ Due controlli periodici per la musica, che girano da soli:
 - ogni 60 secondi: gli slot dei worker rimasti occupati senza un player vengono liberati.
 Lavalink è facoltativo: se non c'è mai stato, nessun avviso e il bot funziona lo stesso.
 Funzioni coperte: consiglio 25/11/2026, critici 7 e 8 (blocco C)
-Dipende da: core/music_nodes.py, core/music_fleet.py, core/avvisi_owner.py
+Dipende da: core/musica/music_nodes.py, core/musica/music_fleet.py, core/base/avvisi_owner.py
 """
 
 from __future__ import annotations

@@ -4,10 +4,10 @@ cogs/nsfw/ricerca.py
 Comandi dell'istanza NSFW: `/nsfw cerca` per i membri e `/nsfw-admin`
 per lo staff (attiva, lista permessa, pubblicazione automatica, stato),
 più il bottone «Segnala» sotto ogni contenuto. Si carica solo sul client
-NSFW (core/nsfw_bot.py): sul bot principale `setup` non fa nulla. Ogni comando chiede la
+NSFW (core/nsfw/nsfw_bot.py): sul bot principale `setup` non fa nulla. Ogni comando chiede la
 dichiarazione maggiorenne di chi lo usa (D195); `/nsfw-admin segnala-minorenne` ne fa a meno.
 Funzioni coperte: SPEC §16.10 (NF-23, D195)
-Dipende da: core/nsfw_servizio.py, core/nsfw_eta.py
+Dipende da: core/nsfw/nsfw_servizio.py, core/nsfw/nsfw_eta.py
 """
 
 from __future__ import annotations

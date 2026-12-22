@@ -1,6 +1,6 @@
 """
-core/ac_confronti_logic.py
-==========================
+core/anticheat/ac_confronti_logic.py
+====================================
 Confronti tra PC diversi fatti dal server per iYokai AC (AC6): cloni 1 a 1 (stesso DSN, MAC, seriale del disco o del
 dispositivo di input su persone diverse), forma dei dispositivi di input diversa dalla maggioranza dello stesso VID:PID,
 OUI insolito per il modello, DSN che non viene dal MAC dove il modello lo fa sempre, impronta del firmware diversa dagli altri
@@ -8,7 +8,7 @@ PC con la stessa versione dichiarata del BIOS, mouse PS/2 o emulazione USB legac
 su persone diverse e costruttore del TPM insolito per la scheda (D205). Solo segnali per lo staff.
 Soglie provvisorie in un solo punto. I valori dei cloni (DSN, MAC, seriali) si salvano e si confrontano solo come
 HMAC-SHA256 con la chiave segreta del server (`proteggi`): mai lo SHA-256 ricevuto. Funzioni pure: i dati li legge e
-scrive `core/ac_confronti.py`.
+scrive `core/anticheat/ac_confronti.py`.
 Funzioni coperte: SPEC D.19 (#179, D187 §7.1, D190 §7.5, AC6, D205)
 """
 

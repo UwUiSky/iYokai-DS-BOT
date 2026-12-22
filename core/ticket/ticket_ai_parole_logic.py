@@ -1,6 +1,6 @@
 """
-core/ticket_ai_parole_logic.py
-==============================
+core/ticket/ticket_ai_parole_logic.py
+=====================================
 Parole chiave delle risposte standard dei ticket scelte anche dall'AI (oltre al conteggio delle parole), così una
 richiesta con parole diverse ma stesso tema trova la stessa risposta.
 Funzioni coperte: SPEC §25.97 (AI-R-104)

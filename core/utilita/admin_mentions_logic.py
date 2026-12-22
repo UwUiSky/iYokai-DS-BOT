@@ -1,6 +1,6 @@
 """
-core/admin_mentions_logic.py
-================================
+core/utilita/admin_mentions_logic.py
+====================================
 Ping nei testi scritti dall'admin (decisione D12): benvenuti, messaggi
 fissi, messaggi programmati. I ruoli nominati nel testo vengono
 avvisati solo se chi ha configurato il messaggio ha il permesso

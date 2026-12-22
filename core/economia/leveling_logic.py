@@ -1,8 +1,8 @@
 """
-core/leveling_logic.py
-=========================
+core/economia/leveling_logic.py
+===============================
 Logica pura per il sistema di livelli/economia — stesso principio di
-core/permissions.py, core/automod_sync.py, core/voice_temp_logic.py:
+core/base/permissions.py, core/automod/automod_sync.py, core/voce/voice_temp_logic.py:
 solo numeri e stringhe qui dentro, niente oggetti discord.py.
 
 Design del reset mensile: NESSUN RESET
@@ -48,7 +48,7 @@ def week_key(when: datetime | None = None) -> str:
     Chiave della settimana ISO corrente, es. "2026-W39". Usata per il
     decadimento settimanale del 10% sui coin personali (SPEC.md
     §15.14 economia — decadimento distinto da quello mensile della
-    tesoreria di clan, core/guild_clan_logic.py). Sempre in UTC, come
+    tesoreria di clan, core/economia/guild_clan_logic.py). Sempre in UTC, come
     period_key(), per evitare ambiguità tra fusi orari diversi di
     membri dello stesso server: la settimana ISO inizia il lunedì.
     """
@@ -367,7 +367,7 @@ def apply_weekly_personal_decay(balance: int) -> int:
     Decadimento settimanale del 10% sui coin PERSONALI di chiunque
     nel server (confermato esplicitamente dall'utente: chiunque, non
     solo chi è in un clan — la tesoreria di clan ha invece un
-    decadimento MENSILE separato, core/guild_clan_logic.py). Non
+    decadimento MENSILE separato, core/economia/guild_clan_logic.py). Non
     scende mai sotto 1 (mai zero, mai negativo), sempre un intero
     (mai un decimale — 10% di 105 diventa 10 o 11, non 10.5).
 

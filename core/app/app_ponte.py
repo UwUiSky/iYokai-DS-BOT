@@ -1,13 +1,13 @@
 """
-core/app_ponte.py
-=================
+core/app/app_ponte.py
+=====================
 Il «ponte» tra iYokai App e il bot principale (D154): l'app è un'applicazione a parte e non entra nei server, ma dove
 il bot principale è nel server (stesso processo) gli chiede di leggere la storia del canale e di scrivere come bot.
 Un solo punto controlla tutto: bot nel server, permessi del bot nel canale, permessi veri dell'utente, politica dei
 comandi del server. Senza ponte l'app resta com'è (1 risposta + 5 messaggi per interazione). Il principale non
 riceve mai comandi dell'app: qui si usano solo la cache e la REST del suo client.
 Funzioni coperte: SPEC §B (NF-36, #107)
-Dipende da: core/command_policy.py, core/i18n.py
+Dipende da: core/comandi/command_policy.py, core/base/i18n.py
 """
 
 from __future__ import annotations

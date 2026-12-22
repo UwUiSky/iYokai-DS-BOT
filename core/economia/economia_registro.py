@@ -1,12 +1,12 @@
 """
-core/economia_registro.py
-=========================
+core/economia/economia_registro.py
+==================================
 Il canale con il registro dei movimenti di monete (ECO-006, D121). Non scrive un messaggio per movimento: ogni
 minuto manda un solo riepilogo dei movimenti nuovi dello storico (ECO-007), al massimo 300 per giro e 20 righe per
 messaggio. Quello che avanza resta per il giro dopo. Non racconta i movimenti passati all'attivazione né quelli
 fatti dallo staff (non sono nello storico). Menzioni spente; il motivo è ripulito.
 Funzioni coperte: ECO-006
-Dipende da: core/bot_ready.py, tabella economia_movimenti (0685)
+Dipende da: core/base/bot_ready.py, tabella economia_movimenti (0685)
 """
 
 from __future__ import annotations

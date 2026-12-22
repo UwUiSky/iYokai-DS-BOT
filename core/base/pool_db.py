@@ -1,6 +1,6 @@
 """
-core/pool_db.py
-===============
+core/base/pool_db.py
+====================
 Il pool di PostgreSQL con due difese contro l'attesa infinita:
 1) ogni richiesta di connessione ha un tempo massimo (10 s, 15 s per gli eventi): se il pool è
    pieno si fallisce con `asyncio.TimeoutError` invece di restare in coda per sempre;

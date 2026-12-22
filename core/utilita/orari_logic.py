@@ -1,6 +1,6 @@
 """
-core/orari_logic.py
-===================
+core/utilita/orari_logic.py
+===========================
 Trova gli orari scritti in un testo (18:30, 6pm, 7:15 am) e li riscrive come timestamp di Discord, che
 ognuno vede nel proprio fuso. Più i nomi dei fusi per il completamento (25 suggerimenti).
 Funzioni coperte: catalogo #128 UTL-104 (D69, B6)

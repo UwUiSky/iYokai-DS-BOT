@@ -1,6 +1,6 @@
 """
-core/guild_clan_boost_logic.py
-===================================
+core/economia/guild_clan_boost_logic.py
+=======================================
 Boost XP/Coin acquistabili (SPEC.md §15.14, D23) — logica pura,
 nessun DB/Discord qui. Tre tipi: `exp` (×2 ai punti esperienza),
 `coin` (×2 alle coin) e `super` (tutti e due). Durata 24h, nessuna

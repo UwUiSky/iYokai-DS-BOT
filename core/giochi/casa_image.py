@@ -1,11 +1,11 @@
 """
-core/casa_image.py
-==================
+core/giochi/casa_image.py
+=========================
 La casa del `/giochi-mondo casa` (ECO-087) come immagine PNG di misura fissa: la stanza 4x3 con ogni mobile posseduto
 come tessera con il suo nome, i posti vuoti scuri. Lavoro Pillow: si chiama sempre con `run_image_task`.
 Ripiego: `mondo_logic.disegna_casa` (emoji).
 Funzioni coperte: ECO-087
-Dipende da: core/rank_card_image.py (font), core/mondo_logic.py
+Dipende da: core/economia/rank_card_image.py (font), core/ai/mondo_logic.py
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
-core/lore_nomi_logic.py
-=======================
+core/ai/lore_nomi_logic.py
+==========================
 Nomi a tema per la moneta, i punti esperienza e i titoli dei livelli, e la lista dei temi per il primo avvio.
 Funzioni coperte: SPEC §25.69, §25.47 (AI-R-076, AI-R-052)
 """

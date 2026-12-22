@@ -1,6 +1,6 @@
 """
-core/greetings_embed_logic.py
-=============================
+core/utilita/greetings_embed_logic.py
+=====================================
 Benvenuto, DM e addio dentro un embed salvato (catalogo #123: RUO-001, RUO-014, RUO-015). Dai dati di un
 embed salvato (core/embed_builder_logic) si fa l'embed vero, con i segnaposto sostituiti e tutti i testi
 tagliati ai limiti di Discord. Funzioni semplici, provabili senza Discord.

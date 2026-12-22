@@ -1,11 +1,11 @@
 """
-core/ticket_trascrizioni_servizio.py
-====================================
+core/ticket/ticket_trascrizioni_servizio.py
+===========================================
 Conservazione della trascrizione di un ticket alla chiusura (TKT-072, D111): se il server la vuole e la chiave c'è,
 le pagine HTML (testo e immagini ricodificate) si cifrano e si salvano con la scadenza scelta (90 giorni al massimo).
 Senza chiave non si salva niente, mai in chiaro. Non solleva: la chiusura del ticket non deve fallire per questo.
 Funzioni coperte: SPEC §13.22 (TKT-072)
-Dipende da: core/ticket_trascrizioni_logic.py, core/repositories/ticket_trascrizioni_repo.py
+Dipende da: core/ticket/ticket_trascrizioni_logic.py, core/repositories/ticket_trascrizioni_repo.py
 """
 
 from __future__ import annotations

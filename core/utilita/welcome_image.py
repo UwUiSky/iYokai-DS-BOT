@@ -1,10 +1,10 @@
 """
-core/welcome_image.py
-=====================
+core/utilita/welcome_image.py
+=============================
 Disegna l'immagine di benvenuto (NF-11, SPEC §22.7): avatar, nome e numero del
 membro su un modello pronto o su uno sfondo caricato dall'admin. Funzioni
 sincrone con Pillow: chi le chiama le esegue con `run_image_task`
-(core/safe_image.py), fuori dal ciclo principale.
+(core/immagini/safe_image.py), fuori dal ciclo principale.
 Funzioni coperte: SPEC §22 (NF-11)
 """
 

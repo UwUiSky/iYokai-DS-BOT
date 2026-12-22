@@ -5,7 +5,7 @@ Cartella di brani dell'owner (MUS-018, D111): il bot rilegge da solo l'elenco og
 lo forza, `/music coda anteprime` mette in coda i brani (l'owner sempre, gli utenti se le anteprime sono accese).
 Gli utenti vedono solo titoli puliti; mai un percorso, mai una sorgente `local` scelta da loro.
 Funzioni coperte: SPEC §9 (catalogo MUS-018)
-Dipende da: core/music_cartella_logic.py, core/music_anteprime_logic.py, cogs/music/player.py (MusicCog.accoda)
+Dipende da: core/musica/music_cartella_logic.py, core/musica/music_anteprime_logic.py, cogs/music/player.py (MusicCog.accoda)
 """
 
 from __future__ import annotations

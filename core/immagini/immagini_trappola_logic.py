@@ -1,6 +1,6 @@
 """
-core/immagini_trappola_logic.py
-===============================
+core/immagini/immagini_trappola_logic.py
+========================================
 Regole della libreria delle immagini trappola (D62, come D39), in logica pura: stati, soglia dei
 proprietari diversi, impronte, confronto per distanza. Una segnalazione e' «candidata» e vale solo nei
 server che l'hanno fatta; con 3 proprietari diversi (server con almeno 25 membri) diventa «condivisa»

@@ -1,11 +1,11 @@
 """
-core/counter_social.py
-======================
+core/utilita/counter_social.py
+==============================
 I numeri che vengono da fuori per i contatori (STA-045, 046): iscritti di un canale YouTube, spettatori
 live di un canale Twitch, giocatori di un server Minecraft. Una richiesta per gruppo, mai una per contatore:
 tutti i contatori di tutti i server con lo stesso canale o indirizzo condividono la risposta.
 Funzioni coperte: STA-045, STA-046
-Dipende da: core/youtube_watcher.py, core/twitch_watcher.py (chiavi già usate dagli alert), core/safe_http.py
+Dipende da: core/alert/youtube_watcher.py, core/alert/twitch_watcher.py (chiavi già usate dagli alert), core/web/safe_http.py
 """
 
 from __future__ import annotations

@@ -1,11 +1,11 @@
 """
-core/xkcd_fetcher.py
-====================
+core/giochi/xkcd_fetcher.py
+===========================
 Vignette di xkcd (#131, D70, FUN-035): l'ultima o una per numero, dall'indirizzo ufficiale `info.0.json`.
 Download con `safe_get` (timeout e tetto di byte), immagine solo dal dominio imgs.xkcd.com, cache in memoria.
 xkcd è CC BY-NC 2.5: credito sempre mostrato e mai dietro il Premium.
 Funzioni coperte: SPEC §16 (FUN-035)
-Dipende da: core/safe_http.py
+Dipende da: core/web/safe_http.py
 """
 
 from __future__ import annotations

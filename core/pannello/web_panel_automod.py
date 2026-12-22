@@ -1,11 +1,11 @@
 """
-core/web_panel_automod.py
-=========================
+core/pannello/web_panel_automod.py
+==================================
 Pagina «AutoMod» del pannello (D16): difese di emergenza (blocco per menzioni, panico) e parole vietate (lista di base, nomi, parole proprie e lecite).
 Le stesse funzioni di `/admin-automod-filtri emergenza`, `base`, `nomi` e `parola` (`automod_emergenza.imposta_config`, `automod_parole_opzioni.imposta_*`,
 `aggiungi_voce`, `rimuovi_voce`): il pannello non ha una logica sua. Solo admin; ogni scrittura con CSRF e Origin (da `scrittura`).
 Funzioni coperte: SPEC §24.15 (WP1, #91), AMD-057, AMD-071
-Dipende da: core/automod_emergenza.py, core/automod_parole_opzioni.py
+Dipende da: core/automod/automod_emergenza.py, core/automod/automod_parole_opzioni.py
 """
 
 from __future__ import annotations

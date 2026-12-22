@@ -1,6 +1,6 @@
 """
-core/automod_pannello_logic.py
-==============================
+core/automod/automod_pannello_logic.py
+======================================
 Logica pura del pannello delle regole AutoMod: categorie, lettura dei testi scritti nelle finestre (intervalli,
 orari, durate, menzioni), parametri di base delle azioni, permessi che mancano al bot, campi dell'embed (testi
 del catalogo). Niente discord.py: si prova con semplici input e output.

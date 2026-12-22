@@ -1,6 +1,6 @@
 """
-core/voice_client.py
-====================
+core/voce/voice_client.py
+=========================
 Il servizio voce: testo → vocale pronto. Prepara il testo, guarda la cache, altrimenti mette la sintesi in coda
 (al massimo 2 insieme, con tempo massimo). Ogni 20 scritture pulisce la cache (scaduti, tetto di spazio). Se il motore manca, è occupato o sbaglia, restituisce None e il bot manda il solo testo.
 Funzioni coperte: SPEC §14.19, §25.102 (AI-R-109)

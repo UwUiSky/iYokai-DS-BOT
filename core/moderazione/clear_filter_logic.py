@@ -1,6 +1,6 @@
 """
-core/clear_filter_logic.py
-==========================
+core/moderazione/clear_filter_logic.py
+======================================
 Filtri di /mod-canali clear, scritti come funzione semplice sui dati di un
 messaggio: si provano senza Discord.
 Funzioni coperte: SPEC §5.7 (MOD-069-072, 073-079, 081-087, 089)

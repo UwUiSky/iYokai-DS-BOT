@@ -1,6 +1,6 @@
 """
-core/lista_limiti_logic.py
-==============================
+core/base/lista_limiti_logic.py
+===============================
 Elenchi che possono crescere senza superare i limiti di Discord
 (messaggio 2000, descrizione dell'embed 4096). Funzioni pure.
 """

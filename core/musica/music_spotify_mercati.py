@@ -1,15 +1,15 @@
 """
-core/music_spotify_mercati.py
-=============================
+core/musica/music_spotify_mercati.py
+====================================
 Paese delle ricerche per Spotify (MUS-015, D127, D131): LavaSrc non passa al bot i paesi in cui un brano si ascolta, ma la
 Web API di Spotify sì (`available_markets`). Se nel `.env` del bot ci sono `SPOTIFY_CLIENT_ID` e `SPOTIFY_CLIENT_SECRET`
 (facoltativi) e il server ha scelto un paese, i brani Spotify senza dato vengono arricchiti con quei paesi prima del
-filtro di `core/music_paese_logic.py`. Senza chiavi, senza paese, con un errore o con la quota finita: nessun dato, e il
+filtro di `core/musica/music_paese_logic.py`. Senza chiavi, senza paese, con un errore o con la quota finita: nessun dato, e il
 brano passa (come prima). Solo due indirizzi fissi (accounts.spotify.com, api.spotify.com), mai l'indirizzo di un utente;
 le chiavi si leggono solo dall'ambiente, non si scrivono nei log. Una richiesta per al massimo 50 brani, cache di un
 giorno, pausa al 429, tetto giornaliero di richieste.
 Funzioni coperte: SPEC §9 (catalogo MUS-015)
-Dipende da: core/music_paese_logic.py
+Dipende da: core/musica/music_paese_logic.py
 """
 
 from __future__ import annotations

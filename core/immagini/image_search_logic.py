@@ -1,6 +1,6 @@
 """
-core/image_search_logic.py
-================================
+core/immagini/image_search_logic.py
+===================================
 Interpretazione della risposta JSON di Pixabay per la ricerca di
 immagini SFW (SPEC.md §16.9) — logica pura, testabile senza rete.
 

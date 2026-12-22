@@ -1,6 +1,6 @@
 """
-core/welcome_logic.py
-========================
+core/utilita/welcome_logic.py
+=============================
 Logica pura della catena di fallback per il messaggio di benvenuto
 all'ingresso in un nuovo server (SPEC.md §1.8). Tre tentativi in
 ordine, il primo che funziona vince:

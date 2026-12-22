@@ -1,6 +1,6 @@
 """
-core/ruoli_extra_logic.py
-=========================
+core/ruoli/ruoli_extra_logic.py
+===============================
 Logica pura delle funzioni in più dei ruoli: ruolo personale (nome pulito, colore, pausa, tetti),
 più ruoli da una opzione, gruppo di menu collegati, scelta a caso delle immagini del benvenuto.
 Nessuna dipendenza da discord.py.

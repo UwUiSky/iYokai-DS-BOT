@@ -6,7 +6,7 @@ del canale, raggruppate fino a 10 in un messaggio; i webhook hanno limiti di fre
 del bot. Serve il permesso «Gestisci webhook» e la chiave di cifratura del bot; senza, i log escono dal canale come prima.
 `a_nome_utente` (D74, #160, spento di base): i log dei messaggi modificati e cancellati escono col nome e l'avatar dell'utente.
 Funzioni coperte: SPEC §E, #113, #160
-Dipende da: core/log_webhook.py
+Dipende da: core/log/log_webhook.py
 """
 
 from __future__ import annotations

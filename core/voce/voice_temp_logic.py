@@ -1,8 +1,8 @@
 """
-core/voice_temp_logic.py
-===========================
+core/voce/voice_temp_logic.py
+=============================
 Decisioni pure per i canali vocali temporanei — stesso principio di
-core/permissions.py e core/automod_sync.py: solo int/bool/set qui
+core/base/permissions.py e core/automod/automod_sync.py: solo int/bool/set qui
 dentro, niente oggetti discord.py. Il cog (cogs/voice_temp/voice_temp.py)
 converte gli oggetti Discord veri (VoiceState, Member) in questi
 valori semplici prima di chiamare queste funzioni.

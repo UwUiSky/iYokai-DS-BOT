@@ -4,8 +4,8 @@ cogs/security/lockdown.py
 Blocco totale del server e modalita' panico (NF-29, #100).
 Comandi: `/mod-canali blocco attiva|togli` (chi gestisce il server) e
 `/admin-sicurezza panico attiva|togli|configura|stato` (amministratori).
-Il lavoro con Discord sta in `core/lockdown_service.py`, le regole in
-`core/lockdown_logic.py`, lo stato in `core/repositories/lockdown_repo.py`.
+Il lavoro con Discord sta in `core/sicurezza/lockdown_service.py`, le regole in
+`core/sicurezza/lockdown_logic.py`, lo stato in `core/repositories/lockdown_repo.py`.
 Funzioni coperte: SPEC §23 (NF-29), catalogo SIC-011..015, MOD-091, 092, 094, 095, 096
 
 Differenza tra i due: il blocco e' una scelta dello staff; il panico e' lo

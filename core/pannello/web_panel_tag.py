@@ -1,10 +1,10 @@
 """
-core/web_panel_tag.py
-=====================
+core/pannello/web_panel_tag.py
+==============================
 Pagina «Gruppi di tag» del pannello (D16): per ogni gruppo un solo canale e/o un ruolo richiesto. Le stesse funzioni di `/admin-messaggi-tag gruppi`
 (`tag_gruppi_servizio.imposta_gruppo_tag` e `togli_gruppo_tag`). Solo admin; ogni scrittura con CSRF e Origin (da `scrittura`).
 Funzioni coperte: SPEC §24.15 (WP1, #91)
-Dipende da: core/tag_gruppi_servizio.py
+Dipende da: core/utilita/tag_gruppi_servizio.py
 """
 
 from __future__ import annotations

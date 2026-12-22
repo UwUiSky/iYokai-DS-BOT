@@ -1,6 +1,6 @@
 """
-core/tela_logic.py
-==================
+core/giochi/tela_logic.py
+=========================
 Regole pure della tela di pixel del server (FUN-013, FUN-014): misure, palette fissa di 16 colori, finestra di
 zoom e costo per accorciare la pausa. Senza Discord e senza database.
 Funzioni coperte: FUN-013, FUN-014

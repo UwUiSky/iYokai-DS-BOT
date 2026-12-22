@@ -1,6 +1,6 @@
 """
-core/animali_logic.py
-=====================
+core/giochi/animali_logic.py
+============================
 Regole pure di animali (ECO-122, 123, 124, 130, 131) e pesca (ECO-132, 134, 138). Fame, pulizia e gioco calano col
 tempo e si calcolano alla lettura (nessun lavoro in corso). Il caso arriva da fuori (`rng`).
 Funzioni coperte: ECO-122, ECO-123, ECO-124, ECO-130, ECO-131, ECO-132, ECO-134

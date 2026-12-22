@@ -1,10 +1,10 @@
 """
-core/music_worker_bot.py
-============================
+core/musica/music_worker_bot.py
+===============================
 Bot minimale per le 5 istanze Music worker (SPEC.md §9.1). Nessun
 comando proprio, nessun cog caricato — i comandi arrivano SOLO dal
 bot principale (cogs/music/player.py), che instrada verso l'istanza
-giusta tramite core/music_fleet.py. Il worker esiste solo per avere
+giusta tramite core/musica/music_fleet.py. Il worker esiste solo per avere
 una propria connessione al gateway voce di Discord: ogni bot può
 stare in un solo canale vocale per server alla volta, quindi serve
 un token separato per ogni sessione musicale simultanea nello stesso

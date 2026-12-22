@@ -29,23 +29,23 @@ nel canale log + in DM all'utente): la lettura dei messaggi avviene
 via channel.history() PRIMA di cancellare il canale. Il testo dei
 messaggi arriva solo con l'intent Message Content acceso (main.py):
 senza, il transcript lo dice in testa. Un transcript grande viene
-diviso in più file sotto i 10 MiB. Vedi core/ticket_logic.py per la
+diviso in più file sotto i 10 MiB. Vedi core/ticket/ticket_logic.py per la
 costruzione pura del testo.
 
 Limiti di Discord rispettati qui: menu delle categorie (25 voci,
 etichetta 100), nome del canale (100), 2 rinomine ogni 10 minuti (il
 canale nasce già con il numero giusto; /ticket rename passa da
-core/channel_rename.py), ticket aperti per utente (predefinito 1,
+core/utilita/channel_rename.py), ticket aperti per utente (predefinito 1,
 fino a 5 con /admin-ticket limite, impostazione `ticket_max_per_utente`;
 il controllo è sotto blocco in ticket_repo.create_ticket).
 
 /ticket close: l'eliminazione del canale dopo l'attesa passa dallo
-scheduler persistente (core/scheduler.py, azione
+scheduler persistente (core/base/scheduler.py, azione
 `ticket_delete_channel`), così sopravvive a un riavvio del bot o a una
 ricarica del cog; gli errori temporanei di Discord vengono riprovati
 dallo scheduler. /ticket forceclose elimina subito e funziona anche su
 un ticket già chiuso il cui canale è rimasto.
-Catalogo #120: le opzioni dei pannelli (core/ticket_opzioni_logic.py, comandi in
+Catalogo #120: le opzioni dei pannelli (core/ticket/ticket_opzioni_logic.py, comandi in
 opzioni.py) decidono apertura, nome, permessi, avvisi, presa in carico e chiusura;
 qui anche `/ticket note` e `/ticket chiedi-chiusura` (azione `ticket_richiesta_chiusura`).
 Funzioni coperte: SPEC §13.2–§13.20, §22.9–§22.12 (pannelli, modulo, chiusura
@@ -54,7 +54,7 @@ automatica, voto, limite per utente), §8.18 (risposte standard, in risposte.py)
 
 # NF-13 (#84): pannelli multipli con modulo di domande, chiusura automatica
 # per inattività (scheduler, azione `ticket_autoclose`) e voto a stelle in DM.
-# Le regole pure stanno in core/ticket_form_logic.py, i dati in
+# Le regole pure stanno in core/ticket/ticket_form_logic.py, i dati in
 # core/repositories/ticket_form_repo.py. I bottoni dei pannelli e del voto sono
 # DynamicItem: rispondono anche dopo un riavvio (bot.add_dynamic_items in setup).
 
@@ -2161,7 +2161,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
         if guild is None:
             await interaction.response.send_message(await testo_per(interaction, "guild_only_command"), ephemeral=True)
             return
-        if drive is not None:  # TKT-073: stesso punto del pannello (core/ticket_archivio_drive.py)
+        if drive is not None:  # TKT-073: stesso punto del pannello (core/ticket/ticket_archivio_drive.py)
             if drive.value == "scollega":  # la revoca presso Google può durare fino a 25 secondi
                 await interaction.response.defer(ephemeral=True)
                 await interaction.followup.send(await _risposta_drive(interaction, guild, drive.value), ephemeral=True)
@@ -3736,7 +3736,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
     async def _build_transcript_text(self, channel: discord.TextChannel, ticket) -> str:
         """
         SPEC.md §13.10: legge la history del canale e la trasforma in
-        testo semplice tramite le funzioni pure di core/ticket_logic.py.
+        testo semplice tramite le funzioni pure di core/ticket/ticket_logic.py.
         Senza l'intent Message Content Discord consegna i messaggi
         vuoti (BUG-5): in quel caso l'intestazione lo dice.
         """

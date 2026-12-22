@@ -1,11 +1,11 @@
 """
-core/moneta_server.py
-=====================
+core/economia/moneta_server.py
+==============================
 Immagine della moneta del server: preparazione dell'allegato, moneta di
 base di iYokai e forma unica con cui compare negli embed dell'economia
 (miniatura, file `moneta.png`).
 Funzioni coperte: D38
-Dipende da: core/safe_image.py
+Dipende da: core/immagini/safe_image.py
 """
 
 from __future__ import annotations

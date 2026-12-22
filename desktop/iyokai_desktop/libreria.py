@@ -57,7 +57,7 @@ MAX_COPIE_IN_MEMORIA = 10  # indici dei comandi tenuti in mano (uno per server, 
 MAX_COPIA_WIKI = 4 * 1024 * 1024
 TIPI_NUMERICI = ("integer", "number")
 TIPI_OPZIONE = ("string", "integer", "number", "boolean", "user", "channel", "role", "mentionable", "attachment")
-# I codici dei motivi con cui il bot dice «non puoi usarlo» (core/desktop_comandi.py): la finestra ha un testo per ognuno.
+# I codici dei motivi con cui il bot dice «non puoi usarlo» (core/app/desktop_comandi.py): la finestra ha un testo per ognuno.
 MOTIVI_CONOSCIUTI = (
     "livello", "permesso_discord", "integrazioni", "modulo_spento", "premium", "livello_funzione", "bloccato",
     "comando_spento", "utente_ignorato", "canale_vietato", "canale_non_permesso", "ruolo_richiesto",

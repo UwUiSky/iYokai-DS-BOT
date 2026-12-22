@@ -1,12 +1,12 @@
 """
-core/web_panel_editor.py
-========================
+core/pannello/web_panel_editor.py
+=================================
 Le pagine degli editor del pannello (SPEC §24.5): embed salvati del server e messaggio di benvenuto, con
-anteprima. Le regole sono in `core/web_editor.py` (le stesse dei comandi, D16); qui si leggono i moduli e si
+anteprima. Le regole sono in `core/web/web_editor.py` (le stesse dei comandi, D16); qui si leggono i moduli e si
 disegnano le pagine. Le immagini non si caricano nella pagina (il pannello non apre indirizzi esterni): si
 mostra l'indirizzo.
 Funzioni coperte: SPEC §24.5 (NF-20, issue #91)
-Dipende da: core/web_editor.py
+Dipende da: core/web/web_editor.py
 """
 
 from __future__ import annotations

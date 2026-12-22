@@ -1,6 +1,6 @@
 """
-core/account_rubato_opzioni.py
-==============================
+core/sicurezza/account_rubato_opzioni.py
+========================================
 Opzioni per server della difesa dagli account rubati (D67): accesa o spenta (accesa di base) e minuti di timeout,
 60 per lo stesso messaggio in più canali e 1.440 (24 ore) per le immagini malevole. Un solo punto (D16) per il
 comando `/admin-automod immagini` e per il pannello.

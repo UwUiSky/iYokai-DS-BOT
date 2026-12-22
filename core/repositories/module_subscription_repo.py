@@ -6,7 +6,7 @@ Sblocco premium PER MODULO via pagamento mensile o annuale (SPEC.md
 sblocco tramite nitro boost, pagamento mensile|annuale"). Nessun
 gateway di pagamento reale integrato qui (Discord non ne fornisce
 uno nativo utilizzabile da un bot normale, e questo progetto non
-processa mai pagamenti — vedi core/premium_purchase_service.py per
+processa mai pagamenti — vedi core/abbonamenti/premium_purchase_service.py per
 lo stesso principio applicato al premium via cassa di server):
 il pagamento avviene FUORI dal bot (PayPal, bonifico, ecc.), e
 l'OWNER concede l'abbonamento a mano con `/owner premium grant` dopo

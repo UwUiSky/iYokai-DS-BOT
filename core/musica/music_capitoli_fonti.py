@@ -1,12 +1,12 @@
 """
-core/music_capitoli_fonti.py
-============================
+core/musica/music_capitoli_fonti.py
+===================================
 Video lunghi (MUS-017): da dove viene l'elenco dei brani di un video YouTube. Prima i capitoli che Lavalink mette
 nella traccia (`pluginInfo`), poi la descrizione del video letta con la chiave `YOUTUBE_API_KEY` (la stessa degli
 avvisi YouTube; la chiave viaggia in un'intestazione, mai nell'indirizzo). Senza capitoli e senza chiave non succede
 niente. Descrizioni in memoria per un'ora e al massimo 1.500 richieste al giorno: la quota di YouTube e' di tutti.
 Funzioni coperte: SPEC §9 (catalogo MUS-017)
-Dipende da: core/safe_http.py (unico punto di rete), core/music_capitoli_logic.py
+Dipende da: core/web/safe_http.py (unico punto di rete), core/musica/music_capitoli_logic.py
 """
 
 from __future__ import annotations

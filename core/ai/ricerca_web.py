@@ -1,6 +1,6 @@
 """
-core/ricerca_web.py
-===================
+core/ai/ricerca_web.py
+======================
 Chiamata al servizio di ricerca sul web (indirizzo e chiave da `.env`). È la sola parte che parla in rete;
 nei test si passa un trasporto finto.
 Funzioni coperte: SPEC §25.45 (AI-R-048)

@@ -1,6 +1,6 @@
 """
-core/moderation_casi_logic.py
-=============================
+core/moderazione/moderation_casi_logic.py
+=========================================
 Regole dei casi di moderazione che non hanno bisogno di Discord: durata nuova di un caso,
 testo dell'esportazione dei casi di un membro, tipi di caso che possono scadere.
 Funzioni coperte: SPEC §5.3 (MOD-012, MOD-043, MOD-048)

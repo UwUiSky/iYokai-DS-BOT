@@ -1,6 +1,6 @@
 """
-core/battaglia_logic.py
-=======================
+core/giochi/battaglia_logic.py
+==============================
 Regole pure della battaglia a turni tra due utenti (FUN-019): attacco, difesa e abilità. Senza Discord e senza
 database; il caso entra da fuori (`rng`) così le prove sono ripetibili.
 Funzioni coperte: FUN-019

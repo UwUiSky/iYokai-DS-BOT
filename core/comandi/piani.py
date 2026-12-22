@@ -1,11 +1,11 @@
 """
-core/piani.py
-=============
+core/comandi/piani.py
+=====================
 I piani del bot (D59): livelli Gratuito, Premium, Ultra, VIP. Un solo punto decide il livello di un server o di
 un utente (`livello_server`, `livello_utente`: massimo tra tutte le fonti), un solo punto legge i limiti numerici
 per livello (`limite_server`, `limite_di`), un solo punto scrive concessioni, limiti, prezzi e sconti (D16).
 Fonti: abbonamento mensile, annuale o a vita (concessioni), boost di un server dell'owner, Patreon, posto premium,
-tutte le fonti premium di `core/premium.py`, e la chiave API propria (VIP, `core/ai_chiavi_proprie.py`).
+tutte le fonti premium di `core/abbonamenti/premium.py`, e la chiave API propria (VIP, `core/ai/ai_chiavi_proprie.py`).
 I prezzi li sceglie l'owner (nessun valore nel codice): il bot li mostra e non incassa niente.
 Funzioni coperte: CFG-040, CFG-041, D59
 Dipende da: core/migrations/0910_piani.sql

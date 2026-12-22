@@ -2,14 +2,14 @@
 core/repositories/restore_oauth_repo.py
 ============================================
 Persistenza dei token OAuth2 altrui usati per il restore massivo
-(SPEC.md §11.11) — SEMPRE cifrati a riposo (core/oauth_crypto.py,
+(SPEC.md §11.11) — SEMPRE cifrati a riposo (core/web/oauth_crypto.py,
 AES-256-GCM), mai in chiaro nel DB, con la retention concordata
 esplicitamente con l'utente:
 
 - Uscita SPONTANEA dell'utente dal server main → il token resta,
   ma da quel momento decorre una scadenza di 90 giorni: la applica la
-  pulizia del registro dei dati (core/data_registry.py, `scadenza` di
-  `restore_oauth_tokens`, eseguita da core/retention_worker.py), non
+  pulizia del registro dei dati (core/base/data_registry.py, `scadenza` di
+  `restore_oauth_tokens`, eseguita da core/backup/retention_worker.py), non
   questo file.
 - KICK → il token viene PRESERVATO senza scadenza, ma marcato
   "kicked_flagged": se l'utente rientra nel server, il chiamante

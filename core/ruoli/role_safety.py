@@ -1,6 +1,6 @@
 """
-core/role_safety.py
-======================
+core/ruoli/role_safety.py
+=========================
 Controllo condiviso da chiamare ogni volta che il bot sta per lasciare
 che un ruolo venga assegnato a qualcuno — sia in fase di
 configurazione (un admin sceglie il ruolo per shop/level-roles/role

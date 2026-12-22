@@ -5,7 +5,7 @@ Giochi a più passi con incasso libero: /giochi sfide alto-basso (più alto o pi
 La puntata sta nel database (core/repositories/partite_repo.py): si chiude una sola volta e, se il bot si
 ferma, torna a chi giocava. Solo chi gioca preme i bottoni; allo scadere del tempo si incassa quel che c'è.
 Funzioni coperte: ECO-094, ECO-098
-Dipende da: core/passi_logic.py
+Dipende da: core/giochi/passi_logic.py
 """
 
 from __future__ import annotations

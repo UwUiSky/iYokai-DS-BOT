@@ -1,6 +1,6 @@
 """
-core/gif_catalogo.py
-====================
+core/giochi/gif_catalogo.py
+===========================
 Catalogo delle GIF di reazione e di azione (data/gif_catalogo.json): quali voci esistono, il nome in
 ogni lingua, i sinonimi e la categoria da chiedere a ciascuna fonte. Qui anche i suggerimenti del
 completamento (solo dati locali: niente rete) e il controllo dei nomi scelti.

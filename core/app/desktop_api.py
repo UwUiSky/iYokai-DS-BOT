@@ -1,14 +1,14 @@
 """
-core/desktop_api.py
-===================
+core/app/desktop_api.py
+=======================
 L'interfaccia che iYokai Desktop chiama (SPEC D.1, D.5-D.10): `Authorization: Bearer <token del dispositivo>` (il
 token è del programma e si conserva solo come impronta), limite di richieste per token e per indirizzo, corpo al
 massimo di 8 KB. Ogni rotta dichiara l'ambito che serve (`base`, `staff`) e le uniche rotte senza token sono quelle
 dell'accoppiamento con codice breve. Ciò che il programma vede passa dai permessi veri della persona nel server.
 Funzioni coperte: SPEC D.1, D.5-D.10, D.14, D.15 (#108)
-Le rotte di iYokai AC (D164, `/api/ac/…`) stanno in core/iyokai_ac_api.py.
-Le clip (D159, `/api/desktop/clip…`) passano da core/clip_servizio.py e core/clip_connettori.py.
-Dipende da: core/desktop_logic.py, core/desktop_comandi.py, core/desktop_staff.py, core/desktop_dispositivi.py, core/repositories/desktop_repo.py, core/panel_bridge.py
+Le rotte di iYokai AC (D164, `/api/ac/…`) stanno in core/anticheat/iyokai_ac_api.py.
+Le clip (D159, `/api/desktop/clip…`) passano da core/app/clip_servizio.py e core/app/clip_connettori.py.
+Dipende da: core/app/desktop_logic.py, core/app/desktop_comandi.py, core/app/desktop_staff.py, core/app/desktop_dispositivi.py, core/repositories/desktop_repo.py, core/web/panel_bridge.py
 """
 
 from __future__ import annotations
@@ -146,8 +146,8 @@ def registra_rotte(
     chiave_impronta: str = "",
 ) -> None:
     """
-    `ip(request)`: l'aiuto di `build_app`. `ponte`: `core/panel_bridge.py`. `attesa_passo`: pausa tra due letture.
-    `archivio_rilasci`: i rilasci firmati (core/rilasci.py): se c'è, versioni vecchie o build sconosciute si rifiutano (AG, D163).
+    `ip(request)`: l'aiuto di `build_app`. `ponte`: `core/web/panel_bridge.py`. `attesa_passo`: pausa tra due letture.
+    `archivio_rilasci`: i rilasci firmati (core/base/rilasci.py): se c'è, versioni vecchie o build sconosciute si rifiutano (AG, D163).
     `chiave_impronta`: la chiave del pannello, la stessa della verifica dal sito (D183: IP e impronta si confrontano tra le due fonti).
     """
     limite_token = LimiteFrequenza(60, 60)

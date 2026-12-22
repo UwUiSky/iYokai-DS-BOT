@@ -1,10 +1,10 @@
 """
-core/music_dj_logic.py
-======================
+core/musica/music_dj_logic.py
+=============================
 Chi può comandare la musica (ruolo DJ e modalità DJ, MUS-051) e il voto per saltare (MUS-052).
 Funzioni pure, provabili senza Discord: il cog legge utente e canale e chiama qui.
 Funzioni coperte: SPEC §9 (catalogo MUS-051, MUS-052)
-Dipende da: core/music_settings_logic.py (MusicSettings)
+Dipende da: core/musica/music_settings_logic.py (MusicSettings)
 """
 
 from __future__ import annotations

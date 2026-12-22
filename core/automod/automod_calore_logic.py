@@ -1,6 +1,6 @@
 """
-core/automod_calore_logic.py
-============================
+core/automod/automod_calore_logic.py
+====================================
 Calore delle regole AutoMod: ogni regola che scatta dà punti a chi l'ha fatta scattare, i punti calano da soli
 (calo lineare, calcolato quando si legge, nessun ciclo) e un canale fermo da tempo pesa di più. Alla soglia scattano
 le azioni scelte dal server. Valori in memoria con tetto. Logica pura, niente Discord.

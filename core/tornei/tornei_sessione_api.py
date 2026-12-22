@@ -1,10 +1,10 @@
 """
-core/tornei_sessione_api.py
-===========================
+core/tornei/tornei_sessione_api.py
+==================================
 Rotte `/api/ac/sessione-reg/...` della registrazione cifrata dell'intera sessione (D197, TR1): avvio e ripresa, pezzi in catena, indirizzi di
 caricamento, deposito sul nostro server, chiusura, stato e visione dei moderatori. Stessi limiti di corpo e di frequenza delle altre rotte AC.
 Funzioni coperte: SPEC D.20 (TR1, #179)
-Dipende da: core/tornei_sessione_servizio.py
+Dipende da: core/tornei/tornei_sessione_servizio.py
 """
 
 from __future__ import annotations

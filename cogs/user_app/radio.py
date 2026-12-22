@@ -3,9 +3,9 @@ cogs/user_app/radio.py
 ======================
 Musica di iYokai App (SPEC B.8, C17, C18): le tue playlist (`/playlist …`) e `/radio ora`, che dice cosa suona
 la radio iYokai e dà il link per cercare il testo. L'Activity «radio iYokai» sta nel pannello web
-(core/web_panel_attivita.py). Si carica solo sul client dell'app (core/user_app_bot.py).
+(core/pannello/web_panel_attivita.py). Si carica solo sul client dell'app (core/app/user_app_bot.py).
 Funzioni coperte: SPEC B.8 (C17, C18; #107)
-Dipende da: core/user_app_playlist.py, core/web_panel_attivita.py, core/repositories/user_app_repo.py
+Dipende da: core/app/user_app_playlist.py, core/pannello/web_panel_attivita.py, core/repositories/user_app_repo.py
 """
 
 from __future__ import annotations

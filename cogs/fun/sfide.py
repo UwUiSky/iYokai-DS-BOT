@@ -5,7 +5,7 @@ Sfide tra utenti con una posta in monete: /giochi sfide duello e duelli. Lo sfid
 bottone che solo lui può premere; la posta passa dal perdente al vincitore in una sola transazione che
 controlla i saldi di entrambi. Le monete del bot non si comprano con soldi veri.
 Funzioni coperte: ECO-104, ECO-106
-Dipende da: core/duello_logic.py, core/repositories/duelli_repo.py
+Dipende da: core/giochi/duello_logic.py, core/repositories/duelli_repo.py
 """
 
 from __future__ import annotations

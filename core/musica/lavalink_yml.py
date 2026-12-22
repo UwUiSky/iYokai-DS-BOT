@@ -1,6 +1,6 @@
 """
-core/lavalink_yml.py
-====================
+core/musica/lavalink_yml.py
+===========================
 Genera `application.yml` di Lavalink dalle fonti accese (MUSIC_SOURCES_ENABLED) e
 dalle chiavi presenti. Nel file ci sono solo segnaposto ${VARIABILE}: i valori
 restano nell'.env di Lavalink. Nessuna chiave presente = fonte spenta.

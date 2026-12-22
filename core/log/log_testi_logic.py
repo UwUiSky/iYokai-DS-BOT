@@ -1,12 +1,12 @@
 """
-core/log_testi_logic.py
-=======================
+core/log/log_testi_logic.py
+===========================
 Testo dei messaggi dei canali registrati, conservato SOLO cifrato (LOG-029, D122): scelta della chiave, cifratura di una
 riga e dell'archivio di un caso (AES-256-GCM di `core/oauth_crypto`, dato associato legato al server e al messaggio o al
 caso), scheda degli allegati (nome, tipo e peso: mai i byte, D74) e pagina HTML dell'archivio, con ogni testo ripulito.
 Funzioni pure, senza Discord né database. Senza chiave non si salva nulla.
 Funzioni coperte: SPEC §8.18 (LOG-029)
-Dipende da: core/oauth_crypto.py, core/allegati_tipo_logic.py
+Dipende da: core/web/oauth_crypto.py, core/log/allegati_tipo_logic.py
 """
 
 from __future__ import annotations

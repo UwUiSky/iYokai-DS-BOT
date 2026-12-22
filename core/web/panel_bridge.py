@@ -1,6 +1,6 @@
 """
-core/panel_bridge.py
-====================
+core/web/panel_bridge.py
+========================
 Il ponte tra il pannello web e il bot. Il pannello gira nello stesso
 processo del bot: legge i server dalla memoria del bot, controlla i
 permessi a ogni richiesta e scrive SOLO dai punti unici dei comandi
@@ -9,10 +9,10 @@ Le cache del database si svuotano a ogni scrittura: il bot vede subito
 il cambio, senza riavvio.
 Anche i permessi dei gruppi di comandi per ruolo (#148): stato, link di
 autorizzazione, risincronizzazione e revoca, dalle funzioni di
-`core/command_permissions.py`. La verifica dalla pagina web (NF-21) passa di qui: impronte, doppi, poi gli
+`core/comandi/command_permissions.py`. La verifica dalla pagina web (NF-21) passa di qui: impronte, doppi, poi gli
 stessi controlli e ruoli del bottone di verifica. Il bot con marchio proprio (NF-38) passa dalle
-stesse funzioni di `core/whitelabel_bot.py` usate da `/admin-bot premium marchio`; l'aspetto del bot per
-server (CFG-030) da `core/bot_aspetto.py`. La pagina «I miei dati» (#46) usa le funzioni di
+stesse funzioni di `core/backup/whitelabel_bot.py` usate da `/admin-bot premium marchio`; l'aspetto del bot per
+server (CFG-030) da `core/base/bot_aspetto.py`. La pagina «I miei dati» (#46) usa le funzioni di
 `/utility privacy esporta|cancella`.
 Funzioni coperte: SPEC §24.1–24.4, §24.2, §24.6, §24.7, C.4, C.5, §4.2, §4.3, §23.15 (NF-20, issue #91; NF-22, #93; NF-21, #92; #148; NF-38, #109; CFG-030, #122; #46)
 """
@@ -404,7 +404,7 @@ async def verifica_web(
 async def stato_permessi_comandi(guild: discord.Guild, user_id: int) -> dict:
     """
     Se il server ha autorizzato il bot a scrivere i permessi dei gruppi di comandi
-    (OAuth2 di un admin, `core/command_permissions.py`) e il link per farlo.
+    (OAuth2 di un admin, `core/comandi/command_permissions.py`) e il link per farlo.
     Mai il token: solo chi l'ha dato e fino a quando vale.
     """
     from core.command_permissions import link_per_admin

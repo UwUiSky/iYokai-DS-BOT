@@ -1,11 +1,11 @@
 """
-core/web_panel_moderazione.py
-=============================
+core/pannello/web_panel_moderazione.py
+======================================
 Pagina «Moderazione» del pannello (D16): quali azioni mandano il DM a chi le riceve e colore e icona di ogni tipo di caso nel log. Le stesse
 funzioni di `/mod-sanzioni opzioni dm` e `/mod-sanzioni opzioni aspetto` (`moderation_opzioni.imposta_dm`, `moderation_aspetto.imposta_aspetto`): il pannello non ha
 una logica sua. Solo admin; ogni scrittura con CSRF e Origin (da `scrittura`).
 Funzioni coperte: SPEC §24.15 (WP1, #91), MOD-053
-Dipende da: core/moderation_opzioni.py, core/moderation_aspetto.py
+Dipende da: core/moderazione/moderation_opzioni.py, core/moderazione/moderation_aspetto.py
 """
 
 from __future__ import annotations

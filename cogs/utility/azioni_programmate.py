@@ -5,7 +5,7 @@ cogs/utility/azioni_programmate.py
 sbloccare un canale. Fino a 5 per server, da 1 minuto a 30 giorni. Mai comandi di moderazione o di amministrazione.
 I permessi di chi l'ha messa si controllano due volte: ora e quando scatta.
 Funzioni coperte: UTL-111
-Dipende da: core/azioni_programmate.py, core/azioni_sicure.py
+Dipende da: core/base/azioni_programmate.py, core/sicurezza/azioni_sicure.py
 """
 
 from __future__ import annotations

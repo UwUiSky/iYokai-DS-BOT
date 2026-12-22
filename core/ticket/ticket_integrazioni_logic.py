@@ -1,11 +1,11 @@
 """
-core/ticket_integrazioni_logic.py
-=================================
+core/ticket/ticket_integrazioni_logic.py
+========================================
 La chiave di un servizio esterno scelta dal server (TKT-088, D66): controllo del testo inserito e cifratura legata al
 server e al servizio (AES-256-GCM di `core/oauth_crypto`, chiave dal `.env` come le trascrizioni). Funzioni pure, senza
 Discord né database. La chiave non compare mai in un messaggio, in un log o in un errore.
 Funzioni coperte: SPEC §13 (TKT-088)
-Dipende da: core/oauth_crypto.py, core/ticket_trascrizioni_logic.py
+Dipende da: core/web/oauth_crypto.py, core/ticket/ticket_trascrizioni_logic.py
 """
 
 from __future__ import annotations

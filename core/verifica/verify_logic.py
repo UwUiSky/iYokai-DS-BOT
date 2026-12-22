@@ -1,8 +1,8 @@
 """
-core/verify_logic.py
-=======================
+core/verifica/verify_logic.py
+=============================
 Logica pura del Verify Base — stesso principio degli altri moduli
-(core/permissions.py, core/spam_trap_logic.py, ecc.): solo numeri e
+(core/base/permissions.py, core/moderazione/spam_trap_logic.py, ecc.): solo numeri e
 booleani qui dentro, niente discord.py.
 
 Scope di questa sessione: SPEC.md §4.1 (Verify Base — button/reaction/

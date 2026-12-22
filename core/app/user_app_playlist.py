@@ -1,10 +1,10 @@
 """
-core/user_app_playlist.py
-=========================
+core/app/user_app_playlist.py
+=============================
 Playlist personali di iYokai App e «cosa ascolto» (SPEC B.8, C17, C18): il nome e il brano si controllano
 qui, senza Discord. I testi delle canzoni non si copiano (diritti): si dà il link di ricerca.
 Funzioni coperte: SPEC B.8 (C17, C18; #107)
-Dipende da: core/user_app_risposte.py, core/user_app_strumenti.py
+Dipende da: core/app/user_app_risposte.py, core/app/user_app_strumenti.py
 """
 
 from __future__ import annotations

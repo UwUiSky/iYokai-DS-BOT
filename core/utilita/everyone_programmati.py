@@ -1,12 +1,12 @@
 """
-core/everyone_programmati.py
-============================
+core/utilita/everyone_programmati.py
+====================================
 Messaggi programmati con @everyone o @here (UTL-110, D124). Possono usarli solo il proprietario del server o chi ha
 «Menziona @everyone». Il permesso si rilegge AL MOMENTO DELL'INVIO (non solo alla creazione): se chi ha programmato
 l'ha perso, il messaggio parte senza la menzione. Ogni server ha un tetto di invii con menzione al giorno
 (limite `everyone_al_giorno`, per livello). `allowed_mentions` ha `everyone=True` solo quando tutte le regole passano.
 Funzioni coperte: UTL-110
-Dipende da: core/migrations/0912_everyone_programmati.sql, core/piani.py
+Dipende da: core/migrations/0912_everyone_programmati.sql, core/comandi/piani.py
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
-core/top_settimanale_logic.py
-=============================
+core/economia/top_settimanale_logic.py
+======================================
 La top 10 della settimana, pubblicata da sola il lunedì (LIV-061): quale settimana annunciare e come scrivere
 l'elenco. Nessun accesso a Discord né al database.
 Funzioni coperte: LIV-061

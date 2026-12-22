@@ -6,7 +6,7 @@ una domanda al giorno, avventura a scelte, borsa finta con ordini a soglia, vend
 Per lo staff, in /admin-economia-negozio: codice in chat, bonus a tempo da raccogliere, eventi casuali del server.
 Un lavoro orario fa avanzare la borsa, vende gli oggetti con la soglia raggiunta e lancia gli eventi casuali.
 Funzioni coperte: ECO-018, 027, 045, 054, 056, 083, 084, 085, 087, 142, 144, 145, 146, 147
-Dipende da: core/repositories/mondo_repo.py, core/mondo_logic.py
+Dipende da: core/repositories/mondo_repo.py, core/ai/mondo_logic.py
 """
 
 from __future__ import annotations

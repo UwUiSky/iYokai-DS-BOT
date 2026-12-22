@@ -3,7 +3,7 @@ cogs/utility/counters.py
 ========================
 Canali contatore (NF-16, SPEC §23.2): canali vocali il cui nome mostra un numero (membri, ticket, ruoli, canali, emoji,
 online, boost, obiettivo). Comandi in `/admin-moduli contatori`; il giro che aggiorna i nomi
-sta in core/counter_worker.py ed è ospitato da questo cog (parte con lui, si ferma con lui).
+sta in core/utilita/counter_worker.py ed è ospitato da questo cog (parte con lui, si ferma con lui).
 Funzioni coperte: SPEC §23 (NF-16); STA-033..052
 """
 

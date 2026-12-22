@@ -1,12 +1,12 @@
 """
-core/web_panel_sicurezza.py
-===========================
+core/pannello/web_panel_sicurezza.py
+====================================
 Pagina «Sicurezza» del pannello (D16): i ruoli extra della verifica, la modalità cieca (verifica sospesa per qualche ora), i ruoli staff esentati
 dalla Spam Trap e i canali trappola in più. Le stesse funzioni dei comandi (`verify_opzioni.imposta_ruoli_extra` e `imposta_sospensione`,
 `security_access.modifica_ruoli_staff`, `SpamTrapCog.imposta_canali_extra`): il pannello non ha una logica sua. Gli elenchi sono selezioni
 multiple con tetto; la pagina confronta la scelta con l'elenco salvato. Solo admin; CSRF e Origin (da `scrittura`).
 Funzioni coperte: SPEC §24.15 (WP1, #91), VER-020, SEC-8b, SIC-039
-Dipende da: core/verify_opzioni.py, core/security_access.py, cogs/security/spam_trap.py (a richiesta)
+Dipende da: core/verifica/verify_opzioni.py, core/sicurezza/security_access.py, cogs/security/spam_trap.py (a richiesta)
 """
 
 from __future__ import annotations

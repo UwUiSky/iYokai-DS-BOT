@@ -1,6 +1,6 @@
 """
-core/server_sync_logic.py
-=========================
+core/utilita/server_sync_logic.py
+=================================
 Sincronia tra due server dello stesso proprietario: cosa copiare quando
 cambiano i ban o i ruoli di un membro. I ruoli passano per nome; quelli gestiti
 da un'integrazione o sopra il ruolo del bot non si toccano.

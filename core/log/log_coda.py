@@ -1,6 +1,6 @@
 """
-core/log_coda.py
-================
+core/log/log_coda.py
+====================
 I log vanno su disco da un thread a parte. Scrivere su file dal ciclo asyncio blocca tutto il bot quando il
 disco è lento (un backup in corso, un disco pieno): qui chi scrive il log mette il messaggio in una coda e
 basta, e un thread separato lo scrive su console e file. La coda ha un tetto: se si riempie, i messaggi nuovi

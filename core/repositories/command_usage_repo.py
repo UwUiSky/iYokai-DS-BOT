@@ -7,7 +7,7 @@ migrazione 0022). Serve al pannello di cerca-comando (issue #147).
 Dato personale: una sola riga per (server, utente), conservata al massimo
 `giorni` giorni e al massimo `tetto` righe in tutto. La pulizia parte da
 sola ogni `ogni_n_scritture` scritture (e all'avvio, dal cog).
-Cancellazione per utente/server: la farà il registro dei dati (F5, core/data_registry.py) con
+Cancellazione per utente/server: la farà il registro dei dati (F5, core/base/data_registry.py) con
 `DELETE ... WHERE user_id = $1` / `guild_id = $1`.
 """
 

@@ -1,12 +1,12 @@
 """
-core/controllo_link_servizi.py
-==============================
+core/moderazione/controllo_link_servizi.py
+==========================================
 Servizi esterni facoltativi per il controllo dei link: Google Safe Browsing (v4 Lookup), Cloudflare (Intel sul
 dominio), VirusTotal. Ognuno si spegne da solo se manca la chiave; ha un tetto di richieste al minuto e al giorno.
-Le chiavi si leggono solo da core/config.py e non finiscono mai nei log (safe_http scrive l'indirizzo senza query).
+Le chiavi si leggono solo da core/base/config.py e non finiscono mai nei log (safe_http scrive l'indirizzo senza query).
 PhishTank (iscrizioni chiuse) e URLScan.io (analisi lente e pubbliche) non si usano: vedi D112.
 Funzioni coperte: SPEC §6.21 (AMD-030, D111, D112)
-Dipende da: core/safe_http.py
+Dipende da: core/web/safe_http.py
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ class Chiavi:
 
 
 def chiavi_da_config() -> Chiavi:
-    """Le chiavi dal file centrale (core/config.py). Se la configurazione non si carica, nessun servizio."""
+    """Le chiavi dal file centrale (core/base/config.py). Se la configurazione non si carica, nessun servizio."""
     try:
         from core.config import config
 

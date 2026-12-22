@@ -1,6 +1,6 @@
 """
-core/ai_coda_logic.py
-=====================
+core/ai/ai_coda_logic.py
+========================
 Coda delle richieste AI: al più `posti` chiamate ai fornitori insieme, le
 altre aspettano in fila (al più `max_attesa` in tutto e `max_per_server` per
 server, così un server non riempie la fila agli altri) e, se l'attesa supera

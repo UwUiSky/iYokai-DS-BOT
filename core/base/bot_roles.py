@@ -1,6 +1,6 @@
 """
-core/bot_roles.py
-=================
+core/base/bot_roles.py
+======================
 Un solo punto che decide quale bot esegue log e azioni di sicurezza in un
 server (D15): iYokai Mod se c'è, è collegato, ha il permesso e non è
 fermo per un rate limit lungo; altrimenti il bot principale, come prima.

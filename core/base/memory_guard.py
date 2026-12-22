@@ -1,12 +1,12 @@
 """
-core/memory_guard.py
-=======================
+core/base/memory_guard.py
+=========================
 Il servizio vero: legge la RAM reale del processo (psutil), forza un
 garbage collection quando serve, avvisa il proprietario in DM (con
-cooldown — vedi core/memory_guard_logic.py per il perché), e
+cooldown — vedi core/base/memory_guard_logic.py per il perché), e
 disconnette i VoiceClient rimasti agganciati a canali vuoti.
 
-Stesso pattern architetturale di core/scheduler.py: una classe con un
+Stesso pattern architetturale di core/base/scheduler.py: una classe con un
 tasks.loop periodico, avviata una volta da main.py dopo che bot e
 config sono pronti. Non è un Cog con comandi slash — è un servizio
 bot-wide, non legato alla configurazione di un singolo server.
@@ -169,5 +169,5 @@ class MemoryGuard:
 
 
 # Istanza unica, condivisa da tutto il progetto — coerente con
-# core/scheduler.py e core/database.py.
+# core/base/scheduler.py e core/base/database.py.
 memory_guard = MemoryGuard()

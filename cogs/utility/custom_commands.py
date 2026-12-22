@@ -90,7 +90,7 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
     # Uso
     # ================================================================
     async def _prefissi(self, guild_id: int) -> tuple[str, ...]:
-        """I prefissi del server: gli stessi degli alias (`core/alias_servizio.py`), sempre `!` più l'extra."""
+        """I prefissi del server: gli stessi degli alias (`core/comandi/alias_servizio.py`), sempre `!` più l'extra."""
         return await alias_servizio.prefissi_server(guild_id)
 
     async def _prepara(self, tag, membro: discord.Member, canale, argomenti: str, bersaglio: discord.abc.User | None = None,

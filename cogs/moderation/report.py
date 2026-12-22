@@ -6,7 +6,7 @@ allo staff. Modulo SEMPRE GRATUITO (MODULE_REPORT), come da schema.
 
 /admin-bot-config canale-report imposta il canale dove arrivano le segnalazioni
 (solo admin del bot, lo dà il gruppo) — usa la colonna "settings" di
-guild_config (vedi core/database.py), non "modules": è configurazione,
+guild_config (vedi core/base/database.py), non "modules": è configurazione,
 non un interruttore attivo/spento.
 `invia_segnalazione` è il punto unico per `/utility report` e il menu «Segnala messaggio» (MOD-105), con un
 tetto di segnalazioni per persona e server contro lo spam.

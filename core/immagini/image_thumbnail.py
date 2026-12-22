@@ -1,8 +1,8 @@
 """
-core/image_thumbnail.py
-==========================
+core/immagini/image_thumbnail.py
+================================
 Elaborazione VERA dei byte dell'immagine — a differenza di
-core/image_thumbnail_logic.py (solo decisioni pure), questo modulo
+core/immagini/image_thumbnail_logic.py (solo decisioni pure), questo modulo
 usa Pillow per aprire, ridimensionare e ri-codificare un'immagine da
 zero. Il punto centrale del perché questo esiste: il file
 RIGENERATO non è mai il file originale ricaricato — viene decodificato

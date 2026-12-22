@@ -1,13 +1,13 @@
 """
-core/safe_image.py
-==================
+core/immagini/safe_image.py
+===========================
 Il bot NON apre mai i byte di un utente (blocco B): `apri_in_sandbox` li manda al servizio `iyokai-sandbox`, che li
-decodifica in un processo a parte (`core/immagini_decodifica.py`, mai importato dal bot) e rende i soli pixel grezzi;
+decodifica in un processo a parte (`core/immagini/immagini_decodifica.py`, mai importato dal bot) e rende i soli pixel grezzi;
 qui si rifa' l'immagine con `Image.frombytes`, senza nessun decoder. Senza servizio il lavoro si rifiuta con
 `SandboxNonDisponibile`: niente ripiego. Qui stanno anche i limiti (byte, formati, pixel, lato) e la corsia dei lavori
 Pillow fuori dall'event loop, con un numero limitato di lavori insieme.
 Funzioni coperte: REVIEW.md SEC-11, SEC-20; SPEC §6 (D62)
-Dipende da: core/immagini_sandbox.py, core/immagini_servizio.py
+Dipende da: core/immagini/immagini_sandbox.py, core/immagini/immagini_servizio.py
 """
 
 from __future__ import annotations

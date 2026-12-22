@@ -2,7 +2,7 @@
 cogs/moderation/prove.py
 ========================
 `/mod-casi caso prova`: allega una prova (immagine, PDF o TXT) a un caso, oppure, senza file, la mostra solo a chi
-comanda. Le prove delle note si allegano con `/mod-casi nota aggiungi file:`. Regole e conservazione: core/moderation_prove.py.
+comanda. Le prove delle note si allegano con `/mod-casi nota aggiungi file:`. Regole e conservazione: core/moderazione/moderation_prove.py.
 Funzioni coperte: SPEC §5.2 (MOD-038)
 """
 

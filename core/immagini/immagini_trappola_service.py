@@ -1,6 +1,6 @@
 """
-core/immagini_trappola_service.py
-=================================
+core/immagini/immagini_trappola_service.py
+==========================================
 Libreria delle immagini trappola vista dal filtro (D62): ricerca per SHA-256 e per impronta
 percettiva, segnalazione, scelte dell'owner del bot. Le liste per l'impronta stanno in cache breve;
 `versione` cresce a ogni cambio che puo' cambiare un verdetto (la usa la cache del filtro).

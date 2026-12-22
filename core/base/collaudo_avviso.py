@@ -1,6 +1,6 @@
 """
-core/collaudo_avviso.py
-=======================
+core/base/collaudo_avviso.py
+============================
 Avviso all'avvio del bot: con COLLAUDO=1 e un terminale vero, ricorda di aprire
 `scripts/collaudo.py` in un altro terminale. Non lancia nulla (D109).
 Funzioni coperte: #94

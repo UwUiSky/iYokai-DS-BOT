@@ -1,11 +1,11 @@
 """
-core/patreon_server.py
-======================
+core/web/patreon_server.py
+==========================
 Il piccolo server web di Patreon: `POST /patreon/webhook` (eventi firmati) e `GET /patreon/callback` (ritorno da OAuth).
 Senza le tre chiavi nel .env l'applicazione non ha nessuna rotta e il cog non apre nessuna porta. Un corpo con firma
 sbagliata si rifiuta prima di leggerlo come JSON; i tentativi sbagliati sono limitati per indirizzo.
 Funzioni coperte: CFG-036
-Dipende da: core/patreon_logic.py, core/patreon_service.py, core/webhook_rate_tracker.py
+Dipende da: core/web/patreon_logic.py, core/web/patreon_service.py, core/sicurezza/webhook_rate_tracker.py
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ FINESTRA_SECONDI = 600
 
 
 def _ip(request: web.Request) -> str:
-    return ip_del_client(request)  # una sola regola per tutti i server web (core/web_panel_logic.py)
+    return ip_del_client(request)  # una sola regola per tutti i server web (core/pannello/web_panel_logic.py)
 
 
 def build_app(*, client_id: str, client_secret: str, webhook_secret: str, applica_evento, completa_collegamento,

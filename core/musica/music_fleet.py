@@ -1,6 +1,6 @@
 """
-core/music_fleet.py
-=======================
+core/musica/music_fleet.py
+==========================
 Gestore della flotta Music (SPEC.md §9.1/9.2). Il bot principale non
 entra MAI in vocale per /music play — instrada verso una delle 5 istanze
 worker (client Discord separati con il proprio token, connessi allo
@@ -13,7 +13,7 @@ non moltiplicare 6 volte l'overhead di interprete su una VM già
 limitata.
 """
 
-# F2 (#64): M 8.1 un nodo per bot (core/music_nodes.py), M 8.6
+# F2 (#64): M 8.1 un nodo per bot (core/musica/music_nodes.py), M 8.6
 # assegnazione per (server, canale vocale).
 
 from __future__ import annotations

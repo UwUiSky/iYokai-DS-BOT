@@ -1,6 +1,6 @@
 """
-core/segnalazioni_logic.py
-==========================
+core/moderazione/segnalazioni_logic.py
+======================================
 Etichetta e urgenza di una segnalazione (`/utility report`): lettura della proposta dell'AI, scelta locale per parole,
 testi del messaggio allo staff. L'AI propone, lo staff può cambiare.
 Funzioni coperte: SPEC §25.38 (AI-R-040)

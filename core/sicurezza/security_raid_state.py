@@ -1,6 +1,6 @@
 """
-core/security_raid_state.py
-===========================
+core/sicurezza/security_raid_state.py
+=====================================
 Stato in memoria "questo server è sotto raid" (M 10.16 / LIM-35).
 
 L'anti-raid lo aggiorna a ogni ingresso di raid; chi manda messaggi

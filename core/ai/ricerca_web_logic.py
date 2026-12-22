@@ -1,6 +1,6 @@
 """
-core/ricerca_web_logic.py
-=========================
+core/ai/ricerca_web_logic.py
+============================
 Ricerca assistita sul web: lettura della configurazione da `.env`, dei risultati del servizio di ricerca (due forme
 comuni), filtro dei link sospetti e quota giornaliera. Spenta finché l'owner non mette indirizzo e chiave.
 Funzioni coperte: SPEC §25.45 (AI-R-048)

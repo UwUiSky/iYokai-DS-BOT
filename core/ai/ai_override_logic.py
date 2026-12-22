@@ -1,6 +1,6 @@
 """
-core/ai_override_logic.py
-=========================
+core/ai/ai_override_logic.py
+============================
 Scelte dell'owner sopra il `.env`: modello, fascia e tipi di lavoro di ogni fornitore, e tetto alla lunghezza delle
 risposte per tutti i server. Si salvano nel database e si applicano a caldo. Nessuna rete qui.
 Funzioni coperte: SPEC §25.82, §25.94 (AI-R-089, AI-R-101)

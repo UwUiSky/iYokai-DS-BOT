@@ -1,6 +1,6 @@
 """
-core/json_log_formatter.py
-=============================
+core/log/json_log_formatter.py
+==============================
 Formatter JSON per il logging strutturato (SPEC.md §1.7). Nessuna
 nuova dipendenza: `logging.Formatter` è di libreria standard, qui
 c'è solo un `format()` che produce una riga JSON invece di testo

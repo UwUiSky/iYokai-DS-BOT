@@ -1,6 +1,6 @@
 """
-core/giveaway_logic.py
-======================
+core/utilita/giveaway_logic.py
+==============================
 Logica pura del giveaway: scelta dei vincitori (anche con più biglietti per
 alcuni ruoli), requisiti di partecipazione (livello, ruolo, messaggi, ruolo
 che li salta) e testi dell'annuncio. random.Random è iniettato dal

@@ -1,6 +1,6 @@
 """
-core/dungeon_logic.py
-=====================
+core/ai/dungeon_logic.py
+========================
 Regole del dungeon di gruppo, senza Discord e senza database: classi per tema,
 probabilità di riuscita secondo classi e livelli di chi vota, conteggio dei
 voti, lettura e controllo delle storie scritte dall'AI (albero di stanze),

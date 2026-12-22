@@ -1,14 +1,14 @@
 """
-core/channel_router.py
-======================
+core/utilita/channel_router.py
+==============================
 Un solo punto che decide dove scrive il bot: per ogni tipo di log un
 canale di testo oppure un forum (nel forum, un post per tipo, D3).
 Se il canale sparisce o il bot perde il permesso, il proprietario del
 server riceve un solo avviso (si riarma al primo invio riuscito).
-Scrive il bot scelto da core/bot_roles.py (iYokai Mod o il principale);
+Scrive il bot scelto da core/base/bot_roles.py (iYokai Mod o il principale);
 un messaggio con bottoni parte sempre dal principale, che li gestisce.
 Funzioni coperte: SPEC §18 (NF-01), §8.17, §8.20 (LOG-016), parte E (D15)
-Dipende da: core/repositories/output_channel_repo.py, core/bot_roles.py
+Dipende da: core/repositories/output_channel_repo.py, core/base/bot_roles.py
 """
 
 from __future__ import annotations

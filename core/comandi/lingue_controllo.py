@@ -1,6 +1,6 @@
 """
-core/lingue_controllo.py
-========================
+core/comandi/lingue_controllo.py
+================================
 Controllo e creazione delle lingue (D58, #77): per ogni lingua quante chiavi mancano, quante sono
 uguali all'italiano («da tradurre») e quanti segnaposto non coincidono. Usato da
 `scripts/controlla_lingue.py` e `scripts/nuova_lingua.py`; provabile senza Discord.

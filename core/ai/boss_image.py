@@ -1,11 +1,11 @@
 """
-core/boss_image.py
-==================
+core/ai/boss_image.py
+=====================
 Immagine dell'annuncio del World Boss, disegnata con Pillow (non dall'AI): sfondo a colori
 del tema, nome del mostro, aspetto e barra della vita. Funzione sincrona, da eseguire fuori
 dal ciclo principale (`core.safe_image.run_image_task`).
 Funzioni coperte: SPEC §25.64 (AI-R-070)
-Dipende da: core/rank_card_image.py (font), core/safe_image.py (limiti)
+Dipende da: core/economia/rank_card_image.py (font), core/immagini/safe_image.py (limiti)
 """
 
 from __future__ import annotations

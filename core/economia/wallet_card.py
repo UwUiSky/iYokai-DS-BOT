@@ -1,6 +1,6 @@
 """
-core/wallet_card.py
-===================
+core/economia/wallet_card.py
+============================
 L'immagine del portafoglio (ECO-017): nome, contanti, banca, posizione e moneta del server su una scheda scura.
 Disegno con Pillow: va chiamato da `run_image_task` (fuori dal ciclo principale); niente immagini di altri utenti.
 Funzioni coperte: ECO-017

@@ -1,12 +1,12 @@
 """
-core/web_panel_tornei.py
-========================
+core/pannello/web_panel_tornei.py
+=================================
 Pagina «Tornei» del pannello (D167, D16): lo spazio S3 per le registrazioni (credenziali cifrate, mai rimostrate: la pagina dice solo
 «impostato», con prova di collegamento) la regola del microfono, i giorni di revisione, il canale dello staff e le varianti del programma di ogni torneo. Stesse funzioni di
-`/admin-torneo spazio`, `/admin-torneo impostazioni`, `/admin-torneo staff` e `/admin-torneo variante` (`core/ac_spazio_servizio.py`, `core/iyokai_ac_servizio.py`): il pannello non ha
+`/admin-torneo spazio`, `/admin-torneo impostazioni`, `/admin-torneo staff` e `/admin-torneo variante` (`core/anticheat/ac_spazio_servizio.py`, `core/anticheat/iyokai_ac_servizio.py`): il pannello non ha
 una logica sua. Solo admin; ogni scrittura con CSRF e Origin (da `scrittura`).
 Funzioni coperte: SPEC D.17 (#108, D167)
-Dipende da: core/ac_spazio_servizio.py, core/iyokai_ac_servizio.py
+Dipende da: core/anticheat/ac_spazio_servizio.py, core/anticheat/iyokai_ac_servizio.py
 """
 
 from __future__ import annotations

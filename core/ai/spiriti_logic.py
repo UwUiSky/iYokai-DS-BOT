@@ -1,6 +1,6 @@
 """
-core/spiriti_logic.py
-=====================
+core/ai/spiriti_logic.py
+========================
 Spirito Yokai (affinità che cresce con l'attività, solo conteggi) e frammenti di lore da collezionare:
 formule, nomi per tema, condizioni di sblocco e testi pronti per quando l'AI è ferma.
 Funzioni coperte: SPEC §25.71, §25.72 (AI-R-078, AI-R-079)

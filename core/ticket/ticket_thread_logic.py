@@ -1,6 +1,6 @@
 """
-core/ticket_thread_logic.py
-===========================
+core/ticket/ticket_thread_logic.py
+==================================
 Regole pure dei ticket come thread privati (TKT-031, TKT-032): tetto dei thread attivi, nome,
 permessi che servono al bot nel canale padre. Niente oggetti Discord: il cog passa numeri e permessi.
 Funzioni coperte: SPEC §13.25

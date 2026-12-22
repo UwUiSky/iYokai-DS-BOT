@@ -1,6 +1,6 @@
 """
-core/iyokai_ac_logic.py
-=======================
+core/anticheat/iyokai_ac_logic.py
+=================================
 Le regole pure di iYokai AC (D164), senza database né Discord: cosa si dichiara ai giocatori, come si controlla il
 verdetto che arriva dal programma, come si pulisce, quali dati minimi escono verso un partner, come si leggono i partner
 configurati dall'owner e come si firma l'invio. Niente nomi o indirizzi di partner qui dentro: stanno solo nel `.env`.

@@ -1,12 +1,12 @@
 """
-core/nsfw_servizio.py
-=====================
+core/nsfw/nsfw_servizio.py
+==========================
 Il punto unico (D16) per le scelte dell'istanza NSFW (attiva, lista
 permessa, pubblicazione automatica) e per scegliere, pubblicare e
 segnalare un contenuto. Lo usano i comandi, il lavoro periodico e il
 futuro pannello web.
 Funzioni coperte: SPEC §16.10 (NF-23)
-Dipende da: core/nsfw_filter_logic.py, core/nsfw_fonti.py, core/repositories/nsfw_repo.py
+Dipende da: core/nsfw/nsfw_filter_logic.py, core/nsfw/nsfw_fonti.py, core/repositories/nsfw_repo.py
 """
 
 from __future__ import annotations

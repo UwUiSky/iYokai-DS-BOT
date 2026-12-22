@@ -1,12 +1,12 @@
 """
-core/ai_ricerca_logic.py
-========================
+core/ai/ai_ricerca_logic.py
+===========================
 Logica pura dell'assistente che cerca i comandi: scelta della strada (prima
 regole e database, l'AI solo se serve), stato di ogni comando, comandi vicini
 spiegati, scoperta delle attività del server, piano in più passi con i soli
 comandi veri.
 Funzioni coperte: SPEC §25.12, §25.25, §25.28–§25.31, §25.34, §25.101 (AI-R-006, AI-R-026, AI-R-029..032, AI-R-036, AI-R-108)
-Dipende da: core/command_search_logic.py, core/ai_testi_logic.py
+Dipende da: core/comandi/command_search_logic.py, core/ai/ai_testi_logic.py
 """
 
 from __future__ import annotations

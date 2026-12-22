@@ -1,13 +1,13 @@
 """
-core/web_panel_nsfw_eta.py
-==========================
+core/pannello/web_panel_nsfw_eta.py
+===================================
 La pagina `/nsfw-eta` (D195, #94): dopo l'accesso con Discord la persona scrive la data di nascita e conferma che è vera.
 Si fa una volta sola e non si cambia più; chi risulta minorenne è bloccato. Il modulo ha la protezione CSRF e un limite di
-richieste per persona e per indirizzo. Le operazioni stanno in `core/nsfw_eta.py` (le usa anche il bot).
+richieste per persona e per indirizzo. Le operazioni stanno in `core/nsfw/nsfw_eta.py` (le usa anche il bot).
 Con un fornitore attivo (D204) la pagina offre anche la verifica con selfie: `POST /nsfw-eta/verifica` apre la sessione e manda
 la persona al fornitore, `GET /nsfw-eta/ritorno` è dove torna, `POST /api/nsfw-eta/webhook/{fornitore}` è il webhook firmato.
 Funzioni coperte: SPEC §16.10 (NF-23, D195, D204)
-Dipende da: core/nsfw_eta.py, core/verifica_eta.py
+Dipende da: core/nsfw/nsfw_eta.py, core/verifica/verifica_eta.py
 """
 
 from __future__ import annotations

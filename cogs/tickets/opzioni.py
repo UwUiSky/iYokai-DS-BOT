@@ -7,7 +7,7 @@ presa in carico, chiusura; lista nera, sospensione, staff reperibile; apertura d
 comando (anche per conto di un utente o da un messaggio).
 Comandi: `/admin-ticket-opzioni …` (admin), `/admin-ticket lista-nera`, `/admin-ticket sospendi` (admin),
 `/ticket azzera-pausa`, `/ticket reperibile` (staff dei ticket), `/ticket apri`.
-Le regole stanno in core/ticket_opzioni_logic.py; ogni opzione si salva da
+Le regole stanno in core/ticket/ticket_opzioni_logic.py; ogni opzione si salva da
 ticket_opzioni_repo.imposta (D16).
 Funzioni coperte: SPEC §13.14–§13.20
 """

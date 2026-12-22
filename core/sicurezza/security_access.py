@@ -1,9 +1,9 @@
 """
-core/security_access.py
-=======================
+core/sicurezza/security_access.py
+=================================
 Controllo premium per i listener dei moduli di sicurezza (spam-trap,
 anti-nuke, anti-raid, ban globale, heatmap). I comandi usano il
-decorator `requires_module` di core/premium.py; un listener non ha
+decorator `requires_module` di core/abbonamenti/premium.py; un listener non ha
 un'interazione, quindi chiede qui se il server può usare il modulo.
 Funzioni coperte: SPEC §3.3
 """

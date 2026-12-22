@@ -1,6 +1,6 @@
 """
-core/odio_libreria_service.py
-=============================
+core/moderazione/odio_libreria_service.py
+=========================================
 Libreria mondiale delle parole d'odio (D35) vista dai filtri: le varianti globali
 (base e approvate) valgono in tutti i server, le candidate solo in quelli che le
 hanno segnalate. Letture con cache breve; la segnalazione di una variante nuova

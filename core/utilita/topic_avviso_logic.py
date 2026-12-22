@@ -1,6 +1,6 @@
 """
-core/topic_avviso_logic.py
-==========================
+core/utilita/topic_avviso_logic.py
+==================================
 Avviso «è cambiato l'argomento di un canale» (catalogo #123: RUO-027). Il testo dell'argomento lo scrive
 un utente: si pulisce prima di metterlo in un messaggio. Funzioni semplici, provabili senza Discord.
 Funzioni coperte: SPEC §14.4 (RUO-027)

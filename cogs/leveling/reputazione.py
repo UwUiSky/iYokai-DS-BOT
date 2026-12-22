@@ -5,7 +5,7 @@ Reputazione tra membri: /level rep (dai, togli, mostra, classifica, registro) e 
 impostazioni, premio). Spenta di base. Pausa, tetto giornaliero e punti si scrivono in una transazione sola nel
 repository; qui si leggono le interazioni, si controllano i ruoli, si dà la risposta e si allineano i ruoli per soglia.
 Funzioni coperte: LIV-076, LIV-077, LIV-078, LIV-079, LIV-080, LIV-081, LIV-082, LIV-083, LIV-084, LIV-085, LIV-086, LIV-087, LIV-088
-Dipende da: core/repositories/reputazione_repo.py, core/reputazione_logic.py
+Dipende da: core/repositories/reputazione_repo.py, core/economia/reputazione_logic.py
 """
 
 from __future__ import annotations

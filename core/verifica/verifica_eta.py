@@ -1,12 +1,12 @@
 """
-core/verifica_eta.py
-====================
+core/verifica/verifica_eta.py
+=============================
 Verifica dell'età con selfie per il bot NSFW (D204, #94), dietro un'interfaccia unica: un fornitore esterno fa il selfie e la
 stima, a noi torna solo «maggiorenne sì/no» (e, se c'è, l'età stimata). Il selfie non passa mai da qui e non si conserva:
 si scrivono solo esito, data e fornitore. Il fornitore si sceglie da `.env` (`NSFW_ETA_FORNITORE`); senza chiavi la verifica
-è spenta e vale l'età dichiarata (core/nsfw_eta.py). Le sessioni sono monouso, legate alla persona e scadono.
+è spenta e vale l'età dichiarata (core/nsfw/nsfw_eta.py). Le sessioni sono monouso, legate alla persona e scadono.
 Funzioni coperte: SPEC §16.10 (NF-23, D204)
-Dipende da: core/nsfw_eta.py, core/repositories/nsfw_eta_verifica_repo.py
+Dipende da: core/nsfw/nsfw_eta.py, core/repositories/nsfw_eta_verifica_repo.py
 """
 
 from __future__ import annotations

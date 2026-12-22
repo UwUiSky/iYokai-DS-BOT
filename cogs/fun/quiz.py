@@ -5,7 +5,7 @@ Quiz a domande (#131, D70, B6): `/giochi quiz avvia|classifica` e `/admin-giochi
 Una partita per canale, risposte con 4 bottoni, una risposta a testa, punti scritti con una sola INSERT.
 Domande integrate (videogiochi, cultura, scienza) e domande caricate dal server.
 Funzioni coperte: SPEC §16 (FUN-001, 002, 004, 005, 006)
-Dipende da: core/quiz_logic.py, core/repositories/quiz_repo.py, core/repositories/fun_gare_repo.py
+Dipende da: core/giochi/quiz_logic.py, core/repositories/quiz_repo.py, core/repositories/fun_gare_repo.py
 """
 
 from __future__ import annotations

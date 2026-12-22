@@ -1,13 +1,13 @@
 """
-core/allegati_cancello.py
-=========================
+core/log/allegati_cancello.py
+=============================
 Cancello dei download dei file degli utenti (blocco B, #69): PRIMA di scaricare i byte si controlla che ci sia posto.
 Lo stesso cancello (stessi tetti) serve log dei messaggi, ticket, ModMail, backup, automod e i file dei comandi.
 Tetti: 4 download insieme in tutto il bot, al massimo 16 in attesa, 48 MiB di byte dichiarati in volo, e la coda
 della sandbox sotto la meta' (50 lavori su 100). Sopra soglia l'allegato non si scarica: resta solo la scheda,
 senza byte (`leggi_allegato` solleva `AllegatiSottoCarico`, che il gestore degli errori mostra in chiaro). Cosi' un raid di immagini non porta il processo in OOM e non riempie la coda della sandbox.
 Funzioni coperte: SPEC §6 (D62), §8.16 (D74); SICUREZZA.md §7
-Dipende da: core/immagini_coda.py (la coda della sandbox)
+Dipende da: core/immagini/immagini_coda.py (la coda della sandbox)
 """
 
 from __future__ import annotations

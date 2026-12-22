@@ -1,8 +1,8 @@
 """
-core/youtube_link_logic.py
-==========================
+core/alert/youtube_link_logic.py
+================================
 Da un link YouTube qualsiasi (video, Short, @nome, playlist, canale) all'ID del canale (ALR-011).
-Una sola richiesta, solo verso i siti di YouTube, sempre con `core/safe_http.py`.
+Una sola richiesta, solo verso i siti di YouTube, sempre con `core/web/safe_http.py`.
 Funzioni coperte: SPEC §10.4 (#129 ALR-011)
 """
 

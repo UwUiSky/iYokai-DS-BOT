@@ -1,6 +1,6 @@
 """
-core/premium_code_service.py
-============================
+core/abbonamenti/premium_code_service.py
+========================================
 Codici premium da riscattare, a tempo o permanenti (CFG-038, #122). L'owner crea un codice (o concede
 direttamente) e il server lo riscatta con `/admin-bot premium riscatta`. Un codice sblocca un modulo oppure tutti.
 Funzioni coperte: SPEC §3, catalogo #122

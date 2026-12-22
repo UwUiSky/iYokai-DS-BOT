@@ -1,6 +1,6 @@
 """
-core/phishing_list_fetcher.py
-=============================
+core/moderazione/phishing_list_fetcher.py
+=========================================
 Tiene in memoria la lista dei domini di phishing: parte dal file locale
 (`data/phishing_domains.txt`) e, se e' impostata la variabile
 `PHISHING_LIST_URL`, la integra con una lista scaricata.

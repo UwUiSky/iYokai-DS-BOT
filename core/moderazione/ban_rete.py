@@ -1,12 +1,12 @@
 """
-core/ban_rete.py
-================
+core/moderazione/ban_rete.py
+============================
 D190 §8, D183: il ban globale sulla rete iYokai. Parte solo con la conferma di una persona dello staff iYokai (il comando
-dell'owner chiede «sei sicuro?» prima di chiamare `conferma`). Segna la persona a vita (`core/ban_vita.py`) e il bot lo annuncia nei
+dell'owner chiede «sei sicuro?» prima di chiamare `conferma`). Segna la persona a vita (`core/moderazione/ban_vita.py`) e il bot lo annuncia nei
 server della rete che vogliono riceverlo (scelti dal chiamante), con il numero del ban. Dove la persona è staff non si annuncia.
 Un server che non risponde non ferma gli altri. Il proprietario del bot e i bot non si bannano dalla rete.
 Funzioni coperte: D190 §8 (#182)
-Dipende da: core/ban_vita.py, core/rete_protezione.py
+Dipende da: core/moderazione/ban_vita.py, core/sicurezza/rete_protezione.py
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
-core/immagini_azione_logic.py
-=============================
+core/immagini/immagini_azione_logic.py
+======================================
 Cosa fare dopo l'esito del filtro immagini (D62), in logica pura: cancellare, avvisare nel canale,
 timeout, DM all'autore, riga nel log. Le azioni sono quelle scelte dal server (cancella, avvisa,
 timeout); un'immagine malevola mette sempre in timeout (account rubati, D62). Coda piena o

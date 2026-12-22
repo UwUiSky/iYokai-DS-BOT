@@ -5,10 +5,10 @@ Menu «App» sul messaggio (tasto destro) di iYokai App (SPEC §B.2): Traduci, S
 Citazione come immagine, Meme da questa immagine, Controlla i link, Segnala alla rete iYokai, Spiega o riassumi;
 più `/segnalibri elenco|rimuovi` (pagine con i bottoni Precedente e Successiva). Dove l'app non è nel server Discord
 ogni interazione ha 1 risposta + 5 messaggi successivi, e ogni clic su un bottone è un'interazione nuova. «Traduci»
-legge i messaggi di fila solo nel DM con l'app o, in un server, tramite il bot principale (core/app_ponte.py).
-Si carica solo sul client dell'app (core/user_app_bot.py).
+legge i messaggi di fila solo nel DM con l'app o, in un server, tramite il bot principale (core/app/app_ponte.py).
+Si carica solo sul client dell'app (core/app/user_app_bot.py).
 Funzioni coperte: SPEC §B.2 (NF-36, #107); AI-022 (Traduci unisce i messaggi di fila)
-Dipende da: core/user_app_messaggi.py, core/user_app_ai.py, core/support_service.py, core/app_ponte.py
+Dipende da: core/app/user_app_messaggi.py, core/app/user_app_ai.py, core/web/support_service.py, core/app/app_ponte.py
 """
 
 from __future__ import annotations

@@ -4,10 +4,10 @@ cogs/utility/livelli_comandi.py
 `/premium` e `/vip` (D57): due gruppi con pochi sotto-comandi fissi (`elenco`, `info`), l'elenco
 a pagine. I comandi premium non si spostano qui: restano nel loro gruppo. I due gruppi esistono
 nell'albero solo quando serve: finché nessuna funzione è premium o VIP non si registrano. Quando
-un livello cambia (core/livelli_funzione.py) il cog li aggiunge o li toglie e chiede una sola
+un livello cambia (core/economia/livelli_funzione.py) il cog li aggiunge o li toglie e chiede una sola
 sincronizzazione, con attesa, per i limiti di Discord.
 Funzioni coperte: D57, D56
-Dipende da: core/livelli_funzione.py, core/command_sync.py
+Dipende da: core/economia/livelli_funzione.py, core/comandi/command_sync.py
 """
 
 from __future__ import annotations

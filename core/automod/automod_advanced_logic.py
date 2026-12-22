@@ -1,6 +1,6 @@
 """
-core/automod_advanced_logic.py
-==================================
+core/automod/automod_advanced_logic.py
+======================================
 Logica PURA (nessuna dipendenza da discord.py, nessun I/O) dei
 filtri AutoMod lato bot che l'AutoMod nativo di Discord non sa fare
 da solo (SPEC.md §6.3-§6.10): anti-link generico, anti-spam
@@ -8,7 +8,7 @@ da solo (SPEC.md §6.3-§6.10): anti-link generico, anti-spam
 anti-mass-mention.
 
 Perché lato bot e non regole native: §6.1/§6.2 (parole vietate,
-inviti) usano l'AutoMod nativo (core/automod_sync.py) perché Discord
+inviti) usano l'AutoMod nativo (core/automod/automod_sync.py) perché Discord
 lo supporta nativamente con trigger keyword/regex. I filtri qui sotto
 non hanno un trigger nativo equivalente (soglie percentuali di
 maiuscole, unicode zalgo, conteggi per-tipo-di-contenuto ripetuti nel
@@ -240,7 +240,7 @@ class AutomodAdvancedConfig:
     phishing_inviti_adulti: bool = False
     # AMD-031: categorie di siti bloccate (ip_logger, adulti, malware); vuoto = nessuna.
     phishing_siti: tuple[str, ...] = ()
-    # AMD-030: «Link pericolosi». 0 = spento, 1 = solo i pericolosi, 2 = anche i sospetti (core/controllo_link.py).
+    # AMD-030: «Link pericolosi». 0 = spento, 1 = solo i pericolosi, 2 = anche i sospetti (core/moderazione/controllo_link.py).
     link_pericolosi: int = 0
     # SIC-041: sanzione in più sul phishing ("" = spenta, poi timeout, kick o ban).
     phishing_azione_extra: str = ""
@@ -286,7 +286,7 @@ VIOLATION_LUNGHEZZA = "anti_lunghezza"
 VIOLATION_SPOILER = "anti_spoiler"
 VIOLATION_ACCORCIATORI = "anti_accorciatori"
 VIOLATION_SITI_PERICOLOSI = "anti_siti_pericolosi"
-VIOLATION_LINK_PERICOLOSI = "anti_link_pericolosi"  # AMD-030: giudicata da core/controllo_link.py (rete), non da evaluate_message_violations
+VIOLATION_LINK_PERICOLOSI = "anti_link_pericolosi"  # AMD-030: giudicata da core/moderazione/controllo_link.py (rete), non da evaluate_message_violations
 VIOLATION_INVITI_ADULTI = "anti_inviti_adulti"
 VIOLATION_RIPETUTI = "anti_ripetuti"
 VIOLATION_CORTO = "anti_corto"

@@ -1,6 +1,6 @@
 """
-core/ai_cost_logic.py
-=====================
+core/ai/ai_cost_logic.py
+========================
 Conti dell'AI: stima dei token, costo di una chiamata, quote del server,
 dell'utente e della funzione, tetto di spesa del mese, limite di richieste
 al minuto per utente. Solo numeri, mai il testo.

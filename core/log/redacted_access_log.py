@@ -1,6 +1,6 @@
 """
-core/redacted_access_log.py
-================================
+core/log/redacted_access_log.py
+===============================
 AccessLogger di aiohttp che non scrive mai un segreto nei log dei
 server web (SEC-9): il token di un webhook custom
 (POST /webhook/<token>), il link della verifica web (/verifica/<token>,
@@ -8,8 +8,8 @@ che con l'IP accanto collegherebbe l'IP a un membro) e la query string del callb
 restore (?code=...&state=...) — l'access log di default di aiohttp
 scrive il percorso E la query per intero.
 Funzioni coperte: SPEC §10.8, §11.11 (SEC-9)
-Dipende da: usato da core/custom_webhook_server.py e
-core/restore_web_server.py, passato come access_log_class a
+Dipende da: usato da core/web/custom_webhook_server.py e
+core/backup/restore_web_server.py, passato come access_log_class a
 web.AppRunner.
 """
 

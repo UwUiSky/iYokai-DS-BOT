@@ -1,6 +1,6 @@
 """
-core/nome_filtri_logic.py
-=========================
+core/moderazione/nome_filtri_logic.py
+=====================================
 Controlli sui nomi scelti da chi usa il bot (gilde, vocali temporanei): inviti ad altri server.
 Funzioni coperte: SPEC §12, §15.14
 """

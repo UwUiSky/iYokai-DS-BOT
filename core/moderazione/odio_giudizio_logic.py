@@ -1,6 +1,6 @@
 """
-core/odio_giudizio_logic.py
-===========================
+core/moderazione/odio_giudizio_logic.py
+=======================================
 Giudizio dell'AI su una parola sospetta (D35), in logica pura: le istruzioni
 per l'AI, la lettura della sua risposta e la cache delle decisioni per frase
 normalizzata (la stessa frase non si paga due volte). Un cognome o un uso

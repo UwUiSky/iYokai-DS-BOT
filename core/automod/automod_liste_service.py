@@ -1,6 +1,6 @@
 """
-core/automod_liste_service.py
-=============================
+core/automod/automod_liste_service.py
+=====================================
 Liste con nome dell'AutoMod (parole e domini): punto unico per leggerle e scriverle, con i tetti (20 liste per
 server, 1000 voci, ogni voce fino a 60 caratteri). Le liste di sistema (`@parolacce-it`, `@parolacce-en`,
 `@vetrine-inviti`) vengono dai file in data/automod/, sono in sola lettura e valgono in ogni server.

@@ -1,6 +1,6 @@
 """
-core/giveaway_fine.py
-=====================
+core/utilita/giveaway_fine.py
+=============================
 Fine di un giveaway: annuncio dei vincitori (con il bottone «Riepilogo»), ruolo premio, messaggio privato
 ai vincitori e riga nel canale di log. Lo usano il worker alla scadenza e il menu «Riestrai giveaway».
 Funzioni coperte: SPEC §15.5 (NF-28), catalogo UTL-116, 120, 131, 132, 133

@@ -1,6 +1,6 @@
 """
-core/template_renderer.py
-==========================
+core/base/template_renderer.py
+==============================
 Sostituzione sicura di placeholder `{nome}` in template personalizzati
 dall'utente (alert RSS, webhook custom). NON usa `str.format`: un
 template come `{title:>999999999}` con `str.format` alloca centinaia

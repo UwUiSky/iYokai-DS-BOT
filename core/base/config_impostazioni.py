@@ -1,12 +1,12 @@
 """
-core/config_impostazioni.py
-===========================
+core/base/config_impostazioni.py
+================================
 Il punto unico (D16) per le impostazioni interne di un modulo che il pannello web mostra in una pagina per modulo:
 quali chiavi di `guild_config.settings` appartengono a ogni modulo, come si leggono dal modulo, come si controllano
 (gli stessi controlli di `SETTINGS_SCHEMA`) e come si scrivono (con lo storico). Le chiavi che decidono chi può fare
 cosa (`CHIAVI_SOLO_PROPRIETARIO`) e le liste non sono qui: restano ai comandi.
 Funzioni coperte: SPEC §24.2 (NF-20, issue #91)
-Dipende da: core/database.py, cogs/utility/config_history.py (schema e controlli, caricati al bisogno)
+Dipende da: core/base/database.py, cogs/utility/config_history.py (schema e controlli, caricati al bisogno)
 """
 
 from __future__ import annotations

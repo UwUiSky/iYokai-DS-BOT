@@ -1,12 +1,12 @@
 """
-core/patreon_service.py
-=======================
+core/web/patreon_service.py
+===========================
 Patreon (CFG-036): collega l'account Patreon a quello Discord con OAuth (stato monouso, token cifrati), applica gli
-eventi del webhook (idempotenti) e traduce i livelli Patreon in livelli del bot (`core/piani.py`, fonte `patreon`).
+eventi del webhook (idempotenti) e traduce i livelli Patreon in livelli del bot (`core/comandi/piani.py`, fonte `patreon`).
 La rete passa da `ClientePatreon`, così i test la sostituiscono. Spento senza le chiavi: nessuna funzione qui
 viene chiamata (le rotte non esistono).
 Funzioni coperte: CFG-036
-Dipende da: core/patreon_logic.py, core/piani.py, core/oauth_crypto.py, core/migrations/0913_patreon.sql
+Dipende da: core/web/patreon_logic.py, core/comandi/piani.py, core/web/oauth_crypto.py, core/migrations/0913_patreon.sql
 """
 
 from __future__ import annotations

@@ -3,7 +3,7 @@ cogs/utility/ruoli_vocali.py
 ============================
 Ruoli vocali: chi entra in un canale vocale riceve un ruolo, chi esce lo perde (catalogo #123: RUO-044).
 Comando `/admin-ruoli vocale`. Dopo un riavvio il bot rimette a posto i ruoli (pochi alla volta).
-La logica è in core/ruoli_vocali_logic.py.
+La logica è in core/ruoli/ruoli_vocali_logic.py.
 Funzioni coperte: SPEC §14 (RUO-044)
 """
 

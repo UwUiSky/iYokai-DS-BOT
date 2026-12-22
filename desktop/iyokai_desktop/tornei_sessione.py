@@ -32,7 +32,7 @@ CARTELLA = "tornei_sessioni"
 MAX_PEZZO_BYTE = 512 * 1024 * 1024
 
 
-# ---------------------------------------------------------------- catena, firma, cifratura (le stesse regole del bot, core/tornei_sessione_logic.py)
+# ---------------------------------------------------------------- catena, firma, cifratura (le stesse regole del bot, core/tornei/tornei_sessione_logic.py)
 def catena_successiva(precedente: str, numero: int, sha256: str) -> str:
     return hashlib.sha256(bytes.fromhex(precedente or CATENA_INIZIALE) + int(numero).to_bytes(4, "big") + bytes.fromhex(sha256)).hexdigest()
 

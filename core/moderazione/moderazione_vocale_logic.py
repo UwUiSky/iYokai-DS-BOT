@@ -1,6 +1,6 @@
 """
-core/moderazione_vocale_logic.py
-================================
+core/moderazione/moderazione_vocale_logic.py
+============================================
 Regole semplici della moderazione della voce: quale permesso serve, tetto dello spostamento di massa,
 scelta «vocale» del mute, durata della sorveglianza. Nessun accesso a Discord.
 Funzioni coperte: SPEC §5.1 (MOD-022, 023, 024, 025, 026, 112)

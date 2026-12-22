@@ -27,7 +27,7 @@ RestartSec=5
 RestartSteps=6
 RestartMaxDelaySec=300
 
-# Lo spegnimento del bot ha un tempo massimo per ogni passo (core/bot_supervisor.py, in tutto meno di 60 s):
+# Lo spegnimento del bot ha un tempo massimo per ogni passo (core/base/bot_supervisor.py, in tutto meno di 60 s):
 # se per qualche motivo si blocca, systemd lo chiude con SIGKILL dopo 75 secondi.
 TimeoutStopSec=75
 KillMode=mixed

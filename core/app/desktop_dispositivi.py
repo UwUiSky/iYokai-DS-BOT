@@ -1,11 +1,11 @@
 """
-core/desktop_dispositivi.py
-===========================
+core/app/desktop_dispositivi.py
+===============================
 L'avviso «nuovo dispositivo collegato» di iYokai Desktop (SPEC D.1): un messaggio privato alla persona, con il nome
 del dispositivo e come toglierlo. Se i messaggi privati sono chiusi l'avviso si perde in silenzio: il collegamento
 è già stato fatto dalla persona con il suo comando, e l'elenco dei dispositivi resta consultabile.
 Funzioni coperte: SPEC D.1 (#108)
-Dipende da: core/i18n.py
+Dipende da: core/base/i18n.py
 """
 
 from __future__ import annotations

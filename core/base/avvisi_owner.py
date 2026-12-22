@@ -1,12 +1,12 @@
 """
-core/avvisi_owner.py
-====================
+core/base/avvisi_owner.py
+=========================
 Avvisi in DM all'owner del bot: quando un servizio cade e quando torna. Senza spam: le cadute
 che arrivano insieme finiscono in un solo messaggio (finestra di 30 secondi) e tra due messaggi
 dello stesso tipo passano almeno 5 minuti. Un «tornato» si manda solo per i servizi di cui si
 era già avvisato. Se il DM non parte (DM chiusi, Discord giù) si scrive solo nel log.
 Funzioni coperte: consiglio 25/11/2026, blocco C voce 6
-Dipende da: core/giro_periodico.py (cadute e riprese dei giri)
+Dipende da: core/base/giro_periodico.py (cadute e riprese dei giri)
 """
 
 from __future__ import annotations

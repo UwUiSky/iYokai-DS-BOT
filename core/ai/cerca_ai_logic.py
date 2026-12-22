@@ -1,10 +1,10 @@
 """
-core/cerca_ai_logic.py
-======================
+core/ai/cerca_ai_logic.py
+=========================
 Logica pura di «cerca qualsiasi cosa»: istruzioni per il servizio con ricerca web, pulizia della risposta
 (link pericolosi mai mostrati, link senza anteprima, menzioni spente, testo troncato) e limite per persona.
 Funzioni coperte: SPEC §25 (UTL-216; D124, D19, D55)
-Dipende da: core/controllo_link.py
+Dipende da: core/moderazione/controllo_link.py
 """
 
 from __future__ import annotations

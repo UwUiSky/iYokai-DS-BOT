@@ -6,7 +6,7 @@ rifatte dalla sandbox degli allegati del messaggio (mai l'originale) e le righe 
 5 allegati e 9,5 MiB di copie, tetto di tempo `sandbox_secondi_giorno` del server, pausa di 10 secondi per utente.
 Il video si converte solo nei canali di ticket e ModMail.
 Funzioni coperte: SPEC §8.16 (D74, #160)
-Dipende da: core/allegati_mostra.py
+Dipende da: core/log/allegati_mostra.py
 """
 
 from __future__ import annotations

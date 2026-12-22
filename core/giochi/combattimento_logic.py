@@ -1,6 +1,6 @@
 """
-core/combattimento_logic.py
-===========================
+core/giochi/combattimento_logic.py
+==================================
 Regole pure del combattimento a più giocatori (da 2 a 6) con regole su misura (ECO-105): vite iniziali, numero di
 giri, oggetti sì/no. A turno si attacca un altro giocatore (7 colpi su 10 vanno a segno) oppure, se gli oggetti
 sono ammessi, si usa una volta la pozione (+1 vita) o lo scudo (para il prossimo colpo). Chi non muove in tempo

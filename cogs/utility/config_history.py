@@ -4,7 +4,7 @@ cogs/utility/config_history.py
 Comandi /admin-bot-config: storico (con filtri, vista prima/dopo e CSV) e rollback
 delle modifiche, reset, esporta/importa (con controllo dello schema prima di
 scrivere) e lingua del server. È solo l'interfaccia comandi: legge e scrive con i metodi di
-core/database.py. Nessun controllo "modulo attivo": deve funzionare
+core/base/database.py. Nessun controllo "modulo attivo": deve funzionare
 anche prima che qualunque modulo sia acceso, come /admin-bot setup attiva.
 Funzioni coperte: SPEC §2.1, §2.3 (solo infrastruttura), §2.5, §2.6,
 §2.7; REVIEW.md BUG-6, BUG-31, BUG-32; catalogo #122 (CFG-004, CFG-005), #128 (UTL-228: reset con «anche i dati»).
@@ -114,10 +114,10 @@ SETTINGS_SCHEMA = {
     "verify_solo_sospetti": "bool",
     "verify_azione_eta": "azione_eta",
     "verify_sospesa_fino": "epoch",
-    # VPN e proxy nella verifica web (core/verify_vpn_staff.py, D64); di base acceso
+    # VPN e proxy nella verifica web (core/verifica/verify_vpn_staff.py, D64); di base acceso
     "verify_blocca_vpn": "bool",
     "verify_condividi_nome": "bool",  # D65: farsi nominare negli avvisi degli altri server
-    # Paese dell'account nella verifica web (core/verify_paese_staff.py, D53)
+    # Paese dell'account nella verifica web (core/verifica/verify_paese_staff.py, D53)
     "verify_paesi": "paesi_iso",
     "verify_paesi_soglia": "int_0_200",
     "verify_paesi_minuti": "int_1_1440",
@@ -159,21 +159,21 @@ SETTINGS_SCHEMA = {
     "fun_immagini_post": "bool",
     "fun_gif_cerca": "bool",
     "fun_telefono": "bool",
-    # Politica dei comandi (core/command_policy.py)
+    # Politica dei comandi (core/comandi/command_policy.py)
     "policy_comandi_off": "lista_comandi",
     "policy_canali_ok": "lista_id",
     "policy_canali_no": "lista_id",
     "policy_ignora_ruoli": "lista_id",
     "policy_ignora_utenti": "lista_id",
     "policy_ruoli_richiesti": "mappa_ruoli",
-    # Risposte del server (core/risposte_server.py, CFG-013, CFG-014, CFG-033)
+    # Risposte del server (core/base/risposte_server.py, CFG-013, CFG-014, CFG-033)
     "risposte_effimere": "bool",
     "risposte_cancella_secondi": "int_0_600",
     "colore_successo": "colore",
     "colore_errore": "colore",
     "risposte_canale_bot": "id",
     "risposte_canale_bot_comandi": "lista_comandi",
-    # Opzioni di moderazione (core/moderation_opzioni.py)
+    # Opzioni di moderazione (core/moderazione/moderation_opzioni.py)
     "mod_ban_giorni_messaggi": "int_0_7",
     "mod_timeout_predefinito": "durata_timeout",
     "mod_dm_spenti": "azioni_dm",
@@ -196,14 +196,14 @@ SETTINGS_SCHEMA = {
     "mod_dm_testo_timeout": "testo_1500",
     "mod_dm_testo_mute": "testo_1500",
     "spam_trap_punizione": "punizione_trappola",
-    # Parole vietate dell'AutoMod (core/automod_parole_opzioni.py)
+    # Parole vietate dell'AutoMod (core/automod/automod_parole_opzioni.py)
     "automod_parole_base": "bool",
     "automod_parole_nick": "bool",
     "automod_nomi_dehoist": "bool",
     "automod_nomi_simboli": "bool",
     "automod_parole_proprie": "lista_parole",
     "automod_parole_lecite": "lista_parole",
-    # Difesa dalle parole d'odio (core/odio_opzioni.py, D35)
+    # Difesa dalle parole d'odio (core/moderazione/odio_opzioni.py, D35)
     "automod_avviso_attivo": "bool",
     "automod_avviso_testo": "testo_500",
     "odio_blocco_attivo": "bool",
@@ -211,18 +211,18 @@ SETTINGS_SCHEMA = {
     "odio_richiami_soglia": "int_1_20",
     "odio_richiami_minuti": "int_1_1440",
     "odio_timeout_minuti": "int_1_40320",
-    # Filtro immagini sospette (core/immagini_opzioni.py, D62)
+    # Filtro immagini sospette (core/immagini/immagini_opzioni.py, D62)
     "immagini_filtro_attivo": "bool",
     "immagini_azione": "azione_immagini",
     "immagini_timeout_minuti": "int_1_40320",
     "immagini_canale_log_id": "id",
-    # Tempo giornaliero della sandbox per le conversioni degli allegati (core/allegati_copia.py, D74)
+    # Tempo giornaliero della sandbox per le conversioni degli allegati (core/log/allegati_copia.py, D74)
     "sandbox_secondi_giorno": "int_0_3600",
-    # Difesa dagli account rubati (core/account_rubato_opzioni.py, D67)
+    # Difesa dagli account rubati (core/sicurezza/account_rubato_opzioni.py, D67)
     "account_rubato_attivo": "bool",
     "account_rubato_minuti_uguali": "int_1_40320",
     "account_rubato_minuti_malevole": "int_1_40320",
-    # Inviti e link personali (core/invite_links_logic.py)
+    # Inviti e link personali (core/utilita/invite_links_logic.py)
     "inviti_log_channel_id": "id",
     "inviti_link_role_id": "id",
     "inviti_link_mode": "modalita_link_inviti",

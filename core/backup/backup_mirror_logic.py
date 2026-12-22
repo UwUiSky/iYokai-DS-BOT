@@ -1,11 +1,11 @@
 """
-core/backup_mirror_logic.py
-===============================
+core/backup/backup_mirror_logic.py
+==================================
 Logica pura (nessun I/O, nessun discord.py) del mirroring in tempo
 reale dei messaggi verso il server di backup (SPEC.md §11.9).
 
 La regola concordata: MAX 5 messaggi ogni 5 secondi, PER CANALE. Chi
-supera il limite aspetta nella coda del canale (core/backup_mirror_dispatch.py)
+supera il limite aspetta nella coda del canale (core/backup/backup_mirror_dispatch.py)
 e parte quando la finestra si libera: l'ordine dei messaggi resta quello
 originale.
 """

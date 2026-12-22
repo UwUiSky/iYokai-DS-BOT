@@ -5,7 +5,7 @@ Lato staff dell'assistenza di iYokai App (SPEC §B.9), sul bot principale: un me
 del canale `SUPPORT_CHANNEL_ID` va in DM a chi ha aperto la richiesta; archiviare il thread chiude la richiesta.
 Non ha comandi.
 Funzioni coperte: SPEC §B.9 (NF-36, #107)
-Dipende da: core/support_service.py
+Dipende da: core/web/support_service.py
 """
 
 from __future__ import annotations

@@ -4,7 +4,7 @@ cogs/moderation/ricerca.py
 Ricerche dello staff: `/mod-ban cerca` (ban per nome, ID o motivo), `/mod-casi membri` (membri per filtri, con
 CSV) e `/mod-casi invito` (cosa c'è dietro un codice invito), più il completamento di `/mod-ban unban`.
 Funzioni coperte: SPEC §5.3 (MOD-107, MOD-108, MOD-110)
-Dipende da: core/moderation_ricerca_logic.py
+Dipende da: core/moderazione/moderation_ricerca_logic.py
 """
 
 from __future__ import annotations

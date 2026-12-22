@@ -1,6 +1,6 @@
 """
-core/traduzione_gruppo_logic.py
-===============================
+core/comandi/traduzione_gruppo_logic.py
+=======================================
 Raccoglie i messaggi consecutivi della stessa persona in un canale con traduzione automatica, così si traduce
 una volta sola e con tutto il senso. Nessun accesso a Discord.
 Funzioni coperte: SPEC §25.77 (AI-R-084); AI-022 (menu «Traduci» di iYokai App)

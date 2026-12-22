@@ -1,6 +1,6 @@
 """
-core/voice_cache.py
-===================
+core/voce/voice_cache.py
+========================
 Cache su disco dei vocali: stessa frase, stesso profilo, stesso motore e stessa voce di riferimento danno lo stesso
 file. Le frasi fisse non scadono; il resto sì; la cartella ha un tetto di spazio.
 Funzioni coperte: SPEC §14.19, §25.102 (AI-R-109)

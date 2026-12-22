@@ -1,11 +1,11 @@
 """
-core/user_app_ai.py
-===================
+core/app/user_app_ai.py
+=======================
 Le richieste all'AI di iYokai App (SPEC §B.2: Traduci, Spiega o riassumi) passano dallo snodo comune
-(`core/ai_servizio.py`). Fuori da un server l'AI usa solo fornitori gratuiti, senza quote del server: vale il
+(`core/ai/ai_servizio.py`). Fuori da un server l'AI usa solo fornitori gratuiti, senza quote del server: vale il
 limite al minuto della persona. Il testo di un messaggio non si salva né si riusa per altri (niente cache).
 Funzioni coperte: SPEC §B.2 (NF-36, #107, SC2-5)
-Dipende da: core/ai_servizio.py
+Dipende da: core/ai/ai_servizio.py
 """
 
 from __future__ import annotations

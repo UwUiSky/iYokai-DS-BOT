@@ -1,13 +1,13 @@
 """
-core/ruoli_collegati_verifica.py
-================================
+core/ruoli/ruoli_collegati_verifica.py
+======================================
 Verifica con i ruoli collegati di Discord (VER-027, D111): la persona collega la verifica dal sito (`/ruoli-collegati`) e
 Discord conosce tre valori: «verifica superata», «età dell'account in giorni» e «avatar presente». I server li usano come
 requisito di un ruolo (Impostazioni del server, Ruoli, Collegamenti). Quando la persona supera la verifica di un server, o
 quando collega, i valori si scrivono con il suo token (cifrato nel database). Nessun dato in più: l'età si ricava dall'ID.
 Il corpo del collegamento unisce Twitch (ALR-049) e verifica, perché Discord ne tiene uno solo per persona.
 Funzioni coperte: SPEC §24.11 (VER-027, issue #118)
-Dipende da: core/ruoli_collegati_logic.py, core/ruoli_collegati_rete.py, core/repositories/ruoli_collegati_*_repo.py
+Dipende da: core/ruoli/ruoli_collegati_logic.py, core/ruoli/ruoli_collegati_rete.py, core/repositories/ruoli_collegati_*_repo.py
 """
 
 from __future__ import annotations

@@ -1,12 +1,12 @@
 """
-core/controllo_link.py
-======================
+core/moderazione/controllo_link.py
+==================================
 Il punto unico per giudicare un link (AMD-030, D111): `valuta(url)` dà sicuro, sospetto o pericoloso, con fonte e
 categoria. Usato dall'AutoMod («Link pericolosi») e da chi pubblica link scritti da utenti (embed, annunci, alert,
 tag, saluti). Ordine: domini ufficiali e whitelist, liste locali e scaricate, euristica, poi i servizi con chiave
 (Google, Cloudflare, VirusTotal). Cache con scadenza, tetti per servizio, nessuna chiamata bloccante. Nei log mai l'URL intero.
 Funzioni coperte: SPEC §6.21 (AMD-030, D111, D112)
-Dipende da: core/controllo_link_liste.py, core/controllo_link_servizi.py, core/phishing_logic.py, core/safe_http.py
+Dipende da: core/moderazione/controllo_link_liste.py, core/moderazione/controllo_link_servizi.py, core/moderazione/phishing_logic.py, core/web/safe_http.py
 """
 
 from __future__ import annotations

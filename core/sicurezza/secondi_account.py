@@ -1,12 +1,12 @@
 """
-core/secondi_account.py
-=======================
+core/sicurezza/secondi_account.py
+=================================
 D184: all'ingresso e alla verifica si confrontano IP e impronta del dispositivo di un account con quelli dei bannati dalla
 rete iYokai. Stessa impronta del dispositivo = ban esteso al nuovo account, collegato al ban di prima. Solo l'IP uguale =
 quarantena (un'IP può essere di una famiglia o di una scuola) e avviso ai moderatori con il ban collegato: decide una
 persona. Il messaggio privato parte prima del ban e si cancella se il ban fallisce.
 Funzioni coperte: D184 (#182)
-Dipende da: core/account_segnali.py, core/ban_vita.py, core/security_quarantine.py, core/bot_roles.py
+Dipende da: core/sicurezza/account_segnali.py, core/moderazione/ban_vita.py, core/sicurezza/security_quarantine.py, core/base/bot_roles.py
 """
 
 from __future__ import annotations

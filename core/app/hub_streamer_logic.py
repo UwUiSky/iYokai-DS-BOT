@@ -1,6 +1,6 @@
 """
-core/hub_streamer_logic.py
-==========================
+core/app/hub_streamer_logic.py
+==============================
 Hub degli streamer (D158, #108): regole pure, senza rete. Legge le risposte di Twitch (Helix) e di Kick già scaricate,
 le porta a un solo formato (`DirettaHub`, `CategoriaHub`), tiene la cache condivisa in memoria (mai oltre 24 ore:
 Developer Agreement di Twitch), calcola l'attesa dopo un 429 dalle intestazioni `Ratelimit-*` e decide chi compare

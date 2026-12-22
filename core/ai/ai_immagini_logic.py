@@ -1,6 +1,6 @@
 """
-core/ai_immagini_logic.py
-=========================
+core/ai/ai_immagini_logic.py
+============================
 Ingrandimento e pulizia di un'immagine sulla macchina del bot (Pillow):
 serve per l'immagine appena generata e per quelle caricate dagli utenti,
 anche senza un servizio AI di ingrandimento. Il risultato resta sotto
@@ -53,7 +53,7 @@ def ingrandisci(dati: bytes, fattore: int = 2) -> tuple[bytes, str]:
     toglie il rumore leggero e rende più nitidi i bordi. PNG se entra, altrimenti JPEG.
     """
     try:
-        # Punto unico (core/safe_image.py): formati ammessi, pixel controllati prima di decodificare.
+        # Punto unico (core/immagini/safe_image.py): formati ammessi, pixel controllati prima di decodificare.
         img = apri_in_sandbox(dati, max_side=MAX_LATO)
     except ImmagineTroppoGrande as exc:
         raise ImmagineNonValida("ai_img_err_ingrandire") from exc

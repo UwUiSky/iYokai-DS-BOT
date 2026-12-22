@@ -4,7 +4,7 @@ cogs/fun/turni_giochi.py
 `/utility-web turni gioco:` (#131, D70, B11): le rotazioni di Splatoon 3 e i reset settimanali di World of Warcraft.
 Sottocomando di `/utility-web` registrato da questo cog (come `/utility-web scheda`). I tempi sono orari di Discord.
 Funzioni coperte: SPEC §16 (FUN-071)
-Dipende da: core/turni_logic.py, core/repositories/cache_esterna_repo.py
+Dipende da: core/giochi/turni_logic.py, core/repositories/cache_esterna_repo.py
 """
 
 from __future__ import annotations

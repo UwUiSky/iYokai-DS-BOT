@@ -1,6 +1,6 @@
 """
-core/carte_logic.py
-===================
+core/giochi/carte_logic.py
+==========================
 Logica pura del gioco di carte «Frasi a sorpresa» (#131, D70, B8): pacchetti di carte originali, mani di 7 carte,
 carta nera con uno spazio, scelta del giudice o voto, punti. Le carte sono scritte per iYokai (nessuna carta di
 altri giochi). Il pacchetto «adulti» è spento di base e si usa solo in un canale con limite d'età.

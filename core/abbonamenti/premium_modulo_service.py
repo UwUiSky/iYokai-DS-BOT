@@ -1,6 +1,6 @@
 """
-core/premium_modulo_service.py
-==============================
+core/abbonamenti/premium_modulo_service.py
+==========================================
 Sblocco di UN modulo premium spendendo le monete della cassa del server (SPEC §3.1,
 1.000.000 coin per 30 giorni). Un solo punto per il comando e per il futuro pannello (D16).
 Funzioni coperte: SPEC §3.1 (#93)

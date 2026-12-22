@@ -1,11 +1,11 @@
 """
-core/backup_messages_logic.py
-=============================
+core/backup/backup_messages_logic.py
+====================================
 Messaggi via webhook, impersonando l'autore: la copia degli ultimi N messaggi
 di ogni canale nel server di backup (D8, M 12.17) e le chat salvate di un
 canale (fino a 1000 messaggi) da ricaricare dopo, anche in un altro canale.
 Si ricarica come file solo la copia rifatta (D61, D74): PNG per un'immagine vera e pulita; PDF, audio, video e
-testo convertiti nel processo a parte (`core/allegati_copia.py`); ogni altro allegato resta una riga di scheda
+testo convertiti nel processo a parte (`core/log/allegati_copia.py`); ogni altro allegato resta una riga di scheda
 (nome, tipo, peso, impronta) o di avviso, mai il file; i messaggi fissati si rifissano.
 
 Regole di sicurezza:

@@ -1,6 +1,6 @@
 """
-core/auto_image.py
-==================
+core/immagini/auto_image.py
+===========================
 Lavoro con Pillow sulle foto delle auto (FUN-017): ridurre la copia ricodificata che si conserva e affiancare le foto
 di due auto in gara. Si chiama sempre con `run_image_task`, mai nel ciclo principale. Le foto in ingresso sono solo
 copie PNG già rifatte dalla sandbox (D74).

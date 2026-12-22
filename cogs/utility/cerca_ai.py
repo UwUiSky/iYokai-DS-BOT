@@ -5,7 +5,7 @@ cogs/utility/cerca_ai.py
 scelti dallo snodo AI con il lavoro «ricerca». Link controllati, testo troncato, menzioni spente, pausa e tetto
 al giorno per persona. Rispetta consenso, privacy e interruttori AI del server; senza un servizio adatto lo dice.
 Funzioni coperte: SPEC §25 (UTL-216; D124, D19, D55)
-Dipende da: core/cerca_ai_logic.py, core/ai_servizio.py, core/controllo_link.py
+Dipende da: core/ai/cerca_ai_logic.py, core/ai/ai_servizio.py, core/moderazione/controllo_link.py
 """
 
 from __future__ import annotations

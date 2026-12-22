@@ -1,11 +1,11 @@
 """
-core/procedura_guidata.py
-=========================
+core/comandi/procedura_guidata.py
+=================================
 Schema riusabile per le procedure guidate a passi: una finestra legata a chi l'ha avviata, con Avanti,
 Indietro, Annulla e un riepilogo finale da confermare. Tutto resta in memoria fino alla conferma:
 annullare o lasciar scadere non scrive niente. I permessi si rileggono a ogni passo e alla conferma.
 Funzioni coperte: SPEC §10 (UTL-121; D124)
-Dipende da: core/ui_base.py, core/i18n.py
+Dipende da: core/base/ui_base.py, core/base/i18n.py
 """
 
 from __future__ import annotations

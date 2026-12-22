@@ -1,9 +1,9 @@
 """
-core/guild_clan_treasury_decay_worker.py
-============================================
+core/economia/guild_clan_treasury_decay_worker.py
+=================================================
 Servizio periodico che applica il decadimento mensile del 10% sulla
 tesoreria NON SPESA dei clan (SPEC.md §15.14) — stesso pattern di
-core/monthly_winners_announcer.py: tick orario, idempotente tramite
+core/economia/monthly_winners_announcer.py: tick orario, idempotente tramite
 last_decay_period salvato sul clan (un solo decadimento per mese
 anche con riavvii del bot o più tick nello stesso giorno).
 

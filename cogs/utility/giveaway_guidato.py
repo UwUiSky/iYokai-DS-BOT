@@ -5,7 +5,7 @@ cogs/utility/giveaway_guidato.py
 riepilogo da confermare. Accanto resta `/admin-giveaway avvia` con tutte le opzioni. Il giveaway nasce solo
 alla conferma, con gli stessi dati e lo stesso annuncio del comando.
 Funzioni coperte: SPEC §15.5 (UTL-121; D124)
-Dipende da: core/procedura_guidata.py, core/giveaway_guidato_logic.py
+Dipende da: core/comandi/procedura_guidata.py, core/utilita/giveaway_guidato_logic.py
 """
 
 from __future__ import annotations

@@ -7,7 +7,7 @@ bottone «Invia» (il suono parte nel canale vocale di chi lo preme, con lo stes
 `/admin-musica suono-condividi` sceglie se i suoni del server si possono usare altrove (di base no) e se i suoi
 membri possono usare quelli degli altri (di base sì). Pausa e tetto orario per persona.
 Funzioni coperte: SPEC §23 (FUN-075)
-Dipende da: cogs/fun/soundboard.py (suona), core/suoni_altri_logic.py, core/repositories/suoni_condivisi_repo.py
+Dipende da: cogs/fun/soundboard.py (suona), core/utilita/suoni_altri_logic.py, core/repositories/suoni_condivisi_repo.py
 """
 
 from __future__ import annotations

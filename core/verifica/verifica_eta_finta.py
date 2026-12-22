@@ -1,10 +1,10 @@
 """
-core/verifica_eta_finta.py
-==========================
+core/verifica/verifica_eta_finta.py
+===================================
 Fornitore finto per i test della verifica dell'età (D204): l'esito si decide a mano, la firma è un segreto fisso. Non si può
 scegliere da `.env`: lo usano solo i test.
 Funzioni coperte: SPEC §16.10 (NF-23, D204)
-Dipende da: core/verifica_eta.py
+Dipende da: core/verifica/verifica_eta.py
 """
 
 from __future__ import annotations

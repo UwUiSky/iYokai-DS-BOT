@@ -1,13 +1,13 @@
 """
-core/clip_servizio.py
-=====================
+core/app/clip_servizio.py
+=========================
 Le operazioni sulle clip di iYokai Desktop (CL2, D159, #108), un solo punto per l'API del Desktop e per la pagina /clip:
 archiviazione nel canale «archivio clip» del SERVER DEL BOT (il disco non si usa: si salvano solo gli ID), elenco dei
 server dove si può condividere, condivisione (inoltro ufficiale, o il file ripubblicato se non si può; mai il link CDN
 grezzo), link fresco per la pagina pubblica, rimozione, segnalazione «qualità troppo bassa».
 Il link cdn.discordapp.com scade: si legge il messaggio d'archivio a ogni apertura e si usa il link che torna.
 Funzioni coperte: SPEC D.14 (#108, D159)
-Dipende da: core/clip_logic.py, core/repositories/clip_repo.py, core/allegati_cancello.py
+Dipende da: core/app/clip_logic.py, core/repositories/clip_repo.py, core/log/allegati_cancello.py
 Il canale archivio lo dà `id_archivio()`: il .env vince, altrimenti quello che il bot trova o crea da solo (AU, D161).
 """
 

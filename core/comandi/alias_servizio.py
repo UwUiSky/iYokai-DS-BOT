@@ -1,12 +1,12 @@
 """
-core/alias_servizio.py
-======================
+core/comandi/alias_servizio.py
+==============================
 Il punto unico (D16) per i prefissi (sempre «!» più un extra scelto dal server) e gli alias di un server: lo usano i comandi
 (`/admin-bot alias`, `/admin-bot setup wizard`, `/admin-messaggi-tag prefisso`) e lo userà il pannello web.
 Legge e scrive `guild_config.prefix` (l'extra) e la tabella `alias_comandi`, con i controlli (nome, percorso,
 collisioni, tetto per server, niente comandi dell'owner) e una piccola cache.
 Funzioni coperte: #167, D146
-Dipende da: core/alias_comandi.py, core/repositories/alias_repo.py
+Dipende da: core/comandi/alias_comandi.py, core/repositories/alias_repo.py
 """
 
 from __future__ import annotations

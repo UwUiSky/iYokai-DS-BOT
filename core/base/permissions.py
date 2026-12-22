@@ -1,6 +1,6 @@
 """
-core/permissions.py
-=====================
+core/base/permissions.py
+========================
 Logica di gerarchia dei permessi di moderazione, come funzioni PURE:
 prendono in ingresso solo numeri e booleani semplici, non oggetti
 discord.Member o discord.Role.

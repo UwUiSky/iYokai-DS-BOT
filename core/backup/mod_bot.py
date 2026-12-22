@@ -1,9 +1,9 @@
 """
-core/mod_bot.py
-===============
+core/backup/mod_bot.py
+======================
 Client minimale di iYokai Mod (D15): nessun comando, nessun listener.
 Gli eventi li ascolta il bot principale; Mod esegue log e azioni di
-sicurezza quando `core/bot_roles.py` lo sceglie. Facoltativo: senza
+sicurezza quando `core/base/bot_roles.py` lo sceglie. Facoltativo: senza
 `YOKAI_MOD_TOKEN` non parte e fa tutto il principale.
 Funzioni coperte: SPEC parte E (iYokai Mod, D15)
 """

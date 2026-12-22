@@ -2,7 +2,7 @@
 core/repositories/moderation_repo.py
 =======================================
 Tutto l'accesso al database per il modulo di moderazione passa da
-qui — coerente con la regola generale (vedi core/database.py): nessun
+qui — coerente con la regola generale (vedi core/base/database.py): nessun
 cog scrive SQL direttamente.
 
 Case system: come funziona la numerazione
@@ -16,7 +16,7 @@ tabella contatore con incremento ATOMICO dentro una transazione,
 altrimenti due richieste simultanee potrebbero ricevere lo stesso
 numero di caso.
 Dopo ogni caso aperto o revocato il registro avvisa la vista su forum
-(`core/log_forum_service.py`, §8.17).
+(`core/log/log_forum_service.py`, §8.17).
 """
 
 from __future__ import annotations
@@ -57,7 +57,7 @@ class ModerationNote:
 
 
 async def run_migrations(pool: asyncpg.Pool) -> None:
-    """Chiamato da core/database.py in sequenza con le altre migration."""
+    """Chiamato da core/base/database.py in sequenza con le altre migration."""
     await pool.execute(
         """
         -- Contatore per-server dei numeri di caso. Una riga per

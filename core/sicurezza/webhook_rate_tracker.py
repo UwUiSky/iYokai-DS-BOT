@@ -1,8 +1,8 @@
 """
-core/webhook_rate_tracker.py
-================================
+core/sicurezza/webhook_rate_tracker.py
+======================================
 Finestra mobile in memoria per limitare le richieste che
-core/custom_webhook_server.py accetta (SEC-14, BUG-33): un token
+core/web/custom_webhook_server.py accetta (SEC-14, BUG-33): un token
 compromesso, o un servizio terzo mal configurato che manda richieste
 a raffica, non deve poter inondare il canale Discord di destinazione.
 La chiave è una stringa scelta dal chiamante (il token, o l'IP per i

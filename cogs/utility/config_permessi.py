@@ -4,9 +4,9 @@ cogs/utility/config_permessi.py
 `/admin-bot-config staff` (CFG-022, CFG-023, #122): i ruoli admin, mod e ban del bot, con i gruppi che aprono; si
 scelgono o si tolgono qui. `/admin-bot-config permessi` (CFG-026): il livello di permesso di un membro, con il motivo.
 Le scelte passano da `core/command_access.imposta_ruolo` (un solo punto, D16; il ruolo admin lo sceglie solo chi ha
-«Amministratore»). Il resto è sola lettura (`core/permessi_vista.py`).
+«Amministratore»). Il resto è sola lettura (`core/base/permessi_vista.py`).
 Funzioni coperte: SPEC §20 (NF-05), catalogo #122
-Dipende da: core/command_access.py, core/permessi_vista.py
+Dipende da: core/comandi/command_access.py, core/base/permessi_vista.py
 """
 
 from __future__ import annotations

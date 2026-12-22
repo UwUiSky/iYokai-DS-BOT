@@ -1,6 +1,6 @@
 """
-core/automod_parole_opzioni.py
-==============================
+core/automod/automod_parole_opzioni.py
+======================================
 Impostazioni del filtro delle parole vietate (AMD-014), in un solo punto (D16):
 lista di base accesa o spenta, parole proprie del server, parole lecite e
 controllo dei nomi. Le liste stanno nelle impostazioni del server.

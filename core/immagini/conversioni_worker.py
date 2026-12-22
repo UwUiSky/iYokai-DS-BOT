@@ -1,15 +1,15 @@
 """
-core/conversioni_worker.py
-==========================
+core/immagini/conversioni_worker.py
+===================================
 Processo figlio della sandbox per la copia sicura di PDF, audio, video e testo (D74): converte UN file della
 quarantena e scrive l'esito su stdout (lunghezza + JSON, poi lunghezza + byte della copia). Parte con
-`python3 -I -B <tipo> <nome>` con i limiti di `core/immagini_sandbox.py`. PDF: ricostruito con pypdf (niente
+`python3 -I -B <tipo> <nome>` con i limiti di `core/immagini/immagini_sandbox.py`. PDF: ricostruito con pypdf (niente
 JavaScript, azioni, file incorporati, moduli, metadati). Audio: Opus in Ogg, al massimo 10 minuti. Video: H.264 + AAC
 in MP4, al massimo 2 minuti e 720p. Testo: lo stesso testo in UTF-8, senza caratteri di controllo, al massimo 256 KiB.
 ffmpeg parte sempre con una lista di argomenti, formato in entrata esplicito (lo dicono i byte, non il nome) e
 protocolli ristretti a file e pipe. Non parla con Discord ne' col database. Qualunque errore e' un esito «errore».
 Funzioni coperte: SPEC §8.16 (D74, #160)
-Dipende da: core/allegati_tipo_logic.py (tipo dai byte), pypdf, ffmpeg e ffprobe di sistema
+Dipende da: core/log/allegati_tipo_logic.py (tipo dai byte), pypdf, ffmpeg e ffprobe di sistema
 """
 
 from __future__ import annotations

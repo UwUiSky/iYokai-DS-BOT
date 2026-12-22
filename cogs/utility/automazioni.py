@@ -4,7 +4,7 @@ cogs/utility/automazioni.py
 Script dei tag: `/utility-server tag prova` (finestra, nulla si salva) e `/admin-automazioni script errori`. Gli inneschi e i comandi
 del server stanno nei blocchi B27 e B28 (stesso gruppo `/admin-automazioni`).
 Funzioni coperte: catalogo #128 UTL-043, UTL-044 (D69, B26)
-Dipende da: core/tag_script_logic.py
+Dipende da: core/utilita/tag_script_logic.py
 """
 
 from __future__ import annotations

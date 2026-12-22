@@ -1,5 +1,5 @@
 """
-core/logging_advanced_logic.py
+core/log/logging_advanced_logic.py
 ==================================
 Logica pura del Logging Avanzato (SPEC.md §8.6-§8.15, livello
 Premium) — nessuna dipendenza da discord.py o dal database, solo

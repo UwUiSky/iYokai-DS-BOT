@@ -1,6 +1,6 @@
 """
-core/ac_tpm_attivazione.py
-==========================
+core/anticheat/ac_tpm_attivazione.py
+====================================
 Il punto unico dell'attivazione della AIK (D205). Con la SESSIONE il servizio manda l'area pubblica della AIK (IdBinding) e
 l'EK pubblico: il server controlla gli attributi della AIK, fa MakeCredential con un segreto casuale monouso (si tiene solo
 il suo SHA-256, scade in `SCADE_SECONDI`) e risponde con la credenziale. Il servizio la apre nel TPM (ActivateCredential) e
@@ -8,7 +8,7 @@ rimanda il segreto: solo il TPM con quell'EK può farlo, e solo per quella AIK. 
 firmata da quella AIK e con lo stesso EK (`legame`). Mai ban: una AIK non legata è un segnale per lo staff. `stessa_ek`: altre
 persone con la stessa EK attivata in un torneo aperto (W5).
 Funzioni coperte: SPEC D.19 (#179, D205, D210)
-Dipende da: core/ac_tpm_logic.py, core/repositories/ac_tpm_repo.py
+Dipende da: core/anticheat/ac_tpm_logic.py, core/repositories/ac_tpm_repo.py
 """
 
 from __future__ import annotations

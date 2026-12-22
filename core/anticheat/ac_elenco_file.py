@@ -1,6 +1,6 @@
 """
-core/ac_elenco_file.py
-======================
+core/anticheat/ac_elenco_file.py
+================================
 L'elenco firmato di iYokai AC (schede DMA, produttori di FPGA, driver vulnerabili) letto da un file scelto dall'owner
 (`AC_ELENCO_FILE`) e controllato con la chiave pubblica dell'elenco (`AC_ELENCO_PUBBLICA`, 128 esadecimali X || Y, la stessa di
 `IyacElencoChiave` in `servizio/elenco.c`). Un file assente, troppo grande, storto o non firmato non si serve mai. Data e impronta

@@ -6,7 +6,7 @@ La costruzione del servizio per un torneo e un giocatore (D197), sul PC di costr
   prepara   copia i sorgenti del servizio, li rimescola (nomi delle funzioni static, ordine dei file nel progetto, sale) e scrive
             `servizio/iyac_build.h` con il torneo e un segreto nuovo (chiave ECDSA P-256) mascherato; rigenera l'avviso.
   pacchetto dopo MSBuild: zip con il driver scelto dalla riserva, il servizio, i dati, AVVISO.txt; manifesto firmato dall'owner
-            (Ed25519, stesso schema di core/rilasci.py) da registrare con scripts/ac_costruttore.py.
+            (Ed25519, stesso schema di core/base/rilasci.py) da registrare con scripts/ac_costruttore.py.
 Il driver non si ricostruisce: è una variante attestata della riserva (strumenti/riserva_driver.py).
 Il segreto vive solo nella cartella di lavoro (da cancellare dopo): al server vanno la chiave pubblica e l'impronta.
 Funzioni coperte: SPEC D.18 (#179, D197)

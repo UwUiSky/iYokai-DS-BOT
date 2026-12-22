@@ -1,13 +1,13 @@
 """
-core/verify_vpn_dati.py
-=======================
+core/verifica/verify_vpn_dati.py
+================================
 I dati locali per riconoscere VPN e proxy nella verifica web (D64): ASN di hosting e data center,
 nodi di uscita Tor, reti di VPN e data center, fusi orari dei paesi, e la banca dati ASN (MMDB,
 DB-IP «IP to ASN Lite», CC BY 4.0). Si leggono dalla cartella `VPN_DATI_CARTELLA` (di base `data/vpn`)
 e si rileggono da soli quando i file cambiano (controllo al massimo ogni minuto). File assente o rotto:
 quello strato resta vuoto, senza errori. `GEOIP_ASN_MMDB`: percorso della banca dati ASN.
 Funzioni coperte: SPEC §4.2 (VPN e proxy, D64)
-Dipende da: core/verify_vpn_logic.py, core/bounded_cache.py
+Dipende da: core/verifica/verify_vpn_logic.py, core/base/bounded_cache.py
 """
 
 from __future__ import annotations

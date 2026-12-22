@@ -1,6 +1,6 @@
 """
-core/ac_firma_logic.py
-======================
+core/anticheat/ac_firma_logic.py
+================================
 Firma del rapporto di iYokai AC: legge la risposta a 4 righe del servizio (rapporto, firma, chiave, fornitore), controlla la firma
 ECDSA P-256 sul testo grezzo e il nonce, e genera i nonce monouso. W1: l'impronta del corpo (testo prima della sezione `tpm`)
 che la quote del TPM deve coprire. Funzioni pure, provabili senza Discord né database.

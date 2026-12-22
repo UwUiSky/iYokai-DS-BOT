@@ -1,6 +1,6 @@
 """
-core/automod_contesto.py
-========================
+core/automod/automod_contesto.py
+================================
 Costruisce il `Contesto` delle regole AutoMod da un messaggio (o da un membro): legge solo attributi, non
 chiama Discord. Il bot, i suoi worker e i suoi webhook risultano «propri» e non vengono mai giudicati.
 Funzioni coperte: SPEC §6 (AMD-029, 032-040), D63

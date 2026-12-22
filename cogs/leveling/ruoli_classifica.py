@@ -4,7 +4,7 @@ cogs/leveling/ruoli_classifica.py
 /admin-livelli classifica-ruoli: un ruolo al primo della classifica XP, uno ai primi 3, uno ai primi 10.
 Un lavoro all'ora li aggiorna: chi sale lo riceve, chi scende perde quello vecchio.
 Funzioni coperte: SPEC §15 (LIV-044, 045; catalogo #124)
-Dipende da: core/leveling_ruoli_classifica_logic.py, core/repositories/leveling_ruoli_classifica_repo.py
+Dipende da: core/economia/leveling_ruoli_classifica_logic.py, core/repositories/leveling_ruoli_classifica_repo.py
 """
 
 from __future__ import annotations

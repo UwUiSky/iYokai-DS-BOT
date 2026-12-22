@@ -1,8 +1,8 @@
 """
-core/azioni_programmate.py
-==========================
+core/base/azioni_programmate.py
+===============================
 Azioni sicure fatte più tardi (UTL-111, D121): fino a 5 per server, da un minuto a 30 giorni, scelte dall'elenco chiuso
-di `core/azioni_sicure.py` (dare o togliere un ruolo, scrivere un messaggio, sbloccare un canale). Il momento lo tiene lo
+di `core/sicurezza/azioni_sicure.py` (dare o togliere un ruolo, scrivere un messaggio, sbloccare un canale). Il momento lo tiene lo
 scheduler; qui c'è l'elenco nel database. Quando scatta, l'azione si «prende» cancellando la riga (un secondo tentativo
 dello scheduler non rifà niente) e i permessi di chi l'ha messa si rileggono in quel momento.
 Funzioni coperte: UTL-111

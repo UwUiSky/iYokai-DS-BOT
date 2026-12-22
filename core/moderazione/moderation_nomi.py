@@ -1,6 +1,6 @@
 """
-core/moderation_nomi.py
-=======================
+core/moderazione/moderation_nomi.py
+===================================
 Storico dei nomi (MOD-103) e soprannome / mute vocale ridati a chi rientra (MOD-104): le due scelte del server
 (spente di base, sono dati personali con scadenza), le righe da mostrare e cosa si può ridare. Senza Discord.
 Funzioni coperte: MOD-103, MOD-104

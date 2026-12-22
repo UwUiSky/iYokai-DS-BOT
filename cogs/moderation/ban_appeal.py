@@ -13,7 +13,7 @@ come per lo spam-trap, riceve un bottone «Fai appello» per ogni server
 dove ha un ban manuale attivo e gli appelli sono accesi. Uno sban fatto
 fuori dal bot (da Discord) chiude i casi e gli appelli aperti.
 Funzioni coperte: SPEC §23 (NF-30, issue #101), MOD-008 (ban senza appello), MOD-061, MOD-062, MOD-063 (appello per i timeout)
-Dipende da: core/ban_appeal_logic.py
+Dipende da: core/moderazione/ban_appeal_logic.py
 """
 
 from __future__ import annotations

@@ -6,7 +6,7 @@ Persistenza per i vocali temporanei:
   destinazione)
 - canali temporanei attivi, con il loro proprietario (per i comandi
   di gestione — rename/limit/lock/kick — vedi
-  core/voice_temp_logic.py per chi può usarli)
+  core/voce/voice_temp_logic.py per chi può usarli)
 - opzioni del server: modello del nome, canali che nascono bloccati,
   canale di registro; numero di ogni canale nella sequenza; aspetto del
   pannello e copia del generatore; altri generatori con regole proprie (#127)

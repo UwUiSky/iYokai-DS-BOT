@@ -9,7 +9,7 @@ webhook, emoji, sticker, thread, soundboard e impostazioni; tipo «voce» per
 le entrate e uscite dai vocali) solo se il server ha acceso e sbloccato
 `MODULE_LOGGING_ADVANCED`. Il controllo sta in `logging_avanzato_attivo`:
 ogni listener lo chiama prima di scrivere. Dove scrive lo decide
-`core/channel_router.py` (canale di testo o forum).
+`core/utilita/channel_router.py` (canale di testo o forum).
 
 Copre: 8.6 Role update, 8.7 Channel create/delete/update (gli spostamenti
 di posizione arrivano in un solo messaggio; i canali offuscati
@@ -26,7 +26,7 @@ I messaggi cancellati e modificati (8.16) stanno in
 **8.8 "use"**: usa `invite_tracker.resolve_join_invite()`, non
 `find_used_invite()`: quest'ultimo muta la propria cache a ogni chiamata,
 mentre `resolve_join_invite()` dà la stessa risposta a tutti i moduli per
-lo stesso ingresso (vedi core/invite_tracker.py).
+lo stesso ingresso (vedi core/utilita/invite_tracker.py).
 """
 
 from __future__ import annotations
@@ -80,7 +80,7 @@ _monotonic = time.monotonic
 # guild_id -> (scadenza, sbloccato)
 _premium_cache: BoundedCache[int, tuple[float, bool]] = BoundedCache(10_000)
 # Sale a ogni invalidazione: un verdetto letto PRIMA di uno sblocco non si scrive DOPO l'invalida
-# (stesso schema di `_versione_cache` in core/database.py).
+# (stesso schema di `_versione_cache` in core/base/database.py).
 _versione_verdetto = 0
 # (guild_id, user_id, evento) -> ultimo istante registrato
 _voce_propria_cache: BoundedCache[tuple[int, int, str], float] = BoundedCache(10_000)
@@ -258,7 +258,7 @@ def invalida_verdetto_premium(guild_id: int | None = None) -> None:
         _premium_cache.delete(guild_id)
 
 
-# #145: punto unico in core/premium_cache.py. Whitelist, cassa, abbonamenti e
+# #145: punto unico in core/abbonamenti/premium_cache.py. Whitelist, cassa, abbonamenti e
 # flag del modulo chiamano `invalida_cache_premium` e arrivano qui.
 registra_invalidatore(invalida_verdetto_premium)
 

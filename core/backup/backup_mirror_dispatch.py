@@ -1,6 +1,6 @@
 """
-core/backup_mirror_dispatch.py
-==================================
+core/backup/backup_mirror_dispatch.py
+=====================================
 Il "collante" del mirroring in tempo reale (SPEC.md §11.9): decide,
 per ogni messaggio ricevuto da Main, se va inoltrato al webhook di
 backup e lo inoltra impersonando l'autore originale (nome + avatar).

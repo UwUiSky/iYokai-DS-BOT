@@ -1,6 +1,6 @@
 """
-core/ruoli_vocali_logic.py
-==========================
+core/ruoli/ruoli_vocali_logic.py
+================================
 Ruoli dati a chi sta in un canale vocale (catalogo #123: RUO-044). Decide quali ruoli dare e togliere
 quando un membro cambia canale. Funzioni semplici, provabili senza Discord.
 Funzioni coperte: SPEC §14 (RUO-044)

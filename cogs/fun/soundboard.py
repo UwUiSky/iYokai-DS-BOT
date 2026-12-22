@@ -10,7 +10,7 @@ o col bottone sotto «suono partito»: chi l'ha avviato, staff e DJ, o chiunque 
 più. Un admin può limitare ogni suono a certi ruoli o vietarlo ad altri con `/admin-musica suono-ruoli` (massimo 20 ruoli per suono).
 Funzioni coperte: SPEC §23 (NF-35, FUN-076, FUN-078)
 Dipende da: cogs/music/player.py (worker, nodo, ingresso nel canale),
-core/music_sound_logic.py, core/suoni_ruoli_logic.py.
+core/musica/music_sound_logic.py, core/ruoli/suoni_ruoli_logic.py.
 """
 
 from __future__ import annotations

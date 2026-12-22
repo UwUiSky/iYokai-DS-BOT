@@ -1,11 +1,11 @@
 """
 cogs/automod/eventi.py
 ======================
-Ascolta gli eventi che non sono messaggi e li passa alle regole personali AutoMod (core/automod_eventi.py):
+Ascolta gli eventi che non sono messaggi e li passa alle regole personali AutoMod (core/automod/automod_eventi.py):
 spostamenti tra vocali (AMD-009), thread creati (010), nome e soprannome (017), stato personalizzato (018, solo
 con l'interruttore acceso e l'intent Presenze), ingresso, uscita, ruolo dato o tolto e caso di moderazione (075).
 Funzioni coperte: SPEC §6 (AMD-009, 010, 017, 018, 075), D63
-Dipende da: core/automod_eventi.py, core/caso_eventi.py
+Dipende da: core/automod/automod_eventi.py, core/moderazione/caso_eventi.py
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
-core/ticket_transcript_logic.py
-===============================
+core/ticket/ticket_transcript_logic.py
+======================================
 Transcript HTML e ZIP degli allegati dei ticket (TKT-070, 071, 074). Funzioni pure, senza Discord.
 Il file HTML non apre mai risorse remote (CSP + niente avatar o immagini dal CDN) e ogni testo passa
 dall'autoescape di jinja2. Le immagini entrano solo come copia ricodificata dalla pipeline (D62), mai l'originale.

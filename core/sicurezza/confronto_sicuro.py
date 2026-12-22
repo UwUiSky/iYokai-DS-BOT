@@ -1,6 +1,6 @@
 """
-core/confronto_sicuro.py
-========================
+core/sicurezza/confronto_sicuro.py
+==================================
 L'unico confronto di un segreto, di una firma o di un token ricevuti da fuori (intestazioni, `state`, CSRF).
 Si confrontano i byte con `hmac.compare_digest`: un testo con byte non UTF-8 (che aiohttp rende come surrogati) o non ASCII
 non fa mai cadere la richiesta in un errore 500, vale solo «diverso».

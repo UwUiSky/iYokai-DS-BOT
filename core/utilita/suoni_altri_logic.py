@@ -1,6 +1,6 @@
 """
-core/suoni_altri_logic.py
-=========================
+core/utilita/suoni_altri_logic.py
+=================================
 Suoni delle soundboard di altri server (D127, D129): quali si possono proporre, come si descrive il server
 d'origine, pausa e tetto orario per persona. Logica pura, niente Discord.
 Funzioni coperte: SPEC §23 (FUN-075)

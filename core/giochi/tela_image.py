@@ -1,6 +1,6 @@
 """
-core/tela_image.py
-==================
+core/giochi/tela_image.py
+=========================
 Disegna la tela di pixel (o una zona ingrandita) come PNG, con i numeri delle coordinate ai margini. Lavoro Pillow:
 si chiama sempre con `run_image_task`, mai nel ciclo principale. In ingresso solo caselle già validate dal database.
 Funzioni coperte: FUN-013, FUN-014

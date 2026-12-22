@@ -2,7 +2,7 @@
 core/repositories/ticket_drive_repo.py
 ======================================
 Il collegamento del server a Google Drive e gli stati monouso del collegamento (TKT-073, #157). Qui si salva solo il dato già
-cifrato; la cifratura sta in `core/ticket_drive_logic.py`.
+cifrato; la cifratura sta in `core/ticket/ticket_drive_logic.py`.
 Funzioni coperte: SPEC §13.22 (TKT-073)
 Dipende da: core/migrations/1084_ticket_drive.sql
 """

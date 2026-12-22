@@ -1,6 +1,6 @@
 """
-core/voice_scorta.py
-====================
+core/voce/voice_scorta.py
+=========================
 La stanza vocale di scorta (VOC-014, D121): con l'opzione accesa il bot tiene sempre una stanza vuota pronta nella
 categoria dei vocali temporanei, senza che nessuno entri nel generatore. La stanza di scorta ha come proprietario il
 bot; chi ci entra la prende (nome, permessi, pannello) e il bot ne prepara un'altra. Rispetta il tetto della categoria

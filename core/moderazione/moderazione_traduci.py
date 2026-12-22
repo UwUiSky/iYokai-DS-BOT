@@ -1,13 +1,13 @@
 """
-core/moderazione_traduci.py
-===========================
+core/moderazione/moderazione_traduci.py
+=======================================
 Bottone «Traduci» sui messaggi pubblici di moderazione (D110, #115). Un solo punto: `vista_traduci(guild)` dà il
 bottone persistente (custom_id fisso, si registra con `bot.add_view(VistaTraduci())`); chi lo preme riceve una
 risposta effimera con il testo già pubblico nella lingua del SUO client. Se la lingua è una di quelle del bot
 (it, en) i testi fissi tornano dal catalogo; il resto passa dallo snodo AI (traduzione, con la sua cache). Il
 bottone non dà permessi, non menziona nessuno, vale 5 volte al minuto per persona.
 Funzioni coperte: SPEC §5.13 (#115, D110)
-Dipende da: core/ai_servizio.py (snodo AI), core/i18n.py
+Dipende da: core/ai/ai_servizio.py (snodo AI), core/base/i18n.py
 """
 
 from __future__ import annotations

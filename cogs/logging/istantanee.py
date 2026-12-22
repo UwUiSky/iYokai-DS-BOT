@@ -4,9 +4,9 @@ cogs/logging/istantanee.py
 /admin-log istantanea: un canale in una pagina del pannello web, con scadenza e scelta di chi la vede (LOG-028).
 Crea (gli ultimi messaggi, anche quelli appena cancellati, senza i file: solo i nomi), elenca e toglie.
 Il link ha un segreto lungo che si mostra una sola volta, solo a chi ha dato il comando; nel database resta
-l'impronta. Si apre solo con l'accesso con Discord (`core/web_panel_istantanee.py`). Mai visibile a tutti.
+l'impronta. Si apre solo con l'accesso con Discord (`core/pannello/web_panel_istantanee.py`). Mai visibile a tutti.
 Funzioni coperte: SPEC §8.21 (LOG-028), D95
-Dipende da: core/log_istantanee_logic.py, core/repositories/log_istantanee_repo.py, cogs/logging/message_logs.py
+Dipende da: core/log/log_istantanee_logic.py, core/repositories/log_istantanee_repo.py, cogs/logging/message_logs.py
 """
 
 from __future__ import annotations

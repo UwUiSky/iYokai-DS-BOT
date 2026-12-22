@@ -5,7 +5,7 @@ Persistenza dei giveaway (SPEC.md §15.5, §23.6): giveaway, partecipazioni
 con biglietti, conteggio dei messaggi, giveaway programmati e modelli.
 Funzioni coperte: SPEC §15.5, §23.6 (NF-28)
 Le partecipazioni sono
-persistite (non in memoria come i drop, core/drop_logic.py) perché
+persistite (non in memoria come i drop, core/giochi/drop_logic.py) perché
 un giveaway dura ore o giorni — deve sopravvivere a un riavvio del
 bot, ed è per questo che il pulsante "Partecipa" è una VIEW
 PERSISTENTE (custom_id fisso, registrata di nuovo ad ogni avvio in

@@ -1,12 +1,12 @@
 """
-core/web_panel_immagini.py
-==========================
+core/pannello/web_panel_immagini.py
+===================================
 Caricamento sicuro e comune delle immagini del pannello (WP2, #91): il modulo con il file si legge a pezzi con un tetto di byte (mai tutto in memoria),
 accetta solo i campi attesi, il tipo si decide dai primi byte (PNG, JPEG, WebP, GIF) e mai dal nome o dal content-type, i pixel dichiarati hanno un tetto
 prima di ogni decodifica. Il nome del file non si usa mai: niente va su disco. CSRF e limite di frequenza li mette la funzione di scrittura del server
-(`_modulo_caricamento` in core/web_panel_server.py). La copia senza metadati la rifa `core/ruoli_immagini.py` (sandbox).
+(`_modulo_caricamento` in core/pannello/web_panel_server.py). La copia senza metadati la rifa `core/ruoli/ruoli_immagini.py` (sandbox).
 Funzioni coperte: SPEC §24.15 (WP2, #91), RUO-053, CFG-030
-Dipende da: core/immagini_byte_logic.py, core/safe_image.py
+Dipende da: core/immagini/immagini_byte_logic.py, core/immagini/safe_image.py
 """
 
 from __future__ import annotations

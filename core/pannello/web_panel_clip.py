@@ -1,12 +1,12 @@
 """
-core/web_panel_clip.py
-======================
+core/pannello/web_panel_clip.py
+===============================
 La pagina pubblica di una clip: `/clip/<codice>` (CL2, D159, #108). A ogni apertura legge il messaggio d'archivio e usa il
 link fresco dell'allegato (quello di cdn.discordapp.com scade), mostra il video con il tag `video` (nessuno script,
 nessuna risorsa esterna oltre alla CDN di Discord: `web_panel_logic.CSP_CLIP`), titolo, autore e gioco, e i meta tag per
 l'anteprima su Discord. L'autore, se ha fatto l'accesso, può rimuovere la clip (`POST /clip/<codice>/rimuovi`, con CSRF).
 Funzioni coperte: SPEC D.14 (#108, D159)
-Dipende da: core/clip_servizio.py, core/clip_logic.py
+Dipende da: core/app/clip_servizio.py, core/app/clip_logic.py
 """
 
 from __future__ import annotations
