@@ -78,11 +78,15 @@ async def revoca() -> bool:
 
 async def verifica(codice: str) -> bool:
     """Vero se il codice è quello giusto. Dopo MAX_ERRORI errori risponde sempre falso (si sblocca ricreando la chiave)."""
-    r = await db.pool.fetchrow("SELECT sale, impronta, errori FROM owner_chiave_soccorso WHERE id = 1")
-    if r is None or r["errori"] >= MAX_ERRORI:
+    # Il tentativo si conta prima del confronto, in una sola istruzione: molti insieme non superano il tetto.
+    r = await db.pool.fetchrow(
+        "UPDATE owner_chiave_soccorso SET errori = errori + 1, ultimo_errore = now() "
+        "WHERE id = 1 AND errori < $1 RETURNING sale, impronta", MAX_ERRORI,
+    )
+    if r is None or not hmac.compare_digest(_impronta(codice, bytes(r["sale"])), bytes(r["impronta"])):
         return False
-    if hmac.compare_digest(_impronta(codice, bytes(r["sale"])), bytes(r["impronta"])):
-        await db.pool.execute("UPDATE owner_chiave_soccorso SET ultimo_uso = $1, errori = 0 WHERE id = 1", datetime.now(timezone.utc))
-        return True
-    await db.pool.execute("UPDATE owner_chiave_soccorso SET errori = errori + 1, ultimo_errore = now() WHERE id = 1")
-    return False
+    await db.pool.execute(
+        "UPDATE owner_chiave_soccorso SET ultimo_uso = $1, errori = 0, ultimo_errore = NULL WHERE id = 1",
+        datetime.now(timezone.utc),
+    )
+    return True

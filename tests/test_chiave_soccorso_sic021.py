@@ -5,6 +5,7 @@ SIC-021 (D121): chiave di soccorso dell'owner. Il codice si mostra una volta, ne
 la verifica è a mano (script sul server), con un tetto ai tentativi sbagliati. Database vero.
 """
 
+import asyncio
 import pytest
 
 from core import chiave_soccorso as ks
@@ -63,3 +64,14 @@ async def test_una_verifica_riuscita_si_segna():
     codice = await ks.crea()
     await ks.verifica(codice)
     assert (await ks.stato()).ultimo_uso is not None
+
+
+async def test_tanti_tentativi_insieme_non_superano_il_tetto(monkeypatch):
+    """Il tentativo si conta prima del confronto: lanciarne 40 nello stesso istante non ne regala nessuno."""
+    await ks.crea(sostituisci=True)
+    confronti = []
+    vera = ks._impronta
+    monkeypatch.setattr(ks, "_impronta", lambda codice, sale: confronti.append(codice) or vera(codice, sale))
+    esiti = await asyncio.gather(*(ks.verifica(f"SBAGLIATO-{n}") for n in range(40)))
+    assert not any(esiti) and len(confronti) == ks.MAX_ERRORI
+    assert (await ks.stato()).bloccata
