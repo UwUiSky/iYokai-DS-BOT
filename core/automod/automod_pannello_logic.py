@@ -13,6 +13,8 @@ import re
 from typing import Any
 
 from core.automod_regole_logic import (
+    AZIONI_CANALE_STAFF_MENU,  # noqa: F401 - riesportate: il pannello le legge da qui
+    AZIONI_UTENTE_MENU,  # noqa: F401
     Azione,
     Orari,
     Regola,
@@ -29,7 +31,7 @@ FILTRI_PER_CATEGORIA = {
     "link": ("anti_link", "anti_phishing", "anti_accorciatori", "anti_inviti_adulti", "anti_siti_pericolosi", "anti_link_pericolosi", "anti_link_tempo"),
     "spam": ("anti_spam_messages", "anti_spam_emoji", "anti_spam_sticker", "anti_mass_mention", "anti_ripetuti",
              "anti_menzioni_tempo"),
-    "allegati": ("anti_attachment_spam", "anti_estensioni", "solo_media", "senza_allegati"),
+    "allegati": ("anti_attachment_spam", "anti_file_pericolosi", "anti_estensioni", "solo_media", "senza_allegati"),
 }
 EVENTI_PER_CATEGORIA = {
     "nomi": ("nome", "stato"),

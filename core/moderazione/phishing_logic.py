@@ -18,6 +18,7 @@ import re
 from pathlib import Path
 
 from core.automod_advanced_logic import extract_domains, normalize_domain
+from core.url_host import pulisci
 
 FILE_LISTA_LOCALE = Path(__file__).resolve().parent.parent.parent / "data" / "phishing_domains.txt"
 MAX_DOMINI_LISTA = 200_000  # tetto in memoria: una lista scaricata piu' grande si ignora
@@ -68,7 +69,7 @@ def carica_lista_locale(percorso: Path = FILE_LISTA_LOCALE) -> frozenset[str]:
 def domini_nel_testo(testo: str) -> tuple[str, ...]:
     """Domini dei link con http/https, piu' i nomi scritti senza http (es. «discord-nitro.xyz/ritira»)."""
     trovati = list(extract_domains(testo))
-    for corrispondenza in _TOKEN_DOMINIO.findall(testo):
+    for corrispondenza in _TOKEN_DOMINIO.findall(pulisci(testo)):
         dominio = normalize_domain(corrispondenza)
         if dominio and dominio not in trovati:
             trovati.append(dominio)
@@ -98,11 +99,22 @@ def _distanza_al_massimo_uno(a: str, b: str) -> bool:
     return any(lunga[:i] + lunga[i + 1:] == corta for i in range(len(lunga)))
 
 
+def _leggibile(etichetta: str) -> str:
+    """L'etichetta punycode («xn--…») com'è scritta, per riconoscere le marche con lettere finte."""
+    if not etichetta.startswith("xn--"):
+        return etichetta
+    try:
+        return etichetta[4:].encode("ascii").decode("punycode")
+    except UnicodeError:
+        return etichetta
+
+
 def sembra_phishing(dominio: str) -> bool:
     """Segni da sito truffa su un dominio non ufficiale: marca + parola da regalo, o marca scritta storta."""
     dominio = normalize_domain(dominio)
     if not dominio or _ufficiale(dominio):
         return False
+    dominio = ".".join(_leggibile(p) for p in dominio.split("."))
     # Un dominio vero usato come prefisso di un altro («steampowered.com.evil.io»).
     parti = dominio.split(".")
     for i in range(len(parti) - 1):

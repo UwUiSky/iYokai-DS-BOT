@@ -143,12 +143,16 @@ class ModerationRepository:
         reason: str | None = None,
         duration_seconds: int | None = None,
         origine: str = "manuale",
+        conta_antinuke: bool = True,
     ) -> int:
         """
         Crea un nuovo caso, con numerazione atomica. Restituisce il
         case_number assegnato. `origine`: manuale (base), automod, esterno: chi
         crea un caso AutoMod lo dice. I casi AutoMod scadono dopo i giorni
         scelti dal server (0 = mai, MOD-048).
+
+        Un caso `manuale` è un'azione fatta tramite il bot e conta per l'anti-nuke sul moderatore (B6):
+        `conta_antinuke=False` per i casi solo registrati e per le azioni di massa, che hanno il loro tetto.
         """
         scade_il = None
         if origine == "automod" and caso_puo_scadere(action_type):
@@ -201,6 +205,8 @@ class ModerationRepository:
         await log_forum_service.notifica_caso(
             guild_id, case_number, action_type, user_id=user_id, moderator_id=moderator_id, motivo=reason
         )
+        if conta_antinuke and origine == "manuale":
+            caso_eventi.notifica_azione(guild_id, user_id, moderator_id, action_type)
         # AMD-075: chi si è registrato (regole AutoMod sul «caso») lo viene a sapere da qui, un solo punto.
         caso_eventi.notifica(guild_id, case_number, user_id, moderator_id, action_type, origine, reason)  # in un compito a parte
         return case_number

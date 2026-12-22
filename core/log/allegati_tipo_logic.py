@@ -123,6 +123,16 @@ def _estensioni(nome: str | None) -> list[str]:
     return [p.strip() for p in parti[1:] if p.strip()]
 
 
+def estensioni_di(nome: str | None) -> list[str]:
+    """Le estensioni vere del nome (senza invisibili, lettere larghe e punto finale), dalla prima all'ultima."""
+    return _estensioni(nome)
+
+
+def categoria_di(estensione: str) -> str | None:
+    """La famiglia di un'estensione (immagine, eseguibile, web, ...), None se sconosciuta."""
+    return _PER_ESTENSIONE.get(estensione)
+
+
 def _dal_content_type(content_type: str | None) -> str | None:
     tipo = (content_type or "").split(";")[0].strip().lower()
     return next((c for prefisso, c in _CONTENT_TYPE if tipo.startswith(prefisso)), None)

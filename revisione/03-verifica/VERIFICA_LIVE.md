@@ -2250,3 +2250,17 @@ conservazione) e impostare nella console la conservazione più corta.
 - [ ] `SC-CESTINO` — (1) Un admin non proprietario: `/admin-backup elimina` e l'eliminazione dal pannello sono rifiutati. (2) Il proprietario elimina tutte le copie, poi `/admin-backup elimina recupera:Sì`: tornano. (3) Un extra owner elimina: il proprietario riceve un DM.
 - [ ] `SC-CODICE` (B13, A2) — su un server di prova: `sudo scripts/installa.sh`, poi `systemctl status iyokai-bot` è attivo e `/salute` risponde. `sudo -u iyokai touch /opt/iyokai/main.py /opt/iyokai/.venv/x` dà «sola lettura/permesso negato»; in `logs/` e `data/` invece scrive. Provare musica (inediti), allegati dei log, immagini in quarantena, `/bot clip`, backup; `/owner cog reload` risponde che il codice è in sola lettura. Rilanciando `installa.sh` su un'installazione vecchia il `.venv` viene rifatto.
 - [ ] `SC-COLLEGA` (B14) — `/desktop collega` con un codice vero: l'avviso «non usare mai un codice che ti ha dato qualcun altro» è in testa e il nome del programma è indicato come non verificato.
+## Filtri di AutoMod: file e link (#150)
+
+- [ ] `SIC-FILE` — AutoMod acceso, niente altro toccato. (1) Da un utente senza ruoli e poi da un moderatore in un canale esente manda
+  `foto.png.exe`, un `.lnk`, un `.html`, un file `MZ` rinominato `.png`, uno `.zip` rinominato `.jpg`: il messaggio sparisce e il log
+  dice nome e motivo. (2) Inoltra un messaggio con uno di questi: sparisce. (3) Incolla un link `cdn.discordapp.com/…/x.exe`: sparisce.
+  (4) Uno `.zip` vero, un `.png`, un `.txt`: restano. (5) Un video vero oltre 8 MiB: resta, senza avvisi; un programma di 9 MiB rinominato `.mp4`: sparisce;
+  un `.svg` innocuo oltre 8 MiB: resta e nel log arriva «File non analizzati».
+  (6) `/admin-automod-filtri contenuto file_pericolosi:False`: il `.exe` resta.
+- [ ] `SIC-LINK` — con un dominio di prova in lista nera manda: `[x](https://dominio)`, `||https://dominio||`,
+  `https://dominio\@youtube.com/`, il dominio con `%XX`, con un punto `。`, sesto dopo cinque link buoni, in un sondaggio e inoltrato:
+  sparisce ogni volta. Controlla sul client quali di queste scritture Discord rende cliccabili.
+- [ ] `SIC-NUKE-BOT` — anti-nuke acceso, `ban_kick` a 2. Con un moderatore di prova (non fidato, ruolo sotto il bot) dai tre
+  `/mod-ban ban` (o kick, softban, tempban) di fila: al terzo il bot gli toglie il potere, apre il caso anti-nuke e avvisa. Lo
+  stesso dal tasto destro e dal pannello. Il proprietario e un fidato non vengono fermati; `/mod-casi registra` non conta.

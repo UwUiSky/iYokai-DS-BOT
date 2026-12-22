@@ -48,7 +48,7 @@ from core import bot_roles
 from core import channel_router as router
 from core.moderazione_traduci import traducibile
 from core.bounded_cache import BoundedCache
-from core import rete_protezione
+from core import caso_eventi, rete_protezione
 from core.database import db
 from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.lockdown_service import panico_automatico
@@ -308,6 +308,25 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
         # I blocchi della punizione NON stanno in una cache che sfratta: un blocco sfrattato mentre qualcuno lo
         # tiene farebbe punire due volte lo stesso attacco. Con riferimenti deboli un blocco vive finché serve.
         self._blocchi_punizione = BlocchiDeboli()
+
+    async def cog_load(self) -> None:
+        await super().cog_load()
+        caso_eventi.registra_azione(self._azione_dal_bot)
+
+    async def cog_unload(self) -> None:
+        caso_eventi.rimuovi_azione(self._azione_dal_bot)
+        await super().cog_unload()
+
+    async def _azione_dal_bot(self, guild_id: int, user_id: int, moderator_id: int, action_type: str) -> None:
+        """
+        B6: nel registro di Discord l'autore di un ban fatto con i nostri comandi è il bot, che non si conta. Il
+        moderatore vero arriva da qui, da dove nasce il caso: un account rubato si ferma anche se usa iYokai.
+        """
+        guild = self.bot.get_guild(guild_id)
+        if guild is not None:
+            await self._handle_event(
+                guild, NUKE_CATEGORY_BAN_KICK, moderator_id, f"{action_type} di <@{user_id}> con iYokai", oggetto_id=user_id
+            )
 
     async def _solo_chi_gestisce(
         self, interaction: discord.Interaction, settings: SecuritySettings

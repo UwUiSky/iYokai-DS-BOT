@@ -22,6 +22,7 @@ from cogs.moderation._shared import post_to_mod_log
 from core.allegati_cancello import AllegatiSottoCarico, leggi_allegato
 from core import account_rubato, bot_roles
 from core import account_rubato_opzioni
+from core.automod_file_service import LIMITE, TROPPO_GRANDE, allegati_del_messaggio, segnala_non_analizzati
 from core import automod_regole_service as regole_service
 from core.automod_azioni import Bersaglio, esegui_azioni
 from core.automod_contesto import contesto_da_messaggio
@@ -97,16 +98,21 @@ class ImmaginiCog(CogConGruppi, commands.Cog):
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message) -> None:
         guild = message.guild
-        if guild is None or message.author.bot or not message.attachments or not isinstance(message.author, discord.Member):
+        if guild is None or message.author.bot or not isinstance(message.author, discord.Member):
             return
-        allegati = [a for a in message.attachments if e_allegato_immagine(a)][:MAX_ALLEGATI_PER_MESSAGGIO]
+        allegati = [a for a in allegati_del_messaggio(message) if e_allegato_immagine(a)]  # anche gli inoltrati
         if not allegati:
             return
         try:
             opzioni = await opzioni_immagini.leggi(guild.id)
             if not opzioni.attivo or not await db.is_module_active_for_guild(guild.id, MODULE_AUTOMOD):
                 return
-            await self._controlla(message, allegati, opzioni)
+            saltate = [(a.filename, LIMITE) for a in allegati[MAX_ALLEGATI_PER_MESSAGGIO:]]
+            guardate = allegati[:MAX_ALLEGATI_PER_MESSAGGIO]
+            saltate += [(a.filename, TROPPO_GRANDE) for a in guardate if a.size > MAX_IMAGE_BYTES]
+            if saltate:
+                await segnala_non_analizzati(message, saltate, opzioni.canale_log_id)
+            await self._controlla(message, guardate, opzioni)
         except Exception:
             logger.exception("Filtro immagini: errore imprevisto")
 

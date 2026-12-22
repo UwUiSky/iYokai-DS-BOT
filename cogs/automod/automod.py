@@ -20,7 +20,7 @@ Discord vs. `on_message` nel bot), e vivono sotto lo stesso comando
 `/admin-automod`.
 
 I filtri lato bot controllano anche i messaggi MODIFICATI (`on_message_edit`,
-AMD-021): la modifica non conta come messaggio in più per l'anti-spam, e un
+AMD-021; `on_raw_message_edit` per quelli usciti dalla cache): la modifica non conta come messaggio in più per l'anti-spam, e un
 messaggio modificato più volte vale un solo warn per violazione.
 Il blocco del phishing (NF-31, `/admin-automod-filtri phishing`) usa la lista di
 core/moderazione/phishing_list_fetcher.py: cancella il messaggio e mette in timeout.
@@ -116,6 +116,7 @@ from core.automod_advanced_logic import (
     VIOLATION_ESTENSIONI,
     VIOLATION_SOLO_MEDIA,
     VIOLATION_SENZA_ALLEGATI,
+    VIOLATION_FILE_PERICOLOSI,
     MAX_ESTENSIONI,
     extract_domains,
     pulisci_estensioni,
@@ -133,11 +134,14 @@ from core.scheduler import scheduler
 from core.config_schema import ImpostazioneNonValida
 from core import automod_emergenza as emergenza_logic
 from core import automod_avviso
+from core.automod_link_fonti import testo_dei_link
+from core import automod_file_service as file_service
+from core.automod_file_logic import nomi_dai_link
 from core.automod_azioni import Bersaglio, e_protetto, esegui_azioni, registra_messaggio
 from core.automod_regole_logic import azioni_dai_nomi_vecchi, condizioni_ok
 from core.automod_parole_logic import MessaggiBrevi
 from core.automod_parole_opzioni import VIOLATION_PAROLE_VIETATE, filtro_sospette, trova_nel_testo
-from core.automod_rate_tracker import rate_tracker
+from core.automod_rate_tracker import AutomodRateTracker, rate_tracker
 from core.bounded_cache import BoundedCache
 from core import automod_calore_logic as calore_logic
 from core.repositories.automod_repo import automod_repo
@@ -216,6 +220,7 @@ _VIOLATION_LABELS = {
     VIOLATION_ESTENSIONI: "Tipo di file vietato",
     VIOLATION_SOLO_MEDIA: "Canale solo media",
     VIOLATION_SENZA_ALLEGATI: "Canale senza allegati",
+    VIOLATION_FILE_PERICOLOSI: "File pericolosi",
     VIOLATION_PAROLE_VIETATE: "Parole vietate",
 }
 
@@ -277,6 +282,20 @@ _AZIONI_CHE_AVVISANO = frozenset({"dm", "warn", "kick", "ban", "ban_tempo", "avv
 _VIOLAZIONI_PHISHING = frozenset({VIOLATION_PHISHING, VIOLATION_ACCORCIATORI, VIOLATION_INVITI_ADULTI, VIOLATION_SITI_PERICOLOSI, VIOLATION_LINK_PERICOLOSI})
 # AMD-019: le sole violazioni che il testo di un embed può far scattare.
 _VIOLAZIONI_LINK = frozenset({VIOLATION_ANTI_LINK, VIOLATION_PHISHING, VIOLATION_ACCORCIATORI, VIOLATION_SITI_PERICOLOSI, VIOLATION_LINK_PERICOLOSI})
+
+# B5: modifiche di messaggi fuori dalla cache controllate al minuto, per persona e per server (tetto in memoria).
+MAX_MODIFICHE_UTENTE = 30
+MAX_MODIFICHE_SERVER = 300
+MODIFICA_RECENTE_S = 600  # più vecchia: l'evento non è una modifica del testo (puntina, anteprima, thread)
+_modifiche = AutomodRateTracker()
+
+
+def _modifica_da_controllare(guild_id: int, user_id: int) -> bool:
+    adesso = discord.utils.utcnow()
+    if _modifiche.record_and_count(guild_id, user_id, "modifiche", adesso, 60) > MAX_MODIFICHE_UTENTE:
+        return False
+    return _modifiche.record_and_count(guild_id, 0, "modifiche_server", adesso, 60) <= MAX_MODIFICHE_SERVER
+
 
 # SIC-042: esito degli inviti gia' chiesti a Discord (codice -> per adulti?). Tetto in memoria.
 MAX_INVITI_IN_MEMORIA = 2000
@@ -344,8 +363,11 @@ def build_message_signals(
     user_id = message.author.id
     testo, testo_embed = _testo_da_controllare(message, config)
     if solo_embed:
-        return MessageSignals(content="", testo_embed=testo_embed, channel_id=message.channel.id)
-    nomi_allegati = tuple(getattr(a, "filename", "") or "" for a in message.attachments)
+        return MessageSignals(content="", testo_embed=testo_embed, testo_link=testo_dei_link(message), channel_id=message.channel.id)
+    nomi_allegati = (
+        *(file_service.nome_di(a) for a in file_service.allegati_del_messaggio(message)),
+        *nomi_dai_link(f"{testo}\n{testo_dei_link(message)}"),
+    )
 
     if not conta_nel_tempo:
         # Messaggio modificato (AMD-021): vale per il testo, non ai conteggi
@@ -353,6 +375,7 @@ def build_message_signals(
         return MessageSignals(
             content=testo,
             testo_embed=testo_embed,
+            testo_link=testo_dei_link(message),
             media_inoltrati=_media_inoltrati(message),
             mention_count=_mention_count(message),
             emoji_count=_count_emoji(message.content or ""),
@@ -399,6 +422,7 @@ def build_message_signals(
     return MessageSignals(
         content=testo,
         testo_embed=testo_embed,
+        testo_link=testo_dei_link(message),
         media_inoltrati=_media_inoltrati(message),
         mention_count=menzioni,
         emoji_count=_count_emoji(message.content or ""),
@@ -547,6 +571,7 @@ async def _log_violation(
     actions_taken: tuple[str, ...],
     settings: AutomodAdvancedSettings,
     regola=None,
+    file_trovati: list | None = None,
 ) -> None:
     contenuto = (message.content or "")[:200]
     await automod_advanced_repo.log_action(
@@ -576,6 +601,10 @@ async def _log_violation(
         # Nel log di phishing il link non deve restare cliccabile.
         valore = f"`{contenuto.replace('`', '')}`" if violation in _VIOLAZIONI_PHISHING else contenuto
         embed.add_field(name=t("amodio_contenuto", lingua), value=valore, inline=False)
+    if violation == VIOLATION_FILE_PERICOLOSI and file_trovati:
+        embed.add_field(
+            name=t("amfile_campo_file", lingua), value=file_service.righe(file_trovati, lingua, "amfile_motivo_"), inline=False
+        )
     tipo = router.TIPO_PHISHING if violation in _VIOLAZIONI_PHISHING else router.TIPO_AUTOMOD
     await router.invia_a(canale, message.guild, tipo, **await traducibile(message.guild, embed=embed))
 
@@ -778,6 +807,7 @@ class _Controllo:
     esente: bool
     ultimo_nel_canale: float | None  # quando è arrivato il messaggio di prima nel canale (AMD-069)
     frammenti: list[int] = field(default_factory=list)  # i messaggi brevi che insieme formavano la parola vietata
+    file_trovati: list = field(default_factory=list)  # (nome, motivo) dei file trappola
 
 
 class AutomodCog(CogConGruppi, commands.Cog):
@@ -1387,6 +1417,7 @@ class AutomodCog(CogConGruppi, commands.Cog):
         embed="I filtri dei link leggono anche gli embed del messaggio",
         inoltrati="I filtri di testo leggono anche i messaggi inoltrati",
         estensioni_vietate="Estensioni separate da spazi (es. exe bat scr); «-» svuota la lista",
+        file_pericolosi="Togliere programmi, script, pagine attive e file travestiti (acceso di base)",
     )
     async def contenuto(
         self,
@@ -1394,6 +1425,7 @@ class AutomodCog(CogConGruppi, commands.Cog):
         embed: bool | None = None,
         inoltrati: bool | None = None,
         estensioni_vietate: app_commands.Range[str, 1, 400] | None = None,
+        file_pericolosi: bool | None = None,
     ) -> None:
         if not await ensure_module_enabled(interaction, MODULE_AUTOMOD):
             return
@@ -1403,6 +1435,8 @@ class AutomodCog(CogConGruppi, commands.Cog):
             cambi["controlla_embed"] = embed
         if inoltrati is not None:
             cambi["controlla_inoltrati"] = inoltrati
+        if file_pericolosi is not None:
+            cambi["file_pericolosi"] = file_pericolosi
         if estensioni_vietate is not None:
             cambi["estensioni_vietate"] = () if estensioni_vietate.strip() == "-" else pulisci_estensioni(estensioni_vietate)
         nuova = _replace_settings(settings, **cambi)
@@ -1416,6 +1450,7 @@ class AutomodCog(CogConGruppi, commands.Cog):
                 inoltri=t("amfil_controllati" if c.controlla_inoltrati else "amfil_ignorati", lingua),
                 n=len(c.estensioni_vietate), max=MAX_ESTENSIONI,
                 elenco=", ".join(c.estensioni_vietate) or t("amfil_nessuna", lingua),
+                pericolosi=t("anuke_si" if c.file_pericolosi else "anuke_no", lingua),
             ),
             ephemeral=True,
         )
@@ -1731,7 +1766,7 @@ class AutomodCog(CogConGruppi, commands.Cog):
             t("amstat_tempo", lingua, on_l=on(lt.enabled), max_l=lt.max_count, sec_l=lt.window_seconds,
               on_m=on(mt.enabled), max_m=mt.max_count, sec_m=mt.window_seconds),
             t("amstat_embed", lingua, embed=sino(c.controlla_embed), inoltri=sino(c.controlla_inoltrati),
-              est=", ".join(c.estensioni_vietate) or t("amfil_nessuna", lingua)),
+              est=", ".join(c.estensioni_vietate) or t("amfil_nessuna", lingua), pericolosi=sino(c.file_pericolosi)),
             t("amstat_canali", lingua, media=len(c.canali_solo_media), senza=len(c.canali_senza_allegati)),
             t("amstat_canali_esenti", lingua, n=len(settings.exempt_channel_ids)),
             t("amstat_ruoli_esenti", lingua, n=len(settings.exempt_role_ids)),
@@ -1791,6 +1826,24 @@ class AutomodCog(CogConGruppi, commands.Cog):
             getattr(before, "embeds", None)
         ):
             await self._controlla(after, modificato=True, solo_embed=True)
+
+    @commands.Cog.listener()
+    async def on_raw_message_edit(self, payload: discord.RawMessageUpdateEvent) -> None:
+        """
+        AMD-021 anche per i messaggi usciti dalla cache (discord.py chiama `on_message_edit` solo per quelli in cache,
+        che qui si saltano). Senza il testo di prima: se la modifica è recente si ricontrolla tutto, se no solo gli embed.
+        """
+        if payload.cached_message is not None:
+            return
+        message = payload.message
+        if message.guild is None:
+            return
+        quando = message.edited_at
+        solo_embed = quando is None or (discord.utils.utcnow() - quando).total_seconds() > MODIFICA_RECENTE_S
+        if solo_embed and not message.embeds:
+            return
+        if _modifica_da_controllare(message.guild.id, message.author.id):
+            await self._controlla(message, modificato=True, solo_embed=solo_embed)
 
     async def _parola_vietata(self, message: discord.Message, testo: str, modificato: bool) -> list[int] | None:
         """
@@ -1909,7 +1962,8 @@ class AutomodCog(CogConGruppi, commands.Cog):
         if settings.config.calore.attivo and not modificato:
             ultimo_nel_canale = canali_fermi.segna(message.guild.id, message.channel.id, _adesso())
         esente = is_member_exempt(message.author, settings, message.channel.id)
-        if esente and all(r.condizioni.esenzioni_globali for r in regole):
+        porta_file = settings.config.file_pericolosi and _porta_file(message)
+        if esente and not porta_file and all(r.condizioni.esenzioni_globali for r in regole):
             return None
         if solo_embed and not settings.config.controlla_embed:
             return None
@@ -1923,16 +1977,30 @@ class AutomodCog(CogConGruppi, commands.Cog):
         if nuovo_testo and not c.esente:
             await emergenza_logic.dopo_messaggio(message, emergenza_config)  # AMD-057
         segnali = build_message_signals(message, config, conta_nel_tempo=not c.modificato, solo_embed=c.solo_embed)
+        trappole = await self._violazioni_file(c, segnali)
         violazioni = await self._violazioni_link_e_testo(c, segnali)
         if not c.solo_embed:
             parole = await self._violazioni_parole(c, segnali.content)
             if parole is None:
-                return ()
+                violazioni, parole = (), ()  # il testo lo giudica l'AI; il file trappola si toglie subito
+                if not trappole:
+                    return ()
             personali = await self._personali_scattate(message, c.regole, segnali.content, c.modificato)  # AMD-011/012/016/025
             violazioni = (*parole, *violazioni, *personali)
+        violazioni = (*trappole, *violazioni)
         if violazioni and nuovo_testo:
             await emergenza_logic.dopo_violazione(message, emergenza_config, c.esente)  # AMD-071
         return violazioni
+
+    async def _violazioni_file(self, c: _Controllo, segnali) -> tuple[str, ...]:
+        """B3: i file trappola. Un messaggio modificato non cambia gli allegati: si guardano solo i nomi e i link."""
+        if c.solo_embed or not c.settings.config.file_pericolosi:
+            return ()
+        esito = await file_service.analizza(c.message, segnali.testo_link, scarica=not c.modificato)
+        c.file_trovati = esito.pericolosi
+        if esito.non_analizzati:
+            await file_service.segnala_non_analizzati(c.message, esito.non_analizzati, c.settings.log_channel_id)
+        return (VIOLATION_FILE_PERICOLOSI,) if esito.pericolosi else ()
 
     async def _violazioni_link_e_testo(self, c: _Controllo, segnali) -> tuple[str, ...]:
         """I filtri generali e quelli sui link: phishing, inviti a server per adulti, link pericolosi."""
@@ -1944,7 +2012,7 @@ class AutomodCog(CogConGruppi, commands.Cog):
             # Il testo è già stato controllato: dagli embed contano solo i link.
             violazioni = tuple(v for v in violazioni if v in _VIOLAZIONI_LINK)
         elif config.phishing_inviti_adulti and self.bot is not None:
-            for codice in codici_invito(message.content):
+            for codice in codici_invito(f"{message.content}\n{segnali.testo_link}"):
                 if await _invito_per_adulti(self.bot, codice, message.guild.id):
                     violazioni = (*violazioni, VIOLATION_INVITI_ADULTI)
                     break
@@ -2011,7 +2079,7 @@ class AutomodCog(CogConGruppi, commands.Cog):
             message, violazione, con_extra, modificato=c.modificato, contatore=regola.contatore.nome if regola.contatore else None,
             etichetta=_nome_personale(regola), canale_log_id=c.settings.log_channel_id,
         )
-        await _log_violation(message, violazione, eseguite, c.settings, regola)
+        await _log_violation(message, violazione, eseguite, c.settings, regola, c.file_trovati)
         if len(con_extra) > len(azioni) and ("mute" if extra == "timeout" else extra) in eseguite:
             await _registra_caso_extra(message, extra, durata_mute)
         await self._scalda(message, regola, c.settings, c.modificato, c.ultimo_nel_canale)
@@ -2027,7 +2095,17 @@ class AutomodCog(CogConGruppi, commands.Cog):
 
 
 def _regola_vale(regola, esente: bool, contesto) -> bool:
+    # Il file trappola vale anche per staff e canali esenti (D63: l'account staff rubato è il caso tipico),
+    # finché il server non ha scritto la sua regola per questo filtro.
+    if regola.chiave == VIOLATION_FILE_PERICOLOSI and regola.id is None:
+        esente = False
     return regola.attiva and not (esente and regola.condizioni.esenzioni_globali) and condizioni_ok(regola.condizioni, contesto)
+
+
+def _porta_file(message: discord.Message) -> bool:
+    return bool(file_service.allegati_del_messaggio(message)) or bool(
+        nomi_dai_link(f"{message.content or ''}\n{testo_dei_link(message)}")
+    )
 
 
 def _nome_personale(regola) -> str | None:
@@ -2039,7 +2117,7 @@ async def _link_pericolosi(message: discord.Message, segnali, config) -> bool:
     """AMD-030: True se un link del messaggio (o dell'embed) è pericoloso per controllo_link; con livello 2 anche se sospetto."""
     from core import controllo_link
 
-    testo = f"{segnali.content}\n{segnali.testo_embed}" if segnali.testo_embed else segnali.content
+    testo = "\n".join(p for p in (segnali.content, segnali.testo_embed, segnali.testo_link) if p)
     try:
         esito = await controllo_link.primo_pericoloso(
             testo, anche_sospetti=config.link_pericolosi >= 2, consentiti=tuple(config.anti_link.whitelist)

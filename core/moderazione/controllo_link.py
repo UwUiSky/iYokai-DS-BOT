@@ -14,6 +14,7 @@ from __future__ import annotations
 import logging
 import time
 from dataclasses import dataclass
+from functools import lru_cache
 from urllib.parse import parse_qs
 
 from yarl import URL
@@ -23,11 +24,13 @@ from core import safe_http
 from core.bounded_cache import BoundedCache
 from core.controllo_link_liste import stato as liste
 from core.controllo_link_servizi import PERICOLOSO, SICURO, SOSPETTO
+from core.url_host import URL_NEL_TESTO, come_browser
 
 logger = logging.getLogger("iyokai.controllo_link")
 
 MAX_URL = 2048
-MAX_LINK_PER_MESSAGGIO = 5  # ogni link costa quota: gli altri non si controllano
+MAX_LINK_PER_MESSAGGIO = 5  # ogni link costa quota: dal sesto in poi solo le liste locali (gratis)
+MAX_LINK_LOCALI = 500  # più di quanti ne stanno in un messaggio di 4.000 caratteri
 DURATA_CACHE = {PERICOLOSO: 6 * 3600, SOSPETTO: 3600, SICURO: 3600}
 DURATA_CACHE_ERRORE = 120  # servizi senza risposta: si riprova presto
 _cache: BoundedCache[str, tuple[float, "Esito"]] = BoundedCache(20_000)
@@ -61,18 +64,14 @@ class Esito:
 
 def normalizza(url: str) -> URL | None:
     """URL pulito: schema http/https, host in minuscolo e punycode, niente utente né frammento. None se non è un link valido."""
-    testo = (url or "").strip().strip("<>")
-    if not testo or len(testo) > MAX_URL:
+    testo = come_browser(url or "")
+    if not testo or len(url.strip()) > MAX_URL:
         return None
-    if "://" not in testo:
-        testo = "https://" + testo
     try:
         grezzo = URL(testo)
-        if grezzo.scheme not in ("http", "https") or not grezzo.raw_host:
+        if not grezzo.raw_host:
             return None
-        host = grezzo.raw_host.lower().rstrip(".")
-        host = host.encode("ascii").decode() if host.isascii() else host.encode("idna").decode()
-        return grezzo.with_user(None).with_host(host).with_fragment(None)
+        return grezzo.with_fragment(None)
     except (ValueError, UnicodeError):
         return None
 
@@ -108,15 +107,23 @@ async def _risolvi_accorciatore(url: URL, segui) -> URL:
     return arrivo if arrivo is not None else url
 
 
+@lru_cache(maxsize=1)
+def _lista_locale() -> frozenset[str]:
+    """La lista del repository, letta una volta: con centinaia di link non si rilegge il file ogni volta."""
+    from core.phishing_logic import carica_lista_locale
+
+    return carica_lista_locale()
+
+
 def _giudizio_locale(host: str, consentiti: tuple[str, ...]) -> Esito | None:
     from core.automod_advanced_logic import normalize_domain
-    from core.phishing_logic import carica_lista_locale, e_phishing, e_sito_pericoloso, sembra_phishing
+    from core.phishing_logic import e_phishing, e_sito_pericoloso, sembra_phishing
 
     trovato = liste.cerca(host)
     if trovato is not None:
         fonte, categoria = trovato
         return Esito(PERICOLOSO, fonte, categoria, host)
-    if e_phishing([host], carica_lista_locale(), consentiti=consentiti):
+    if e_phishing([host], _lista_locale(), consentiti=consentiti):
         return Esito(PERICOLOSO, "lista_locale", "phishing", host)
     if e_sito_pericoloso([host], ("malware",), consentiti=consentiti):
         return Esito(PERICOLOSO, "lista_locale", "malware", host)
@@ -134,16 +141,19 @@ async def valuta(
     chiavi: servizi.Chiavi | None = None,
     richiesta=safe_http.safe_richiesta,
     segui=safe_http.safe_segui_redirect,
+    solo_locale: bool = False,
 ) -> Esito:
-    """Giudica un link. Non solleva mai: un servizio che non risponde conta come «nessun parere»."""
+    """Giudica un link. Non solleva mai: un servizio che non risponde conta come «nessun parere».
+    `solo_locale`: niente rete (redirect e servizi a quota), solo le liste gratis."""
     from core.automod_advanced_logic import normalize_domain
     from core.phishing_logic import _ufficiale
 
-    pulito = normalizza(url)
+    pulito = normalizza((url or "").strip()[:MAX_URL])  # oltre il tetto si taglia il fondo, il sito resta
     if pulito is None:
         return Esito(SICURO, "ignorato")
     pulito = scarta_rimando(pulito)
-    pulito = await _risolvi_accorciatore(pulito, segui)
+    if not solo_locale:
+        pulito = await _risolvi_accorciatore(pulito, segui)
     host = pulito.raw_host or ""
     chiave_cache = f"{pulito.scheme}://{host}{pulito.raw_path}?{pulito.raw_query_string}"[:MAX_URL]
     voce = _cache.get(chiave_cache)
@@ -156,6 +166,8 @@ async def valuta(
         return Esito(SICURO, "ufficiale", "", host)  # niente quota spesa per discord.com o per la whitelist
 
     esito = _giudizio_locale(host, consentiti)
+    if solo_locale:
+        return esito or Esito(SICURO, "", "", host)  # non si ricorda: i servizi non sono stati sentiti
     scadenza = DURATA_CACHE_ERRORE
     if esito is None or esito.livello != PERICOLOSO:
         esito, scadenza = await _chiedi_ai_servizi(str(pulito), host, esito, chiavi or servizi.chiavi_da_config(), richiesta)
@@ -196,10 +208,8 @@ async def _chiedi_ai_servizi(url: str, host: str, locale: Esito | None, k: servi
 
 def link_nel_testo(testo: str, massimo: int = MAX_LINK_PER_MESSAGGIO) -> tuple[str, ...]:
     """I link http/https di un testo, senza doppioni e senza punteggiatura finale, al massimo `massimo`."""
-    from core.automod_advanced_logic import _URL_PATTERN
-
     visti: list[str] = []
-    for grezzo in _URL_PATTERN.findall(testo or ""):
+    for grezzo in URL_NEL_TESTO.findall(testo or ""):
         link = grezzo.rstrip(".,;:!?)]}>*_~|")
         if link not in visti:
             visti.append(link)
@@ -210,8 +220,8 @@ def link_nel_testo(testo: str, massimo: int = MAX_LINK_PER_MESSAGGIO) -> tuple[s
 
 async def primo_pericoloso(testo: str, *, anche_sospetti: bool = False, consentiti: tuple[str, ...] = ()) -> Esito | None:
     """AutoMod e annunci: l'esito del primo link pericoloso (o sospetto, se richiesto) nel testo; None se va bene."""
-    for link in link_nel_testo(testo):
-        esito = await valuta(link, consentiti=consentiti)
+    for indice, link in enumerate(link_nel_testo(testo, MAX_LINK_LOCALI)):
+        esito = await valuta(link, consentiti=consentiti, solo_locale=indice >= MAX_LINK_PER_MESSAGGIO)
         if esito.e_pericoloso or (anche_sospetti and esito.e_sospetto):
             return esito
     return None
@@ -222,10 +232,10 @@ SEGNO_BLOCCATO = "⛔ link bloccato"
 
 async def togli_link_pericolosi(testo: str, *, consentiti: tuple[str, ...] = ()) -> tuple[str, int]:
     """Per chi pubblica testo di utenti (tag, risposte automatiche, voci di feed): ogni link pericoloso diventa «⛔ link bloccato».
-    Torna (testo nuovo, quanti link tolti). Si guardano al massimo MAX_LINK_PER_MESSAGGIO link."""
+    Torna (testo nuovo, quanti link tolti). Tutti i link si guardano; i servizi a quota solo per i primi."""
     tolti = 0
-    for link in link_nel_testo(testo):
-        if (await valuta(link, consentiti=consentiti)).e_pericoloso:
+    for indice, link in enumerate(link_nel_testo(testo, MAX_LINK_LOCALI)):
+        if (await valuta(link, consentiti=consentiti, solo_locale=indice >= MAX_LINK_PER_MESSAGGIO)).e_pericoloso:
             testo = testo.replace(link, SEGNO_BLOCCATO)
             tolti += 1
     return testo, tolti
