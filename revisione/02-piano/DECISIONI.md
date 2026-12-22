@@ -2718,14 +2718,14 @@ resta, ma solo per chi avvia a mano con `./avvia.sh`: col servizio risponde che 
 - **Decisione.** Il manifesto firmato porta `firmato_il` (secondi). Il programma ricorda, per canale e senza scadenza, la firma
   più recente vista e rifiuta ogni manifesto firmato prima. Bot e programma rifiutano un manifesto senza `firmato_il`.
 - **Ritirare un rilascio.** L'owner firma di nuovo quello precedente (`scripts/firma_rilascio.py rilascio …`): vale subito.
-## D220 — I filtri dei link leggono sempre inoltri, sondaggi, bottoni e indirizzi degli embed (B4), 22/12/2026
+## D221 — I filtri dei link leggono sempre inoltri, sondaggi, bottoni e indirizzi degli embed (B4), 22/12/2026
 - **Problema.** Con le opzioni «embed» e «inoltri» spente di base un link vietato passava inoltrato, in un sondaggio, in un bottone o
   nell'indirizzo, autore e piè di pagina di un embed.
 - **Decisione.** Per i **soli filtri dei link** (lista nera e bianca, phishing, IP logger, accorciatori, link pericolosi, inviti)
   questi punti si leggono sempre. Le due opzioni continuano a valere per gli altri filtri di testo e per titolo, descrizione e
   campi degli embed.
 
-## D221 — File pericolosi tolti di base (B3), 22/12/2026
+## D222 — File pericolosi tolti di base (B3), 22/12/2026
 - **Problema.** Il filtro immagini guardava solo ciò che si dichiarava immagine; l'elenco delle estensioni vietate era vuoto.
 - **Decisione.** Con l'AutoMod attivo il filtro «File pericolosi» è acceso di base: toglie programmi, script, collegamenti, pagine
   html, svg con codice e file travestiti (dal nome e dai primi byte), anche inoltrati, e i link al deposito di Discord con quei
@@ -2738,7 +2738,7 @@ resta, ma solo per chi avvia a mano con `./avvia.sh`: col servizio risponde che 
   se la lettura fallisce, se si superano i limiti (30 letture al minuto per persona, 200 per server, grandi compresi) o se
   l'inizio non basta (svg, contenuto non riconosciuto).
 
-## D222 — L'anti-nuke conta anche le azioni fatte tramite il bot (B6), 22/12/2026
+## D223 — L'anti-nuke conta anche le azioni fatte tramite il bot (B6), 22/12/2026
 - **Problema.** Per Discord l'autore di un ban dato con `/mod-ban` è il bot, che non si conta: un moderatore rubato non si fermava.
 - **Decisione.** Dove nasce il caso (`moderation_repo.create_case`), ban, tempban, softban, kick e isolamento `manuali` contano per
   l'anti-nuke sul moderatore vero, con le stesse soglie, fiducie e punizioni dei ban fatti a mano. Non contano: azioni

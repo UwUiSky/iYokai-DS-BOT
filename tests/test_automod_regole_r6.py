@@ -160,7 +160,7 @@ async def test_embed_e_inoltri_letti_solo_se_scelti(contesto):
     await cog.on_message(spento)
     assert spento.deleted is False  # il testo dell'embed resta una scelta
 
-    link_inoltrato = _msg()  # D220: per i filtri dei link un inoltro si legge sempre
+    link_inoltrato = _msg()  # D221: per i filtri dei link un inoltro si legge sempre
     link_inoltrato.embeds = []
     await cog.on_message(link_inoltrato)
     assert link_inoltrato.deleted is True
