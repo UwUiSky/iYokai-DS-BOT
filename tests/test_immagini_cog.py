@@ -57,7 +57,6 @@ def ambiente(monkeypatch):
     monkeypatch.setattr(automod_advanced_repo, "get_settings", AsyncMock(return_value=SimpleNamespace(exempt_channel_ids=(), exempt_role_ids=())))
     monkeypatch.setattr(cog_mod.bot_roles, "cancella_messaggio", azioni.cancella)
     monkeypatch.setattr(cog_mod.bot_roles, "isola", azioni.isola)
-    monkeypatch.setattr(cog_mod, "try_dm", dm)
     import cogs.moderation._shared as condiviso
 
     monkeypatch.setattr(condiviso, "try_dm", dm)  # il DM parte dal motore unico delle azioni (core/automod/automod_azioni.py)

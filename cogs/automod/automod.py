@@ -48,6 +48,8 @@ import asyncio
 import logging
 import re
 import time
+from dataclasses import dataclass, field
+from typing import Any
 from collections import OrderedDict
 from datetime import datetime, timezone
 
@@ -762,6 +764,20 @@ async def _sync_guild(guild: discord.Guild, lingua: str = "it") -> str | None:
         )
 
     return "\n".join(dict.fromkeys(avvisi)) or None
+
+
+@dataclass
+class _Controllo:
+    """Un messaggio sotto controllo e ciò che serve a giudicarlo."""
+
+    message: discord.Message
+    modificato: bool
+    solo_embed: bool
+    settings: Any
+    regole: Any
+    esente: bool
+    ultimo_nel_canale: float | None  # quando è arrivato il messaggio di prima nel canale (AMD-069)
+    frammenti: list[int] = field(default_factory=list)  # i messaggi brevi che insieme formavano la parola vietata
 
 
 class AutomodCog(CogConGruppi, commands.Cog):
@@ -1863,18 +1879,28 @@ class AutomodCog(CogConGruppi, commands.Cog):
         return bot_roles.e_un_nostro_bot(user_id, self.bot) if self.bot is not None else False
 
     async def _controlla(self, message: discord.Message, modificato: bool, solo_embed: bool = False) -> None:
-        if message.guild is None or self._e_nostro(message.author.id):
-            return  # il bot, Mod e i suoi worker non si giudicano mai
-        if not isinstance(message.author, discord.Member) and not isinstance(getattr(message, "webhook_id", None), int):
-            return  # un utente fuori dal server: niente da giudicare (i webhook sì, AMD-040)
-
-        if not await db.is_module_active_for_guild(message.guild.id, MODULE_AUTOMOD):
+        """Il giro su un messaggio: chi si controlla, quali filtri scattano, quali azioni partono."""
+        c = await self._prepara_controllo(message, modificato, solo_embed)
+        if c is None:
             return
+        violazioni = await self._violazioni(c)
+        if not violazioni:
+            return
+        await self._applica_regole(c, violazioni, await self._contesto_regole(c))
+
+    async def _prepara_controllo(self, message: discord.Message, modificato: bool, solo_embed: bool) -> _Controllo | None:
+        """Regole, impostazioni ed esenzioni per questo messaggio; None se non c'è niente da giudicare."""
+        if message.guild is None or self._e_nostro(message.author.id):
+            return None  # il bot, Mod e i suoi worker non si giudicano mai
+        da_webhook = isinstance(getattr(message, "webhook_id", None), int)
+        if not isinstance(message.author, discord.Member) and not da_webhook:
+            return None  # un utente fuori dal server: niente da giudicare (i webhook sì, AMD-040)
+        if not await db.is_module_active_for_guild(message.guild.id, MODULE_AUTOMOD):
+            return None
 
         regole = await regole_service.regole_del_server(message.guild.id)
-        if (message.author.bot or isinstance(getattr(message, "webhook_id", None), int)) and not contesto_regole.serve_chi_non_e_persona(regole):
-            return
-
+        if (message.author.bot or da_webhook) and not contesto_regole.serve_chi_non_e_persona(regole):
+            return None
         if not modificato and any(a.t == "cancella_ultimi" for r in regole for a in r.azioni):
             registra_messaggio(message.guild.id, message.author.id, message.channel.id, message.id)
 
@@ -1884,106 +1910,129 @@ class AutomodCog(CogConGruppi, commands.Cog):
             ultimo_nel_canale = canali_fermi.segna(message.guild.id, message.channel.id, _adesso())
         esente = is_member_exempt(message.author, settings, message.channel.id)
         if esente and all(r.condizioni.esenzioni_globali for r in regole):
-            return
-
+            return None
         if solo_embed and not settings.config.controlla_embed:
-            return
+            return None
+        return _Controllo(message, modificato, solo_embed, settings, regole, esente, ultimo_nel_canale)
+
+    async def _violazioni(self, c: _Controllo) -> tuple[str, ...]:
+        """I filtri scattati, nell'ordine in cui valgono. Vuoto anche quando il caso è passato all'AI (D35)."""
+        message, config = c.message, c.settings.config
+        nuovo_testo = not c.modificato and not c.solo_embed
         emergenza_config = await emergenza_logic.leggi_config(message.guild.id)
-        if not modificato and not solo_embed and not esente:
+        if nuovo_testo and not c.esente:
             await emergenza_logic.dopo_messaggio(message, emergenza_config)  # AMD-057
-        segnali = build_message_signals(
-            message, settings.config, conta_nel_tempo=not modificato, solo_embed=solo_embed
-        )
-        if settings.config.anti_phishing_enabled or settings.config.link_pericolosi:
+        segnali = build_message_signals(message, config, conta_nel_tempo=not c.modificato, solo_embed=c.solo_embed)
+        violazioni = await self._violazioni_link_e_testo(c, segnali)
+        if not c.solo_embed:
+            parole = await self._violazioni_parole(c, segnali.content)
+            if parole is None:
+                return ()
+            personali = await self._personali_scattate(message, c.regole, segnali.content, c.modificato)  # AMD-011/012/016/025
+            violazioni = (*parole, *violazioni, *personali)
+        if violazioni and nuovo_testo:
+            await emergenza_logic.dopo_violazione(message, emergenza_config, c.esente)  # AMD-071
+        return violazioni
+
+    async def _violazioni_link_e_testo(self, c: _Controllo, segnali) -> tuple[str, ...]:
+        """I filtri generali e quelli sui link: phishing, inviti a server per adulti, link pericolosi."""
+        message, config = c.message, c.settings.config
+        if config.anti_phishing_enabled or config.link_pericolosi:
             lista_phishing.aggiorna_se_serve()
-        violazioni = evaluate_message_violations(segnali, settings.config, lista_phishing.domini)
-        if solo_embed:
+        violazioni = evaluate_message_violations(segnali, config, lista_phishing.domini)
+        if c.solo_embed:
             # Il testo è già stato controllato: dagli embed contano solo i link.
             violazioni = tuple(v for v in violazioni if v in _VIOLAZIONI_LINK)
-        elif settings.config.phishing_inviti_adulti and self.bot is not None:
+        elif config.phishing_inviti_adulti and self.bot is not None:
             for codice in codici_invito(message.content):
                 if await _invito_per_adulti(self.bot, codice, message.guild.id):
                     violazioni = (*violazioni, VIOLATION_INVITI_ADULTI)
                     break
-        if settings.config.link_pericolosi:  # AMD-030: punto di aggancio per le regole del giro r3automod (condizioni, azioni)
-            if await _link_pericolosi(message, segnali, settings.config):
-                violazioni = (*violazioni, VIOLATION_LINK_PERICOLOSI)
-        frammenti: list[int] = []
-        if not solo_embed:
-            trovata = await self._parola_vietata(message, segnali.content, modificato)
-            if trovata is not None:
-                frammenti = trovata
-                violazioni = (VIOLATION_PAROLE_VIETATE, *violazioni)  # AMD-014
-            elif not esente and not message.author.bot and isinstance(message.author, discord.Member):
-                # D35: parola sospetta (anche cognome) da sola: la giudica l'AI. Esenti, bot e webhook mai, come prima.
-                sospette, _ = await filtro_sospette(message.guild.id, db)
-                if await controlla_sospetta(message, segnali.content, sospette, db):
-                    return
-        if not solo_embed:  # AMD-011/012/016/025: le regole personali con un innesco sul testo
-            violazioni = (*violazioni, *await self._personali_scattate(message, regole, segnali.content, modificato))
-        if violazioni and not modificato and not solo_embed:
-            await emergenza_logic.dopo_violazione(message, emergenza_config, esente)  # AMD-071
-        if not violazioni:
-            return
+        if config.link_pericolosi and await _link_pericolosi(message, segnali, config):  # AMD-030
+            violazioni = (*violazioni, VIOLATION_LINK_PERICOLOSI)
+        return violazioni
 
+    async def _violazioni_parole(self, c: _Controllo, testo: str) -> tuple[str, ...] | None:
+        """Parole vietate (AMD-014). None se una parola sospetta è passata al giudizio dell'AI: il giro finisce lì."""
+        message = c.message
+        trovata = await self._parola_vietata(message, testo, c.modificato)
+        if trovata is not None:
+            c.frammenti = trovata
+            return (VIOLATION_PAROLE_VIETATE,)
+        if not c.esente and not message.author.bot and isinstance(message.author, discord.Member):
+            # D35: parola sospetta (anche cognome) da sola: la giudica l'AI. Esenti, bot e webhook mai, come prima.
+            sospette, _ = await filtro_sospette(message.guild.id, db)
+            if await controlla_sospetta(message, testo, sospette, db):
+                return None
+        return ()
+
+    async def _contesto_regole(self, c: _Controllo):
+        """Ciò che le condizioni delle regole guardano: chi scrive, dove, quando, che livello ha."""
         livello = None
-        if contesto_regole.serve_il_livello(regole):
-            livello = await regole_service.livello_di(message.guild.id, message.author.id)
-        contesto = contesto_regole.contesto_da_messaggio(
-            message, nostro_bot=self._e_nostro, id_applicazione=getattr(self.bot, "application_id", None) if isinstance(getattr(self.bot, "application_id", None), int) else None,
-            livello=livello,
+        if contesto_regole.serve_il_livello(c.regole):
+            livello = await regole_service.livello_di(c.message.guild.id, c.message.author.id)
+        applicazione = getattr(self.bot, "application_id", None)
+        return contesto_regole.contesto_da_messaggio(
+            c.message, nostro_bot=self._e_nostro,
+            id_applicazione=applicazione if isinstance(applicazione, int) else None, livello=livello,
         )
+
+    async def _applica_regole(self, c: _Controllo, violazioni: tuple[str, ...], contesto) -> None:
+        """Una violazione alla volta; quando il messaggio è cancellato le altre si elencano soltanto."""
         motivi: list[tuple[str, str | None]] = []  # #116: le regole non rispettate, per l'avviso all'utente
         cancellato = False
         avvisato = False
         for indice, violazione in enumerate(violazioni):
-            regola = await regole_service.regola_effettiva(message.guild.id, violazione)
-            if not regola.attiva:
+            regola = await regole_service.regola_effettiva(c.message.guild.id, violazione)
+            if not _regola_vale(regola, c.esente, contesto):
                 continue
-            if esente and regola.condizioni.esenzioni_globali:
-                continue
-            if not condizioni_ok(regola.condizioni, contesto):
-                continue
-            motivi.append((violazione, regola.nome if regola.tipo == "personale" else None))
-            azioni = regola.azioni if regola.id is not None else azioni_dai_nomi_vecchi(
-                AZIONI_DI_PARTENZA.get(violazione, AZIONI_DI_PARTENZA_GENERALI), settings.mute_duration_seconds
-            )
-            extra = settings.config.phishing_azione_extra if violazione in _VIOLAZIONI_PHISHING else ""
-            con_extra = aggiungi_extra(azioni, extra, settings.mute_duration_seconds)  # SIC-041
-            extra_nuova = len(con_extra) > len(azioni)
-            azioni = con_extra
-            eseguite = await _esegui_regola(
-                message, violazione, azioni, modificato=modificato, contatore=regola.contatore.nome if regola.contatore else None,
-                etichetta=regola.nome if regola.tipo == "personale" else None, canale_log_id=settings.log_channel_id,
-            )
-            await _log_violation(message, violazione, eseguite, settings, regola)
-            if extra_nuova and ("mute" if extra == "timeout" else extra) in eseguite:
-                await _registra_caso_extra(message, extra, settings.mute_duration_seconds)
-            await self._scalda(message, regola, settings, modificato, ultimo_nel_canale)
-            if regola.contatore and regola.contatore.soglie and isinstance(message.author, discord.Member):
-                eseguite_soglia = await self._controlla_soglia(message, violazione, regola, modificato)
-                if "delete" in eseguite_soglia:
-                    eseguite = (*eseguite, "delete")
-            if violazione == VIOLATION_PAROLE_VIETATE:
-                if "delete" in eseguite:
-                    await _cancella_frammenti(message, frammenti)
-                if self.bot is not None:
-                    self.bot.dispatch("automod_parole_vietate", message)  # la scala la conta escalation.py
-            # Se il messaggio è stato cancellato dalla prima
-            # violazione, le successive (stesso messaggio, altri
-            # filtri scattati insieme) non hanno più nulla da
-            # cancellare né senso di valutare per azioni aggiuntive
-            # sullo stesso contenuto — esce dal ciclo.
+            motivi.append((violazione, _nome_personale(regola)))
+            eseguite = await self._applica_regola(c, violazione, regola)
             avvisato = avvisato or any(a in eseguite for a in _AZIONI_CHE_AVVISANO)
             if "delete" in eseguite:
                 cancellato = True
-                for dopo in violazioni[indice + 1:]:  # le altre regole scattate insieme, solo per elencarle
-                    altra = await regole_service.regola_effettiva(message.guild.id, dopo)
-                    if altra.attiva and not (esente and altra.condizioni.esenzioni_globali) and condizioni_ok(altra.condizioni, contesto):
-                        motivi.append((dopo, altra.nome if altra.tipo == "personale" else None))
+                for dopo in violazioni[indice + 1:]:
+                    altra = await regole_service.regola_effettiva(c.message.guild.id, dopo)
+                    if _regola_vale(altra, c.esente, contesto):
+                        motivi.append((dopo, _nome_personale(altra)))
                 break
         if cancellato and not avvisato:
-            await automod_avviso.avvisa(message, motivi, db)
+            await automod_avviso.avvisa(c.message, motivi, db)
+
+    async def _applica_regola(self, c: _Controllo, violazione: str, regola) -> tuple[str, ...]:
+        """Le azioni di una regola e ciò che ne segue: log, caso, calore, contatore. Torna le azioni riuscite."""
+        message, durata_mute = c.message, c.settings.mute_duration_seconds
+        azioni = regola.azioni if regola.id is not None else azioni_dai_nomi_vecchi(
+            AZIONI_DI_PARTENZA.get(violazione, AZIONI_DI_PARTENZA_GENERALI), durata_mute
+        )
+        extra = c.settings.config.phishing_azione_extra if violazione in _VIOLAZIONI_PHISHING else ""
+        con_extra = aggiungi_extra(azioni, extra, durata_mute)  # SIC-041
+        eseguite = await _esegui_regola(
+            message, violazione, con_extra, modificato=c.modificato, contatore=regola.contatore.nome if regola.contatore else None,
+            etichetta=_nome_personale(regola), canale_log_id=c.settings.log_channel_id,
+        )
+        await _log_violation(message, violazione, eseguite, c.settings, regola)
+        if len(con_extra) > len(azioni) and ("mute" if extra == "timeout" else extra) in eseguite:
+            await _registra_caso_extra(message, extra, durata_mute)
+        await self._scalda(message, regola, c.settings, c.modificato, c.ultimo_nel_canale)
+        if regola.contatore and regola.contatore.soglie and isinstance(message.author, discord.Member):
+            if "delete" in await self._controlla_soglia(message, violazione, regola, c.modificato):
+                eseguite = (*eseguite, "delete")
+        if violazione == VIOLATION_PAROLE_VIETATE:
+            if "delete" in eseguite:
+                await _cancella_frammenti(message, c.frammenti)
+            if self.bot is not None:
+                self.bot.dispatch("automod_parole_vietate", message)  # la scala la conta escalation.py
+        return eseguite
+
+
+def _regola_vale(regola, esente: bool, contesto) -> bool:
+    return regola.attiva and not (esente and regola.condizioni.esenzioni_globali) and condizioni_ok(regola.condizioni, contesto)
+
+
+def _nome_personale(regola) -> str | None:
+    """Il nome scelto dallo staff, solo per le regole personali."""
+    return regola.nome if regola.tipo == "personale" else None
 
 
 async def _link_pericolosi(message: discord.Message, segnali, config) -> bool:
