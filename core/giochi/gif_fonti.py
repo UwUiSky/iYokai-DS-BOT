@@ -12,7 +12,6 @@ Dipende da: core/giochi/gif_catalogo.py, core/web/safe_http.py, core/base/bounde
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 import os
 import random
@@ -23,6 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import quote, urlparse
 
+from core.json_sicuro import carica_json
 from core.bounded_cache import BoundedCache
 from core.gif_catalogo import Voce
 
@@ -192,7 +192,7 @@ def _link(valore: object) -> str | None:
 def leggi_risposta(nome: str, testo: str) -> list[Gif]:
     """Le GIF di una risposta. Scarta ciò che non è https o non sta nei domini della fonte."""
     try:
-        dati = json.loads(testo)
+        dati = carica_json(testo)
     except ValueError:
         return []
     if not isinstance(dati, dict):

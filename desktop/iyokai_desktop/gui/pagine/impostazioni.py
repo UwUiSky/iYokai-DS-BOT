@@ -12,8 +12,9 @@ from __future__ import annotations
 
 from PySide6.QtCore import Signal
 from PySide6.QtGui import QKeySequence
-from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QKeySequenceEdit, QLabel, QLineEdit, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QKeySequenceEdit, QLineEdit, QPushButton, QVBoxLayout
 
+from ..testo import Etichetta
 from ...aggiornamenti import CANALI
 from ...impostazioni import LINGUE, TEMI, ErroreImpostazioni
 from ...testi import NOMI_LINGUE
@@ -45,7 +46,7 @@ class PaginaImpostazioni(Pagina):
             self.canale.addItem("", canale)
         self.agg_automatico = QCheckBox()
         self.agg_controlla = QPushButton()
-        self.l_canale = QLabel()
+        self.l_canale = Etichetta()
         self.tasti = {nome: QKeySequenceEdit() for nome in NOMI_TASTI}
         for edit in self.tasti.values():
             if hasattr(edit, "setMaximumSequenceLength"):
@@ -56,8 +57,8 @@ class PaginaImpostazioni(Pagina):
         self.salva_collegamento = QPushButton()
         self.nota_tasti = etichetta("secondario")
         self.esito = etichetta("secondario")
-        self.l_lingua, self.l_tema, self.l_servizio, self.l_app_id = (QLabel() for _ in range(4))
-        self.l_tasti = {nome: QLabel() for nome in NOMI_TASTI}
+        self.l_lingua, self.l_tema, self.l_servizio, self.l_app_id = (Etichetta() for _ in range(4))
+        self.l_tasti = {nome: Etichetta() for nome in NOMI_TASTI}
         form = QFormLayout()
         form.addRow(self.l_lingua, self.lingua)
         form.addRow(self.l_tema, self.tema)

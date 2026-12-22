@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 
+from core.json_sicuro import carica_json
 from core.confronto_sicuro import uguali
 from core import oauth_crypto
 
@@ -112,11 +113,11 @@ def verifica_state(chiave: str, raw: str | None, scopo: str, *, ora: float | Non
         corpo = base64.urlsafe_b64decode(corpo_b64 + "=" * (-len(corpo_b64) % 4))
         if not uguali(_firma(chiave, corpo), firma):
             return None
-        dati = json.loads(corpo)
+        dati = carica_json(corpo)
         if dati["s"] != scopo or float(dati["e"]) <= adesso:
             return None
         utente, nonce, scade = int(dati["u"]), str(dati["n"]), float(dati["e"])
-    except (ValueError, KeyError, TypeError, json.JSONDecodeError):
+    except (ValueError, KeyError, TypeError):
         return None
     for vecchio in [n for n, e in _USATI.items() if e <= adesso]:
         del _USATI[vecchio]

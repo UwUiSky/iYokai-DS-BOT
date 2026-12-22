@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import asyncio
 import base64
-import json
 import logging
 import os
 import re
@@ -25,6 +24,7 @@ from collections import OrderedDict
 
 import aiohttp
 
+from core.json_sicuro import carica_json
 from core.music_paese_logic import paese_valido, paesi_della_traccia
 
 logger = logging.getLogger("iyokai.music_spotify")
@@ -78,7 +78,7 @@ async def _http(metodo: str, url: str, **kw) -> tuple[int, object, float]:
                 if len(corpo) > DIMENSIONE_MASSIMA:
                     return 0, None, 0.0
                 try:
-                    return risposta.status, json.loads(corpo) if corpo else None, attesa
+                    return risposta.status, carica_json(corpo) if corpo else None, attesa
                 except ValueError:
                     return risposta.status, None, attesa
     except (aiohttp.ClientError, TimeoutError):

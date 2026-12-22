@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QLabel, QWidget
 
+from ..testo import Etichetta
+
 
 class Pagina(QWidget):
     """Base di ogni pagina: tiene il contesto, sa rimettere i testi (`ritraduci`) e ricaricare i dati (`mostra`)."""
@@ -27,7 +29,7 @@ class Pagina(QWidget):
 
 def etichetta(ruolo: str = "", parole_a_capo: bool = True) -> QLabel:
     """Un'etichetta con il ruolo di stile (`titolo`, `secondario`, `errore`, `codice`)."""
-    e = QLabel()
+    e = Etichetta()
     if ruolo:
         e.setProperty("ruolo", ruolo)
     e.setWordWrap(parole_a_capo)

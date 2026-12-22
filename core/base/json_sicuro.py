@@ -10,6 +10,7 @@ Funzioni coperte: SPEC §25.3 (sicurezza, #150)
 from __future__ import annotations
 
 import json
+import re
 
 
 MASSIMO_INTERO = 2**63 - 1  # il BIGINT del database: un numero più grande non è mai un id né una quantità vera
@@ -22,12 +23,38 @@ def _intero(testo: str) -> int:
     return numero
 
 
+def _costante(_nome: str):
+    raise ValueError("costante_non_json")  # NaN e Infinity non sono JSON e PostgreSQL li rifiuta
+
+
+# «\\u0000» e i mezzi caratteri (surrogati): JSON li ammette, PostgreSQL e UTF-8 no. Si cercano solo se il testo ne ha traccia.
+_SOSPETTI = re.compile(r"\\u0000|\\ud[89a-f]|[\ud800-\udfff]", re.IGNORECASE)
+_VIETATI = re.compile("[\x00\ud800-\udfff]")
+
+
+def _solo_testo_vero(valore) -> None:
+    da_vedere = [valore]
+    while da_vedere:
+        v = da_vedere.pop()
+        if isinstance(v, str):
+            if _VIETATI.search(v):
+                raise ValueError("carattere_non_ammesso")
+        elif isinstance(v, dict):
+            da_vedere += [*v.keys(), *v.values()]
+        elif isinstance(v, list):
+            da_vedere += v
+
+
 def carica_json(dati: str | bytes | bytearray):
     """
-    Il valore del JSON. `ValueError` per testo storto, byte non UTF-8, annidamento troppo profondo o un intero
-    oltre il BIGINT (che farebbe cadere il database con un 500).
+    Il valore del JSON. `ValueError` per testo storto, byte non UTF-8, annidamento troppo profondo, `NaN`, caratteri che il
+    database rifiuta (nullo e surrogati) o un intero oltre il BIGINT: farebbero cadere il database con un 500.
     """
+    testo = dati if isinstance(dati, str) else bytes(dati).decode("utf-8-sig")
     try:
-        return json.loads(dati, parse_int=_intero)
+        valore = json.loads(testo, parse_int=_intero, parse_constant=_costante)
     except RecursionError as errore:
         raise ValueError("json_troppo_profondo") from errore
+    if _SOSPETTI.search(testo):
+        _solo_testo_vero(valore)
+    return valore

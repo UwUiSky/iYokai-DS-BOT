@@ -38,6 +38,7 @@ import aiohttp
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
+from core.json_sicuro import carica_json
 from core.confronto_sicuro import uguali
 from core.command_access import TipoRuolo
 from core.command_groups import nomi_gruppi
@@ -164,13 +165,13 @@ def verifica_state(raw: str, chiave_b64: str, *, ora: float | None = None) -> St
         attesa = hmac.new(_chiave_firma(chiave_b64), corpo, hashlib.sha512).hexdigest()
         if not uguali(attesa, firma):
             return None
-        dati = json.loads(corpo)
+        dati = carica_json(corpo)
         if dati["p"] != _SCOPO_STATE or float(dati["e"]) <= (time.time() if ora is None else ora):
             return None
         return StatoOAuth(
             guild_id=int(dati["g"]), user_id=int(dati["u"]), nonce=str(dati.get("n", "")), scade_il=float(dati["e"])
         )
-    except (PermessiNonConfigurati, ValueError, KeyError, TypeError, json.JSONDecodeError):
+    except (PermessiNonConfigurati, ValueError, KeyError, TypeError):
         return None
 
 

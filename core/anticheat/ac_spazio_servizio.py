@@ -23,6 +23,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from core.json_sicuro import carica_json
 from core.confronto_sicuro import uguali
 from core import ac_registrazioni_servizio as registrazioni
 from core import ac_spazio as spazio_s3
@@ -111,7 +112,7 @@ def leggi_token(token: object, ora: float | None = None) -> dict | None:
     if not uguali(hmac.new(chiave, corpo.encode(), hashlib.sha256).hexdigest(), firma):
         return None
     try:
-        dati = json.loads(base64.urlsafe_b64decode(corpo + "=" * (-len(corpo) % 4)))
+        dati = carica_json(base64.urlsafe_b64decode(corpo + "=" * (-len(corpo) % 4)))
     except (ValueError, TypeError):
         return None
     if not isinstance(dati, dict) or not isinstance(dati.get("e"), int) or dati["e"] < (ora or time.time()):

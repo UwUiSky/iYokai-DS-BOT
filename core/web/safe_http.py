@@ -23,6 +23,8 @@ from aiohttp.abc import AbstractResolver, ResolveResult
 from aiohttp.resolver import DefaultResolver
 from yarl import URL
 
+from core.codifiche import codifica_da_web
+
 logger = logging.getLogger("iyokai.safe_http")
 
 
@@ -185,7 +187,7 @@ def _decodifica(corpo: bytes, charset_header: str | None) -> str:
     """
     Decodifica il corpo con la codifica dichiarata dalla risposta:
     quella dell'header Content-Type, altrimenti quella del prologo XML,
-    altrimenti UTF-8. Una codifica sconosciuta ripiega su UTF-8; i byte
+    altrimenti UTF-8. Una codifica sconosciuta o non da web ripiega su UTF-8; i byte
     non validi vengono sostituiti, mai un'eccezione.
     """
     dichiarata = charset_header
@@ -193,8 +195,8 @@ def _decodifica(corpo: bytes, charset_header: str | None) -> str:
         prologo = _ENCODING_PROLOGO_XML.match(corpo[:200])
         dichiarata = prologo.group(1).decode("ascii") if prologo else "utf-8"
     try:
-        return corpo.decode(dichiarata, errors="replace")
-    except LookupError:
+        return corpo.decode(codifica_da_web(dichiarata), errors="replace")
+    except (LookupError, UnicodeError):
         return corpo.decode("utf-8", errors="replace")
 
 
@@ -431,6 +433,32 @@ async def safe_segui_redirect(url: str, *, max_salti: int = MAX_REDIRECTS) -> st
         return corrente
     except (aiohttp.ClientError, TimeoutError, ValueError, RuntimeError) as exc:
         logger.warning("Redirect di %s non seguito: %s", _per_log(url), type(exc).__name__)
+        return None
+
+
+async def safe_primi_byte(url: str, quanti: int) -> bytes | None:
+    """I primi `quanti` byte di un file, senza scaricare il resto. Nessun redirect. None per rifiuto o errore."""
+    destinazione = _destinazione_ammessa(url)
+    if destinazione is None:
+        logger.warning("URL rifiutato (SSRF/schema/porta non ammessi): %s", _per_log(url))
+        return None
+    try:
+        sessione = await _sessione_condivisa()
+        async with sessione.get(
+            destinazione, allow_redirects=False, headers={"Range": f"bytes=0-{quanti - 1}", "Accept-Encoding": "identity"},
+            timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT_SECONDS),
+        ) as risposta:
+            if risposta.status not in (200, 206):
+                logger.warning("%s ha risposto con status %d.", _per_log(url), risposta.status)
+                return None
+            corpo = bytearray()
+            async for pezzo in risposta.content.iter_chunked(quanti):
+                corpo.extend(pezzo)
+                if len(corpo) >= quanti:
+                    break
+            return bytes(corpo[:quanti])
+    except (aiohttp.ClientError, TimeoutError, ValueError, RuntimeError) as exc:
+        logger.warning("Impossibile leggere %s: %s", _per_log(url), type(exc).__name__)
         return None
 
 

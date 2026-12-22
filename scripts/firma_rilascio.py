@@ -23,6 +23,7 @@ import os
 import re
 import shutil
 import sys
+import time
 from datetime import date
 from pathlib import Path
 
@@ -141,7 +142,7 @@ def cmd_rilascio(args) -> None:
     copia = destinazione / NOME_INSTALLATORE
     shutil.copyfile(args.installatore, copia)
     manifesto = {
-        "versione": args.versione, "data": date.today().isoformat(), "canale": args.canale, "minima": args.minima or args.versione,
+        "versione": args.versione, "data": date.today().isoformat(), "firmato_il": int(time.time()), "canale": args.canale, "minima": args.minima or args.versione,
         "build": integrita["build"], "installati": integrita["installati"], "note": note,
         "file": [{
             "nome": NOME_INSTALLATORE, "percorso": f"desktop/{args.versione}/{NOME_INSTALLATORE}",

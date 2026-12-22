@@ -9,6 +9,7 @@ Funzioni coperte: SPEC D.5, D.6
 
 from __future__ import annotations
 
+import html
 import re
 import subprocess
 import sys
@@ -76,7 +77,7 @@ def comando_notifica(titolo: str, testo: str, piattaforma: str | None = None) ->
     if piattaforma == "darwin":
         copione = 'on run argv\ndisplay notification (item 2 of argv) with title (item 1 of argv)\nend run'
         return ["osascript", "-e", copione, titolo, testo], {}
-    return ["notify-send", "--app-name=iYokai", "--", titolo, testo], {}
+    return ["notify-send", "--app-name=iYokai", "--", titolo, html.escape(testo, quote=False)], {}  # il testo delle notifiche Linux è HTML
 
 
 def invia_notifica(titolo: str, testo: str, esegui=subprocess.run) -> bool:

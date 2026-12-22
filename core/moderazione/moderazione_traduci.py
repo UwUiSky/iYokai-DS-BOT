@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 
 import discord
 
+from core.json_sicuro import carica_json
 from core import i18n, motivi_salvati
 from core.ai_servizio import AINonDisponibile, RichiestaAI, servizio_ai
 from core.ai_guardrail_logic import nome_lingua_en
@@ -217,7 +218,7 @@ def leggi_traduzioni(risposta: str | None, quanti: int) -> list[str] | None:
     if inizio < 0 or fine <= inizio:
         return None
     try:
-        dati = json.loads(risposta[inizio : fine + 1])
+        dati = carica_json(risposta[inizio : fine + 1])
     except ValueError:
         return None
     if not isinstance(dati, list) or len(dati) != quanti or not all(isinstance(x, str) for x in dati):

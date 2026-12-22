@@ -36,6 +36,7 @@ from urllib.parse import urlencode
 import asyncpg
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from core.json_sicuro import carica_json
 from core.confronto_sicuro import uguali
 
 logger = logging.getLogger("iyokai.restore_oauth_logic")
@@ -208,13 +209,13 @@ def decode_and_verify_state(
         return None
 
     try:
-        payload = json.loads(payload_bytes)
+        payload = carica_json(payload_bytes)
         source_guild_id = int(payload["source_guild_id"])
         target_guild_id = int(payload["target_guild_id"])
         user_id = int(payload["user_id"])
         expires_at = float(payload["expires_at"])
         nonce = str(payload["nonce"])
-    except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+    except (KeyError, TypeError, ValueError):
         return None
 
     ora = now if now is not None else time.time()

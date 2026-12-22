@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QLineEdit, QPushButton, QTabBar, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
+from ..testo import testo_tooltip
 from ...libreria import MOTIVI_CONOSCIUTI, TIPI_OPZIONE, ErroreComando, cerca_comandi, testo_del_comando
 from . import Pagina, etichetta
 
@@ -211,7 +212,7 @@ class PaginaComandi(Pagina):
                 voce.setData(0, RUOLO, c.get("percorso"))
                 if not c.get("puoi", True):
                     voce.setForeground(0, GRIGIO)
-                    voce.setToolTip(0, "; ".join(testo_motivo(t, m) for m in c.get("motivi", [])))
+                    voce.setToolTip(0, testo_tooltip("; ".join(testo_motivo(t, m) for m in c.get("motivi", []))))
                 radice.addChild(voce)
                 if c.get("percorso") == scelto:
                     da_selezionare = voce
@@ -295,7 +296,7 @@ class PaginaComandi(Pagina):
             campo.setEnabled(tipo != "attachment")
             campo.textChanged.connect(lambda _t: self._aggiorna_testo())
         if o.get("descrizione"):
-            campo.setToolTip(str(o["descrizione"]))
+            campo.setToolTip(testo_tooltip(o["descrizione"]))
         etichetta_campo = nome + (" *" if o.get("obbligatoria") else "")
         self.modulo.addRow(etichetta_campo, campo)
         self.campi[nome] = campo

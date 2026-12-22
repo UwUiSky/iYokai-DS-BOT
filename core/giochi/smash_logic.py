@@ -11,12 +11,12 @@ Dipende da: core/nsfw/nsfw_filter_logic.py (lista dei minori), core/web/safe_htt
 
 from __future__ import annotations
 
-import json
 import random
 import re
 from dataclasses import dataclass
 from datetime import datetime
 
+from core.json_sicuro import carica_json
 from core.nsfw_filter_logic import ILLEGGIBILE, motivo_vietato, normalizza
 
 ANILIST = "https://graphql.anilist.co"
@@ -72,7 +72,7 @@ def _testi_di_contorno(r: dict) -> list[object]:
 
 def interpreta_pagina(testo: str | None) -> list[Personaggio]:
     try:
-        righe = json.loads(testo or "")["data"]["Page"]["characters"]
+        righe = carica_json(testo or "")["data"]["Page"]["characters"]
     except (ValueError, KeyError, TypeError):
         return []
     trovati = []

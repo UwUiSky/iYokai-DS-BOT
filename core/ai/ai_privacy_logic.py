@@ -8,9 +8,10 @@ Funzioni coperte: SPEC §25.84 (AI-R-091)
 
 from __future__ import annotations
 
-import json
 import re
 from dataclasses import dataclass
+
+from core.json_sicuro import carica_json
 
 AZIONI = {"eseguire": "eseguire", "chiarire": "chiedere chiarimenti", "rifiutare": "rifiutare"}
 
@@ -44,7 +45,7 @@ def leggi_proposta(testo: str) -> Proposta | None:
     if not trovato:
         return None
     try:
-        dati = json.loads(trovato.group(0))
+        dati = carica_json(trovato.group(0))
     except ValueError:
         return None
     if not isinstance(dati, dict):

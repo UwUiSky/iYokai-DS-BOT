@@ -11,13 +11,13 @@ Dipende da: core/web/safe_http.py
 
 from __future__ import annotations
 
-import json
 import logging
 import re
 import time
 from collections import deque
 from dataclasses import dataclass
 
+from core.json_sicuro import carica_json
 from core import safe_http
 
 logger = logging.getLogger("iyokai.controllo_link")
@@ -81,7 +81,7 @@ def _json(testo: str | None) -> dict | None:
     if not testo:
         return None
     try:
-        dati = json.loads(testo)
+        dati = carica_json(testo)
     except ValueError:
         return None
     return dati if isinstance(dati, dict) else None

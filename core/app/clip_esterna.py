@@ -13,11 +13,11 @@ Dipende da: core/app/clip_connettori.py, core/web/safe_http.py
 from __future__ import annotations
 
 import asyncio
-import json as _json
 from urllib.parse import urlsplit
 
 import aiohttp
 
+from core.json_sicuro import carica_json
 from core import clip_connettori as connettori
 from core.clip_connettori import ClipDaPubblicare, ErroreConnettore, Risposta
 from core.repositories.clip_repo import clip_repo  # noqa: F401 - i test lo cambiano da clip_connettori
@@ -78,7 +78,7 @@ async def http_reale(metodo: str, url: str, intestazioni: dict | None = None, js
                 ) as risposta:
                     grezzo = await risposta.content.read(MAX_RISPOSTA)
                     try:
-                        contenuto = _json.loads(grezzo) if grezzo else {}
+                        contenuto = carica_json(grezzo) if grezzo else {}
                     except ValueError:
                         contenuto = {}
                     return Risposta(risposta.status, contenuto if isinstance(contenuto, dict) else {}, dict(risposta.headers))

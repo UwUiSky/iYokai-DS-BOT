@@ -72,6 +72,7 @@ from core import music_sources as fonti_musicali
 from core.command_groups import CogConGruppi, comando_di_gruppo, SOTTOGRUPPI
 from core.config import config
 from core.voce_radio import RadioVoce, voce_della_radio
+from core.firma_audio import link_audio_vero
 from core.music_annuncio import annunci_accesi, prepara_annuncio, server_puo_saltare
 from core.database import db
 from core.i18n import lingua_interazione, lingua_risposta, t, t as testo_tradotto, testo_guild, testo_per
@@ -552,6 +553,9 @@ class MusicCog(CogConGruppi, commands.Cog):
                 return None
             if not await url_e_sicuro(testo):
                 logger.info("URL musicale rifiutato (non pubblico): %s", testo[:80])
+                return None
+            if link is None and not spotify and not await link_audio_vero(testo):
+                logger.info("Link diretto rifiutato (non è un file audio o video): %s", testo[:80])
                 return None
         if not fonti_musicali.fonte_usabile(fonte):
             raise fonti_musicali.FonteNonRisponde(fonte)

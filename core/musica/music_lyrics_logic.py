@@ -11,12 +11,12 @@ Dipende da: core/web/safe_http.py
 from __future__ import annotations
 
 import bisect
-import json
 import re
 import time
 from dataclasses import dataclass
 from urllib.parse import urlencode
 
+from core.json_sicuro import carica_json
 from core.safe_http import safe_get
 
 URL_GET = "https://lrclib.net/api/get"
@@ -80,7 +80,7 @@ def _durata_vicina(voce, durata_s: int) -> bool:
 
 def _json(testo: str | None):
     try:
-        return json.loads(testo) if testo else None
+        return carica_json(testo) if testo else None
     except ValueError:
         return None
 

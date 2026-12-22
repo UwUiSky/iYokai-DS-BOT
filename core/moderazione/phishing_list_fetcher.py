@@ -15,13 +15,13 @@ della fonte: le sceglie chi imposta l'indirizzo (vedi LIMITI.md, parte 5).
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 import os
 import time
 
 import aiohttp
 
+from core.json_sicuro import carica_json
 from core.phishing_logic import MAX_DOMINI_LISTA, carica_domini, carica_lista_locale
 
 logger = logging.getLogger("iyokai.phishing")
@@ -37,7 +37,7 @@ def interpreta_lista(corpo: str) -> frozenset[str]:
     corpo = corpo.strip()
     if corpo.startswith("["):
         try:
-            voci = json.loads(corpo)
+            voci = carica_json(corpo)
         except ValueError:
             return frozenset()
         return carica_domini("\n".join(v for v in voci if isinstance(v, str)))

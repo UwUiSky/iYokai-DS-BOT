@@ -43,10 +43,11 @@ risultato. Un problema trovato diventa una issue con il test che lo dimostra.
 Il device è solo per SYSTEM: il fuzzer gira come SYSTEM (`psexec -s`) con il servizio fermo, oppure come
 programma di prova che apre il device al posto del servizio.
 
-- [ ] Fuzzer nostro (da scrivere in `ac_driver/strumenti/`, C): per ogni codice IOCTL noto e per 10.000 codici
-      a caso nella fascia `0x8A1C`, lunghezze d'ingresso e d'uscita 0, 1, giusta-1, giusta, giusta+1, 64 KB;
-      contenuti a caso, `Size`/`Version`/`Reserved`/`StartIndex` sbagliati, `StartIndex` 0…5000. Atteso: solo
-      gli errori previsti, mai bugcheck, mai byte non azzerati nell'uscita.
+- [x] Senza macchina virtuale, a ogni giro dei test (`tests/test_ac_fuzz.py`): il vero `ioctl.c` con lo stub del
+      kernel sotto ASan e UBSan (60.000 richieste storte) e gli analizzatori puri del servizio con libFuzzer.
+- [ ] Fuzzer sul driver vero: `strumenti/fuzz_ioctl.c`, solo in VM. Codici noti e codici a caso nella fascia
+      `0x8A1C`, lunghezze giuste e sbagliate fino a 64 KB, intestazioni sbagliate. Atteso: «nessun contratto
+      rotto», mai un bugcheck, mai byte scritti oltre quelli dichiarati.
 - [ ] `ioctlbf` (o `ioctlfuzzer`) sul device, 24 ore con Driver Verifier acceso.
 - [ ] Richieste in parallelo da più thread dello stesso processo, e chiusura dell'handle durante una richiesta.
 - [ ] Un secondo processo SYSTEM che prova ad aprire il device (deve fallire: esclusivo) e un handle duplicato in

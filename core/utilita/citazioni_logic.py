@@ -11,6 +11,8 @@ from __future__ import annotations
 import json
 import re
 
+from core.json_sicuro import carica_json
+
 MAX_TESTO = 1000
 MAX_PER_SERVER = 500
 MAX_BYTE_IMPORT = 1024 * 1024
@@ -43,7 +45,7 @@ def leggi_importazione(dati: bytes, posti: int) -> list[dict]:
     if len(dati) > MAX_BYTE_IMPORT:
         raise ImportCitazioniErrato("file_grande")
     try:
-        radice = json.loads(dati.decode("utf-8"))
+        radice = carica_json(dati.decode("utf-8"))
     except (UnicodeDecodeError, ValueError):
         raise ImportCitazioniErrato("file_illeggibile") from None
     elenco = radice.get("citazioni") if isinstance(radice, dict) else None

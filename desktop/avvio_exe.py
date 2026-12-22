@@ -8,6 +8,10 @@ Funzioni coperte: SPEC D.1
 
 import sys
 
-from iyokai_desktop.cli import main
+from iyokai_desktop.ambiente_pulito import pulisci
+
+pulisci()  # prima di Qt e ssl
+
+from iyokai_desktop.cli import main  # noqa: E402
 
 sys.exit(main(sys.argv[1:] or ["gui"]))

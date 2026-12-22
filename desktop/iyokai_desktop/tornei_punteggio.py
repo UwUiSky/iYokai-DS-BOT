@@ -15,9 +15,11 @@ import hmac
 import json
 import secrets
 import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 MAX_CORPO = 256 * 1024
+ATTESA_S = 5
+MAX_CONNESSIONI = 8
 PUNTEGGIO_MASSIMO = 999
 FONTI = ("cs2_gsi",)  # i nomi delle fonti ufficiali che il servizio conosce
 
@@ -66,6 +68,26 @@ def estrai_cs2(dati: dict) -> dict | None:
     return {"fase": fase, "mappa": nome, "lato": "ct" if squadra == "CT" else "t", "mio": mio, "avversario": avversario, "payload": payload}
 
 
+class _Server(ThreadingHTTPServer):
+    """Ogni connessione nel suo filo, al massimo `MAX_CONNESSIONI` insieme: una bloccata non ferma le altre né la chiusura."""
+
+    daemon_threads = True
+    block_on_close = False
+
+    def __init__(self, *args) -> None:
+        self._posti = threading.BoundedSemaphore(MAX_CONNESSIONI)
+        super().__init__(*args)
+
+    def verify_request(self, request, client_address) -> bool:
+        return self._posti.acquire(blocking=False)
+
+    def process_request_thread(self, request, client_address) -> None:
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._posti.release()
+
+
 class RicevitoreGsi:
     """
     Un piccolo server su 127.0.0.1 (mai altrove). `su_finale(dati)` parte una volta sola, quando la partita finisce (`gameover`).
@@ -77,7 +99,11 @@ class RicevitoreGsi:
         ricevitore = self
 
         class Gestore(BaseHTTPRequestHandler):
+            timeout = ATTESA_S  # una connessione muta non resta aperta
+
             def do_POST(self) -> None:  # noqa: N802 - nome fisso della libreria
+                if self.headers.get("Origin"):  # il gioco non lo manda mai: è una pagina web aperta nel browser
+                    return self._risposta(403)
                 try:
                     lunghezza = int(self.headers.get("Content-Length", "-1"))
                 except ValueError:
@@ -101,8 +127,7 @@ class RicevitoreGsi:
             def log_message(self, *args) -> None:  # niente righe in console
                 pass
 
-        self._server = HTTPServer(("127.0.0.1", porta), Gestore)
-        self._server.timeout = 5
+        self._server = _Server(("127.0.0.1", porta), Gestore)
         self.porta = self._server.server_address[1]
         self._filo: threading.Thread | None = None
 

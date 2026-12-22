@@ -8,10 +8,10 @@ di salvarlo. Funzioni coperte: SPEC §10.8 (#129 ALR-007)
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from urllib.parse import urlencode
 
+from core.json_sicuro import carica_json
 from core.alert_messaggio_logic import pulisci_esterno
 from core.safe_http import safe_get
 
@@ -34,7 +34,7 @@ def url_ricerca(termine: str) -> str:
 def leggi_risultati(testo: str) -> list[Podcast]:
     """Al massimo 5 podcast con un feed http/https corto; il resto (dati strani) si scarta."""
     try:
-        dati = json.loads(testo)
+        dati = carica_json(testo)
     except ValueError:
         return []
     voci = dati.get("results") if isinstance(dati, dict) else None

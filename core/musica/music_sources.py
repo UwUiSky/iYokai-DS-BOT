@@ -23,6 +23,8 @@ import time
 from dataclasses import dataclass, field
 from urllib.parse import parse_qs, urlparse
 
+from core.json_sicuro import carica_json
+
 TIMEOUT_SECONDI = 8
 MAX_RIPIEGHI = 2
 PAUSA_SECONDI = 600
@@ -508,7 +510,6 @@ async def _scarica_json(url: str):
     Niente cookie né intestazioni di accesso, niente redirect, tetto di byte e timeout.
     Se la risposta manca o è troppo grande solleva un errore, così il circuito la conta come guasto.
     """
-    import json
 
     from core.safe_http import safe_richiesta
 
@@ -516,7 +517,7 @@ async def _scarica_json(url: str):
     if testo is None:
         raise RuntimeError("Deezer: risposta assente o troppo grande")
     try:
-        return json.loads(testo)
+        return carica_json(testo)
     except ValueError as exc:
         raise RuntimeError("Deezer: risposta non valida") from exc
 

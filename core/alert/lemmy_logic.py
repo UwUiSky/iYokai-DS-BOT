@@ -19,6 +19,8 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote, urlparse
 
+from core.json_sicuro import carica_json
+
 PERCORSO = Path(__file__).resolve().parent.parent.parent / "data" / "lemmy_comunita.json"
 MAX_BYTE = 600_000
 POST_PER_RICHIESTA = 20
@@ -79,7 +81,7 @@ def _e_immagine(post: dict, url: str) -> bool:
 def interpreta(testo: str | None, com: Comunita) -> list[Post]:
     """I post con immagine di una risposta. Scarta nsfw, rimossi, cancellati e tutto ciò che non è https."""
     try:
-        dati = json.loads(testo or "")
+        dati = carica_json(testo or "")
     except ValueError:
         return []
     righe = dati.get("posts") if isinstance(dati, dict) else None

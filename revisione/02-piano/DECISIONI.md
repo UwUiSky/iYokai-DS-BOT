@@ -2711,3 +2711,10 @@ dei dati (procedura privacy) le tolgono subito, anche dal cestino. Creare ed ele
 Codice e `.venv` sono di root; il bot scrive solo in `logs/`, `data/` e `/var/lib/iyokai` (`ProtectSystem=strict`,
 `UMask=0077`). Si aggiorna con `git pull`, `scripts/installa.sh` e riavvio. L'aggiornamento a caldo da Discord
 resta, ma solo per chi avvia a mano con `./avvia.sh`: col servizio risponde che il codice è in sola lettura.
+
+## D224 — Un aggiornamento del Desktop non torna mai indietro: conta l'ora della firma (#150), 22/12/2026, scelta dell'orchestratore
+- **Problema.** Il programma ricordava l'ultima versione vista per 14 giorni. Dopo, un server bucato poteva offrire un rilascio
+  vecchio, firmato davvero, con una falla nota.
+- **Decisione.** Il manifesto firmato porta `firmato_il` (secondi). Il programma ricorda, per canale e senza scadenza, la firma
+  più recente vista e rifiuta ogni manifesto firmato prima. Bot e programma rifiutano un manifesto senza `firmato_il`.
+- **Ritirare un rilascio.** L'owner firma di nuovo quello precedente (`scripts/firma_rilascio.py rilascio …`): vale subito.

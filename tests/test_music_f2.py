@@ -1149,7 +1149,9 @@ async def test_un_url_interno_non_arriva_mai_a_lavalink(indirizzo):
 @pytest.mark.asyncio
 async def test_un_url_pubblico_arriva_a_lavalink():
     nodo = object()
-    with patch.object(player_module, "url_e_sicuro", new=AsyncMock(return_value=True)), patch(
+    with patch.object(player_module, "url_e_sicuro", new=AsyncMock(return_value=True)), patch.object(
+        player_module, "link_audio_vero", new=AsyncMock(return_value=True)
+    ), patch(
         "wavelink.Playable.search", new=AsyncMock(return_value=["x"])
     ) as ricerca:
         assert await MusicCog._cerca_su("https://cdn.discordapp.com/a.mp3", nodo) == ["x"]

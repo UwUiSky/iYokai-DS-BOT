@@ -26,6 +26,8 @@ from pathlib import Path
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
+from core.json_sicuro import carica_json
+
 logger = logging.getLogger("iyokai.rilasci")
 
 CANALI = ("stabile", "prova")
@@ -89,6 +91,8 @@ def manifesto_valido(m) -> bool:
         return False
     if not isinstance(m.get("data"), str) or not re.match(r"^\d{4}-\d{2}-\d{2}$", m["data"]):
         return False
+    if type(m.get("firmato_il")) is not int or m["firmato_il"] <= 0:  # contro i manifesti vecchi rimandati
+        return False
     if not isinstance(m.get("build"), str) or not _SHA.match(m["build"]):
         return False
     file = m.get("file")
@@ -134,7 +138,7 @@ def _leggi_coppia(json_file: Path, sig_file: Path, chiave: Ed25519PublicKey) -> 
     try:
         if json_file.stat().st_size > MAX_MANIFESTO or sig_file.stat().st_size > 1024:
             return None
-        manifesto = json.loads(json_file.read_bytes())
+        manifesto = carica_json(json_file.read_bytes())
         firma = sig_file.read_text(encoding="ascii").strip()
     except (OSError, ValueError):
         return None
@@ -160,7 +164,7 @@ def _firma_cartella(radice: Path) -> tuple:
 def _elenco_ffmpeg(radice: Path) -> dict[str, dict]:
     """I file di ffmpeg ospitati (`ospita_ffmpeg.py` scrive l'elenco): percorso -> {sha256, dimensione}."""
     try:
-        dati = json.loads((radice / "ffmpeg" / "ffmpeg.json").read_bytes()[:MAX_MANIFESTO])
+        dati = carica_json((radice / "ffmpeg" / "ffmpeg.json").read_bytes()[:MAX_MANIFESTO])
     except (OSError, ValueError):
         return {}
     voci = dati.get("file") if isinstance(dati, dict) else None

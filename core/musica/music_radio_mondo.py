@@ -11,11 +11,11 @@ Dipende da: core/web/safe_http.py
 from __future__ import annotations
 
 import asyncio
-import json
 import time
 from dataclasses import dataclass
 from urllib.parse import urlencode, urlparse
 
+from core.json_sicuro import carica_json
 from core.safe_http import safe_get, url_e_sicuro
 
 # Server dell'elenco, provati in ordine (il servizio ne ha più di uno).
@@ -97,7 +97,7 @@ def stazione_da_json(riga) -> Stazione | None:
 def stazioni_da_testo(testo: str) -> list[Stazione]:
     """Le stazioni valide di una risposta JSON, senza indirizzi doppi."""
     try:
-        righe = json.loads(testo)
+        righe = carica_json(testo)
     except (ValueError, TypeError):
         return []
     if not isinstance(righe, list):
@@ -148,7 +148,7 @@ async def cerca_stazioni(
         if testo is None:
             continue
         try:
-            json_valido = isinstance(json.loads(testo), list)
+            json_valido = isinstance(carica_json(testo), list)
         except ValueError:
             json_valido = False
         if not json_valido:

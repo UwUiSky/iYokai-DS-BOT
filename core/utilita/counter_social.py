@@ -11,10 +11,10 @@ Dipende da: core/alert/youtube_watcher.py, core/alert/twitch_watcher.py (chiavi 
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 from urllib.parse import quote
 
+from core.json_sicuro import carica_json
 from core.safe_http import safe_get
 
 logger = logging.getLogger("iyokai.counter_social")
@@ -31,7 +31,7 @@ async def giocatori_minecraft(host: str, leggi=safe_get) -> int | None:
     if testo is None:
         return None
     try:
-        dati = json.loads(testo)
+        dati = carica_json(testo)
     except ValueError:
         return None
     if not isinstance(dati, dict):
