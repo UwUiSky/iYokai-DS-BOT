@@ -40,6 +40,7 @@ from core.snipe_logic import (
     is_ghost_ping_candidate,
     testo_snipe,
 )
+from core.testo_pubblicato import testo_ripubblicato
 
 logger = logging.getLogger("iyokai.snipe")
 
@@ -209,7 +210,7 @@ class SnipeCog(CogConGruppi, commands.Cog):
             return
         embed = discord.Embed(
             title=await testo_per(interaction, "snipe_snipe", pubblica=True),
-            description=testo_snipe(voce.content, list(voce.allegati)),
+            description=testo_snipe(await testo_ripubblicato(voce.content), list(voce.allegati)),
             color=discord.Color.red(),
             timestamp=voce.quando,
         )

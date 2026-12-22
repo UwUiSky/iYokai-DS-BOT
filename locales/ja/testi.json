@@ -10120,5 +10120,6 @@
   "amfile_non_analizzati_titolo": "未確認のファイル",
   "amfile_na_troppo_grande": "大きすぎる",
   "amfile_na_limite": "短時間にファイルが多すぎる",
-  "amfile_na_lettura": "読み取れない"
+  "amfile_na_lettura": "読み取れない",
+  "testo_non_ammesso": "このテキストには、ここでは使えない言葉や招待リンクが含まれているため、投稿しません。"
 }

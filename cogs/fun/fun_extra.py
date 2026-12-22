@@ -19,6 +19,7 @@ from cogs.fun.entertainment import MODULE_FUN, EntertainmentCog
 from core import fun_extra_logic as logica
 from core import fun_piccoli_logic as piccoli
 from core import image_effects_logic as effetti
+from core.testo_pubblicato import testo_ammesso, testo_ripubblicato
 from core.ui_base import BaseView
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
@@ -116,6 +117,8 @@ class FunExtraCog(CogConGruppi, commands.Cog):
     async def scegli(self, interaction: discord.Interaction, opzioni: app_commands.Range[str, 3, 500]) -> None:
         if not await self._modulo_attivo(interaction):
             return
+        if (opzioni := await testo_ammesso(interaction, opzioni)) is None:
+            return
         esito = logica.scegli_tra(opzioni, self._rng)
         if esito.errore:
             await self._scrivi(interaction, esito.errore, ephemeral=True)
@@ -155,7 +158,10 @@ class FunExtraCog(CogConGruppi, commands.Cog):
     ) -> None:
         if not await self._modulo_attivo(interaction):
             return
-        await self._scrivi(interaction, logica.trasforma_testo(stile.value, testo, separatore) or "\u200b")
+        # Si guarda anche il risultato: un link scritto al contrario torna dritto con lo stile «rovesciato».
+        nuovo = logica.trasforma_testo(stile.value, testo, separatore)
+        if await testo_ammesso(interaction, f"{testo}\n{nuovo}") is not None:
+            await self._scrivi(interaction, await testo_ripubblicato(nuovo) or "\u200b")
 
     @comando_di_gruppo("fun", nome="casuale", descrizione="Preferiresti, argomento, consiglio, oggetto magico, classe.")
     @app_commands.describe(
@@ -240,6 +246,8 @@ class FunExtraCog(CogConGruppi, commands.Cog):
         if tipo.value == "spoiler":
             if not testo:
                 await self._scrivi(interaction, await testo_per(interaction, "fun_scherzo_serve_testo"), ephemeral=True)
+                return
+            if (testo := await testo_ammesso(interaction, testo)) is None:
                 return
             frase = f"🤫 {utente.mention} {logica.tutto_in_spoiler(testo)}"
         elif tipo.value == "caricamento":

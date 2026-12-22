@@ -33,6 +33,7 @@ from core.repositories.economia_repo import economia_repo
 from core.moneta_server import aggiungi_moneta
 from core.repositories.leveling_repo import leveling_repo
 from core.repositories.leveling_settings_repo import leveling_settings_repo
+from core.testo_pubblicato import nome_inerte, testo_ammesso
 
 logger = logging.getLogger("iyokai.coin_games")
 
@@ -200,12 +201,14 @@ class CoinGamesCog(CogConGruppi, commands.Cog):
                 ephemeral=True,
             )
             return
+        if (tema := await testo_ammesso(interaction, tema)) is None:
+            return
         bersaglio = membro or interaction.user
         percentuale = compute_misura(bersaglio.id, tema, datetime.now(timezone.utc).date())
         embed = discord.Embed(
             title=await testo_per(interaction, "coingames_misura", pubblica=True),
             description=(
-                await testo_per(interaction, "coingames_di_domani_potrebbe_cambiare", v1=tema.strip(), display_name=bersaglio.display_name, v3=_barra(percentuale), percentuale=percentuale, pubblica=True)
+                await testo_per(interaction, "coingames_di_domani_potrebbe_cambiare", v1=tema.strip(), display_name=nome_inerte(bersaglio.display_name), v3=_barra(percentuale), percentuale=percentuale, pubblica=True)
             ),
             color=discord.Color.blurple(),
         )

@@ -34,6 +34,7 @@ from core.i18n import lingua_risposta, t, testo_per
 from core.repositories.citazioni_repo import TroppeCitazioni, citazioni_repo, comandi_uso_repo
 from core.repositories.log_eventi_repo import log_eventi_repo
 from core.safe_image import run_image_task
+from core.testo_pubblicato import testo_ammesso
 from core.ui_base import BaseView
 from core.user_app_messaggi import citazione_png
 
@@ -110,6 +111,8 @@ class CitazioniCog(CogConGruppi, commands.Cog):
         testo = pulisci_testo(testo)
         if not testo:
             await interaction.response.send_message(await testo_per(interaction, "citazioni_vuota"), ephemeral=True)
+            return
+        if (testo := await testo_ammesso(interaction, testo)) is None:
             return
         try:
             numero = await citazioni_repo.aggiungi(interaction.guild.id, testo, autore_id, interaction.user.id, link)

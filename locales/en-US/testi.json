@@ -10120,5 +10120,6 @@
   "amfile_non_analizzati_titolo": "Files not checked",
   "amfile_na_troppo_grande": "too large",
   "amfile_na_limite": "too many files in a short time",
-  "amfile_na_lettura": "could not be read"
+  "amfile_na_lettura": "could not be read",
+  "testo_non_ammesso": "This text contains words or invites that aren't allowed here, so I won't post it."
 }

@@ -30,6 +30,7 @@ from core.i18n import lingua_interazione, testo_errore, testo_per
 from core.premium import PremiumModule, registry
 from core.repositories.sondaggi_nativi_repo import sondaggi_nativi_repo
 from core.scheduler import scheduler
+from core.testo_pubblicato import testo_ammesso
 
 logger = logging.getLogger("iyokai.poll")
 AZIONE_APRI_NATIVO = "sondaggio_nativo_apri"
@@ -129,6 +130,8 @@ class PollCog(CogConGruppi, commands.Cog):
             )
             return
 
+        if await testo_ammesso(interaction, "\n".join((question, *opzioni))) is None:
+            return
         if premio_monete and not await db.is_module_active_for_guild(guild.id, MODULE_LEVELING):  # ECO-051: le monete stanno nel modulo livelli
             await interaction.response.send_message(await testo_per(interaction, "sondaggio_premio_serve_economia"), ephemeral=True)
             return

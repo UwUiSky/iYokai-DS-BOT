@@ -43,6 +43,7 @@ from core.lista_limiti_logic import righe_entro_limite
 from core.premium import PremiumModule, registry
 from core.repositories.autoresponder_repo import autoresponder_repo
 from core.repositories.autorisposte_globali_repo import autorisposte_globali_repo
+from core.testo_pubblicato import link_in_chiaro, nome_inerte
 from core.ui_base import BaseView
 from core.template_renderer import render_template
 
@@ -162,9 +163,9 @@ class AutoresponderCog(CogConGruppi, commands.Cog):
         testo = render_template(
             risposta,
             {
-                "resto": discord.utils.escape_mentions(resto),
+                "resto": discord.utils.escape_mentions(link_in_chiaro(resto)),
                 "user": message.author.mention,
-                "username": discord.utils.escape_mentions(message.author.display_name),
+                "username": nome_inerte(message.author.display_name),
                 "server": message.guild.name,
                 "channel": getattr(message.channel, "mention", ""),
             },

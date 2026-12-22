@@ -10120,5 +10120,6 @@
   "amfile_non_analizzati_titolo": "未检查的文件",
   "amfile_na_troppo_grande": "文件过大",
   "amfile_na_limite": "短时间内文件过多",
-  "amfile_na_lettura": "无法读取"
+  "amfile_na_lettura": "无法读取",
+  "testo_non_ammesso": "这段文字包含此处不允许的词语或邀请链接，我不会发布。"
 }

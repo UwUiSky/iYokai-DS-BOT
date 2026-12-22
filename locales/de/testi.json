@@ -10120,5 +10120,6 @@
   "amfile_non_analizzati_titolo": "Nicht geprüfte Dateien",
   "amfile_na_troppo_grande": "zu groß",
   "amfile_na_limite": "zu viele Dateien in kurzer Zeit",
-  "amfile_na_lettura": "nicht lesbar"
+  "amfile_na_lettura": "nicht lesbar",
+  "testo_non_ammesso": "Dieser Text enthält Wörter oder Einladungen, die hier nicht erlaubt sind: Ich veröffentliche ihn nicht."
 }

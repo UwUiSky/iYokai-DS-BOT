@@ -14,6 +14,7 @@ from core.premium import registry
 from tests.support.percorsi import comando_nel_gruppo, percorsi_del_gruppo
 from tests.support.discord_fakes import fake_interaction
 from cogs.utility.poll import MODULE_POLL, setup as poll_setup
+from tests.support.testi_liberi import testi_liberi  # noqa: F401  (autouse)
 
 
 async def test_poll_cog_si_carica_correttamente():

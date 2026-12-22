@@ -10120,5 +10120,6 @@
   "amfile_non_analizzati_titolo": "Fichiers non analysés",
   "amfile_na_troppo_grande": "trop volumineux",
   "amfile_na_limite": "trop de fichiers en peu de temps",
-  "amfile_na_lettura": "illisible"
+  "amfile_na_lettura": "illisible",
+  "testo_non_ammesso": "Ce texte contient des mots ou des invitations qui ne sont pas autorisés ici : je ne le publie pas."
 }
