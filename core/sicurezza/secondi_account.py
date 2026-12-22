@@ -1,11 +1,12 @@
 """
 core/sicurezza/secondi_account.py
 =================================
-D184: all'ingresso e alla verifica si confrontano IP e impronta del dispositivo di un account con quelli dei bannati dalla
-rete iYokai. Stessa impronta del dispositivo = ban esteso al nuovo account, collegato al ban di prima. Solo l'IP uguale =
+D184, D216: all'ingresso e alla verifica si confrontano IP, impronta del dispositivo e del browser di un account con quelli
+dei bannati dalla rete iYokai. Stessa impronta del dispositivo = ban esteso al nuovo account, collegato al ban di prima. Solo l'IP uguale =
 quarantena (un'IP può essere di una famiglia o di una scuola) e avviso ai moderatori con il ban collegato: decide una
-persona. Il messaggio privato parte prima del ban e si cancella se il ban fallisce.
-Funzioni coperte: D184 (#182)
+persona. La sola impronta del browser (uguale per due telefoni dello stesso modello, e mandata dal client) = solo avviso.
+Il messaggio privato parte prima del ban e si cancella se il ban fallisce.
+Funzioni coperte: D184, D216 (#182)
 Dipende da: core/sicurezza/account_segnali.py, core/moderazione/ban_vita.py, core/sicurezza/security_quarantine.py, core/base/bot_roles.py
 """
 
@@ -24,6 +25,7 @@ logger = logging.getLogger("iyokai.secondi_account")
 AZIONE_BAN = "ban"
 AZIONE_BAN_FALLITO = "ban_fallito"
 AZIONE_QUARANTENA = "quarantena"
+AZIONE_AVVISO = "avviso"
 
 
 @dataclass(frozen=True)
@@ -35,10 +37,10 @@ class Esito:
 
 def decidi(corrispondenze) -> Esito:
     """
-    Il dispositivo (identificativo della macchina dal Desktop) vince; l'impronta del browser e l'IP danno solo la
-    quarantena: due telefoni dello stesso modello hanno la stessa impronta del browser. A parità il ban più vecchio.
+    Il dispositivo (identificativo della macchina dal Desktop) vince e dà il ban; la stessa rete (IP) la quarantena;
+    l'impronta del browser da sola dà solo un avviso allo staff (D216). A parità il ban più vecchio.
     """
-    for tipo, azione in (("dispositivo", AZIONE_BAN), ("browser", AZIONE_QUARANTENA), ("ip", AZIONE_QUARANTENA)):
+    for tipo, azione in (("dispositivo", AZIONE_BAN), ("ip", AZIONE_QUARANTENA), ("browser", AZIONE_AVVISO)):
         trovate = sorted((c for c in corrispondenze if c["tipo"] == tipo), key=lambda c: c["numero"])
         if trovate:
             return Esito(azione, trovate[0]["altro"], trovate[0]["numero"])
@@ -55,7 +57,7 @@ async def _canale_avvisi(guild: discord.Guild):
 
 
 async def _avvisa(guild: discord.Guild, membro: discord.Member, esito: Esito, lingua: str) -> None:
-    chiave = "secacc_avviso_ban" if esito.azione == AZIONE_BAN else "secacc_avviso_quarantena"
+    chiave = {AZIONE_BAN: "secacc_avviso_ban", AZIONE_AVVISO: "secacc_avviso_browser"}.get(esito.azione, "secacc_avviso_quarantena")
     testo = t(chiave, lingua, mention=membro.mention, id=membro.id, altro=esito.altro_user_id, numero=esito.numero)
     from core import avvisi_giocatore
 
@@ -131,7 +133,10 @@ async def controlla(guild: discord.Guild, membro: discord.Member) -> Esito:
         lingua = await lingua_risposta(guild.id, pubblica=True)
         if esito.azione == AZIONE_BAN:
             return await _ban_esteso(guild, membro, esito, lingua)
-        return await _quarantena(guild, membro, esito, lingua)
+        if esito.azione == AZIONE_QUARANTENA:
+            return await _quarantena(guild, membro, esito, lingua)
+        await _avvisa(guild, membro, esito, lingua)
+        return esito
     except Exception as errore:  # i log non dicono mai l'IP: solo il tipo
         logger.warning("Controllo dei secondi account non riuscito (%s).", type(errore).__name__)
         return Esito()

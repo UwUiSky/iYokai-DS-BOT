@@ -21,6 +21,7 @@ import logging
 
 from aiohttp import web
 
+from core import server_protetto
 from core.i18n import lingua_server, t
 from core.redacted_access_log import RedactedAccessLogger
 from core.web_panel_lingua import lingua_da_intestazione
@@ -240,9 +241,6 @@ async def start_server(app: web.Application, host: str, port: int) -> web.AppRun
     lo tiene in vita e lo ferma con runner.cleanup() allo shutdown."""
     # SEC-9: access_log_class redatto — la query string del callback
     # contiene "code"/"state" (OAuth2), non va mai scritta nei log.
-    runner = web.AppRunner(app, access_log_class=RedactedAccessLogger)
-    await runner.setup()
-    site = web.TCPSite(runner, host, port)
-    await site.start()
+    runner = await server_protetto.avvia(app, host, port, access_log_class=RedactedAccessLogger)
     logger.info("Server callback OAuth2 restore in ascolto su %s:%d", host, port)
     return runner

@@ -45,6 +45,7 @@ def ambiente(monkeypatch, clean_db, reset_premium_registry):
         SCRITTORE: fake_member(SCRITTORE, roles=[ruoli[R_SCRITTURA]]),
         ESTRANEO: fake_member(ESTRANEO, roles=[ruoli[R_ALTRO]]),
     }
+    membri[ADMIN].top_role = fake_role(7100, "Gestori", position=100)  # sta sopra i ruoli che sceglie (E2)
     guild = fake_guild(guild_id=GUILD, name="Server", owner_id=1)
     guild.roles = list(ruoli.values())
     guild.get_member = MagicMock(side_effect=lambda uid: membri.get(uid))

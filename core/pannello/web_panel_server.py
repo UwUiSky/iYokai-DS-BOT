@@ -33,6 +33,10 @@ from urllib.parse import urlsplit
 import jinja2
 from aiohttp import web
 
+from core import web_panel_accessi
+from core.repositories.web_panel_accessi_repo import web_panel_accessi_repo
+from core import server_protetto
+from core.config_impostazioni import richiede_admin
 from core.confronto_sicuro import uguali
 from core import patreon_service
 from core import web_panel_immagini as immagini, alt_detection_logic as verifica, allegati_sicuri, desktop_api, panel_bridge, web_panel_ai, web_panel_attivita, web_panel_backup, web_panel_editor, web_panel_clip, web_panel_nsfw_eta, web_panel_hub, web_panel_inviti, web_panel_istantanee, web_panel_pagine, web_panel_patreon, web_panel_join, web_panel_raccolta, web_panel_rilasci, web_panel_ruoli_collegati, web_panel_tela, web_panel_tornei, web_panel_risposte, web_panel_moderazione, web_panel_automod, web_panel_politica, web_panel_sicurezza, web_panel_alias, web_panel_log, web_panel_tag, web_panel_menu_ruoli, web_panel_strumenti, web_panel_altre, web_panel_negozio, web_panel_ticket_impostazioni, web_panel_ticket_drive, web_panel_ticket_pannelli, web_panel_ticket, web_panel_ticket_trascrizioni, web_panel_archivio_casi, web_panel_accesso as regole_accesso, web_panel_panoramica as panoramica, web_panel_logic as regole, verify_vpn_logic as vpn_logica, ruoli_collegati_giro
@@ -138,6 +142,14 @@ def build_app(
     limite_verifica = regole.LimiteFrequenza(30, 60)
     limite_scritture = regole.LimiteFrequenza(30, 60)
     # Questi tre contano nel database: un riavvio non li azzera (voce 6 del blocco A).
+    # W12: contro la forza bruta anche dopo un riavvio (prima si guarda il contatore in memoria, che non costa)
+    accessi_persistente = LimitePersistente("accesso_pannello", 10, 60, "rete", pool_provider=lambda: sessioni._pool)
+    verifica_persistente = LimitePersistente("verifica_web", 30, 60, "rete", pool_provider=lambda: sessioni._pool)
+
+    async def _troppi(memoria, persistente, request: web.Request) -> bool:
+        indirizzo = _ip(request)
+        return not memoria.consenti(indirizzo) or not await persistente.consenti_ip(indirizzo)
+
     limite_sincronia = LimitePersistente("sincronia_permessi", 1, 60, "server")  # ogni sincronia sono più chiamate a Discord
     limite_marchio = LimitePersistente("marchio", 3, 60, "server")  # ogni collegamento prova il token con Discord
     limite_esporta = LimitePersistente("esporta_dati", 1, 60, "utente")  # come il comando: una copia al minuto per utente
@@ -210,8 +222,8 @@ def build_app(
         )
 
     def _ip(request: web.Request) -> str:
-        # Stessa regola di voto, Patreon e webhook custom (`ip_cliente`); qui l'elenco dei proxy arriva da `build_app`.
-        return regole.ip_cliente(request.remote, request.headers.get("X-Forwarded-For"), proxy_fidati)
+        # Stessa regola di voto, Patreon e webhook custom (`ip_da_richiesta`); qui l'elenco dei proxy arriva da `build_app`.
+        return regole.ip_da_richiesta(request, proxy_fidati)
 
     async def _server(request: web.Request, *, solo_admin: bool = False, personale: bool = False):
         """
@@ -372,7 +384,7 @@ def build_app(
         return _pagina(request, "home.html", server=server, patreon=patreon_service.acceso())
 
     async def accedi(request: web.Request) -> web.StreamResponse:
-        if not limite_accesso.consenti(_ip(request)):
+        if await _troppi(limite_accesso, accessi_persistente, request):
             return _errore(request, 429, "pw_err_troppi_tentativi", "pw_err_aspetta_un_minuto_e_riprova")
         state, valore_cookie = regole.nuovo_state(chiave)
         risposta = _vai(regole.url_autorizzazione(client_id, redirect_uri, state))
@@ -380,7 +392,7 @@ def build_app(
         return risposta
 
     async def callback(request: web.Request) -> web.StreamResponse:
-        if not limite_accesso.consenti(_ip(request)):
+        if await _troppi(limite_accesso, accessi_persistente, request):
             return _errore(request, 429, "pw_err_troppi_tentativi", "pw_err_aspetta_un_minuto_e_riprova")
         state_ok = regole.state_valido(chiave, request.cookies.get(cookie_state), request.query.get("state"))
         code = request.query.get("code")
@@ -402,6 +414,7 @@ def build_app(
         scade = datetime.now(timezone.utc) + timedelta(seconds=regole.DURATA_SESSIONE_SECONDI)
         await sessioni.crea(regole.impronta(nuovo), utente_id, scade)
         logger.info("Accesso al pannello web dell'utente %s.", utente_id)
+        await web_panel_accessi.dopo_accesso(bot, utente_id, _ip(request), chiave, url_pubblico)
         ritorno = request.cookies.get(cookie_ritorno, "")
         risposta = _vai(ritorno if web_panel_join.PERCORSO_RITORNO.match(ritorno) else "/")
         _cookie(risposta, cookie_sessione, nuovo, regole.DURATA_SESSIONE_SECONDI)
@@ -463,7 +476,8 @@ def build_app(
         modulo = next((m for m in (await ponte.stato_server(guild))["moduli"] if m["nome"] == nome), None)
         if modulo is None or nome not in ponte.moduli_con_impostazioni():
             return _errore(request, 404, "pw_err_modulo_non_trovato", "pw_err_questo_modulo_non_ha_impostazioni_da")
-        return _pagina(request, "modulo.html", guild=guild, m=modulo, campi=await ponte.stato_modulo(guild, nome, request[CHIAVE_LINGUA]))
+        return _pagina(request, "modulo.html", guild=guild, m=modulo, campi=await ponte.stato_modulo(guild, nome, request[CHIAVE_LINGUA]),
+                       e_admin=request[CHIAVE_LIVELLO] == regole_accesso.ADMIN)
 
     async def salva_impostazione(request: web.Request) -> web.StreamResponse:
         guild, rifiuto = await _server(request)
@@ -473,6 +487,10 @@ def build_app(
         if rifiuto is not None:
             return rifiuto
         nome = request.match_info["nome"]
+        if richiede_admin(nome, str(form.get("chiave", ""))):  # W1: il livello lo decide lo schema
+            _, rifiuto = await _server(request, solo_admin=True)
+            if rifiuto is not None:
+                return rifiuto
         esito = "non_valido"
         try:
             cambiato = await ponte.applica_impostazione(
@@ -697,7 +715,10 @@ def build_app(
         testo = None
         if numero.isascii() and numero.isdigit() and len(numero) <= 9:  # sta in un INTEGER
             testo = await ponte.testo_richiesta(request[CHIAVE_UTENTE], int(numero), request[CHIAVE_LINGUA])
-        return _pagina(request, "dati.html", motivo_max=MOTIVO_MAX, testo_richiesta=testo)
+        return _pagina(
+            request, "dati.html", motivo_max=MOTIVO_MAX, testo_richiesta=testo,
+            avviso_accesso=await web_panel_accessi_repo.avviso_attivo(request[CHIAVE_UTENTE]),
+        )
 
     async def azione_dati(request: web.Request) -> web.StreamResponse:
         if request.get(CHIAVE_UTENTE) is None:
@@ -706,6 +727,14 @@ def build_app(
         if rifiuto is not None:
             return rifiuto
         utente_id = request[CHIAVE_UTENTE]
+        if form.get("azione") == "esci_ovunque":
+            await sessioni.elimina_tutte(utente_id)
+            risposta = _vai("/")
+            _cancella_cookie(risposta, cookie_sessione)
+            return risposta
+        if form.get("azione") == "avviso_accesso":
+            await web_panel_accessi_repo.imposta_avviso(utente_id, form.get("attivo") == "1")
+            return _vai("/miei-dati")
         if form.get("azione") == "esporta":
             if not await limite_esporta.consenti(utente_id):
                 return _vai("/miei-dati?esito=dati_attendi")
@@ -729,7 +758,7 @@ def build_app(
         return token, verifica.leggi_token(chiave, token)
 
     async def pagina_verifica(request: web.Request) -> web.Response:
-        if not limite_verifica.consenti(_ip(request)):
+        if await _troppi(limite_verifica, verifica_persistente, request):
             return _errore(request, 429, "pw_err_troppi_tentativi", "pw_err_aspetta_un_minuto_e_riprova")
         token, chi = _token_verifica(request)
         if chi is None:
@@ -743,7 +772,7 @@ def build_app(
         )
 
     async def conferma_verifica(request: web.Request) -> web.Response:
-        if not limite_verifica.consenti(_ip(request)):
+        if await _troppi(limite_verifica, verifica_persistente, request):
             return _errore(request, 429, "pw_err_troppi_tentativi", "pw_err_aspetta_un_minuto_e_riprova")
         token, chi = _token_verifica(request)
         form = await request.post()
@@ -1116,8 +1145,6 @@ def build_app(
 
 async def start_server(app: web.Application, host: str, port: int) -> web.AppRunner:
     """Avvia il pannello; il chiamante (main.py) lo ferma con runner.cleanup()."""
-    runner = web.AppRunner(app, access_log_class=RedactedAccessLogger)
-    await runner.setup()
-    await web.TCPSite(runner, host, port).start()
+    runner = await server_protetto.avvia(app, host, port, access_log_class=RedactedAccessLogger)
     logger.info("Pannello web in ascolto su %s:%d", host, port)
     return runner

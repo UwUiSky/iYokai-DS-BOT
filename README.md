@@ -221,6 +221,34 @@ se nel `.env` ci sono `OAUTH2_CLIENT_ID`, `OAUTH2_CLIENT_SECRET`,
    account doppi: un IP interno (proxy, Docker) non fa impronta.
 5. Riavvia il bot e apri `WEB_PANEL_PUBLIC_URL`.
 
+Esempio per nginx (serve anche per le porte di voto, Patreon e webhook). Le tre cose che contano: l'intestazione
+`X-Forwarded-For` **riscritta** con l'indirizzo vero (mai quella mandata dal client), i tempi massimi contro le
+richieste lentissime e un tetto di connessioni per indirizzo.
+
+```nginx
+limit_conn_zone $binary_remote_addr zone=iyokai_conn:10m;
+
+server {
+    listen 443 ssl;
+    server_name pannello.example.invalid;
+
+    client_header_timeout 15s;
+    client_body_timeout   30s;
+    send_timeout          30s;
+    keepalive_timeout     30s;
+    client_max_body_size  110m;   # le clip di iYokai Desktop
+    limit_conn iyokai_conn 30;
+
+    location / {
+        proxy_pass http://127.0.0.1:8422;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;   # non $proxy_add_x_forwarded_for
+    }
+}
+```
+
+Con HAProxy: `http-request set-header X-Forwarded-For %[src]` (non `option forwardfor` da solo).
+
 Prove da fare su Discord: `revisione/03-verifica/VERIFICA_LIVE.md`,
 sezione «Pannello web».
 

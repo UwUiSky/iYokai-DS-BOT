@@ -34,6 +34,11 @@ _PERMESSI_PERICOLOSI_SELF_SERVICE = (
 )
 
 
+def ruolo_non_dabile(guild: discord.Guild, role: discord.Role, actor: discord.Member | None) -> bool:
+    """Vero se chi comanda non potrebbe dare il ruolo: pari o sopra il suo (il proprietario può tutto). Senza membro: vero."""
+    return actor is None or (actor.id != guild.owner_id and role >= actor.top_role)
+
+
 def check_role_assignable(
     guild: discord.Guild,
     role: discord.Role,

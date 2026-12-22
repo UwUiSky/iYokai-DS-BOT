@@ -101,12 +101,9 @@ async def test_stato(cog):
 # ---------------------------------------------------------------- DK0: codice breve, dispositivi, ambito staff
 @pytest.fixture(autouse=True)
 def _senza_dm_e_con_limite_nuovo(monkeypatch):
-    """Nessun DM vero; il limite dei codici scritti ricomincia a ogni prova."""
-    from core.web_panel_logic import LimiteFrequenza
-
+    """Nessun DM vero (i tentativi di codice stanno nel database, pulito a ogni prova)."""
     dm = AsyncMock(return_value=True)
     monkeypatch.setattr(dc, "avvisa_nuovo_dispositivo", dm)
-    monkeypatch.setattr(dc, "_LIMITE_CODICI", LimiteFrequenza(5, 60))
     return dm
 
 

@@ -33,6 +33,7 @@ from datetime import datetime, timezone
 import discord
 from aiohttp import web
 
+from core import server_protetto
 from core.config import config
 from core.redacted_access_log import RedactedAccessLogger
 from core.web_panel_logic import ip_del_client, proxy_fidati
@@ -52,7 +53,7 @@ def _ip_del_client(request: web.Request) -> str | None:
     restituisce None (nessun limite per IP): un limite unico condiviso da tutti i client permetterebbe a uno solo
     di bloccare gli altri.
     """
-    if request.remote in proxy_fidati(config.WEB_PANEL_TRUSTED_PROXY) and not request.headers.get("X-Forwarded-For", "").strip():
+    if request.remote in proxy_fidati(config.WEB_PANEL_TRUSTED_PROXY) and not "".join(request.headers.getall("X-Forwarded-For", [])).strip():
         return None
     return ip_del_client(request)
 
@@ -162,9 +163,6 @@ async def start_server(app: web.Application, host: str, port: int) -> web.AppRun
     # SEC-9: access_log_class redatto — l'URL contiene il token
     # segreto del webhook (/webhook/<token>), non va mai scritto per
     # intero nei log.
-    runner = web.AppRunner(app, access_log_class=RedactedAccessLogger)
-    await runner.setup()
-    site = web.TCPSite(runner, host, port)
-    await site.start()
+    runner = await server_protetto.avvia(app, host, port, access_log_class=RedactedAccessLogger)
     logger.info("Server webhook custom in ascolto su %s:%d", host, port)
     return runner

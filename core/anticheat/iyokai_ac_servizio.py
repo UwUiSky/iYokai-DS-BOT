@@ -40,7 +40,7 @@ from core import tornei_piattaforme_logic as piattaforme_logica
 from core.ac_rapporto_logic import MAX_BYTE_RAPPORTO, variante_del_rapporto
 from core.iyokai_ac_logic import ErroreAC
 from core.repositories.tornei_repo import tornei_repo as repo
-from core.web_panel_logic import LimiteFrequenza
+from core.web_panel_logic import LimiteFrequenza, chiave_rete
 
 logger = logging.getLogger("iyokai.ac")
 
@@ -91,7 +91,7 @@ _tentativi_codice_ip = LimiteFrequenza(20, 600)  # sbagliati, per indirizzo
 
 def _piena(limite: LimiteFrequenza, chiave: str) -> bool:
     """Il limite è già raggiunto (senza contare un colpo in più)."""
-    colpi = limite._colpi.get(chiave)
+    colpi = limite._colpi.get(chiave_rete(chiave))
     return bool(colpi) and sum(1 for c in colpi if c > time.monotonic() - limite.finestra) >= limite.massimo
 
 

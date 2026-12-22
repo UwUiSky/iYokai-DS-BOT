@@ -11,8 +11,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import hashlib
+
 import asyncpg
 
+from core.web_panel_logic import chiave_rete
 from core.desktop_logic import (
     AMBITO_BASE, MAX_DISPOSITIVI, MAX_EVENTI_PER_UTENTE, NOME_PREDEFINITO, ACCOPPIAMENTO_MINUTI, PIATTAFORMA_PREDEFINITA,
 )
@@ -29,6 +32,8 @@ class PreferenzeDesktop:
 
 
 class DesktopRepository:
+    MAX_APERTI_PER_RETE = 5  # codici aperti insieme dalla stessa rete (IPv4, o /64 dell'IPv6)
+
     def __init__(self, pool_provider) -> None:
         self._pool_provider = pool_provider
 
@@ -119,26 +124,30 @@ class DesktopRepository:
 
     # ---------------------------------------------------------------- accoppiamento con codice breve
     async def crea_accoppiamento(
-        self, id_: str, codice_hash: str, token_hash: str, nome: str, massimo: int | None = None, piattaforma: str = PIATTAFORMA_PREDEFINITA
+        self, id_: str, codice_hash: str, token_hash: str, nome: str, massimo: int | None = None, piattaforma: str = PIATTAFORMA_PREDEFINITA,
+        rete: str | None = None,
     ) -> bool:
         """
-        Falso se il codice esiste già (si riprova con un altro). Prima toglie quelli scaduti; con `massimo`,
-        se i codici ancora aperti sono troppi, scarta i più vecchi (pochi indirizzi non bloccano tutti).
+        Falso se il codice esiste già (si riprova con un altro) o non c'è posto. Prima toglie quelli scaduti. Con `rete`
+        (l'indirizzo di chi chiede) una sola rete non ne tiene aperti più di `MAX_APERTI_PER_RETE`; con `massimo` c'è il
+        tetto di tutti. Si rifiuta chi arriva: un codice di un altro non si scarta mai (W3).
         """
+        impronta_rete = hashlib.sha256(chiave_rete(rete).encode()).hexdigest() if rete else None
         async with self._pool.acquire() as conn, conn.transaction():
+            await conn.execute("SELECT pg_advisory_xact_lock(hashtext('desktop_accoppiamenti'))")
             await conn.execute("DELETE FROM desktop_accoppiamenti WHERE scade_il <= now()")
-            if massimo is not None:
-                await conn.execute(
-                    "DELETE FROM desktop_accoppiamenti WHERE id IN (SELECT id FROM desktop_accoppiamenti "
-                    "WHERE user_id IS NULL ORDER BY created_at DESC, id OFFSET $1)",
-                    max(massimo - 1, 0),
-                )
+            aperti = await conn.fetchrow(
+                "SELECT count(*) AS tutti, count(*) FILTER (WHERE rete = $1) AS della_rete "
+                "FROM desktop_accoppiamenti WHERE user_id IS NULL", impronta_rete,
+            )
+            if (massimo is not None and aperti["tutti"] >= massimo) or aperti["della_rete"] >= self.MAX_APERTI_PER_RETE:
+                return False
             try:
                 async with conn.transaction():
                     await conn.execute(
-                        "INSERT INTO desktop_accoppiamenti (id, codice_hash, token_hash, nome, scade_il, piattaforma) "
-                        "VALUES ($1, $2, $3, $4, now() + make_interval(mins => $5), $6)",
-                        id_, codice_hash, token_hash, nome, ACCOPPIAMENTO_MINUTI, piattaforma,
+                        "INSERT INTO desktop_accoppiamenti (id, codice_hash, token_hash, nome, scade_il, piattaforma, rete) "
+                        "VALUES ($1, $2, $3, $4, now() + make_interval(mins => $5), $6, $7)",
+                        id_, codice_hash, token_hash, nome, ACCOPPIAMENTO_MINUTI, piattaforma, impronta_rete,
                     )
             except asyncpg.UniqueViolationError:
                 return False

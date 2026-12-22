@@ -236,6 +236,7 @@ risponde anche in `http` su localhost, quindi va bene per le prove.
 
 > In **produzione** `WEB_PANEL_PUBLIC_URL` deve essere `https://…` dietro un
 > reverse proxy (nginx) — qui in locale l'`http` su localhost basta.
+> Il proxy deve riscrivere `X-Forwarded-For` e avere i tempi massimi: esempio nel README.
 
 ---
 

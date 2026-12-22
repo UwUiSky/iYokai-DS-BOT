@@ -35,10 +35,12 @@ from core.desktop_dispositivi import avvisa_nuovo_dispositivo
 from core.desktop_eventi import vede_il_canale
 from core.ai_testi_logic import LINGUE
 from core.bounded_cache import BoundedCache
+from core.config import config as config_bot
 from core.i18n import lingua_risposta, normalizza_lingua
 from core.repositories.clip_repo import clip_repo
 from core.repositories.desktop_repo import desktop_repo
 from core.repositories.main_radio_repo import main_radio_repo
+from core.repositories.pannello_limiti_repo import LimitePersistente
 from core.repositories.user_app_repo import user_app_repo
 from core.user_app_ai import chiedi_ai_app
 from core.user_app_messaggi import MAX_TESTO_AI, istruzioni_ai
@@ -46,11 +48,13 @@ from core.web_panel_attivita import stato_radio
 from core.web_panel_logic import LimiteFrequenza, id_nel_percorso
 
 MAX_CORPO = 8192
+LIMITE_PRIMA_PER_TOKEN = 300  # al minuto, prima di ogni query: il riepilogo non cambiato ne fa molte (304)
+LIMITE_PRIMA_PER_INDIRIZZO = 900  # più persone dietro lo stesso indirizzo
 MAX_CARICAMENTI_INSIEME = 6  # clip in arrivo nello stesso momento, da tutte le persone: il disco temporaneo è uno solo
 SPAZIO_DI_RISERVA = 512 * 1024 * 1024  # a disco quasi pieno non si accetta un file grande
 MAX_ATTESA = 20
 MAX_EVENTI = 100
-MAX_ACCOPPIAMENTI_APERTI = 500
+MAX_ACCOPPIAMENTI_APERTI = 5000
 DURATA_CACHE_COMANDI = 30  # secondi: l'indice per persona, server, canale e lingua
 DURATA_CACHE_WIKI = 300
 VERSIONE_API = 2
@@ -66,6 +70,15 @@ def _json(dati, stato: int = 200) -> web.Response:
 
 def _errore(stato: int, codice: str) -> web.Response:
     return _json({"errore": codice}, stato)
+
+
+def _android_vecchia(versione: str) -> bool:
+    """Vero se `ANDROID_VERSIONE_MINIMA` è impostata e l'app è più vecchia (o non dice la versione): W7."""
+    minima = rilasci.versione_tupla(config_bot.ANDROID_VERSIONE_MINIMA)
+    if minima is None:
+        return False
+    sua = rilasci.versione_tupla(versione)
+    return sua is None or sua < minima
 
 
 def _intero_id(valore) -> int | None:
@@ -149,9 +162,14 @@ def registra_rotte(
     `archivio_rilasci`: i rilasci firmati (core/base/rilasci.py): se c'è, versioni vecchie o build sconosciute si rifiutano (AG, D163).
     `chiave_impronta`: la chiave del pannello, la stessa della verifica dal sito (D183: IP e impronta si confrontano tra le due fonti).
     """
+    limite_prima_token = LimiteFrequenza(LIMITE_PRIMA_PER_TOKEN, 60)
+    limite_prima_ip = LimiteFrequenza(LIMITE_PRIMA_PER_INDIRIZZO, 60)
     limite_token = LimiteFrequenza(60, 60)
     limite_304 = LimiteFrequenza(300, 60)  # il riepilogo non cambiato costa poco: non conta come una richiesta vera
     limite_errori = LimiteFrequenza(10, 60)  # richieste con token o id sbagliato, per indirizzo
+    # W12: i codici nuovi e gli id sbagliati restano contati anche dopo un riavvio
+    accoppia_persistente = LimitePersistente("accoppia_rete", 10, 600, "rete", pool_provider=lambda: desktop_repo._pool)
+    errori_persistente = LimitePersistente("errori_accoppia_rete", 10, 60, "rete", pool_provider=lambda: desktop_repo._pool)
     limite_ai = LimiteFrequenza(10, 60)
     limite_staff = LimiteFrequenza(20, 60)
     limite_accoppia = LimiteFrequenza(10, 600)  # nuovi codici, per indirizzo
@@ -182,12 +200,19 @@ def registra_rotte(
                 if rifiuto is not None:
                     return _errore(*rifiuto)
             token = logica.token_dall_intestazione(request.headers.get("Authorization"))
+            # W11: prima di qualsiasi query o chiamata a Discord.
+            if not limite_prima_ip.consenti(indirizzo) or (token and not limite_prima_token.consenti(logica.impronta(token))):
+                return _errore(429, "troppe_richieste")
             riga = await desktop_repo.token_valido(logica.impronta(token)) if token else None
             if riga is None:
                 if not limite_errori.consenti(indirizzo):
                     return _errore(429, "troppe_richieste")
                 return _errore(401, "token_non_valido")
             utente = riga["user_id"]
+            if conta_limite and not limite_token.consenti(str(utente)):
+                return _errore(429, "troppe_richieste")
+            if riga["piattaforma"] == "android" and _android_vecchia(request.headers.get("X-Iyokai-Versione", "")[:20]):
+                return _errore(426, "aggiornamento_richiesto")
             if dichiara_android and riga["piattaforma"] != "android":  # un token Windows non salta il controllo delle build
                 return _errore(403, "piattaforma_diversa")
             if not bot.is_ready():  # appena avviato: server e membri non sono ancora in memoria, non si può dire chi c'è
@@ -199,8 +224,6 @@ def registra_rotte(
             blocco = await desktop_repo.motivo_di_blocco(utente)  # blacklist o licenza revocata: nessun dispositivo funziona
             if blocco is not None:
                 return _errore(403, blocco)
-            if conta_limite and not limite_token.consenti(str(utente)):
-                return _errore(429, "troppe_richieste")
             if ambito not in riga["ambiti"]:
                 return _errore(403, "ambito_mancante")
             if riga["piattaforma"] == "android" and not logica.android_ammesso(request.method, request.match_info.route.resource.canonical):
@@ -386,7 +409,7 @@ def registra_rotte(
     # ------------------------------------------------------------ accoppiamento (senza token)
     async def accoppia(request: web.Request) -> web.Response:
         """Il programma crea il suo token, manda solo l'impronta e ottiene il codice breve da scrivere nell'app."""
-        if not limite_accoppia.consenti(ip(request)):
+        if not limite_accoppia.consenti(ip(request)) or not await accoppia_persistente.consenti_ip(ip(request)):
             return _errore(429, "troppe_richieste")
         dati = await _corpo_json(request)
         if dati is None:
@@ -399,7 +422,7 @@ def registra_rotte(
         for _ in range(5):  # un codice uguale a uno ancora valido è quasi impossibile: si riprova
             codice, id_ = logica.nuovo_codice_accoppiamento(), logica.nuovo_id_accoppiamento()
             if await desktop_repo.crea_accoppiamento(
-                id_, logica.impronta_codice(codice.replace("-", "")), impronta, nome, MAX_ACCOPPIAMENTI_APERTI, piattaforma
+                id_, logica.impronta_codice(codice.replace("-", "")), impronta, nome, MAX_ACCOPPIAMENTI_APERTI, piattaforma, ip(request)
             ):
                 return _json({"id": id_, "codice": codice, "scade_tra": logica.ACCOPPIAMENTO_MINUTI * 60})
         return _errore(503, "troppi_accoppiamenti")
@@ -418,7 +441,7 @@ def registra_rotte(
                 return _json({"stato": "collegato", "nome": riga["nome"]})
             stato = await desktop_repo.stato_accoppiamento(id_)
             if stato is None or stato["scaduto"]:
-                if not limite_errori.consenti(indirizzo):
+                if not limite_errori.consenti(indirizzo) or not await errori_persistente.consenti_ip(indirizzo):
                     return _errore(429, "troppe_richieste")
                 return _errore(410 if stato else 404, "accoppiamento_scaduto" if stato else "accoppiamento_sconosciuto")
             if ora() >= fine:
@@ -484,6 +507,7 @@ def registra_rotte(
     # ------------------------------------------------------------ clip (D159)
     STATO_CLIP = {
         clip.ARCHIVIO_SPENTO: 503, clip.ARCHIVIO_NON_RAGGIUNGIBILE: 502, clip.SOTTO_CARICO: 503, clip.NON_RIMOSSA: 502,
+        desktop_clip.CARICAMENTO_LENTO: 408,
         clip_logic.ERR_VUOTA: 400, clip_logic.ERR_TROPPO_GRANDE: 413, clip_logic.ERR_TIPO: 415,
         clip_logic.ERR_LIMITE_GIORNO: 429, clip_logic.ERR_LIMITE_GLOBALE: 429, clip_logic.ERR_TROPPE_CLIP: 409,
         desktop_clip.RICHIESTA_NON_VALIDA: 400, clip.CLIP_SCONOSCIUTA: 404, clip.SERVER_SCONOSCIUTO: 404,

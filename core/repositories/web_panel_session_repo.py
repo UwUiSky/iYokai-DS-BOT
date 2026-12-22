@@ -35,6 +35,10 @@ class WebPanelSessionRepository:
             token_hash,
         )
 
+    async def elimina_tutte(self, user_id: int) -> None:
+        """«Esci da tutti i dispositivi» (W9)."""
+        await self._pool.execute("DELETE FROM web_panel_sessions WHERE user_id = $1", user_id)
+
     async def elimina(self, token_hash: str) -> None:
         await self._pool.execute("DELETE FROM web_panel_sessions WHERE token_hash = $1", token_hash)
 

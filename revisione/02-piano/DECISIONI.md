@@ -2743,3 +2743,7 @@ resta, ma solo per chi avvia a mano con `./avvia.sh`: col servizio risponde che 
 - **Decisione.** Dove nasce il caso (`moderation_repo.create_case`), ban, tempban, softban, kick e isolamento `manuali` contano per
   l'anti-nuke sul moderatore vero, con le stesse soglie, fiducie e punizioni dei ban fatti a mano. Non contano: azioni
   automatiche, proprietario, bot nostri, casi solo registrati e azioni di massa (hanno il tetto di 2 all'ora).
+## D216 — Secondi account: la sola impronta del browser dà solo un avviso (corregge D184), 22/12/2026, scelta consigliata
+- L'impronta del browser è fatta di pochi valori comuni (schermo, lingua, fuso) e la manda il client: due telefoni uguali la hanno uguale
+  e chiunque può copiarla. Da sola **non** mette più in quarantena: solo un avviso ai moderatori (la verifica continua).
+- Restano: stesso **dispositivo** (Desktop) → ban; stessa **rete IP** → quarantena (D184).

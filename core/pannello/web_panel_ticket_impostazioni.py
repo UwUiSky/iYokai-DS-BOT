@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from aiohttp import web
 
+from core.role_safety import ruolo_non_dabile
 from core import ticket_archivio_canale as archivio
 from core import ticket_archivio_drive as drive
 from core import ticket_integrazioni_servizio as integrazioni
@@ -86,7 +87,11 @@ def registra_rotte(app: web.Application, *, pagina, server, scrittura, chiave_ut
                 return vai(indietro + "dati_non_validi")
             if ticket_setup.categoria_del_server(guild, categoria) is None:
                 return vai(indietro + "categoria_non_valida")
-            if ruolo is not None and ticket_setup.ruolo_del_server(guild, ruolo) is None:
+            nuovo = ticket_setup.ruolo_del_server(guild, ruolo)
+            if ruolo is not None and nuovo is None:
+                return vai(indietro + "ruolo_non_valido")
+            cambia = nuovo is not None and ruolo != await db.get_guild_setting(guild.id, ticket_setup.SETTING_RUOLO)
+            if cambia and ruolo_non_dabile(guild, nuovo, guild.get_member(utente)):
                 return vai(indietro + "ruolo_non_valido")
             esito = await ticket_setup.imposta_configurazione(
                 guild, ticket_setup.categoria_del_server(guild, categoria), ticket_setup.ruolo_del_server(guild, ruolo), form["roblox"] == "1", utente
@@ -100,7 +105,7 @@ def registra_rotte(app: web.Application, *, pagina, server, scrittura, chiave_ut
                 esito = await ticket_setup.togli_ruolo_supporto(guild.id, ruolo, utente)
                 return vai(indietro + ("ok_ruolo_tolto" if esito is ticket_setup.Esito.OK else esito.value))
             oggetto = ticket_setup.ruolo_del_server(guild, ruolo)
-            if oggetto is None:
+            if oggetto is None or ruolo_non_dabile(guild, oggetto, guild.get_member(utente)):
                 return vai(indietro + "ruolo_non_valido")
             esito = await ticket_setup.aggiungi_ruolo_supporto(guild, oggetto, str(form.get("livello", "")) or None, utente)
             return vai(indietro + ("ok_ruolo" if esito is ticket_setup.Esito.OK else esito.value))

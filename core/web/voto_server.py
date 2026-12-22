@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 
 from aiohttp import web
 
+from core import server_protetto
 from core.web_panel_logic import ip_del_client
 
 from core.redacted_access_log import RedactedAccessLogger
@@ -66,8 +67,6 @@ def build_app(*, segreto: str, registra, dopo_voto=None, sito: str = SITO_TOPGG)
 
 
 async def start_server(app: web.Application, host: str, port: int) -> web.AppRunner:
-    runner = web.AppRunner(app, access_log_class=RedactedAccessLogger)
-    await runner.setup()
-    await web.TCPSite(runner, host, port).start()
+    runner = await server_protetto.avvia(app, host, port, access_log_class=RedactedAccessLogger)
     logger.info("Server del voto in ascolto su %s:%d", host, port)
     return runner

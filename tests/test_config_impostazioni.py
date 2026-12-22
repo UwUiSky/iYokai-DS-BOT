@@ -31,6 +31,8 @@ def _guild():
     g.id, g.roles, g.text_channels, g.voice_channels = G, ruoli, testo, voce
     g.get_role = lambda i: next((r for r in ruoli if r.id == i), None)
     g.get_channel = lambda i: next((c for c in testo + voce if c.id == i), None)
+    g.owner_id = 9  # chi scrive nei test è il proprietario: per lui non c'è gerarchia (E2)
+    g.get_member = lambda uid: SimpleNamespace(id=uid)
     return g
 
 
