@@ -12,7 +12,7 @@ Type=simple
 User=iyokai-sbx
 Group=iyokai-sbx
 # Lo stesso interprete del bot (quello con Pillow e zxing-cpp): senza, il filtro dice «sandbox non disponibile».
-ExecStart=/opt/iyokai/.venv/bin/python3 -I /opt/iyokai/core/immagini_servizio.py
+ExecStart=/opt/iyokai/.venv/bin/python3 -I /opt/iyokai/core/immagini/immagini_servizio.py
 Environment=IYOKAI_QUARANTENA_DIR=/var/lib/iyokai/quarantena
 Environment=IYOKAI_SANDBOX_SOCKET=/run/iyokai-sbx/sock
 # Socket: cartella creata dal servizio, gruppo iyokai-sbx. Il bot (utente iyokai) e' membro di iyokai-sbx;

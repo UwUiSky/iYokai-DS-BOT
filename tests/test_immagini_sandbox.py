@@ -328,6 +328,20 @@ def test_unita_di_sistema_non_da_al_servizio_il_gruppo_del_bot():
     assert any(r.startswith("InaccessiblePaths=") and ".env" in r for r in righe)
 
 
+def test_le_unita_di_sistema_avviano_file_che_esistono():
+    """Un file spostato (core/ è divisa in cartelle) lascerebbe il servizio fermo al primo avvio sul server."""
+    import re
+    from pathlib import Path
+
+    radice = Path(sb.__file__).resolve().parents[2]
+    avviati = [
+        m.group(1)
+        for unita in sorted((radice / "deploy/systemd").glob("*.service"))
+        for m in re.finditer(r"^ExecStart=.*?/opt/iyokai/(\S+\.py)\b", unita.read_text(), re.M)
+    ]
+    assert avviati and all((radice / p).is_file() for p in avviati), avviati
+
+
 @pytest.mark.asyncio
 async def test_servizio_non_cambia_gruppo_al_socket_se_non_chiesto(tmp_path, monkeypatch):
     from core import immagini_servizio as servizio
