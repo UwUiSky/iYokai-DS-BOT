@@ -67,6 +67,57 @@ _SCELTE_AZIONE_XP = [
 ]
 
 
+async def _cambia_card(user_id: int, colore, tema, sfondo, colore_testo, velo, sfondo_pronto) -> str | None:
+    """Salva le scelte della propria card, o dà la chiave del testo d'errore. Un valore sbagliato non salva niente."""
+    esa_colore = colore_valido(colore) if colore is not None else None
+    esa_testo = colore_valido(colore_testo) if colore_testo is not None else None
+    if (colore is not None and esa_colore is None) or (colore_testo is not None and esa_testo is None):
+        return "leveling_il_colore_deve_essere_nel"
+    if sfondo is not None:
+        errore = await _salva_sfondo(user_id, sfondo)
+        if errore:
+            return errore
+    elif sfondo_pronto is not None:  # LIV-053
+        disegnato = await _sfondo_dal_catalogo(sfondo_pronto)
+        if disegnato is None:
+            return "sfondo_pronto_sconosciuto"
+        await leveling_repo.set_sfondo_card(user_id, disegnato)
+    await leveling_repo.set_rank_card_prefs(user_id, colore=esa_colore, tema=tema.value if tema else None)
+    if colore_testo is not None or velo is not None:  # LIV-051, LIV-054
+        await leveling_repo.set_card_extra(user_id, colore_testo=esa_testo, velo=velo)
+    return None
+
+
+async def _embed_del_livello(interaction: discord.Interaction, target, totali, progresso: int, richiesti: int) -> discord.Embed:
+    """Il ripiego quando la card non si disegna: gli stessi dati, a parole."""
+    ai_cfg = await ai_repo.get_config(interaction.guild.id)  # nomi a tema (§25.69)
+
+    async def testo(chiave: str, **valori) -> str:
+        return await testo_per(interaction, chiave, pubblica=True, **valori)
+
+    embed = discord.Embed(
+        title=await testo("leveling_livello_di", display_name=target.display_name), color=discord.Color.blurple()
+    )
+    embed.set_thumbnail(url=target.display_avatar.url)
+    livello = str(totali.level)
+    if ai_cfg.prefisso_titolo:
+        livello = titolo_livello(ai_cfg.lore_tema, ai_cfg.prefisso_titolo, totali.level)
+    embed.add_field(name=await testo("app_profilo_livello"), value=livello, inline=True)
+    nome_xp = (
+        await testo("leveling_punti_totale", nome=ai_cfg.nome_punti) if ai_cfg.nome_punti
+        else await testo("leveling_xp_totale")
+    )
+    embed.add_field(name=nome_xp, value=str(totali.xp_total), inline=True)
+    embed.add_field(name=await testo("leveling_coin"), value=str(totali.coins_total), inline=True)
+    embed.add_field(
+        name=await testo("leveling_progresso_al_prossimo_livello"),
+        value=await testo("leveling_xp", progresso=progresso, richiesti=richiesti) if richiesti
+        else await testo("leveling_livello_massimo"),
+        inline=False,
+    )
+    return embed
+
+
 class ComandiLivelli:
     """I comandi `/level` e quelli dei ruoli-premio."""
 
@@ -110,48 +161,17 @@ class ComandiLivelli:
 
         target = member or interaction.user
         nota = None
-        vuole_cambiare = (
-            colore is not None or tema is not None or reimposta or sfondo is not None
-            or colore_testo is not None or velo is not None or sfondo_pronto is not None
-        )
-        if vuole_cambiare:
+        if reimposta or any(x is not None for x in (colore, tema, reimposta, sfondo, colore_testo, velo, sfondo_pronto)):
             if target.id != interaction.user.id:
                 nota = await testo_per(interaction, "leveling_card_solo_la_tua", pubblica=True)
             elif reimposta:
                 await leveling_repo.reset_rank_card_prefs(target.id)
                 nota = await testo_per(interaction, "leveling_card_riportata_base", pubblica=True)
             else:
-                esadecimale = None
-                if colore is not None:
-                    esadecimale = colore_valido(colore)
-                    if esadecimale is None:
-                        await interaction.followup.send(
-                            await testo_per(interaction, "leveling_il_colore_deve_essere_nel"),
-                            ephemeral=True,
-                        )
-                        return
-                if sfondo is not None:
-                    errore = await _salva_sfondo(target.id, sfondo)
-                    if errore:
-                        await interaction.followup.send(await testo_per(interaction, errore), ephemeral=True)
-                        return
-                elif sfondo_pronto is not None:  # LIV-053
-                    disegnato = await _sfondo_dal_catalogo(sfondo_pronto)
-                    if disegnato is None:
-                        await interaction.followup.send(await testo_per(interaction, "sfondo_pronto_sconosciuto"), ephemeral=True)
-                        return
-                    await leveling_repo.set_sfondo_card(target.id, disegnato)
-                await leveling_repo.set_rank_card_prefs(
-                    target.id, colore=esadecimale, tema=tema.value if tema else None
-                )
-                if colore_testo is not None or velo is not None:  # LIV-051, LIV-054
-                    esa_testo = colore_valido(colore_testo) if colore_testo is not None else None
-                    if colore_testo is not None and esa_testo is None:
-                        await interaction.followup.send(
-                            await testo_per(interaction, "leveling_il_colore_deve_essere_nel"), ephemeral=True
-                        )
-                        return
-                    await leveling_repo.set_card_extra(target.id, colore_testo=esa_testo, velo=velo)
+                errore = await _cambia_card(target.id, colore, tema, sfondo, colore_testo, velo, sfondo_pronto)
+                if errore is not None:
+                    await interaction.followup.send(await testo_per(interaction, errore), ephemeral=True)
+                    return
 
         if isinstance(target, discord.Member):  # LIV-043: chi guarda la card ricontrolla i suoi premi
             try:
@@ -200,24 +220,7 @@ class ComandiLivelli:
             png = await run_image_task(render_rank_card, dati, avatar, immagine_sfondo)
         except (SandboxNonDisponibile, Exception):
             logger.exception("Rank card non disegnata per %s: mando l'embed.", target.id)
-            ai_cfg = await ai_repo.get_config(interaction.guild.id)  # nomi a tema (§25.69)
-            embed = discord.Embed(
-                title=await testo_per(interaction, "leveling_livello_di", display_name=target.display_name, pubblica=True), color=discord.Color.blurple()
-            )
-            embed.set_thumbnail(url=target.display_avatar.url)
-            embed.add_field(
-                name=await testo_per(interaction, "app_profilo_livello", pubblica=True),
-                value=titolo_livello(ai_cfg.lore_tema, ai_cfg.prefisso_titolo, totali.level) if ai_cfg.prefisso_titolo else str(totali.level),
-                inline=True,
-            )
-            nome_xp = await testo_per(interaction, "leveling_punti_totale", pubblica=True, nome=ai_cfg.nome_punti) if ai_cfg.nome_punti else await testo_per(interaction, "leveling_xp_totale", pubblica=True)
-            embed.add_field(name=nome_xp, value=str(totali.xp_total), inline=True)
-            embed.add_field(name=await testo_per(interaction, "leveling_coin", pubblica=True), value=str(totali.coins_total), inline=True)
-            embed.add_field(
-                name=await testo_per(interaction, "leveling_progresso_al_prossimo_livello", pubblica=True),
-                value=await testo_per(interaction, "leveling_xp", progresso=progresso, richiesti=richiesti, pubblica=True) if richiesti else await testo_per(interaction, "leveling_livello_massimo", pubblica=True),
-                inline=False,
-            )
+            embed = await _embed_del_livello(interaction, target, totali, progresso, richiesti)
             await interaction.followup.send(nota, embed=embed)
             return
 

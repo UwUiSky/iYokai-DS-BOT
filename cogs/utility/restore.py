@@ -26,6 +26,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from collections import Counter
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
 import discord
@@ -80,6 +82,25 @@ from core.motivi_salvati import motivo_registro
 # di moderazione, riusato per l'avviso "un utente kickato è rientrato"
 # invece di inventare un secondo canale da configurare a parte.
 SETTING_MOD_LOG_CHANNEL = "mod_log_channel_id"
+
+
+@dataclass
+class _Giro:
+    """Un ripristino degli utenti in corso: dove, come e quanti per ogni esito."""
+
+    interaction: discord.Interaction
+    source_guild_id: int
+    modalita: str
+    ruolo_verificato_id: int | None
+    invito_url: str | None = None  # l'invito classico, creato la prima volta che serve; "" se non si può
+    contatori: Counter = field(default_factory=Counter)
+
+    @property
+    def guild(self) -> discord.Guild:
+        return self.interaction.guild
+
+    def conta(self, esito: str) -> None:
+        self.contatori[esito] += 1
 
 
 class BottoneConsensoRestore(
@@ -269,137 +290,11 @@ class RestoreCog(CogConGruppi, commands.Cog):
         config_verifica = await verify_repo.get_config(interaction.guild.id)
         ruolo_verificato_id = config_verifica.verified_role_id if config_verifica else None
 
-        contatori = {
-            ACTION_AUTO_JOIN: 0,
-            ACTION_REQUEST_CONSENT: 0,
-            ACTION_CLASSIC_INVITE: 0,
-            ACTION_SKIP_BLACKLISTED: 0,
-            "dm_falliti": 0,
-            "join_falliti": 0,
-            "illeggibili": 0,
-            "rimandati": 0,
-            "gia_contattati": 0,
-            "senza_consenso": 0,
-            "usciti_da_soli": 0,
-            "invito_mancante": 0,
-            "ruolo_non_assegnato": 0,
-        }
-
-        invito_classico_url: str | None = None
-
+        giro = _Giro(interaction, source_guild_id, modalita, ruolo_verificato_id)
         for entry in snapshot:
-            stato_riga = await restore_oauth_repo.get_stato(source_guild_id, entry.user_id)
-            bannato = await restore_oauth_repo.e_bannato(source_guild_id, entry.user_id)
-            token = await restore_oauth_repo.get_token(source_guild_id, entry.user_id)
-            if stato_riga is not None and token is None and not bannato:
-                # Riga che non si legge (chiave cambiata, dato rovinato): errore già nel log.
-                # Mai un permesso a rientrare: un bannato resta saltato, gli altri si trattano
-                # come senza token (nuovo consenso).
-                contatori["illeggibili"] += 1
-            if token is not None and token.left_at is not None and token.status == STATUS_ACTIVE and not bannato:
-                # È uscito da solo dal server principale: non lo si rimette dentro e non lo si contatta.
-                contatori["usciti_da_soli"] += 1
-                continue
-            try:
-                token = await self._rinnova_se_serve(source_guild_id, entry.user_id, token)
-            except LimiteDiFrequenza:
-                contatori["rimandati"] += 1  # il token non è scaduto: niente DM, si riprova dopo
-                continue
-            token_status = token.status if token is not None else None
-            if bannato or stato_riga == STATUS_BANNED_BLACKLISTED:
-                token_status = STATUS_BANNED_BLACKLISTED
-            token_scaduto = (
-                token is not None and token.expires_at < datetime.now(timezone.utc)
-            )
-            azione = plan_restore_action(modalita, token_status, token_scaduto)
+            await self._riporta_utente(giro, entry.user_id)
 
-            if azione == ACTION_SKIP_BLACKLISTED:
-                contatori[azione] += 1
-                continue
-
-            if azione == ACTION_AUTO_JOIN:
-                aggiunto = await restore_orchestrator.join_user_via_oauth(
-                    bot_token=config.YOKAI_BOT_TOKEN,
-                    guild_id=interaction.guild.id,
-                    user_id=entry.user_id,
-                    access_token=token.access_token,
-                )
-                if not aggiunto:
-                    contatori["join_falliti"] += 1
-                    continue
-                contatori[azione] += 1  # M 12.11: si conta dopo l'esito
-                if ruolo_verificato_id is not None:
-                    assegnato = await self._assegna_ruolo_verificato(
-                        interaction.guild, entry.user_id, ruolo_verificato_id
-                    )
-                    if not assegnato:
-                        contatori["ruolo_non_assegnato"] += 1
-                continue
-
-            if azione in (ACTION_REQUEST_CONSENT, ACTION_CLASSIC_INVITE) and not (
-                await restore_oauth_repo.ha_consenso(source_guild_id, entry.user_id)
-            ):
-                contatori["senza_consenso"] += 1  # M 12.12: niente contatti senza permesso
-                continue
-
-            if azione in (ACTION_REQUEST_CONSENT, ACTION_CLASSIC_INVITE) and (
-                await restore_oauth_repo.gia_contattato(
-                    interaction.guild.id, source_guild_id, entry.user_id
-                )
-            ):
-                contatori["gia_contattati"] += 1  # niente DM ripetuti ai rilanci
-                continue
-
-            if azione == ACTION_REQUEST_CONSENT:
-                try:
-                    url = build_authorize_url(
-                        client_id=config.OAUTH2_CLIENT_ID,
-                        redirect_uri=config.OAUTH2_REDIRECT_URI,
-                        source_guild_id=source_guild_id,
-                        target_guild_id=interaction.guild.id,
-                        user_id=entry.user_id,
-                        signing_key_b64=config.OAUTH_ENCRYPTION_KEY,
-                    )
-                    utente = await self.bot.fetch_user(entry.user_id)
-                    await utente.send(
-                        await testo_per(interaction, "restore_il_server_ha_bisogno_di_ripristinarti", pubblica=True, name=interaction.guild.name, p2=STATE_TTL_SECONDS // 86400, url=url)
-                    )
-                    contatori[azione] += 1
-                    await restore_oauth_repo.segna_contattato(
-                        interaction.guild.id, source_guild_id, entry.user_id, azione
-                    )
-                except (discord.Forbidden, discord.NotFound, discord.HTTPException):
-                    contatori["dm_falliti"] += 1
-                except RestoreStateSigningError:
-                    logger.warning(
-                        "Impossibile firmare lo state OAuth2 per il restore (OAUTH_ENCRYPTION_KEY "
-                        "non configurata): DM di autorizzazione non inviato a %s.",
-                        entry.user_id,
-                    )
-                    contatori["dm_falliti"] += 1
-                await _pausa(PAUSA_TRA_DM_SECONDI)
-                continue
-
-            if azione == ACTION_CLASSIC_INVITE:
-                if invito_classico_url is None:
-                    invito_classico_url = await self._crea_invito_classico(interaction)
-                if not invito_classico_url:
-                    contatori["invito_mancante"] += 1  # M 12.16: niente DM con un invito che non c'è
-                    continue
-                try:
-                    utente = await self.bot.fetch_user(entry.user_id)
-                    await utente.send(
-                        await testo_per(interaction, "restore_il_server_ha_bisogno_di_ripristinarti_2", pubblica=True, name=interaction.guild.name, invito_classico_url=invito_classico_url)
-                    )
-                    contatori[azione] += 1
-                    await restore_oauth_repo.segna_contattato(
-                        interaction.guild.id, source_guild_id, entry.user_id, azione
-                    )
-                except (discord.Forbidden, discord.NotFound, discord.HTTPException):
-                    contatori["dm_falliti"] += 1
-                await _pausa(PAUSA_TRA_DM_SECONDI)
-                continue
-
+        contatori = giro.contatori
         riepilogo = await testo_per(
             interaction, "restore_riepilogo", auto=contatori[ACTION_AUTO_JOIN], consenso=contatori[ACTION_REQUEST_CONSENT],
             classici=contatori[ACTION_CLASSIC_INVITE], blacklist=contatori[ACTION_SKIP_BLACKLISTED],
@@ -413,6 +308,107 @@ class RestoreCog(CogConGruppi, commands.Cog):
         if contatori["ruolo_non_assegnato"]:
             riepilogo += await testo_per(interaction, "restore_riepilogo_ruolo", n=contatori["ruolo_non_assegnato"])
         await self._manda_riepilogo(interaction, riepilogo)
+
+    async def _riporta_utente(self, giro: _Giro, user_id: int) -> None:
+        """Un solo utente: dentro con il suo permesso, DM con la richiesta, DM con l'invito o niente. Conta l'esito."""
+        azione, token = await self._azione_per(giro, user_id)
+        if azione is None:
+            return
+        if azione == ACTION_SKIP_BLACKLISTED:
+            giro.conta(azione)
+        elif azione == ACTION_AUTO_JOIN:
+            await self._rimetti_dentro(giro, user_id, token)
+        elif not await restore_oauth_repo.ha_consenso(giro.source_guild_id, user_id):
+            giro.conta("senza_consenso")  # M 12.12: niente contatti senza permesso
+        elif await restore_oauth_repo.gia_contattato(giro.guild.id, giro.source_guild_id, user_id):
+            giro.conta("gia_contattati")  # niente DM ripetuti ai rilanci
+        else:
+            await self._contatta(giro, user_id, azione)
+
+    async def _azione_per(self, giro: _Giro, user_id: int):
+        """L'azione per questo utente e il suo token. (None, None): si salta, ed è già contato."""
+        fonte = giro.source_guild_id
+        stato_riga = await restore_oauth_repo.get_stato(fonte, user_id)
+        bannato = await restore_oauth_repo.e_bannato(fonte, user_id)
+        token = await restore_oauth_repo.get_token(fonte, user_id)
+        if stato_riga is not None and token is None and not bannato:
+            # Riga che non si legge (chiave cambiata, dato rovinato): errore già nel log.
+            # Mai un permesso a rientrare: un bannato resta saltato, gli altri si trattano
+            # come senza token (nuovo consenso).
+            giro.conta("illeggibili")
+        if token is not None and token.left_at is not None and token.status == STATUS_ACTIVE and not bannato:
+            # È uscito da solo dal server principale: non lo si rimette dentro e non lo si contatta.
+            giro.conta("usciti_da_soli")
+            return None, None
+        try:
+            token = await self._rinnova_se_serve(fonte, user_id, token)
+        except LimiteDiFrequenza:
+            giro.conta("rimandati")  # il token non è scaduto: niente DM, si riprova dopo
+            return None, None
+        stato = token.status if token is not None else None
+        if bannato or stato_riga == STATUS_BANNED_BLACKLISTED:
+            stato = STATUS_BANNED_BLACKLISTED
+        scaduto = token is not None and token.expires_at < datetime.now(timezone.utc)
+        return plan_restore_action(giro.modalita, stato, scaduto), token
+
+    async def _rimetti_dentro(self, giro: _Giro, user_id: int, token) -> None:
+        aggiunto = await restore_orchestrator.join_user_via_oauth(
+            bot_token=config.YOKAI_BOT_TOKEN,
+            guild_id=giro.guild.id,
+            user_id=user_id,
+            access_token=token.access_token,
+        )
+        if not aggiunto:
+            giro.conta("join_falliti")
+            return
+        giro.conta(ACTION_AUTO_JOIN)  # M 12.11: si conta dopo l'esito
+        if giro.ruolo_verificato_id is not None and not await self._assegna_ruolo_verificato(
+            giro.guild, user_id, giro.ruolo_verificato_id
+        ):
+            giro.conta("ruolo_non_assegnato")
+
+    async def _contatta(self, giro: _Giro, user_id: int, azione: str) -> None:
+        """Manda il DM con la richiesta di permesso o con l'invito classico, poi una pausa."""
+        if azione == ACTION_CLASSIC_INVITE:
+            if giro.invito_url is None:
+                giro.invito_url = await self._crea_invito_classico(giro.interaction)
+            if not giro.invito_url:
+                giro.conta("invito_mancante")  # M 12.16: niente DM con un invito che non c'è
+                return
+        try:
+            utente = await self.bot.fetch_user(user_id)
+            await utente.send(await self._testo_del_dm(giro, user_id, azione))
+            giro.conta(azione)
+            await restore_oauth_repo.segna_contattato(giro.guild.id, giro.source_guild_id, user_id, azione)
+        except discord.HTTPException:  # anche DM chiusi e utente sparito
+            giro.conta("dm_falliti")
+        except RestoreStateSigningError:
+            logger.warning(
+                "Impossibile firmare lo state OAuth2 per il restore (OAUTH_ENCRYPTION_KEY "
+                "non configurata): DM di autorizzazione non inviato a %s.",
+                user_id,
+            )
+            giro.conta("dm_falliti")
+        await _pausa(PAUSA_TRA_DM_SECONDI)
+
+    async def _testo_del_dm(self, giro: _Giro, user_id: int, azione: str) -> str:
+        if azione == ACTION_CLASSIC_INVITE:
+            return await testo_per(
+                giro.interaction, "restore_il_server_ha_bisogno_di_ripristinarti_2", pubblica=True,
+                name=giro.guild.name, invito_classico_url=giro.invito_url,
+            )
+        url = build_authorize_url(
+            client_id=config.OAUTH2_CLIENT_ID,
+            redirect_uri=config.OAUTH2_REDIRECT_URI,
+            source_guild_id=giro.source_guild_id,
+            target_guild_id=giro.guild.id,
+            user_id=user_id,
+            signing_key_b64=config.OAUTH_ENCRYPTION_KEY,
+        )
+        return await testo_per(
+            giro.interaction, "restore_il_server_ha_bisogno_di_ripristinarti", pubblica=True,
+            name=giro.guild.name, p2=STATE_TTL_SECONDS // 86400, url=url,
+        )
 
     async def _manda_riepilogo(self, interaction: discord.Interaction, testo: str) -> None:
         """Un solo messaggio finale. Il ciclo può durare più dei 15 minuti di vita
