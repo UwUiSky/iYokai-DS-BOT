@@ -109,11 +109,11 @@ async def test_inoltrati_e_dopo_il_quarto():
 
 
 async def test_sopra_il_tetto_e_oltre_il_limite_si_dice(monkeypatch):
-    grosso = _file("film.mp4", size=servizio.MAX_BYTE + 1)
+    senza_link = _file("film.mp4", size=servizio.MAX_BYTE + 1)
     rotto = SimpleNamespace(filename="x.png", size=3, read=AsyncMock(side_effect=AttributeError))
-    esito = await servizio.analizza(_msg_con(grosso, rotto))
-    assert not esito.pericolosi and [p for _, p in esito.non_analizzati] == ["troppo_grande", "lettura"]
-    grosso.read.assert_not_awaited()
+    esito = await servizio.analizza(_msg_con(senza_link, rotto))
+    assert not esito.pericolosi and [p for _, p in esito.non_analizzati] == ["lettura", "lettura"]
+    senza_link.read.assert_not_awaited()
 
     monkeypatch.setattr(servizio, "MAX_SCARICHI_UTENTE", 2)
     servizio.azzera()
@@ -169,3 +169,78 @@ def test_estensione_vietata_vede_punto_finale_e_invisibili():
     from core.automod_advanced_logic import estensione
 
     assert estensione("a.exe.") == "exe" and estensione("a.e\u200bxe") == "exe"
+
+
+MP4 = b"\0\0\0\x18ftypisom" + b"\0" * 100
+
+
+@pytest.mark.parametrize("nome,size,inizio,pericolosi,non_analizzati", [
+    ("video.mp4", 9 * 1024 * 1024, b"MZ\x90\0" + b"\0" * 100, [("video.mp4", "eseguibile")], []),
+    ("vero.mp4", 20 * 1024 * 1024, MP4, [], []),
+    ("foto.png", 9 * 1024 * 1024, b"PK\x03\x04" + b"\0" * 100, [("foto.png", "archivio_travestito")], []),
+    ("logo.svg", 9 * 1024 * 1024, b"<svg xmlns='x'><rect/></svg>", [], [("logo.svg", "troppo_grande")]),
+    ("boh.mp4", 9 * 1024 * 1024, b"\0\1\2\3" * 30, [], [("boh.mp4", "troppo_grande")]),
+    ("rotto.mp4", 9 * 1024 * 1024, None, [], [("rotto.mp4", "lettura")]),
+])
+async def test_file_grandi_si_legge_solo_l_inizio(monkeypatch, nome, size, inizio, pericolosi, non_analizzati):
+    leggi = AsyncMock(return_value=inizio)
+    monkeypatch.setattr(servizio.safe_http, "safe_inizio", leggi)
+    allegato = _file(nome, size=size)
+    allegato.url = "https://cdn.discordapp.com/attachments/1/2/" + nome
+    esito = await servizio.analizza(_msg_con(allegato))
+    assert (esito.pericolosi, esito.non_analizzati) == (pericolosi, non_analizzati)
+    leggi.assert_awaited_once_with(allegato.url, max_bytes=servizio.BYTE_INIZIO)
+    allegato.read.assert_not_awaited()
+
+
+async def test_i_file_grandi_contano_negli_stessi_limiti(monkeypatch):
+    monkeypatch.setattr(servizio, "MAX_SCARICHI_UTENTE", 1)
+    leggi = AsyncMock(return_value=MP4)
+    monkeypatch.setattr(servizio.safe_http, "safe_inizio", leggi)
+    grandi = [_file(f"{i}.mp4", size=servizio.MAX_BYTE + 1) for i in range(3)]
+    for a in grandi:
+        a.url = "https://cdn.discordapp.com/a/" + a.filename
+    esito = await servizio.analizza(_msg_con(*grandi))
+    assert leggi.await_count == 1 and [p for _, p in esito.non_analizzati] == ["limite", "limite"]
+
+
+class _Risposta:
+    """Un server che ignora Range: risponde 200 con un file da 100 MiB, a blocchi."""
+
+    status = 200
+
+    def __init__(self) -> None:
+        self.dati = 0
+        self.content = self
+
+    async def iter_chunked(self, n):
+        for _ in range(100 * 1024 * 1024 // n):
+            self.dati += n
+            yield b"x" * n
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *_):
+        return False
+
+
+async def test_un_server_che_ignora_range_non_fa_leggere_oltre_il_tetto(monkeypatch):
+    from core import safe_http
+
+    risposta, viste = _Risposta(), {}
+
+    def richiesta(metodo, url, **kw):
+        viste.update(kw)
+        return risposta
+
+    monkeypatch.setattr(safe_http, "_sessione_condivisa", AsyncMock(return_value=SimpleNamespace(request=richiesta)))
+    dati = await safe_http.safe_inizio("https://cdn.discordapp.com/a/b", max_bytes=65536)
+    assert len(dati) == 65536 == risposta.dati
+    assert viste["headers"] == {"Range": "bytes=0-65535"} and viste["allow_redirects"] is False
+
+
+async def test_l_inizio_rifiuta_le_reti_private():
+    from core import safe_http
+
+    assert await safe_http.safe_inizio("http://127.0.0.1/a", max_bytes=10) is None

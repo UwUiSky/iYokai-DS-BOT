@@ -16,16 +16,18 @@ from dataclasses import dataclass, field
 import discord
 
 from core import channel_router as router
-from core.allegati_cancello import AllegatiSottoCarico, leggi_allegato
+from core import safe_http
+from core.allegati_cancello import AllegatiSottoCarico, cancello, leggi_allegato
 from core.allegati_tipo_logic import nome_pulito
-from core.automod_file_logic import motivo_byte, motivo_nome, nomi_dai_link
+from core.automod_file_logic import inizio_basta, motivo_byte, motivo_nome, nomi_dai_link
 from core.automod_rate_tracker import AutomodRateTracker
 from core.bounded_cache import BoundedCache
 from core.i18n import lingua_risposta, t
 
 logger = logging.getLogger("iyokai.automod")
 
-MAX_BYTE = 8 * 1024 * 1024
+MAX_BYTE = 8 * 1024 * 1024  # fin qui si legge il file intero
+BYTE_INIZIO = 64 * 1024  # oltre, solo l'inizio dal link dell'allegato
 FINESTRA_S = 60
 MAX_SCARICHI_UTENTE = 30
 MAX_SCARICHI_SERVER = 200
@@ -73,23 +75,37 @@ def _puo_scaricare(message) -> bool:
     return _scarichi.record_and_count(guild_id, 0, "file_server", adesso, FINESTRA_S) <= MAX_SCARICHI_SERVER
 
 
-async def _guarda(message, allegato, esito: EsitoFile) -> None:
-    nome = nome_di(allegato)
-    dimensione = getattr(allegato, "size", 0)
-    if isinstance(dimensione, int) and dimensione > MAX_BYTE:
-        esito.non_analizzati.append((nome, TROPPO_GRANDE))
-        return
-    if not _puo_scaricare(message):
-        esito.non_analizzati.append((nome, LIMITE))
-        return
+async def _leggi(allegato, grande: bool) -> bytes | None:
+    """Il file intero, o il solo inizio se è grande. None se non si riesce a leggerlo."""
+    if grande:
+        url = getattr(allegato, "url", None)
+        if not isinstance(url, str):
+            return None
+        async with cancello.posto(BYTE_INIZIO) as posto:  # stesso tetto di scarichi insieme di tutto il bot
+            return await safe_http.safe_inizio(url, max_bytes=BYTE_INIZIO) if posto else None
     try:
         dati = await leggi_allegato(allegato)
     except (discord.HTTPException, AllegatiSottoCarico, AttributeError, TypeError):
+        return None
+    return dati if isinstance(dati, bytes) else None
+
+
+async def _guarda(message, allegato, esito: EsitoFile) -> None:
+    nome = nome_di(allegato)
+    dimensione = getattr(allegato, "size", 0)
+    grande = isinstance(dimensione, int) and dimensione > MAX_BYTE
+    if not _puo_scaricare(message):
+        esito.non_analizzati.append((nome, LIMITE))
+        return
+    dati = await _leggi(allegato, grande)
+    if dati is None:
         esito.non_analizzati.append((nome, LETTURA))
         return
-    motivo = motivo_byte(dati, nome) if isinstance(dati, bytes) else None
+    motivo = motivo_byte(dati, nome)
     if motivo:
         esito.pericolosi.append((nome, motivo))
+    elif grande and not inizio_basta(dati, nome):
+        esito.non_analizzati.append((nome, TROPPO_GRANDE))
 
 
 async def analizza(message, testo_link: str = "", scarica: bool = True) -> EsitoFile:

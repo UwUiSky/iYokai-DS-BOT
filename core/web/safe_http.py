@@ -335,6 +335,36 @@ async def _scarica(
     return None
 
 
+async def safe_inizio(url: str, *, max_bytes: int) -> bytes | None:
+    """
+    Solo i primi `max_bytes` di un file, per riconoscerne il tipo senza scaricarlo. Stessi controlli di `safe_get`,
+    nessun redirect. Chiede l'intervallo con `Range`; se il server lo ignora si smette comunque al tetto e la
+    connessione si chiude: il resto non entra mai in memoria. None per qualunque rifiuto o errore.
+    """
+    destinazione = _destinazione_ammessa(url)
+    if destinazione is None:
+        logger.warning("URL rifiutato (SSRF/schema/porta non ammessi): %s", _per_log(url))
+        return None
+    try:
+        sessione = await _sessione_condivisa()
+        async with sessione.request(
+            "GET", destinazione, allow_redirects=False, headers={"Range": f"bytes=0-{max_bytes - 1}"},
+            timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT_SECONDS),
+        ) as risposta:
+            if risposta.status not in (200, 206):
+                logger.warning("%s ha risposto con status %d.", _per_log(url), risposta.status)
+                return None
+            corpo = bytearray()
+            async for blocco in risposta.content.iter_chunked(8192):
+                corpo.extend(blocco)
+                if len(corpo) >= max_bytes:
+                    break
+            return bytes(corpo[:max_bytes])
+    except (aiohttp.ClientError, TimeoutError, ValueError, RuntimeError) as exc:
+        logger.warning("Impossibile scaricare %s: %s", _per_log(url), type(exc).__name__)
+        return None
+
+
 async def safe_richiesta(
     url: str,
     *,

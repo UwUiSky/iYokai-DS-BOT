@@ -2695,8 +2695,12 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
   html, svg con codice e file travestiti (dal nome e dai primi byte), anche inoltrati, e i link al deposito di Discord con quei
   nomi. Vale anche per staff e canali esenti finché il server non scrive la sua regola per questo filtro (come D63). Gli archivi
   veri passano. Chi aveva già scritto un suo elenco di estensioni resta con la sua scelta (filtro spento). Si accende e spegne con
-  `/admin-automod-filtri contenuto file_pericolosi:`. Ciò che supera i tetti (8 MiB, 30 scarichi al minuto per persona, 200 per
-  server) è segnalato allo staff come «non analizzato».
+  `/admin-automod-filtri contenuto file_pericolosi:`. L'azione di base è **solo cancella** (niente warn né timeout; l'avviso all'autore segue le
+  opzioni dell'AutoMod); il server può aggiungerne altre.
+- **File grandi.** Fino a 8 MiB si legge il file intero; oltre, solo i primi 64 KiB dal link dell'allegato (`safe_inizio` di
+  `core/web/safe_http.py`, che si ferma al tetto anche se il server ignora `Range`). Allo staff «File non analizzati» arriva solo
+  se la lettura fallisce, se si superano i limiti (30 letture al minuto per persona, 200 per server, grandi compresi) o se
+  l'inizio non basta (svg, contenuto non riconosciuto).
 
 ## D222 — L'anti-nuke conta anche le azioni fatte tramite il bot (B6), 22/12/2026
 - **Problema.** Per Discord l'autore di un ban dato con `/mod-ban` è il bot, che non si conta: un moderatore rubato non si fermava.

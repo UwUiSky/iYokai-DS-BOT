@@ -2247,7 +2247,8 @@ conservazione) e impostare nella console la conservazione più corta.
 - [ ] `SIC-FILE` — AutoMod acceso, niente altro toccato. (1) Da un utente senza ruoli e poi da un moderatore in un canale esente manda
   `foto.png.exe`, un `.lnk`, un `.html`, un file `MZ` rinominato `.png`, uno `.zip` rinominato `.jpg`: il messaggio sparisce e il log
   dice nome e motivo. (2) Inoltra un messaggio con uno di questi: sparisce. (3) Incolla un link `cdn.discordapp.com/…/x.exe`: sparisce.
-  (4) Uno `.zip` vero, un `.png`, un `.txt`: restano. (5) Un video oltre 8 MiB: resta e nel log arriva «File non analizzati».
+  (4) Uno `.zip` vero, un `.png`, un `.txt`: restano. (5) Un video vero oltre 8 MiB: resta, senza avvisi; un programma di 9 MiB rinominato `.mp4`: sparisce;
+  un `.svg` innocuo oltre 8 MiB: resta e nel log arriva «File non analizzati».
   (6) `/admin-automod-filtri contenuto file_pericolosi:False`: il `.exe` resta.
 - [ ] `SIC-LINK` — con un dominio di prova in lista nera manda: `[x](https://dominio)`, `||https://dominio||`,
   `https://dominio\@youtube.com/`, il dominio con `%XX`, con un punto `。`, sesto dopo cinque link buoni, in un sondaggio e inoltrato:

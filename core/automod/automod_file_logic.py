@@ -67,6 +67,16 @@ def motivo_byte(dati: bytes, nome: str | None) -> str | None:
     return None
 
 
+def inizio_basta(inizio: bytes, nome: str | None) -> bool:
+    """Se i primi byte di un file grande bastano a dire che cos'è. No per gli svg (il codice può stare in fondo)
+    e per un contenuto che non si riconosce."""
+    estensioni = estensioni_di(nome)
+    vero = riconosci(inizio)
+    if (estensioni and estensioni[-1] == "svg") or vero.formato == "svg":
+        return False
+    return vero.categoria != "sconosciuto"
+
+
 def nomi_dai_link(testo: str) -> tuple[str, ...]:
     """I nomi dei file dei link al deposito degli allegati di Discord: contano come allegati."""
     nomi: list[str] = []
