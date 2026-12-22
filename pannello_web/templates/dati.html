@@ -4,6 +4,21 @@
 <h1>{{ t('pw_dati_i_miei_dati') }}</h1>
 <p class="tenue">{{ th('pw_dati_gli_stessi_strumenti_di_code') }}</p>
 {% if testo_richiesta %}<div class="avviso ok">{% for riga in testo_richiesta.split("\n") %}<p>{{ riga }}</p>{% endfor %}</div>{% endif %}
+<h2>{{ t('pw_dati_accessi') }}</h2>
+<form class="carta riga" method="post" action="/miei-dati">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="azione" value="esci_ovunque">
+  <span>{{ t('pw_dati_esci_ovunque_spiega') }}</span>
+  <button type="submit">{{ t('pw_dati_esci_ovunque') }}</button>
+</form>
+<p class="tenue">{{ t('pw_dati_dispositivi', comando='/desktop dispositivi') }}</p>
+<form class="carta riga" method="post" action="/miei-dati">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="azione" value="avviso_accesso">
+  <label>{{ t('pw_dati_avviso_accesso') }}
+    <select name="attivo"><option value="1" {{ 'selected' if avviso_accesso }}>{{ t('pw_modulo_si') }}</option><option value="0" {{ 'selected' if not avviso_accesso }}>{{ t('pw_modulo_no') }}</option></select></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
 <h2>{{ t('pw_dati_una_copia_dei_miei_dati') }}</h2>
 <form class="carta riga" method="post" action="/miei-dati">
   <input type="hidden" name="csrf" value="{{ csrf }}">

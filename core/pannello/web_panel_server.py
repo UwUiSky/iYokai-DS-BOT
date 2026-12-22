@@ -33,6 +33,8 @@ from urllib.parse import urlsplit
 import jinja2
 from aiohttp import web
 
+from core import web_panel_accessi
+from core.repositories.web_panel_accessi_repo import web_panel_accessi_repo
 from core import server_protetto
 from core.config_impostazioni import richiede_admin
 from core.confronto_sicuro import uguali
@@ -404,6 +406,7 @@ def build_app(
         scade = datetime.now(timezone.utc) + timedelta(seconds=regole.DURATA_SESSIONE_SECONDI)
         await sessioni.crea(regole.impronta(nuovo), utente_id, scade)
         logger.info("Accesso al pannello web dell'utente %s.", utente_id)
+        await web_panel_accessi.dopo_accesso(bot, utente_id, _ip(request), chiave, url_pubblico)
         ritorno = request.cookies.get(cookie_ritorno, "")
         risposta = _vai(ritorno if web_panel_join.PERCORSO_RITORNO.match(ritorno) else "/")
         _cookie(risposta, cookie_sessione, nuovo, regole.DURATA_SESSIONE_SECONDI)
@@ -704,7 +707,10 @@ def build_app(
         testo = None
         if numero.isascii() and numero.isdigit() and len(numero) <= 9:  # sta in un INTEGER
             testo = await ponte.testo_richiesta(request[CHIAVE_UTENTE], int(numero), request[CHIAVE_LINGUA])
-        return _pagina(request, "dati.html", motivo_max=MOTIVO_MAX, testo_richiesta=testo)
+        return _pagina(
+            request, "dati.html", motivo_max=MOTIVO_MAX, testo_richiesta=testo,
+            avviso_accesso=await web_panel_accessi_repo.avviso_attivo(request[CHIAVE_UTENTE]),
+        )
 
     async def azione_dati(request: web.Request) -> web.StreamResponse:
         if request.get(CHIAVE_UTENTE) is None:
@@ -713,6 +719,14 @@ def build_app(
         if rifiuto is not None:
             return rifiuto
         utente_id = request[CHIAVE_UTENTE]
+        if form.get("azione") == "esci_ovunque":
+            await sessioni.elimina_tutte(utente_id)
+            risposta = _vai("/")
+            _cancella_cookie(risposta, cookie_sessione)
+            return risposta
+        if form.get("azione") == "avviso_accesso":
+            await web_panel_accessi_repo.imposta_avviso(utente_id, form.get("attivo") == "1")
+            return _vai("/miei-dati")
         if form.get("azione") == "esporta":
             if not await limite_esporta.consenti(utente_id):
                 return _vai("/miei-dati?esito=dati_attendi")
