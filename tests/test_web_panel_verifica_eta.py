@@ -6,6 +6,7 @@ vuole l'accesso e il CSRF e manda la persona al fornitore; il ritorno vale solo 
 firmato non ha cookie né CSRF, rifiuta firme sbagliate e corpi grandi; la CSP lascia uscire il modulo verso il fornitore.
 """
 
+import asyncio
 import json
 from types import SimpleNamespace
 
@@ -131,3 +132,27 @@ async def test_csp_lascia_uscire_il_modulo_verso_il_fornitore(sito):
         assert "form-action 'self'" in csp and "https://verify.didit.me" in csp
     finally:
         await client.close()
+
+
+async def test_richieste_insieme_non_superano_i_tentativi_al_giorno(sito):
+    """W10: il posto si prenota prima di chiamare il fornitore, anche se le chiamate sono lente e partono insieme."""
+    originale = sito.finto.avvia
+
+    async def lenta(*a, **k):
+        await asyncio.sleep(0.2)
+        return await originale(*a, **k)
+
+    sito.finto.avvia = lenta
+    esiti = await asyncio.gather(*(ve.avvia(ADMIN, "it") for _ in range(10)))
+    assert [e[0] for e in esiti].count(ve.ATTESA) == ve.TENTATIVI_AL_GIORNO == len(sito.finto.aperte)
+
+
+async def test_un_fornitore_che_non_risponde_non_consuma_il_tentativo(sito):
+    async def rotta(*a, **k):
+        raise ve.ErroreVerificaEta("giù")
+
+    originale, sito.finto.avvia = sito.finto.avvia, rotta
+    for _ in range(5):
+        assert (await ve.avvia(ADMIN, "it"))[0] == ve.ERRORE
+    sito.finto.avvia = originale
+    assert (await ve.avvia(ADMIN, "it"))[0] == ve.ATTESA

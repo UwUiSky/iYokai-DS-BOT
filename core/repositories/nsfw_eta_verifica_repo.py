@@ -30,24 +30,39 @@ class NsfwEtaVerificaRepository:
             await conn.execute("DELETE FROM nsfw_eta_verifica WHERE user_id = $1", user_id)
             await conn.execute("DELETE FROM nsfw_eta_sessioni WHERE user_id = $1", user_id)
 
-    async def apri_sessione(self, user_id: int, fornitore: str, sessione_id: str, riferimento: str, stato_hash: str,
-                            scade_il: datetime) -> None:
+    async def prenota_sessione(self, user_id: int, fornitore: str, riferimento: str, stato_hash: str, scade_il: datetime,
+                               da: datetime, massimo: int) -> bool:
+        """
+        Prenota un tentativo PRIMA di chiamare il fornitore (W10): conta e scrive sotto un blocco per persona, così
+        richieste insieme non superano `massimo` da `da` in poi. La riga prende l'ID vero con `conferma_sessione`.
+        """
         async with self._pool.acquire() as conn, conn.transaction():
+            await conn.execute("SELECT pg_advisory_xact_lock(hashtext($1))", f"nsfw_eta:{user_id}")
             # le sessioni vecchie della persona non servono più (scadute o usate da più di un giorno)
             await conn.execute(
                 "DELETE FROM nsfw_eta_sessioni WHERE user_id = $1 AND (scade_il < now() - interval '1 day' "
                 "OR (usata AND creata_il < now() - interval '1 day'))", user_id,
             )
+            fatti = await conn.fetchval(
+                "SELECT count(*) FROM nsfw_eta_sessioni WHERE user_id = $1 AND creata_il >= $2", user_id, da,
+            )
+            if fatti >= massimo:
+                return False
             await conn.execute(
                 "INSERT INTO nsfw_eta_sessioni (sessione_id, fornitore, user_id, riferimento, stato_hash, scade_il) "
                 "VALUES ($1, $2, $3, $4, $5, $6)",
-                sessione_id, fornitore, user_id, riferimento, stato_hash, scade_il,
+                f"prenotata:{riferimento}", fornitore, user_id, riferimento, stato_hash, scade_il,
             )
+            return True
 
-    async def sessioni_recenti(self, user_id: int, da: datetime) -> int:
-        return await self._pool.fetchval(
-            "SELECT count(*) FROM nsfw_eta_sessioni WHERE user_id = $1 AND creata_il >= $2", user_id, da,
+    async def conferma_sessione(self, riferimento: str, sessione_id: str) -> None:
+        await self._pool.execute(
+            "UPDATE nsfw_eta_sessioni SET sessione_id = $2 WHERE sessione_id = 'prenotata:' || $1", riferimento, sessione_id,
         )
+
+    async def annulla_prenotazione(self, riferimento: str) -> None:
+        """Il fornitore non ha aperto la sessione: il tentativo non conta."""
+        await self._pool.execute("DELETE FROM nsfw_eta_sessioni WHERE sessione_id = 'prenotata:' || $1", riferimento)
 
     async def sessione_per_id(self, fornitore: str, sessione_id: str):
         return await self._pool.fetchrow(

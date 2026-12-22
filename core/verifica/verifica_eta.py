@@ -149,18 +149,26 @@ async def avvia(user_id: int, lingua: str) -> tuple[str, str | None]:
     verifica = await nsfw_eta_verifica_repo.verifica_di(user_id)
     if verifica is not None and verifica["esito"] == "maggiorenne":
         return GIA, None
-    if await nsfw_eta_verifica_repo.sessioni_recenti(user_id, _adesso() - timedelta(days=1)) >= TENTATIVI_AL_GIORNO:
-        return TROPPE, None
+    return await _apri(fornitore, user_id, base, lingua)
+
+
+async def _apri(fornitore: FornitoreVerificaEta, user_id: int, base: str, lingua: str) -> tuple[str, str | None]:
+    """Prenota il tentativo, poi chiama il fornitore. Se il fornitore non apre la sessione il posto si libera."""
     stato = secrets.token_urlsafe(32)
     riferimento = secrets.token_hex(16)
+    adesso = _adesso()
+    if not await nsfw_eta_verifica_repo.prenota_sessione(
+        user_id, fornitore.nome, riferimento, _impronta(stato), adesso + DURATA_SESSIONE, adesso - timedelta(days=1),
+        TENTATIVI_AL_GIORNO,
+    ):
+        return TROPPE, None
     try:
         aperta = await fornitore.avvia(riferimento, f"{base}{PERCORSO_RITORNO}?s={stato}", lingua)
     except ErroreVerificaEta as errore:
+        await nsfw_eta_verifica_repo.annulla_prenotazione(riferimento)
         logger.warning("Verifica età: il fornitore %s non ha aperto la sessione: %s", fornitore.nome, errore)
         return ERRORE, None
-    await nsfw_eta_verifica_repo.apri_sessione(
-        user_id, fornitore.nome, aperta.sessione_id, riferimento, _impronta(stato), _adesso() + DURATA_SESSIONE,
-    )
+    await nsfw_eta_verifica_repo.conferma_sessione(riferimento, aperta.sessione_id)
     return ATTESA, aperta.url
 
 
