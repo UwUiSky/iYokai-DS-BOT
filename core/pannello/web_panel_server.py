@@ -33,6 +33,7 @@ from urllib.parse import urlsplit
 import jinja2
 from aiohttp import web
 
+from core.config_impostazioni import richiede_admin
 from core.confronto_sicuro import uguali
 from core import patreon_service
 from core import web_panel_immagini as immagini, alt_detection_logic as verifica, allegati_sicuri, desktop_api, panel_bridge, web_panel_ai, web_panel_attivita, web_panel_backup, web_panel_editor, web_panel_clip, web_panel_nsfw_eta, web_panel_hub, web_panel_inviti, web_panel_istantanee, web_panel_pagine, web_panel_patreon, web_panel_join, web_panel_raccolta, web_panel_rilasci, web_panel_ruoli_collegati, web_panel_tela, web_panel_tornei, web_panel_risposte, web_panel_moderazione, web_panel_automod, web_panel_politica, web_panel_sicurezza, web_panel_alias, web_panel_log, web_panel_tag, web_panel_menu_ruoli, web_panel_strumenti, web_panel_altre, web_panel_negozio, web_panel_ticket_impostazioni, web_panel_ticket_drive, web_panel_ticket_pannelli, web_panel_ticket, web_panel_ticket_trascrizioni, web_panel_archivio_casi, web_panel_accesso as regole_accesso, web_panel_panoramica as panoramica, web_panel_logic as regole, verify_vpn_logic as vpn_logica, ruoli_collegati_giro
@@ -474,7 +475,7 @@ def build_app(
         if rifiuto is not None:
             return rifiuto
         nome = request.match_info["nome"]
-        if ponte.richiede_admin(nome, str(form.get("chiave", ""))):  # W1: il livello lo decide lo schema
+        if richiede_admin(nome, str(form.get("chiave", ""))):  # W1: il livello lo decide lo schema
             _, rifiuto = await _server(request, solo_admin=True)
             if rifiuto is not None:
                 return rifiuto
