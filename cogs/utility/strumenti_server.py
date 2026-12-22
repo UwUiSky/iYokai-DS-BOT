@@ -19,7 +19,8 @@ from discord.ext import commands
 from core.allegati_cancello import leggi_allegato
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.i18n import testo_per
-from core.safe_image import ImmagineTroppoGrande, run_image_task, apri_in_sandbox
+from core import immagini_rifatte
+from core.safe_image import ImmagineTroppoGrande
 from core.strumenti_server_logic import (
     AZIONI_THREAD, TIPI_ESPRESSIONE, nome_emoji_valido, nome_sticker_valido, posti_emoji_liberi, posti_sticker_liberi,
     puo_entrare_nel_vocale, trova_emoji, troppo_pesante,
@@ -129,14 +130,17 @@ class StrumentiServerCog(CogConGruppi, commands.Cog):
             if troppo_pesante(genere, len(dati)):
                 await self._dire(interaction, "strumenti_troppo_pesante", kb=256 if genere == "emoji" else 512)
                 return
-            await run_image_task(apri_in_sandbox, dati)  # dimensioni e formato controllati prima di mandarla a Discord
+            dati, nome_file = await immagini_rifatte.per_discord(dati, genere)  # mai i byte originali (B8)
+            if troppo_pesante(genere, len(dati)):
+                await self._dire(interaction, "strumenti_troppo_pesante", kb=256 if genere == "emoji" else 512)
+                return
             motivo = await motivo_registro(guild, "reg_strumenti_server_aggiunta_da", user=interaction.user, id=interaction.user.id)
             if genere == "emoji":
                 creata = await guild.create_custom_emoji(name=nome, image=dati, reason=motivo)
                 await interaction.followup.send(f"{creata} {nome}", ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE)
             else:
                 await guild.create_sticker(
-                    name=nome, description=nome, emoji=emoji_associata, file=discord.File(io.BytesIO(dati), filename="sticker.png"), reason=motivo)
+                    name=nome, description=nome, emoji=emoji_associata, file=discord.File(io.BytesIO(dati), filename=nome_file), reason=motivo)
                 await self._dire(interaction, "strumenti_sticker_creato", nome=nome)
         except (ImmagineTroppoGrande, OSError, ValueError):
             await self._dire(interaction, "strumenti_immagine_non_valida")

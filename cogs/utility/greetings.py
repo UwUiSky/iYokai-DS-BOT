@@ -29,7 +29,6 @@ from core.admin_mentions_logic import (
     taglia_messaggio,
     utente_puo_pingare_ruoli,
 )
-from core.leveling_logic import colore_valido
 from core.role_menu_logic import valida_emoji
 from core.greetings_logic import (
     PrimiMessaggi,
@@ -46,7 +45,8 @@ from core.greetings_logic import (
 )
 from core import greetings_uscite_logic as uscite
 from core import invite_service
-from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
+from core import benvenuto_immagine
+from core.i18n import ErroreTesto, lingua_interazione, lingua_risposta, t, testo_per
 from core.testo_con_chiave import TestoConChiave, in_lingua
 from core.greetings_embed_logic import DOVE, TOGLI, embed_con_segnaposto
 from core.testo_pubblicato import nome_inerte
@@ -58,7 +58,7 @@ from core.repositories.ruoli_extra_repo import RuoliExtraRepository
 from core.ruoli_extra_logic import scegli_immagine
 from core.repositories.saved_embed_repo import saved_embed_repo
 from core.embed_builder_logic import MAX_NOME as MAX_NOME_EMBED
-from core.safe_image import ImmagineTroppoGrande, SandboxNonDisponibile, run_image_task
+from core.safe_image import SandboxNonDisponibile, run_image_task
 from core.security_raid_state import raid_in_corso
 from core.welcome_image import (
     ALLINEAMENTI,
@@ -70,7 +70,6 @@ from core.welcome_image import (
     MISURA_MIN,
     MODELLI,
     DatiBenvenuto,
-    prepara_sfondo,
     render_welcome_image,
 )
 
@@ -842,6 +841,16 @@ class GreetingsCog(CogConGruppi, commands.Cog):
             await testo_per(interaction, "greetings_boost_message", v1=(await testo_per(interaction, "greetings_attivato")) if enabled else (await testo_per(interaction, "greetings_disattivato"))), ephemeral=True
         )
 
+    @staticmethod
+    async def _sfondo_caricato(sfondo: discord.Attachment | None) -> bytes | None:
+        """Lo sfondo pronto da salvare."""
+        if sfondo is None:
+            return None
+        try:
+            return await benvenuto_immagine.sfondo_da_byte(await leggi_allegato(sfondo))
+        except discord.HTTPException as errore:
+            raise ErroreTesto("greetings_non_riesco_ad_aprire_lo") from errore
+
     @comando_di_gruppo(
         "admin-benvenuto",
         nome="immagine",
@@ -899,82 +908,25 @@ class GreetingsCog(CogConGruppi, commands.Cog):
                 await testo_per(interaction, "guild_only_command"), ephemeral=True
             )
             return
-        colore = None
-        if colore_testo is not None:
-            colore = colore_valido(colore_testo)
-            if colore is None:
-                await interaction.response.send_message(
-                    await testo_per(interaction, "greetings_il_colore_va_scritto_come"), ephemeral=True
-                )
-                return
-        nome_colore = None
-        if colore_nome is not None and colore_nome.lower() != "predefinito":
-            nome_colore = colore_valido(colore_nome)
-            if nome_colore is None:
-                await interaction.response.send_message(
-                    await testo_per(interaction, "greetings_il_colore_va_scritto_come"), ephemeral=True
-                )
-                return
-        if sfondo is not None:
-            if sfondo.size > MAX_SFONDO_BYTE:
-                await interaction.response.send_message(
-                    await testo_per(interaction, "greetings_lo_sfondo_pesa_troppo_il"), ephemeral=True
-                )
-                return
-            if not (sfondo.content_type or "").startswith("image/"):
-                await interaction.response.send_message(await testo_per(interaction, "greetings_lo_sfondo_deve_essere_un"), ephemeral=True)
-                return
+        if sfondo is not None and not (sfondo.content_type or "").startswith("image/"):
+            await interaction.response.send_message(await testo_per(interaction, "greetings_lo_sfondo_deve_essere_un"), ephemeral=True)
+            return
+        if sfondo is not None and sfondo.size > MAX_SFONDO_BYTE:
+            await interaction.response.send_message(await testo_per(interaction, "greetings_lo_sfondo_pesa_troppo_il"), ephemeral=True)
+            return
         # Il lavoro con l'immagine può durare qualche secondo.
         await interaction.response.defer(ephemeral=True)
-        pronto = None
-        if sfondo is not None:
-            try:
-                pronto = await run_image_task(prepara_sfondo, await leggi_allegato(sfondo))
-            except ImmagineTroppoGrande:
-                await interaction.followup.send(
-                    await testo_per(interaction, "greetings_lo_sfondo_ha_troppi_pixel"), ephemeral=True
-                )
-                return
-            except SandboxNonDisponibile:
-                await interaction.followup.send(await testo_per(interaction, "err_sandbox_non_disponibile"), ephemeral=True)
-                return
-            except Exception:
-                await interaction.followup.send(
-                    await testo_per(interaction, "greetings_non_riesco_ad_aprire_lo"), ephemeral=True
-                )
-                return
-        attuale = await greetings_repo.get_config(guild.id)
-        await greetings_repo.set_welcome_image(
-            guild.id,
-            enabled=attiva,
-            template=modello or attuale.welcome_image_template,
-            shape=forma_avatar or attuale.welcome_image_shape,
-            color=colore or attuale.welcome_image_color,
-            title=titolo or attuale.welcome_image_title,
-        )
-        if any(v is not None for v in (opacita, testo, ordine, allineamento, colore_nome)):
-            # RUO-004, 007, 008, 010: ciò che non si indica resta com'è
-            await greetings_repo.set_welcome_image_extra(
-                guild.id,
-                attuale.welcome_image_opacity if opacita is None else opacita,
-                attuale.welcome_image_text if testo is None else ("" if testo.lower() == "togli" else testo),
-                ordine or attuale.welcome_image_order,
-                allineamento or attuale.welcome_image_align,
-                attuale.welcome_image_name_color if colore_nome is None else (nome_colore or ""),
+        try:
+            acceso = await benvenuto_immagine.salva(
+                guild.id, attiva, sfondo=await self._sfondo_caricato(sfondo), togli_sfondo=togli_sfondo, modello=modello,
+                forma=forma_avatar, colore=colore_testo, titolo=titolo, opacita=opacita, testo=testo, ordine=ordine,
+                allineamento=allineamento, colore_nome=colore_nome, trasparente=trasparente, larghezza=larghezza, altezza=altezza,
             )
-        if any(v is not None for v in (trasparente, larghezza, altezza)):  # RUO-005
-            await greetings_repo.set_welcome_image_misure(
-                guild.id,
-                attuale.welcome_image_width if larghezza is None else larghezza,
-                attuale.welcome_image_height if altezza is None else altezza,
-                attuale.welcome_image_transparent if trasparente is None else trasparente,
-            )
-        if pronto is not None:
-            await greetings_repo.set_welcome_background(guild.id, pronto)
-        elif togli_sfondo:
-            await greetings_repo.clear_welcome_background(guild.id)
+        except ErroreTesto as errore:
+            await interaction.followup.send(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
+            return
         avviso = ""
-        if attiva and not attuale.welcome_enabled:
+        if attiva and not acceso:
             avviso = await testo_per(interaction, "greetings_benvenuto_spento")
         await interaction.followup.send(
             await testo_per(

@@ -3,7 +3,7 @@
 {% block corpo %}
 <h1>{{ t('pw_tkpan_titolo') }}</h1>
 <p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a></p>
-{% if esito_tp %}<p class="{{ 'errore' if esito_tp[1] else 'ok' }}">{{ t(esito_tp[0], v1='', minimo=5, massimo=43200, min=1, max=1440) }}</p>{% endif %}
+{% if esito_tp %}<p class="{{ 'errore' if esito_tp[1] else 'ok' }}">{{ t(esito_tp[0], **limiti_errore) }}</p>{% endif %}
 <p class="tenue">{{ t('pw_tkpan_intro') }}</p>
 <form class="carta" method="post" action="/server/{{ guild.id }}/ticket/pannelli" autocomplete="off">
   <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="modmail">
@@ -59,5 +59,30 @@
     </select></label>
   <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
+<div class="carta">
+  <h3>{{ t('pw_tkmod_titolo', nome=p.name) }}</h3>
+  {% for d in domande[p.id] %}
+  <form class="riga" method="post" action="/server/{{ guild.id }}/ticket/pannelli">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="togli_domanda"><input type="hidden" name="pannello_id" value="{{ p.id }}"><input type="hidden" name="numero" value="{{ d.position }}">
+    <span>{{ d.position }}. {{ d.label }} <span class="tenue">({{ t(tipi[d.tipo]) }}{% if d.required %}, {{ t('pw_tkmod_obbligatoria') }}{% endif %}{% if d.long_answer %}, {{ t('pw_tkmod_lunga') }}{% endif %}{% if d.opzioni %}: {{ d.opzioni | join('; ') }}{% endif %})</span></span>
+    <button class="secondario" type="submit">{{ t('pw_tkpan_togli') }}</button>
+  </form>
+  {% else %}<p class="tenue">{{ t('pw_tkmod_vuoto') }}</p>{% endfor %}
+  {% if domande[p.id] | length < max_domande %}
+  <form method="post" action="/server/{{ guild.id }}/ticket/pannelli" autocomplete="off">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="domanda"><input type="hidden" name="pannello_id" value="{{ p.id }}">
+    <p><label>{{ t('pw_tkmod_domanda') }} <input type="text" name="domanda" maxlength="45" required></label></p>
+    <p><label>{{ t('pw_tkmod_suggerimento') }} <input type="text" name="suggerimento" maxlength="100"></label></p>
+    <p><label><input type="checkbox" name="obbligatoria" value="1" checked> {{ t('pw_tkmod_obbligatoria') }}</label>
+       <label><input type="checkbox" name="lunga" value="1"> {{ t('pw_tkmod_lunga') }}</label></p>
+    <p><label>{{ t('pw_tkmod_minimo') }} <input type="number" name="minimo" min="0" max="4000"></label>
+       <label>{{ t('pw_tkmod_massimo') }} <input type="number" name="massimo" min="1" max="4000"></label></p>
+    <p><label>{{ t('pw_tkmod_tipo') }} <select name="tipo">{% for x in tipi %}<option value="{{ x }}">{{ t(tipi[x]) }}</option>{% endfor %}</select></label></p>
+    <p><label>{{ t('pw_tkmod_voci') }} <input type="text" name="voci" maxlength="2600"></label>
+       <label>{{ t('pw_tkmod_scelte_max') }} <input type="number" name="scelte_max" min="1" max="25" value="1"></label></p>
+    <button type="submit">{{ t('pw_tkmod_aggiungi') }}</button>
+  </form>
+  {% endif %}
+</div>
 {% else %}<p>{{ t('pw_am_vuota') }}</p>{% endfor %}
 {% endblock %}

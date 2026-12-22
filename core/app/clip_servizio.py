@@ -7,7 +7,7 @@ server dove si può condividere, condivisione (inoltro ufficiale, o il file ripu
 grezzo), link fresco per la pagina pubblica, rimozione, segnalazione «qualità troppo bassa».
 Il link cdn.discordapp.com scade: si legge il messaggio d'archivio a ogni apertura e si usa il link che torna.
 Funzioni coperte: SPEC D.14 (#108, D159)
-Dipende da: core/app/clip_logic.py, core/repositories/clip_repo.py, core/log/allegati_cancello.py
+Dipende da: core/app/clip_logic.py, core/app/clip_contenitore.py, core/repositories/clip_repo.py, core/log/allegati_cancello.py
 Il canale archivio lo dà `id_archivio()`: il .env vince, altrimenti quello che il bot trova o crea da solo (AU, D161).
 """
 
@@ -21,6 +21,7 @@ from urllib.parse import urlsplit
 import aiohttp
 import discord
 
+from core import clip_contenitore
 from core import clip_logic as L
 from core.allegati_cancello import cancello
 from core.repositories.blacklist_repo import blacklist_repo
@@ -171,6 +172,14 @@ async def limiti_utente(user_id: int) -> str | None:
     )
 
 
+async def _pulisci(percorso: str, tipo: str) -> None:
+    """La clip esce solo se il contenitore è davvero quello, senza metadati né dati estranei (B8)."""
+    try:
+        await asyncio.to_thread(clip_contenitore.pulisci_file, percorso, tipo)
+    except clip_contenitore.ContenitoreNonValido as errore:
+        raise ErroreClip(L.ERR_TIPO) from errore
+
+
 async def archivia(bot, canale_id: int, user_id: int, percorso: str, dimensione: int, tipo: str, titolo: str, gioco: str, durata_s: int):
     """
     Carica il file nel canale d'archivio e salva gli ID. Controlla i tetti (dimensione del server, numero per persona e
@@ -185,6 +194,7 @@ async def archivia(bot, canale_id: int, user_id: int, percorso: str, dimensione:
     errore = await limiti_utente(user_id)
     if errore:
         raise ErroreClip(errore)
+    await _pulisci(percorso, tipo)
     codice = L.nuovo_codice()
     nome = L.nome_file(codice, tipo)
     try:
@@ -364,6 +374,7 @@ async def _ripubblica(canale, sorgente, clip, didascalia: str, vista, scarica):
     os.close(descrittore)
     try:
         await scarica(allegato.url, percorso, L.MAX_BYTE)
+        await _pulisci(percorso, clip["tipo"])  # l'archivio può avere clip di prima del controllo
         try:
             return await canale.send(
                 didascalia, file=discord.File(percorso, filename=clip["filename"]), view=vista, allowed_mentions=NESSUNA_MENZIONE

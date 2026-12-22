@@ -2712,6 +2712,15 @@ Codice e `.venv` sono di root; il bot scrive solo in `logs/`, `data/` e `/var/li
 `UMask=0077`). Si aggiorna con `git pull`, `scripts/installa.sh` e riavvio. L'aggiornamento a caldo da Discord
 resta, ma solo per chi avvia a mano con `./avvia.sh`: col servizio risponde che il codice è in sola lettura.
 
+## D225 — Clip, emoji e sticker escono solo puliti (B8), 22/12/2026, scelta dell'orchestratore
+
+Una clip caricata dal Desktop finisce su Discord a nome del bot: non deve poter portare altro. Il contenitore si controlla
+dall'inizio alla fine (niente in testa, niente in coda, solo blocchi conosciuti); metadati, allegati e spazi vuoti
+diventano zeri, sul file temporaneo. Il video non si decodifica né si ricomprime: 100 MB non passano dalla memoria, la
+qualità resta quella e non serve ffmpeg. Resta fuori ciò che è nascosto dentro i dati delle immagini o dei suoni.
+Emoji e sticker: le immagini ferme si rifanno dai pixel della sandbox, GIF e PNG animate si ricopiano a blocchi. Le WebP
+animate si rifiutano.
+
 ## D224 — Un aggiornamento del Desktop non torna mai indietro: conta l'ora della firma (#150), 22/12/2026, scelta dell'orchestratore
 - **Problema.** Il programma ricordava l'ultima versione vista per 14 giorni. Dopo, un server bucato poteva offrire un rilascio
   vecchio, firmato davvero, con una falla nota.

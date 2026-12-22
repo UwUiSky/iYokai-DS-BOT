@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_edimg_titolo') }} · {{ guild.name }}{% endblock %}
+{% block corpo %}
+<h1>{{ t('pw_edimg_titolo') }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a> · <a href="/server/{{ guild.id }}/editor/benvenuto">{{ t('pw_editor_benvenuto_messaggio_di_benvenuto') }}</a></p>
+{% if salvato %}<p class="avviso ok">{{ t('pw_editor_benvenuto_salvato') }}</p>{% endif %}
+{% if errore_testo %}<p class="avviso errore">{{ errore_testo }}</p>{% endif %}
+<p class="tenue">{{ t('pw_edimg_intro') }}</p>
+{% if benvenuto_spento %}<p class="avviso">{{ t('pw_edimg_spento') }}</p>{% endif %}
+{% if anteprima %}<p><img class="anteprima" src="{{ anteprima }}" alt="{{ t('pw_editor_benvenuto_anteprima_2') }}"></p>{% endif %}
+<form class="carta" method="post" action="/server/{{ guild.id }}/editor/benvenuto/immagine" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <p><label><input type="checkbox" name="attiva" value="1"{{ ' checked' if v.attiva }}> {{ t('pw_edimg_attiva') }}</label></p>
+  <p><label>{{ t('pw_edimg_modello') }} <select name="modello">{% for x in modelli %}<option value="{{ x }}"{{ ' selected' if v.modello == x }}>{{ x }}</option>{% endfor %}</select></label></p>
+  <p><label>{{ t('pw_edimg_forma') }} <select name="forma">{% for x in forme %}<option value="{{ x }}"{{ ' selected' if v.forma == x }}>{{ t(nomi[x]) }}</option>{% endfor %}</select></label></p>
+  <p><label>{{ t('pw_edimg_scritta') }} <input type="text" name="titolo" maxlength="{{ limiti.MAX_TITOLO }}" value="{{ v.titolo }}"></label></p>
+  <p><label>{{ t('pw_edimg_testo') }} <input type="text" name="testo" maxlength="{{ limiti.MAX_TESTO }}" value="{{ v.testo }}"></label></p>
+  <p><label>{{ t('pw_edimg_colore') }} <input type="text" name="colore" maxlength="7" value="{{ v.colore }}" required></label></p>
+  <p><label>{{ t('pw_edimg_colore_nome') }} <input type="text" name="colore_nome" maxlength="7" value="{{ v.colore_nome }}"></label></p>
+  <p><label>{{ t('pw_edimg_allineamento') }} <select name="allineamento">{% for x in allineamenti %}<option value="{{ x }}"{{ ' selected' if v.allineamento == x }}>{{ t(nomi[x]) }}</option>{% endfor %}</select></label></p>
+  <p><label>{{ t('pw_edimg_ordine') }} <select name="ordine">{% for x in ordini %}<option value="{{ x }}"{{ ' selected' if v.ordine == x }}>{{ t(nomi[x]) }}</option>{% endfor %}</select></label></p>
+  <p><label>{{ t('pw_edimg_opacita') }} <input type="number" name="opacita" min="0" max="100" value="{{ v.opacita }}"></label></p>
+  <p><label>{{ t('pw_edimg_larghezza') }} <input type="number" name="larghezza" min="{{ limiti.MISURA_MIN }}" max="{{ limiti.MISURA_MAX }}" value="{{ v.larghezza }}"></label></p>
+  <p><label>{{ t('pw_edimg_altezza') }} <input type="number" name="altezza" min="{{ limiti.MISURA_MIN }}" max="{{ limiti.MISURA_MAX }}" value="{{ v.altezza }}"></label></p>
+  <p><label><input type="checkbox" name="trasparente" value="1"{{ ' checked' if v.trasparente }}> {{ t('pw_edimg_trasparente') }}</label></p>
+  <div class="riga">
+    <button type="submit" name="azione" value="anteprima" class="secondario">{{ t('pw_editor_benvenuto_anteprima_2') }}</button>
+    <button type="submit" name="azione" value="salva">{{ t('pw_accesso_salva') }}</button>
+  </div>
+</form>
+<h2>{{ t('pw_edimg_sfondo') }}</h2>
+<div class="carta">
+  <form class="riga" method="post" action="/server/{{ guild.id }}/editor/benvenuto/sfondo" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="file" name="immagine" accept="image/png,image/jpeg,image/webp" required aria-label="{{ t('pw_edimg_sfondo') }}">
+    <button type="submit">{{ t('pw_aspetto_carica') }}</button>
+  </form>
+  {% if ha_sfondo %}<form class="riga" method="post" action="/server/{{ guild.id }}/editor/benvenuto/immagine"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="togli_sfondo">
+    <span>{{ t('pw_edimg_sfondo_presente') }}</span><button class="secondario" type="submit">{{ t('pw_aspetto_togli') }}</button></form>{% endif %}
+</div>
+{% endblock %}

@@ -27,7 +27,6 @@ from core import ticket_setup
 from core.repositories.ticket_form_repo import (
     PannelloGiaEsistente,
     PannelloTicket,
-    TroppeDomande,
     TroppiMotivi,
     TroppiPannelli,
     ticket_form_repo,
@@ -458,26 +457,13 @@ class ComandiConfigurazione:
         panel = await self._pannello_o_risposta(interaction, pannello)
         if panel is None:
             return
-        genere = tipo.value if tipo is not None else "testo"
         try:
-            etichetta, segnaposto = form.domanda_valida(domanda, suggerimento)
-            minimo_ok, massimo_ok = form.limiti_testo(minimo, massimo) if genere == "testo" else (None, None)
-            opzioni = form.opzioni_scelta(voci) if genere == "scelta" else ()
-            if genere == "scelta" and scelte_max > len(opzioni):
-                raise form.ErroreConfigurazione("ticket_form_scelta_troppe")
-        except form.ErroreConfigurazione as errore:
+            nuova = await opzioni_pannello.aggiungi_domanda(
+                panel, domanda, suggerimento=suggerimento, obbligatoria=obbligatoria, lunga=lunga, minimo=minimo, massimo=massimo,
+                tipo=tipo.value if tipo is not None else "testo", voci=voci, scelte_max=scelte_max,
+            )
+        except ErroreTesto as errore:
             await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
-            return
-        try:
-            nuova = await ticket_form_repo.aggiungi_domanda(
-                panel.id, etichetta, segnaposto, obbligatoria, lunga, min_length=minimo_ok, max_length=massimo_ok,
-                tipo=genere, opzioni=opzioni, max_valori=scelte_max if genere != "testo" else 1,
-            )
-        except TroppeDomande:
-            await interaction.response.send_message(
-                await testo_per(interaction, "tickets_il_modulo_ha_gia_domande", v1=form.MAX_DOMANDE),
-                ephemeral=True,
-            )
             return
         await interaction.response.send_message(
             await testo_per(interaction, "tickets_domanda_aggiunta_al_pannello", position=nuova.position, name=panel.name), ephemeral=True
@@ -723,7 +709,7 @@ class ComandiConfigurazione:
         panel = await self._pannello_o_risposta(interaction, pannello)
         if panel is None:
             return
-        if await ticket_form_repo.rimuovi_domanda(panel.id, numero):
+        if await opzioni_pannello.togli_domanda(panel, numero):
             await interaction.response.send_message(await testo_per(interaction, "tickets_domanda_tolta", numero=numero), ephemeral=True)
         else:
             await interaction.response.send_message(await testo_per(interaction, "tickets_non_una_domanda", numero=numero), ephemeral=True)

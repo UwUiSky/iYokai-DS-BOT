@@ -2,7 +2,7 @@
 core/ticket/ticket_pannello_opzioni.py
 ======================================
 I punti unici (D16) delle opzioni di un pannello di ticket: aspetto (TKT-004, TKT-005, TKT-036), chiusura automatica, voto con questionario (TKT-066),
-risposte standard e sollecito. Li usano i comandi `/admin-ticket-pannelli aspetto`, `/admin-ticket chiusura-auto|voto|standard|sollecito`
+risposte standard, sollecito e modulo di domande (NF-13). Li usano i comandi `/admin-ticket-pannelli aspetto|modulo-aggiungi|modulo-togli`, `/admin-ticket chiusura-auto|voto|standard|sollecito`
 e la pagina «Pannelli dei ticket» del sito. Errori: `ErroreTesto` con la chiave del testo.
 Funzioni coperte: TKT-004, TKT-005, TKT-036, TKT-066, SPEC §24.15 (WP1, #91)
 Dipende da: core/repositories/ticket_form_repo.py, core/ticket/ticket_form_logic.py, core/ticket/ticket_standard_logic.py
@@ -17,7 +17,7 @@ from core.repositories.ticket_opzioni_repo import TroppeRegole, ticket_opzioni_r
 from core.ticket_opzioni_logic import MAX_REGOLE_ACCESSO
 from core.repositories.ai_ticket_repo import ai_ticket_repo
 from core.repositories.saved_embed_repo import saved_embed_repo
-from core.repositories.ticket_form_repo import PannelloTicket, ticket_form_repo
+from core.repositories.ticket_form_repo import DomandaModulo, PannelloTicket, TroppeDomande, ticket_form_repo
 
 NESSUNO = "nessuno"
 
@@ -93,3 +93,30 @@ async def imposta_ai_pannello(guild_id: int, panel: PannelloTicket, *, prima_ris
         await ai_ticket_repo.imposta_prima_risposta(guild_id, panel.id, prima_risposta)
     if riassunto is not None:
         await ai_ticket_repo.imposta_riassunto(guild_id, panel.id, riassunto)
+
+
+# ---------------------------------------------------------------- modulo di domande (NF-13, TKT-011, TKT-012)
+async def aggiungi_domanda(
+    panel: PannelloTicket, domanda: str, *, suggerimento: str | None = None, obbligatoria: bool = True, lunga: bool = False,
+    minimo: int | None = None, massimo: int | None = None, tipo: str = "testo", voci: str | None = None, scelte_max: int = 1,
+) -> DomandaModulo:
+    """Una domanda in più nel modulo del pannello (al massimo 5), con tutti i controlli del comando."""
+    if tipo not in form.TIPI_CAMPO:
+        raise ErroreTesto("pw_rmenu_non_valido")
+    etichetta, segnaposto = form.domanda_valida(domanda, suggerimento)
+    minimo, massimo = form.limiti_testo(minimo, massimo) if tipo == "testo" else (None, None)
+    opzioni = form.opzioni_scelta(voci) if tipo == "scelta" else ()
+    if not 1 <= scelte_max <= form.MAX_OPZIONI_SCELTA or (tipo == "scelta" and scelte_max > len(opzioni)):
+        raise ErroreTesto("ticket_form_scelta_troppe")
+    try:
+        return await ticket_form_repo.aggiungi_domanda(
+            panel.id, etichetta, segnaposto, obbligatoria, lunga, min_length=minimo, max_length=massimo,
+            tipo=tipo, opzioni=opzioni, max_valori=scelte_max if tipo != "testo" else 1,
+        )
+    except TroppeDomande as errore:
+        raise ErroreTesto("tickets_il_modulo_ha_gia_domande", v1=form.MAX_DOMANDE) from errore
+
+
+async def togli_domanda(panel: PannelloTicket, numero: int) -> bool:
+    """Falso se il modulo non ha quella domanda."""
+    return await ticket_form_repo.rimuovi_domanda(panel.id, numero)

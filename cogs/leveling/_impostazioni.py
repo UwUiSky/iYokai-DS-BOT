@@ -15,8 +15,8 @@ from discord import app_commands
 from core.allegati_cancello import leggi_allegato
 from core.command_groups import SOTTOGRUPPI, comando_di_gruppo
 from core.bounded_cache import BoundedCache
-from core.i18n import lingua_interazione, t, testo_errore, testo_guild, testo_per
-from core.repositories.leveling_repo import leveling_repo
+from core import card_server
+from core.i18n import ErroreTesto, lingua_interazione, t, testo_errore, testo_guild, testo_per
 from core.repositories.level_reward_repo import level_reward_repo
 from core.repositories.leveling_settings_repo import (
     RegolaPiena,
@@ -33,9 +33,8 @@ from core.leveling_logic import (
     MAX_REGOLE_PER_TIPO,
     MAX_TESTO_ANNUNCIO,
     rendi_annuncio,
-    colore_valido,
 )
-from cogs.leveling._comune import _comando_rifiutato, _completa_sfondo_pronto, _sfondo_dal_catalogo, _sfondo_pronto
+from cogs.leveling._comune import _comando_rifiutato, _completa_sfondo_pronto, _sfondo_pronto
 # LIV-038: una prova dell'annuncio ogni 5 minuti per server.
 SECONDI_PAUSA_PROVA = 300
 _SG_IMPOSTAZIONI = ("impostazioni", "Impostazioni dei livelli: XP, annunci, ruoli-premio, esclusioni.")
@@ -539,45 +538,28 @@ class ComandiImpostazioni:
                 await testo_per(interaction, "leveling_scegli_carichi_un_immagine_la"), ephemeral=True
             )
             return
-        campi = {}
-        if sfondi is not None:
-            campi["card_images"] = sfondi
-        if colore is not None:
-            scelto = "auto" if colore.strip().lower() == "auto" else colore_valido(colore)
-            if scelto is None:
-                await interaction.response.send_message(
-                    await testo_per(interaction, "leveling_il_colore_deve_essere_nel"), ephemeral=True
-                )
-                return
-            campi["card_colore"] = scelto
-        if senza_colore:
-            campi["card_colore"] = ""
-        if sfondo is not None:
-            await interaction.response.defer(ephemeral=True)
-            pronto, errore = await _sfondo_pronto(sfondo)
-            if errore:
-                await interaction.followup.send(await testo_per(interaction, errore), ephemeral=True)
-                return
-            await leveling_repo.set_sfondo_server(interaction.guild.id, pronto)
-        elif sfondo_pronto is not None:  # LIV-053
-            disegnato = await _sfondo_dal_catalogo(sfondo_pronto)
-            if disegnato is None:
-                await interaction.response.send_message(await testo_per(interaction, "sfondo_pronto_sconosciuto"), ephemeral=True)
-                return
-            await leveling_repo.set_sfondo_server(interaction.guild.id, disegnato)
-        elif senza_sfondo:
-            await leveling_repo.set_sfondo_server(interaction.guild.id, None)
-        if not campi and sfondo is None and sfondo_pronto is None and not senza_sfondo:
+        if (sfondi, colore, sfondo, sfondo_pronto) == (None,) * 4 and not senza_sfondo and not senza_colore:
             await interaction.response.send_message(
                 await testo_per(interaction, "leveling_scegli_almeno_un_valore_da"), ephemeral=True
             )
             return
-        if campi:
-            try:
-                await leveling_settings_repo.set_options(interaction.guild.id, **campi)
-            except ValueError as errore:
-                await self._rispondi_card(interaction, f"❌ {testo_errore(errore, await lingua_interazione(interaction))}")
-                return
+        try:
+            if colore is not None:
+                card_server.colore_card(colore)  # un colore sbagliato si dice prima di toccare lo sfondo
+            pronto = None
+            if sfondo is not None:
+                await interaction.response.defer(ephemeral=True)
+                pronto, errore = await _sfondo_pronto(sfondo)
+                if errore:
+                    raise ErroreTesto(errore)
+            elif sfondo_pronto is not None:  # LIV-053
+                pronto = await card_server.sfondo_dal_catalogo(sfondo_pronto)
+            await card_server.salva(
+                interaction.guild.id, sfondi=sfondi, colore="" if senza_colore else colore, sfondo=pronto, togli_sfondo=bool(senza_sfondo),
+            )
+        except ValueError as errore:
+            await self._rispondi_card(interaction, f"❌ {testo_errore(errore, await lingua_interazione(interaction))}")
+            return
         await self._rispondi_card(interaction, await testo_per(interaction, "leveling_impostazioni_salvate"))
 
     @staticmethod

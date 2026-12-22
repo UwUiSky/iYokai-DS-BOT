@@ -25,10 +25,11 @@ from core.allegati_cancello import cancello
 from core import desktop_clip
 from core.repositories.clip_repo import ClipRepository
 from tests.support.discord_fakes import fake_text_channel
+from tests.support.video_finti import mp4_minimo, scatola
 from tests.test_desktop_api import ME, _auth, mondo  # noqa: F401 - `mondo` è una fixture
 
 ARCH = 900
-MP4 = b"\x00\x00\x00\x20ftypisom\x00\x00\x02\x00isomiso2avc1mp41" + b"\x00" * 3000
+MP4 = mp4_minimo() + scatola(b"free", b"\x00" * 3000)
 
 
 @pytest.fixture
@@ -162,7 +163,7 @@ async def _lento(clip, pausa, *, pezzi=50):
             dati.extend(pezzo)
 
     await corpo.write(_Raccogli())
-    taglio = dati.index(b"isomiso2") + 200
+    taglio = dati.index(b"ftypisom") + 300
 
     async def flusso():
         yield bytes(dati[:taglio])

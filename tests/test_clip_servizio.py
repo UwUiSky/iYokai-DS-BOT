@@ -18,6 +18,7 @@ from core import web_panel_accesso
 from core.repositories.clip_repo import ClipRepository
 from tests.support.discord_fakes import fake_guild, fake_member, fake_message, fake_text_channel
 from tests.support.spia_thread import spia_to_thread
+from tests.support.video_finti import mp4_minimo
 
 ME, ARCHIVIO, G, C = 10, 900, 500, 600
 SCRIVE = discord.Permissions(view_channel=True, send_messages=True, attach_files=True, send_messages_in_threads=True)
@@ -61,7 +62,7 @@ def _bot(*canali, guilds=()):
 @pytest.fixture
 def file_video(tmp_path):
     p = tmp_path / "v.mp4"
-    p.write_bytes(b"\x00\x00\x00\x20ftypisom" + b"\x00" * 100)
+    p.write_bytes(mp4_minimo())
     return str(p)
 
 
@@ -189,7 +190,7 @@ async def test_se_l_inoltro_non_si_puo_si_ripubblica_il_file(repo):
 
     async def scarica(url, percorso, massimo):
         visti.append((url, percorso))
-        open(percorso, "wb").write(b"video")
+        open(percorso, "wb").write(mp4_minimo())
 
     clip = await _clip_salvata(repo)
     await s.condividi(_bot(arch, guilds=[guild]), clip, ME, G, C, archivio_id=ARCHIVIO, didascalia="Ace", vista="V", scarica=scarica)

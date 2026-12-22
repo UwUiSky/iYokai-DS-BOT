@@ -2,7 +2,7 @@
 {% block titolo %}{{ t('pw_editor_benvenuto_benvenuto_guild_name_iyokai_panel', guild_name=guild.name) }}{% endblock %}
 {% block corpo %}
 <h1>{{ t('pw_editor_benvenuto_messaggio_di_benvenuto') }}</h1>
-<p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a> · <a href="/server/{{ guild.id }}/editor/embed">{{ t('pw_link_editor_embed') }}</a></p>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a> · <a href="/server/{{ guild.id }}/editor/embed">{{ t('pw_link_editor_embed') }}</a> · <a href="/server/{{ guild.id }}/editor/benvenuto/immagine">{{ t('pw_edimg_titolo') }}</a></p>
 {% if salvato %}<p class="avviso ok">{{ t('pw_editor_benvenuto_salvato') }}</p>{% endif %}
 {% if errori %}<div class="avviso errore"><ul>{% for e in errori %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
 <form class="carta" method="post" action="/server/{{ guild.id }}/editor/benvenuto">

@@ -125,18 +125,20 @@ _VOCI: dict[str, tuple[str, ...]] = {
             ("POST", "/ticket/trascrizioni/opzioni"), ("GET", "/ticket/impostazioni"), ("POST", "/ticket/impostazioni"),
             ("POST", "/ticket/drive/collega"), ("POST", "/ticket/drive/scollega"),
             ("GET", "/ticket/pannelli"), ("POST", "/ticket/pannelli"),
+            ("GET", "/editor/card"), ("POST", "/editor/card"), ("POST", "/editor/card/sfondo"), ("GET", "/editor/card/anteprima.png"),
         )
     ),
     SCRITTURA: tuple(
         f"POST {_SERVER}{p}" for p in (
             "/modulo/{nome}", "/ai", "/ai/altro", "/ai/interruttori", "/inviti", "/vocali", "/editor/embed",
-            "/editor/benvenuto", "/ticket/{ticket}/rispondi",
+            "/editor/benvenuto", "/editor/benvenuto/immagine", "/editor/benvenuto/sfondo", "/ticket/{ticket}/rispondi",
         )
     ),
     LETTURA: tuple(
         f"GET {_SERVER}{p}" for p in (
             "", "/panoramica", "/storico", "/premium", "/modulo/{nome}", "/ai", "/ai/altro", "/ai/interruttori",
-            "/ai/riepilogo", "/ai/uso", "/inviti", "/vocali", "/editor/embed", "/editor/benvenuto", "/ticket",
+            "/ai/riepilogo", "/ai/uso", "/inviti", "/vocali", "/editor/embed", "/editor/benvenuto",
+            "/editor/benvenuto/immagine", "/editor/benvenuto/anteprima.png", "/ticket",
             "/ticket/{ticket}", "/ticket/{ticket}/stato", "/ticket/trascrizioni", "/ticket/trascrizioni/{id}",
             "/moderazione/archivio/{caso}", "/avvisi",
         )
@@ -161,6 +163,7 @@ GRUPPO_PER_AREA = {
     "ai": "admin-ai",
     "inviti": "admin-inviti",
     "benvenuto": "admin-benvenuto",
+    "card": "admin-livelli",
     "vocali": "admin-vocali",
     "embed": "admin-messaggi",
     "backup": "admin-backup",
@@ -198,7 +201,8 @@ def percorso_comando(percorso_http: str, nome_modulo: str | None = None) -> str 
         if pezzi[2] == "modulo":
             nome = nome_modulo or (pezzi[3] if len(pezzi) > 3 else None)
             return GRUPPO_PER_MODULO.get(nome or "")
-        return GRUPPO_PER_AREA.get(pezzi[2])
+        # Gli editor stanno sotto /editor/<area>: conta l'area, non «editor».
+        return GRUPPO_PER_AREA.get(pezzi[3] if pezzi[2] == "editor" and len(pezzi) > 3 else pezzi[2])
     return None
 
 
