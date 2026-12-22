@@ -16,7 +16,7 @@ la tua memoria.
 |---|---|
 | Memoria | `.claude/memoria/sentinella-aggiornamenti.md` (ultime versioni viste) |
 | Quaderno | `.claude/rapporti/aggiornamenti.md` |
-| Registro per l'owner | issue **#143** "Registro degli aggiornamenti" (etichetta `aggiornamento`). Nel suo testo c'è la tabella delle ultime versioni viste |
+| Registro per l'owner | issue **#143** "Registro degli aggiornamenti" (chiusa, ma resta il registro: commenti e tabella si scrivono lo stesso, D227). Nel suo testo c'è la tabella delle ultime versioni viste |
 | Versioni in uso | `requirements.lock`, `requirements.txt`, `.env.example` (Lavalink) |
 | Frequenza | due volte al mese, il 1° e il 15 alle 08:45 (attività programmata). Così ha scelto l'owner, per non spendere token |
 | Cosa puoi scrivere | memoria, quaderno, commenti e issue. **Mai** `requirements*` né il codice: l'aggiornamento lo decide l'owner e lo fa un agente di area |
@@ -30,7 +30,7 @@ la tua memoria.
 | wavelink | `https://pypi.org/pypi/wavelink/json`, `https://github.com/PythonistaGuild/Wavelink/releases` |
 | Lavalink e i suoi plugin | `https://github.com/lavalink-devs/Lavalink/releases`, `youtube-source`, `LavaSrc` |
 | PostgreSQL | `https://www.postgresql.org/support/versioning/` e gli annunci di rilascio |
-| Python 3.11 | `https://www.python.org/downloads/` (versioni di sicurezza e fine del supporto) |
+| Python 3.12-3.14 | `https://www.python.org/downloads/` (versioni di sicurezza e fine del supporto) |
 | asyncpg, aiohttp, cryptography, Pillow, psutil, python-dotenv, pytest, pytest-asyncio | `https://pypi.org/pypi/<nome>/json` |
 | Servizi AI in uso | le pagine dei limiti e dei termini di ogni fornitore elencato in `.claude/rapporti/fornitori-ai.md` (una volta a settimana) |
 

@@ -7341,7 +7341,7 @@
   "greetings_uscite_lbl_modo": "Какие сообщения отправлять",
   "greetings_uscite_lbl_file_ban": "Картинка бана: файл (PNG, JPEG, GIF, WebP)",
   "greetings_uscite_lbl_link_ban": "Картинка бана: или ссылка https",
-  "greetings_uscite_lbl_file_addio": "Картинка прощания: файл (PNG, JPEG, GIF, WebP)",
+  "greetings_uscite_lbl_file_addio": "Прощание: файл (PNG, JPEG, GIF, WebP)",
   "greetings_uscite_lbl_link_addio": "Картинка прощания: или ссылка https",
   "greetings_modo_entrambi": "бан и прощание",
   "greetings_modo_solo_ban": "только сообщение о бане",

@@ -193,3 +193,23 @@ class TestBaseModal:
         interaction.response.send_message.assert_awaited_once()
         kwargs = interaction.response.send_message.call_args.kwargs
         assert kwargs.get("ephemeral") is True
+
+
+async def test_una_finestra_con_testi_troppo_lunghi_si_apre_lo_stesso():
+    """Discord rifiuta l'intera finestra se il titolo o un'etichetta superano 45 caratteri."""
+    finestra = BaseModal(title="T" * 60)
+    finestra.add_item(discord.ui.TextInput(label="E" * 60, placeholder="S" * 130))
+    menu = discord.ui.Select(placeholder="M" * 140, options=[discord.SelectOption(label="uno", description="corta")])
+    finestra.add_item(discord.ui.Label(text="A" * 60, description="D" * 130, component=menu))
+    pronta = finestra.to_dict()
+    campo = pronta["components"][0]["components"][0]
+    etichetta = pronta["components"][1]
+    assert [len(x) for x in (pronta["title"], campo["label"], campo["placeholder"], etichetta["label"], etichetta["description"])] == [45, 45, 100, 45, 100]
+    assert pronta["title"].endswith("…")
+    assert len(etichetta["component"]["placeholder"]) == 140  # un menu arriva a 150
+
+
+async def test_una_finestra_nei_limiti_non_cambia():
+    finestra = BaseModal(title="T" * 45)
+    finestra.add_item(discord.ui.TextInput(label="E" * 45, placeholder="S" * 100))
+    assert finestra.to_dict() == discord.ui.Modal.to_dict(finestra)

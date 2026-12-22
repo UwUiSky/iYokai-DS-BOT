@@ -28,8 +28,8 @@ e note per realizzarla (Parte 2). Decisione: D22. Lavoro: issue #142.
 > - **Limite**: il filtro cambia il colore, non il modo di parlare.
 >   L'enfasi viene dalla punteggiatura e da frasi brevi: conta il passo
 >   che prepara il testo (`core/voce/voice_text_logic.py`).
-> - **Da controllare prima della produzione**: la licenza della voce
->   Paola rimanda a quella dei dati con cui è stata costruita.
+> - **Licenza controllata (22/12/2026)**: i dati di Paola sono CC0 (scheda del modello in
+>   `rhasspy/piper-voices`). Il modello di partenza inglese viene da Hi-Fi TTS: citarlo nei crediti.
 > - Misure della registrazione di riferimento dell'owner, come
 >   bersaglio per le regolazioni future: intonazione mediana 239 Hz
 >   (Paola 203–211), escursione 8,4 semitoni (Paola 6–7), più

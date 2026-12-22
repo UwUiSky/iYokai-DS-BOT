@@ -4,15 +4,15 @@ Qui c'è **l'analisi dettagliata** del bot: cosa non va nel codice, quali
 limiti di Discord contano, come si confronta con gli altri bot, cosa
 cambiare e cosa aggiungere. Non c'è niente che il bot esegue.
 
-Il **lavoro da fare** non sta in questi file: sta nelle
-[issue di GitHub](https://github.com/UwUiSky/iYokai-DS-BOT/issues), una
-[milestone](https://github.com/UwUiSky/iYokai-DS-BOT/milestones) per
-fase. Ogni issue rimanda qui per il dettaglio.
+**Ciò che resta da fare** sta in [DA_FARE.md](DA_FARE.md) (D227). Le
+[issue di GitHub](https://github.com/UwUiSky/iYokai-DS-BOT/issues) servono
+solo per i problemi nuovi.
 
 ## Cosa c'è
 
 ```
 revisione/
+  DA_FARE.md                   tutto ciò che resta: produzione, cose dell'owner, prove, codice
   SPEC.md                      cosa deve fare il bot e stato di ogni voce
   01-analisi/
     REVIEW.md                  i problemi trovati nel codice (SEC, BUG, LC, GDPR, DB, PERF)

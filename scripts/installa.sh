@@ -2,7 +2,7 @@
 # installa.sh
 # ===========
 # Installa tutto ciò che serve a iYokai su un server Debian o Ubuntu (x86_64 o arm64), in un comando (AU, D161, #108):
-# pacchetti di sistema, Python 3.11, PostgreSQL con utente e database, ffmpeg, Docker per Lavalink, utente di sistema,
+# pacchetti di sistema, Python (quello del sistema, dalla 3.12 alla 3.14), PostgreSQL con utente e database, ffmpeg, Docker per Lavalink, utente di sistema,
 # cartelle, file .env (con i segreti che sono solo nostri già generati), ambiente Python, servizio e Lavalink.
 # Uso: sudo scripts/installa.sh [--prova] [--senza-domande] [--senza-servizio] [--senza-lavalink] [--ospita-ffmpeg]
 #   --prova           mostra cosa farebbe, senza cambiare niente;
@@ -30,6 +30,7 @@ CARTELLA=$(cd "$(dirname "$0")/.." && pwd)
 UTENTE=iyokai
 UTENTE_DB=iyokai
 NOME_DB=iyokai_bot
+PYTHON=""  # lo sceglie passo_python
 FATTI=(); DA_FARE=()
 
 # shellcheck source=permessi.sh
@@ -69,24 +70,36 @@ passo_pacchetti() {
     fatto "pacchetti di sistema (ffmpeg, PostgreSQL, strumenti per compilare)"
 }
 
+# Il primo Python adatto (dalla 3.12 alla 3.14, D226), prima quello del sistema: lo aggiorna apt insieme al resto.
+trova_python() {
+    local nome
+    for nome in python3 python3.14 python3.13 python3.12; do
+        if "$nome" -c 'import sys, venv, ensurepip; sys.exit(not (3, 12) <= sys.version_info[:2] <= (3, 14))' >/dev/null 2>&1; then
+            printf '%s' "$nome"
+            return 0
+        fi
+    done
+    return 1
+}
+
 passo_python() {
-    info "Passo 2: Python 3.11"
-    if command -v python3.11 >/dev/null 2>&1 && python3.11 -c "import venv, ensurepip" >/dev/null 2>&1; then
-        info "Python 3.11 c'è già."
-    else
-        if ! esegui apt-get install -y -qq python3.11 python3.11-venv python3.11-dev; then
-            if [[ "${ID:-}" == "ubuntu" ]]; then
-                info "Python 3.11 non è nei pacchetti: aggiungo il repository deadsnakes (Ubuntu)."
-                esegui apt-get install -y -qq software-properties-common
-                esegui add-apt-repository -y ppa:deadsnakes/ppa
-                esegui apt-get update -qq
-                esegui apt-get install -y -qq python3.11 python3.11-venv python3.11-dev
-            else
-                errore "non riesco a installare Python 3.11 su ${PRETTY_NAME:-questo sistema}: installalo a mano e rilancia."
-            fi
+    info "Passo 2: Python (dalla 3.12 alla 3.14)"
+    esegui apt-get install -y -qq python3 python3-venv python3-dev
+    if ! PYTHON=$(trova_python); then
+        if (( PROVA )); then
+            PYTHON=python3
+        elif [[ "${ID:-}" == "ubuntu" ]]; then
+            info "Il Python di ${PRETTY_NAME:-questo sistema} non va bene: aggiungo il repository deadsnakes con la 3.13."
+            esegui apt-get install -y -qq software-properties-common
+            esegui add-apt-repository -y ppa:deadsnakes/ppa
+            esegui apt-get update -qq
+            esegui apt-get install -y -qq python3.13 python3.13-venv python3.13-dev
+            PYTHON=$(trova_python) || errore "non riesco a installare Python 3.13."
+        else
+            errore "il Python di ${PRETTY_NAME:-questo sistema} non va bene: serve dalla 3.12 alla 3.14 (Debian 13, Ubuntu 24.04 o più nuovi)."
         fi
     fi
-    fatto "Python 3.11 con venv"
+    fatto "Python con venv ($PYTHON)"
 }
 
 passo_utente() {
@@ -164,13 +177,19 @@ SQL
 }
 
 passo_ambiente_python() {
+    stessa_versione() { [[ "$("$1" -I -V 2>/dev/null | cut -d. -f1,2)" == "$("$2" -I -V 2>/dev/null | cut -d. -f1,2)" ]]; }
     info "Passo 7: ambiente Python e requisiti"
     # A2: root non esegue MAI codice scrivibile da altri. Un .venv non di root (installazioni di prima) si rifà.
     if [[ -e "$CARTELLA/.venv" || -L "$CARTELLA/.venv" ]] && ! venv_fidato "$CARTELLA/.venv"; then
         avviso "il .venv non è solo di root: lo rifaccio da capo."
         esegui rm -rf "$CARTELLA/.venv"
     fi
-    esegui python3.11 -m venv "$CARTELLA/.venv"
+    # Dopo un cambio di versione di Python il vecchio .venv non funziona più: si rifà.
+    if [[ -e "$CARTELLA/.venv" ]] && ! stessa_versione "$CARTELLA/.venv/bin/python" "$PYTHON"; then
+        info "Python è cambiato: rifaccio il .venv."
+        esegui rm -rf "$CARTELLA/.venv"
+    fi
+    esegui "$PYTHON" -m venv "$CARTELLA/.venv"
     # -I: niente moduli presi dalla cartella da cui lanci lo script.
     esegui "$CARTELLA/.venv/bin/python" -I -m pip install --quiet --upgrade pip
     esegui "$CARTELLA/.venv/bin/python" -I -m pip install --quiet -r "$CARTELLA/requirements.lock"

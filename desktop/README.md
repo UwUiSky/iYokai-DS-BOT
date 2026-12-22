@@ -1,6 +1,6 @@
 # iYokai Desktop
 
-Programma per PC di iYokai (SPEC D.1-D.11, #108). Python 3.11 o più nuovo, nessuna libreria obbligatoria. Su Windows e macOS, con `pip install keyring`, il codice personale sta nel deposito delle credenziali del sistema (Gestore credenziali, Portachiavi); senza `keyring` resta in un file.
+Programma per PC di iYokai (SPEC D.1-D.11, #108). Python dalla 3.12 alla 3.14, nessuna libreria obbligatoria. Su Windows e macOS, con `pip install keyring`, il codice personale sta nel deposito delle credenziali del sistema (Gestore credenziali, Portachiavi); senza `keyring` resta in un file.
 
 ## Cosa fa
 

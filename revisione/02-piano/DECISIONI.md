@@ -2648,6 +2648,7 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
   test_command_permissions.
 
 ## D214 — Versione di Python: 3.11 fino al rilascio, bump a 3.12/3.13 da valutare dopo (owner), 21/12/2026, scelta dell'orchestratore
+**Superata da D226 (22/12/2026).**
 - **Stato di fatto.** Il bot è provato e rilasciato su **Python 3.11**. La 3.11 è fissata solo in due posti: i workflow CI
   Windows (`ac-driver-windows.yml`, `desktop-windows.yml`) e `scripts/installa.sh` (che la installa su Debian/Ubuntu). Nei
   `requirements*` non c'è nessun «fix» di installazione legato alla versione. Il codice **non usa sintassi legata a una versione**
@@ -2756,3 +2757,18 @@ animate si rifiutano.
 - L'impronta del browser è fatta di pochi valori comuni (schermo, lingua, fuso) e la manda il client: due telefoni uguali la hanno uguale
   e chiunque può copiarla. Da sola **non** mette più in quarantena: solo un avviso ai moderatori (la verifica continua).
 - Restano: stesso **dispositivo** (Desktop) → ban; stessa **rete IP** → quarantena (D184).
+
+## D226 — Python dalla 3.12 alla 3.14, quello del sistema (owner), 22/12/2026
+- **Problema.** Il bot chiedeva proprio la 3.11, che le Debian recenti non hanno più (PR 184): l'installatore si fermava. Python non può
+  stare in `requirements.txt`, perché è lui a leggerlo.
+- **Decisione.** Si accettano 3.12, 3.13 e 3.14. `scripts/installa.sh` usa il Python del sistema (3.12 su Ubuntu 24.04, 3.13 su Debian 13),
+  così gli aggiornamenti di sicurezza arrivano con `apt`. Su un Ubuntu più vecchio prende la 3.13 da deadsnakes; su Debian 12 lo dice e si
+  ferma. Una versione mai provata (3.15) non si usa di nascosto. Se Python cambia versione il `.venv` si rifà da solo.
+- **Garanzia.** La CI lancia la suite intera su tutte e tre le versioni a ogni push. Desktop e AC si costruiscono con la 3.13.
+- **Elenchi fissi.** `requirements.lock` è unico per le tre versioni (`uv pip compile --universal`, pacchetti usciti da almeno una
+  settimana). Anche Desktop ha il suo: `desktop/requisiti-costruzione.lock`, con le impronte; prima l'installatore prendeva le
+  versioni uscite quel giorno.
+
+## D227 — Ciò che resta sta in `revisione/DA_FARE.md`, non nelle issue (owner), 22/12/2026
+- Le issue aperte solo per una prova o per una cosa già scritta in un documento si chiudono. Si apre una issue per un problema nuovo.
+- La issue #143 resta il registro della sentinella anche da chiusa.

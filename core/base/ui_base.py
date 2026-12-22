@@ -7,6 +7,7 @@ BlacklistAwareCommandTree copre solo i comandi slash, discord.py
 chiama interaction_check() separatamente per ogni componente UI.
 Ogni View/Modal del progetto eredita da queste invece che
 direttamente da discord.ui.View/discord.ui.Modal.
+BaseModal accorcia i testi oltre i limiti di Discord: una traduzione troppo lunga non impedisce alla finestra di aprirsi.
 Funzioni coperte: SPEC §17.4/17.5 (SEC-10)
 """
 
@@ -99,7 +100,40 @@ class BaseLayoutView(discord.ui.LayoutView):
         await _rispondi_con_errore(interaction, error)
 
 
+# Limiti di Discord per i testi di una finestra: oltre, l'intera finestra viene rifiutata.
+_MASSIMI_FINESTRA = {"title": 45, "label": 45, "placeholder": 100, "description": 100}
+_OPZIONI = {"label": 100, "description": 100}
+
+
+def _accorcia_testi(nodo: dict, massimi: dict[str, int] = _MASSIMI_FINESTRA) -> None:
+    """Accorcia sul posto i testi troppo lunghi di una finestra pronta da inviare (etichette, segnaposto, opzioni)."""
+    for campo, massimo in massimi.items():
+        testo = nodo.get(campo)
+        if isinstance(testo, str) and len(testo) > massimo:
+            logger.warning("Testo di una finestra oltre %s caratteri, accorciato (%s): %s", massimo, campo, testo)
+            nodo[campo] = testo[: massimo - 1] + "…"
+    for figlio in (*nodo.get("components", ()), *([nodo["component"]] if "component" in nodo else ())):
+        # Il segnaposto di un menu arriva a 150 caratteri, quello di un campo di testo a 100.
+        menu = figlio.get("type") in _TIPI_MENU
+        _accorcia_testi(figlio, {**_MASSIMI_FINESTRA, "placeholder": 150} if menu else _MASSIMI_FINESTRA)
+    for opzione in nodo.get("options", ()):
+        _accorcia_testi(opzione, _OPZIONI)
+
+
+_TIPI_MENU = {
+    t.value for t in (
+        discord.ComponentType.string_select, discord.ComponentType.user_select, discord.ComponentType.role_select,
+        discord.ComponentType.mentionable_select, discord.ComponentType.channel_select,
+    )
+}
+
+
 class BaseModal(discord.ui.Modal):
+    def to_dict(self) -> dict:
+        pronta = super().to_dict()
+        _accorcia_testi(pronta)
+        return pronta
+
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         return not await _utente_o_server_in_blacklist(interaction)
 

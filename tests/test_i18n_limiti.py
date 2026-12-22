@@ -3,7 +3,7 @@ tests/test_i18n_limiti.py
 =========================
 NF-06 (#77): ogni chiave del catalogo rispetta i limiti di Discord nella sua posizione
 (titolo embed 256, nome campo 256, valore campo 1024, descrizione embed 4096, messaggio 2000),
-in italiano e in inglese; ogni chiave usata nei cog esiste nel catalogo.
+in tutte le lingue; ogni chiave usata nei cog esiste nel catalogo.
 """
 
 import ast
@@ -22,6 +22,9 @@ LIMITI_COMPONENTI = {
     "SelectOption": {"label": 100, "description": 100},
     "TextInput": {"label": 45, "placeholder": 100},
     "Modal": {"title": 45},
+    "BaseModal": {"title": 45},
+    "__init__": {"title": 45},  # super().__init__(title=...) di una finestra
+    "Label": {"text": 45, "description": 100},
 }
 LIMITE_FOOTER = 2048
 
@@ -32,6 +35,8 @@ def _catalogo(lingua):
 
 def _chiave_letterale(nodo):
     """La chiave se `nodo` e `[await] testo_per(x, "chiave", ...)`, `testo_guild(x, "chiave")` o `t("chiave", lingua)`."""
+    if isinstance(nodo, ast.Subscript):  # t("chiave", lingua)[:45]: una traduzione non si mostra tagliata a metà
+        nodo = nodo.value
     if isinstance(nodo, ast.Await):
         nodo = nodo.value
     if isinstance(nodo, ast.Call):
@@ -45,9 +50,9 @@ def _chiave_letterale(nodo):
 
 
 def _usi():
-    """{chiave: limite piu stretto} per ogni uso letterale di testo_per nei cog."""
+    """{chiave: limite piu stretto} per ogni uso letterale di testo_per nei cog e in core (molte schermate stanno lì)."""
     limiti = {}
-    for percorso in (RADICE / "cogs").rglob("*.py"):
+    for percorso in (*(RADICE / "cogs").rglob("*.py"), *(RADICE / "core").rglob("*.py")):
         albero = ast.parse(percorso.read_text(encoding="utf-8"))
         in_embed = set()
         for n in ast.walk(albero):

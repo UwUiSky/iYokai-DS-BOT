@@ -10,6 +10,7 @@ import importlib.util
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -42,7 +43,7 @@ def test_shellcheck():
 def test_prova_elenca_i_passi_e_non_cambia_niente():
     r = subprocess.run(["bash", str(SCRIPT), "--prova", "--senza-domande"], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stderr
-    for passo in ("Passo 1: pacchetti", "Passo 2: Python 3.11", "Passo 3: utente", "Passo 4: cartelle", "Passo 5: file .env",
+    for passo in ("Passo 1: pacchetti", "Passo 2: Python", "Passo 3: utente", "Passo 4: cartelle", "Passo 5: file .env",
                   "Passo 6: database", "Passo 7: ambiente Python", "Passo 8: servizio", "Passo 9: Docker e Lavalink", "Riepilogo"):
         assert passo in r.stdout, passo
     assert "ffmpeg" in r.stdout and "postgresql" in r.stdout
@@ -106,15 +107,15 @@ SOLO_ROOT = pytest.mark.skipif(not hasattr(os, "geteuid") or os.geteuid() != 0, 
 
 
 def _passo_ambiente(cartella: Path, finti: Path) -> subprocess.CompletedProcess:
-    """Il vero `passo_ambiente_python` di installa.sh, con un python3.11 finto che crea un .venv finto."""
+    """Il vero `passo_ambiente_python` di installa.sh, con un Python finto che crea un .venv finto."""
     testo = SCRIPT.read_text(encoding="utf-8")
     passo = testo[testo.index("passo_ambiente_python() {"):testo.index("passo_ospita_ffmpeg() {")]
     finti.mkdir()
-    falso = finti / "python3.11"
+    falso = finti / "python-finto"
     falso.write_text('#!/bin/sh\nmkdir -p "$3/bin"\n[ -e "$3/bin/python" ] || { printf \'#!/bin/sh\\nexit 0\\n\' > "$3/bin/python"; chmod 755 "$3/bin/python"; }\n')
     falso.chmod(0o755)
     programma = f"""set -euo pipefail
-CARTELLA='{cartella}'; PROVA=0; UTENTE=nobody
+CARTELLA='{cartella}'; PYTHON=python-finto; PROVA=0; UTENTE=nobody
 . '{RADICE}/scripts/permessi.sh'
 info() {{ :; }}; avviso() {{ :; }}; fatto() {{ :; }}; esegui() {{ "$@"; }}
 {passo}
@@ -141,6 +142,47 @@ def test_un_venv_toccabile_dal_bot_si_rifa_prima_di_eseguirlo(tmp_path, guasto):
     assert r.returncode == 0, r.stderr
     assert not segno.exists()
     assert (cartella / ".venv" / "bin" / "python").stat().st_uid == 0
+
+
+def _trova_python(tmp_path, versioni: dict[str, str]) -> str:
+    """`trova_python` di installa.sh con dei Python finti: {nome del comando: versione}."""
+    testo = SCRIPT.read_text(encoding="utf-8")
+    funzione = testo[testo.index("trova_python() {"):testo.index("passo_python() {")]
+    for nome in ("python3", "python3.14", "python3.13", "python3.12"):
+        falso = tmp_path / nome
+        versione = versioni.get(nome)
+        prova = f"import sys; sys.version_info = ({versione.replace('.', ', ')}, 0)" if versione else ""
+        falso.write_text(f"#!{sys.executable}\nimport sys\n" + (f"{prova}\nexec(sys.argv[2])\n" if versione else "sys.exit(127)\n"))
+        falso.chmod(0o755)
+    r = subprocess.run(["bash", "-c", f"{funzione}\ntrova_python"], capture_output=True, text=True,
+                       env={**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}"}, timeout=60)
+    return r.stdout
+
+
+@pytest.mark.parametrize("versioni, atteso", [
+    ({"python3": "3.13"}, "python3"),  # Debian 13
+    ({"python3": "3.12"}, "python3"),  # Ubuntu 24.04
+    ({"python3": "3.14"}, "python3"),
+    ({"python3": "3.11"}, ""),  # Debian 12: troppo vecchio, l'installatore lo dice
+    ({"python3": "3.15"}, ""),  # mai provato: non si usa di nascosto
+    ({"python3": "3.10", "python3.13": "3.13"}, "python3.13"),  # Ubuntu 22.04 con deadsnakes
+])
+def test_si_usa_il_python_del_sistema_se_va_bene(tmp_path, versioni, atteso):
+    """D226 e PR 184: la 3.11 non c'è più in Debian 13, quindi non si chiede una versione precisa."""
+    assert _trova_python(tmp_path, versioni) == atteso
+
+
+@SOLO_ROOT
+def test_se_python_cambia_versione_il_venv_si_rifa(tmp_path):
+    cartella = tmp_path / "bot"
+    (cartella / ".venv" / "bin").mkdir(parents=True)
+    (cartella / "requirements.lock").write_text("x\n")
+    vecchio = cartella / ".venv" / "bin" / "python"
+    vecchio.write_text("#!/bin/sh\necho Python 3.11.2\n")
+    vecchio.chmod(0o755)
+    r = _passo_ambiente(cartella, tmp_path / "finti")
+    assert r.returncode == 0, r.stderr
+    assert "3.11" not in vecchio.read_text()
 
 
 def test_installa_non_da_mai_il_venv_al_bot():

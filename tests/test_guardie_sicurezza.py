@@ -60,11 +60,12 @@ def test_nessun_carattere_che_nasconde_il_codice():
     assert colpevoli == []
 
 
-def test_ogni_pacchetto_del_lock_ha_la_sua_impronta():
+@pytest.mark.parametrize("elenco, almeno", [("requirements.lock", 20), ("desktop/requisiti-costruzione.lock", 8)])
+def test_ogni_pacchetto_del_lock_ha_la_sua_impronta(elenco, almeno):
     """Con le impronte pip rifiuta un pacchetto sostituito, anche se nome e versione sono giusti."""
-    testo = (RADICE / "requirements.lock").read_text(encoding="utf-8")
+    testo = (RADICE / elenco).read_text(encoding="utf-8")
     voci = re.split(r"\n(?=[a-z0-9][\w.\-]*(?:\[[\w,]+\])?==)", testo)[1:]
-    assert len(voci) > 20
+    assert len(voci) > almeno
     assert [v.split("==")[0] for v in voci if "--hash=sha256:" not in v] == []
 
 

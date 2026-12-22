@@ -25,36 +25,18 @@ locale e nessuna porta aperta su Internet.
 
 ---
 
-## Parte 0 — Python 3.11
+## Parte 0 — Python
 
-Il bot è provato e rilasciato su **Python 3.11** (lo usa anche la CI). Arch
-di base ha Python 3.13: va bene per molte cose, ma per **simulare la
-produzione** conviene usare proprio la 3.11. Il modo pulito, senza toccare il
-Python di sistema e senza `root`, è **pyenv**.
+Il bot funziona con Python **dalla 3.12 alla 3.14**: tutta la suite gira su
+tutte e tre a ogni push. Su Arch va bene quello del sistema, non serve `pyenv`.
 
 ```bash
-# strumenti di compilazione per costruire Python
-sudo pacman -S --needed base-devel openssl zlib xz tk libffi pyenv
-
-# aggiungi pyenv alla shell (bash); per zsh usa ~/.zshrc
-cat >> ~/.bashrc <<'EOF'
-export PYENV_ROOT="$HOME/.pyenv"
-command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init -)"
-EOF
-exec "$SHELL"
-
-# installa la 3.11 e rendila attiva in questa cartella
-pyenv install 3.11
-cd ~/iYokai-DS-BOT        # la cartella del repository
-pyenv local 3.11         # crea un file .python-version (non committarlo)
-python --version         # deve dire 3.11.x
+sudo pacman -S --needed base-devel openssl libffi python
+python --version         # deve dire 3.12, 3.13 o 3.14
 ```
 
-> **Scorciatoia (sconsigliata per la simulazione):** puoi usare il `python`
-> di sistema di Arch (3.13). Il codice non usa sintassi legata a una versione
-> e le dipendenze hanno le ruote per la 3.13, quindi *parte*. Ma non è ciò che
-> gira in produzione: per le prove serie resta sulla 3.11.
+Avevi già una cartella `.venv` fatta con la 3.11? Cancellala: la ricrea
+`./avvia.sh` (`rm -rf .venv`).
 
 ---
 
@@ -348,14 +330,12 @@ vivo si fanno su una macchina Windows di laboratorio
 
 ```bash
 # una volta sola
-sudo pacman -S --needed base-devel postgresql docker docker-compose jdk17-openjdk pyenv
+sudo pacman -S --needed base-devel postgresql docker docker-compose jdk17-openjdk python
 sudo -iu postgres initdb -D /var/lib/postgres/data
 sudo systemctl enable --now postgresql
-pyenv install 3.11
 
 # nel repository
 cd ~/iYokai-DS-BOT
-pyenv local 3.11
 cp .env.example .env            # compila il minimo (Parte 2.2)
 # + pannello web (Parte 4) se vuoi accoppiare il Desktop
 

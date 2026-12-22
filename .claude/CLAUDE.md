@@ -1,6 +1,6 @@
 # CLAUDE.md — Istruzioni per chi lavora su questo repository
 
-Bot Discord multi-tenant **iYokai** (Python 3.11, discord.py 2.7.1,
+Bot Discord multi-tenant **iYokai** (Python 3.12-3.14, discord.py 2.7.1,
 PostgreSQL/asyncpg, wavelink/Lavalink). Owner: iYokai.
 
 ## Da dove si parte
@@ -11,8 +11,8 @@ PostgreSQL/asyncpg, wavelink/Lavalink). Owner: iYokai.
 1. `.claude/memoria/orchestratore.md` — **la memoria del lavoro**: cosa
    è fatto, cosa è in corso, cosa viene dopo. Si legge per primo.
    La mappa di agenti, memorie e quaderni è in `.claude/README.md`.
-2. Le **issue di GitHub** — il lavoro da fare. Una milestone per fase
-   (F1, F2, …), etichette per area e tipo. Non si tengono file di piano.
+2. `revisione/DA_FARE.md` — **tutto ciò che resta** (D227). Le issue di GitHub servono solo per
+   i problemi nuovi.
 3. `revisione/03-verifica/CLAUDE_MANDATORY_TEST_RULES.md` — segreti e test live. Vincolante.
 4. `revisione/02-piano/DECISIONI.md` — le scelte già fatte.
 5. `revisione/01-analisi/LIMITI.md` — limiti di Discord e delle
@@ -112,9 +112,9 @@ commit, documentazione, issue. Frasi brevi e parole semplici.
 - Un codice (o un piccolo gruppo legato) per commit.
 - Dopo il push: lo SHA locale e quello remoto devono coincidere.
 - Un'issue si **chiude quando il fix è unito con i suoi test**, con un
-  commento che dice il commit. Se serve ancora la prova su Discord si
-  mette l'etichetta `verifica-live`; la toglie l'owner dopo la prova.
-- A ogni issue chiusa si aggiunge una riga a `revisione/REGISTRO_RISOLTE.md` (problema, come, commit). Un'issue con voci rimaste per fasi future resta aperta e va nella sezione "Parziali".
+  commento che dice il commit. La prova su Discord e ciò che resta si scrivono in `revisione/DA_FARE.md`
+  e `VERIFICA_LIVE.md`: non tengono aperta l'issue (D227).
+- A ogni issue chiusa si aggiunge una riga a `revisione/REGISTRO_RISOLTE.md` (problema, come, commit).
 - Si aggiornano insieme al codice: `revisione/SPEC.md` (simbolo della voce),
   `COMMAND_LIST.md` se cambiano i comandi, `VERIFICA_LIVE.md` se serve
   una prova live, le memorie in `.claude/memoria/` a ogni voce chiusa.

@@ -4,7 +4,7 @@
 
 **Bot Discord tutto-in-uno per le community: moderazione, sicurezza, musica, livelli, clan, ticket e molto altro.**
 
-Python 3.11 · discord.py 2.7 · PostgreSQL · Lavalink
+Python 3.12-3.14 · discord.py 2.7 · PostgreSQL · Lavalink
 
 *In sviluppo, non ancora in produzione*
 
@@ -130,14 +130,16 @@ cd /opt/iyokai
 sudo scripts/installa.sh          # --prova mostra cosa farebbe; --senza-domande non chiede nulla
 ```
 
-Lo script installa da solo Python 3.11, PostgreSQL (utente e database con una password casuale scritta solo nel `.env`), ffmpeg,
+Va bene Debian 13, Ubuntu 24.04 o più nuovi (Python dalla 3.12 alla 3.14: si usa quello del sistema).
+
+Lo script installa da solo Python, PostgreSQL (utente e database con una password casuale scritta solo nel `.env`), ffmpeg,
 Docker e Lavalink, crea le cartelle, il `.env` (con i segreti che sono solo nostri già generati; un `.env` che c'è non si
 sovrascrive mai), l'ambiente Python e il servizio di sistema. Chiede solo il token del bot, `OWNER_ID` e `MAIN_GUILD_ID`;
 alla fine dice cosa resta a te. Il canale d'archivio delle clip lo crea il bot da solo (`CLIP_ARCHIVIO_CHANNEL_ID=0`).
 
 ### A mano (o su Linux/macOS/Windows per sviluppare)
 
-Serve: Python 3.11, PostgreSQL locale (consigliata la 19, guida in `deploy/postgres/`), e per la musica un
+Serve: Python dalla 3.12 alla 3.14, PostgreSQL locale (consigliata la 19, guida in `deploy/postgres/`), e per la musica un
 server Lavalink 4.2.0 o successivo (`deploy/lavalink/`).
 
 ```bash
@@ -167,7 +169,7 @@ quale. Le tabelle del database si creano e si aggiornano da sole
 all'avvio (`core/migrations/`).
 
 Per aggiornare le dipendenze: si modifica `requirements.txt`, poi
-`pip-compile --allow-unsafe --output-file=requirements.lock requirements.txt`.
+`uv pip compile --universal --python-version 3.12 --generate-hashes --upgrade --exclude-newer <una settimana fa> requirements.txt -o requirements.lock`.
 
 ---
 

@@ -41,8 +41,12 @@ leggi_env() {
 PYTHON=${PYTHON:-python3}
 if [[ ! -x .venv/bin/python ]]; then
     info "Creo l'ambiente Python in .venv"
-    "$PYTHON" -m venv .venv || errore "non riesco a creare .venv: serve Python 3.11."
+    "$PYTHON" -c 'import sys; sys.exit(not (3, 12) <= sys.version_info[:2] <= (3, 14))' \
+        || errore "serve Python dalla 3.12 alla 3.14 (con un altro: PYTHON=python3.13 ./avvia.sh)."
+    "$PYTHON" -m venv .venv || errore "non riesco a creare .venv: manca il pacchetto python3-venv?"
 fi
+.venv/bin/python -c 'import sys; sys.exit(sys.version_info[:2] < (3, 12))' \
+    || errore ".venv usa un Python troppo vecchio: cancella la cartella .venv e rilancia (serve la 3.12 o più nuova)."
 IMPRONTA=$(cksum requirements.lock | cut -d' ' -f1)
 if [[ "$(cat .venv/.requisiti 2>/dev/null || true)" != "$IMPRONTA" ]]; then
     [[ -w .venv ]] || errore ".venv è di root (installazione come servizio): aggiorna con sudo scripts/installa.sh"

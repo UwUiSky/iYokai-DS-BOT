@@ -102,7 +102,7 @@ def test_avvia_ps1_installa_solo_con_il_flag_e_dice_il_comando_winget():
     assert "[switch]$Installa" in ps
     assert "winget install --id $id -e --accept-package-agreements --accept-source-agreements" in ps
     assert "if (-not $Installa) { Errore" in ps  # senza il flag si ferma col comando, non installa
-    for pacchetto in ("Python.Python.3.11", "PostgreSQL.PostgreSQL", "Docker.DockerDesktop"):
+    for pacchetto in ("Python.Python.3.13", "PostgreSQL.PostgreSQL", "Docker.DockerDesktop"):
         assert pacchetto in ps
     assert "New-Item -ItemType Directory -Force logs, data" in ps
     assert "prepara_env.py prepara" in ps

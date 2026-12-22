@@ -32,7 +32,7 @@ in che ordine, e quando una cosa è finita.
 
 ```bash
 cd /percorso/iYokai-DS-BOT
-uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python -r requirements.lock pytest pytest-asyncio
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.lock pytest pytest-asyncio
 pg_ctlcluster 16 main start        # oppure: service postgresql start
 su postgres -c "psql -c \"ALTER USER postgres PASSWORD 'testpass'\""
 su postgres -c "createdb iyokai_w<nome>"     # un database per ramo

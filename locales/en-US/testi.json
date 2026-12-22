@@ -7337,7 +7337,7 @@
   "counters_base_multi": "👥 {membri} · 🟢 {online}",
   "privacy_export_nota": "A copy of the data iYokai keeps about you. Access tokens are not included. Private staff notes and security logs may appear only in part; staff IDs are not shown.",
   "privacy_export_troncata": "Only the first {righe} rows out of more.",
-  "greetings_uscite_titolo": "Ban and farewell: what is sent and the graphics",
+  "greetings_uscite_titolo": "Ban and farewell: messages and graphics",
   "greetings_uscite_lbl_modo": "Which messages are sent",
   "greetings_uscite_lbl_file_ban": "Ban image: file (PNG, JPEG, GIF, WebP)",
   "greetings_uscite_lbl_link_ban": "Ban image: or https link",

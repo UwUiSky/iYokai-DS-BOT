@@ -8,7 +8,7 @@
 #      risponde c'è solo un avviso, il bot parte lo stesso e la musica si riattiva da sola quando Lavalink torna;
 #   5. avvia il bot.
 # Uso (PowerShell, dalla cartella del bot):  .\avvia.ps1   oppure  .\avvia.ps1 -SenzaLavalink
-#   -Installa: se manca Python 3.11 (o PostgreSQL, o Docker per Lavalink) lo installa con winget, accettando i contratti dei pacchetti.
+#   -Installa: se manca Python 3.13 (o PostgreSQL, o Docker per Lavalink) lo installa con winget, accettando i contratti dei pacchetti.
 #              Senza -Installa lo script dice solo il comando winget esatto: su Windows installare chiede conferme, le dai tu.
 # Se manca il .env lo crea da .env.example con i segreti che sono solo nostri già generati; resta da compilare solo ciò che hai tu.
 # Se Windows blocca lo script: powershell -ExecutionPolicy Bypass -File .\avvia.ps1
@@ -48,18 +48,18 @@ function Serve-Winget($id, $nome) {
     Errore "$nome installato: chiudi e riapri PowerShell, poi rilancia .\avvia.ps1."
 }
 
-# Python 3.11 (comando py)
-$py311 = $false
-if (Get-Command py -ErrorAction SilentlyContinue) { py -3.11 --version 2>$null | Out-Null; $py311 = ($LASTEXITCODE -eq 0) }
-if (-not (Test-Path ".venv\Scripts\python.exe") -and -not $py311) { Serve-Winget "Python.Python.3.11" "Python 3.11" }
+# Python 3.13 (comando py)
+$py313 = $false
+if (Get-Command py -ErrorAction SilentlyContinue) { py -3.13 --version 2>$null | Out-Null; $py313 = ($LASTEXITCODE -eq 0) }
+if (-not (Test-Path ".venv\Scripts\python.exe") -and -not $py313) { Serve-Winget "Python.Python.3.13" "Python 3.13" }
 
 # 1. Il file .env
 if (-not (Test-Path .env)) {
-    if (-not $py311) { Errore "manca il file .env. Copia .env.example in .env e compilalo." }
+    if (-not $py313) { Errore "manca il file .env. Copia .env.example in .env e compilalo." }
     Info "Creo il file .env da .env.example (segreti nostri già generati)"
-    py -3.11 scripts\prepara_env.py prepara --env .env --esempio .env.example
+    py -3.13 scripts\prepara_env.py prepara --env .env --esempio .env.example
     if ($LASTEXITCODE -ne 0) { Errore "non riesco a creare il .env." }
-    $mancanti = (py -3.11 scripts\prepara_env.py mancanti --env .env) -join ", "
+    $mancanti = (py -3.13 scripts\prepara_env.py mancanti --env .env) -join ", "
     if ($mancanti) { Errore "compila nel .env (solo tu li hai): $mancanti. Poi rilancia .\avvia.ps1." }
 }
 
@@ -67,8 +67,8 @@ if (-not (Test-Path .env)) {
 $Py = ".venv\Scripts\python.exe"
 if (-not (Test-Path $Py)) {
     Info "Creo l'ambiente Python in .venv"
-    py -3.11 -m venv .venv
-    if ($LASTEXITCODE -ne 0) { Errore "non riesco a creare .venv: serve Python 3.11 (comando py)." }
+    py -3.13 -m venv .venv
+    if ($LASTEXITCODE -ne 0) { Errore "non riesco a creare .venv: serve Python 3.13 (comando py)." }
 }
 $Impronta = (Get-FileHash requirements.lock -Algorithm SHA256).Hash
 $Salvata = if (Test-Path .venv\.requisiti) { Get-Content .venv\.requisiti -Raw } else { "" }
