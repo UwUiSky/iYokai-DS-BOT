@@ -169,7 +169,7 @@ DO \$\$ BEGIN
 END \$\$;
 ALTER ROLE $UTENTE_DB WITH PASSWORD '${password//\'/\'\'}';
 SQL
-    if ! sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='$NOME_DB'" | grep -q 1; then
+    if [[ "$(sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='$NOME_DB'")" != 1 ]]; then
         sudo -u postgres createdb -O "$UTENTE_DB" "$NOME_DB"
     fi
     password=""
