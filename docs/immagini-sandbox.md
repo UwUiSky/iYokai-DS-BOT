@@ -13,12 +13,12 @@ solo per gli account nuovi, vedi sotto). Non esiste più un «modo B» con lo st
 
 Cosa passa dalla sandbox:
 
-- **Filtro immagini e copie degli allegati** (log, ticket, ModMail, backup): `core/immagini_pipeline.py` scrive i byte in
+- **Filtro immagini e copie degli allegati** (log, ticket, ModMail, backup): `core/immagini/immagini_pipeline.py` scrive i byte in
   quarantena e chiede il lavoro al servizio.
 - **Schede, filtri e immagini dei comandi** (rank card, benvenuto, meme, avatar, sfondi, moneta, foto delle auto,
   emoji e sticker, AI): `core/safe_image.apri_in_sandbox` manda i byte al servizio, che li decodifica, li riduce e rende
   i soli pixel grezzi; il bot ricostruisce l'immagine con `Image.frombytes`, senza nessun decoder.
-- **PDF, audio, video, testo**: conversioni del servizio (`core/conversioni_worker.py`).
+- **PDF, audio, video, testo**: conversioni del servizio (`core/immagini/conversioni_worker.py`).
 
 ## Cosa serve sul server
 
@@ -67,7 +67,7 @@ continuano a funzionare.
 ## Conversioni di PDF, audio, video e testo (D74)
 
 Lo stesso servizio converte anche gli altri allegati, sempre in un processo nuovo per file
-(`core/conversioni_worker.py`), senza rete, con tetti di memoria, CPU e tempo vero, uscita al massimo di 10 MiB e
+(`core/immagini/conversioni_worker.py`), senza rete, con tetti di memoria, CPU e tempo vero, uscita al massimo di 10 MiB e
 scrittura solo in una cartella temporanea privata che il servizio toglie a ogni lavoro. Senza
 servizio l'allegato resta una scheda.
 
@@ -98,7 +98,7 @@ L'owner riceve al massimo un avviso ogni 10 minuti.
 
 ## Download degli allegati dei log
 
-Prima di scaricare un allegato per il log (`core/allegati_cancello.py`) il bot controlla che ci sia posto: al massimo
+Prima di scaricare un allegato per il log (`core/log/allegati_cancello.py`) il bot controlla che ci sia posto: al massimo
 4 download insieme, 16 in attesa, 48 MiB di byte dichiarati in volo e la coda della sandbox sotto 50 lavori su 100.
 Sopra soglia l'allegato non si scarica: nel log resta la scheda (nome, tipo, peso) senza byte e senza anteprima.
 

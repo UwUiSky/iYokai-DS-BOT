@@ -23,7 +23,7 @@ Regola valida per tutte: prima il test che fallisce, poi la modifica
 
 **File:** `cogs/moderation/actions.py`, `softban_mute.py`,
 `channel_control.py`, `clear.py`, `case_system.py`, `report.py`,
-`_shared.py`, `core/moderation_validation_logic.py`.
+`_shared.py`, `core/moderazione/moderation_validation_logic.py`.
 
 **Cosa c'è oggi:** warn, kick, ban, tempban, softban, timeout, mute con
 ruolo, unban, lock, slowmode, clear, casi numerati, note, segnalazioni.
@@ -38,7 +38,7 @@ ruolo, unban, lock, slowmode, clear, casi numerati, note, segnalazioni.
 | 1.6 | **LIM-8**: `/modcase history` e `/modnote list` possono superare 4096. | Tagliare ogni riga e fermarsi a 4000 caratteri con "…e altri N". | 20 note lunghe: un solo embed valido. | F1 |
 | 1.7 | **LIM-30**: il ruolo Muted non copre thread, forum, chat dei vocali, palchi e canali nuovi. | In `softban_mute.py`: negare anche `send_messages_in_threads`, `create_public_threads`, `create_private_threads`, `add_reactions`, `connect`; ascoltare `on_guild_channel_create` per i canali nuovi; catturare `HTTPException` su `create_role`. | Canale creato dopo: ha il blocco. | F1 |
 | 1.8 | REVIEW §12 (5.10): `/lock`, `/unlock`, `/slowmode`, `/clear`, `/untimeout`, `/unmute-role`, scadenza dei tempban non lasciano traccia. | Scrivere un evento di moderazione tramite il router dei canali (NF-01). | Ogni comando produce una riga di log. | F6 |
-| 1.9 | REVIEW §5: `duration_logic` accetta `9999999999w`. ⚡ | Tetto massimo (5 anni) in `core/duration_logic.py`. | `9999999999w` rifiutato con messaggio chiaro. | F1 |
+| 1.9 | REVIEW §5: `duration_logic` accetta `9999999999w`. ⚡ | Tetto massimo (5 anni) in `core/moderazione/duration_logic.py`. | `9999999999w` rifiutato con messaggio chiaro. | F1 |
 | 1.10 | Soglie sui warn manuali (modello: Carl-bot). | Estendere la scala di `cogs/automod/escalation.py` ai warn dati a mano. | 3 warn manuali fanno scattare l'azione configurata. | F9 |
 
 ---
@@ -46,8 +46,8 @@ ruolo, unban, lock, slowmode, clear, casi numerati, note, segnalazioni.
 ## 2. AutoMod
 
 **File:** `cogs/automod/automod.py`, `cogs/automod/escalation.py`,
-`core/automod_sync.py`, `core/automod_advanced_logic.py`,
-`core/automod_rate_tracker.py`.
+`core/automod/automod_sync.py`, `core/automod/automod_advanced_logic.py`,
+`core/automod/automod_rate_tracker.py`.
 
 **Cosa c'è oggi:** parole vietate e inviti con l'AutoMod nativo; link,
 spam, emoji, sticker, maiuscole, zalgo, menzioni, allegati lato bot;
@@ -57,10 +57,10 @@ azioni combinabili; scala di escalation.
 |---|---|---|---|---|
 | 2.1 | **BUG-5**: i filtri lato bot leggevano messaggi vuoti. L'intent ora è acceso nel codice. | Riprovare ogni filtro con messaggi finti **con** contenuto. | Un test per filtro. | F1 |
 | 2.2 | **LIM-29**: una parola oltre 60 caratteri rompe ogni sincronizzazione. ⚡ | `Range[str, 1, 60]` in `/automod badword-add`. | Parola di 61 caratteri rifiutata. | F1 |
-| 2.3 | **LIM-29**, REVIEW §4: `edit()` cancella espressioni regolari e lista delle eccezioni messe a mano. | In `core/automod_sync.py`: leggere la regola e ricostruire il trigger con **tutti** i campi. Gestire il tetto di 6 regole con un messaggio chiaro. | Sincronizzazione su una regola con eccezioni: le eccezioni restano. | F1 |
+| 2.3 | **LIM-29**, REVIEW §4: `edit()` cancella espressioni regolari e lista delle eccezioni messe a mano. | In `core/automod/automod_sync.py`: leggere la regola e ricostruire il trigger con **tutti** i campi. Gestire il tetto di 6 regole con un messaggio chiaro. | Sincronizzazione su una regola con eccezioni: le eccezioni restano. | F1 |
 | 2.4 ⚡ | **LIM-5**: `/automod badword-list` si rompe verso le 160 parole. | Mandare l'elenco come file di testo se supera 1900 caratteri. | 1000 parole: risposta valida. | F1 |
-| 2.5 | REVIEW §4: `seconds=` dei filtri anti-spam viene salvato e ignorato. | Passare il valore salvato a `core/automod_rate_tracker.py`. | Finestra di 5 secondi rispettata. | F1 |
-| 2.6 | REVIEW §4: lista nera dei link aggirabile (`evil.com:443`, `x@evil.com`, `sub.evil.com`). | Normalizzare con `urllib.parse` in `core/automod_advanced_logic.py`. | I tre casi vengono bloccati. | F1 |
+| 2.5 | REVIEW §4: `seconds=` dei filtri anti-spam viene salvato e ignorato. | Passare il valore salvato a `core/automod/automod_rate_tracker.py`. | Finestra di 5 secondi rispettata. | F1 |
+| 2.6 | REVIEW §4: lista nera dei link aggirabile (`evil.com:443`, `x@evil.com`, `sub.evil.com`). | Normalizzare con `urllib.parse` in `core/automod/automod_advanced_logic.py`. | I tre casi vengono bloccati. | F1 |
 | 2.7 | **LIM-32**, REVIEW §4: una violazione conta due volte; conteggio non atomico. | In `escalation.py`: contare una volta per messaggio; `UPDATE … RETURNING`. | Regola con due azioni: +1, non +2. | F1 |
 | 2.8 | Link di phishing (modello: Captcha.bot). | Vedi NF-31. | — | F13 |
 
@@ -70,7 +70,7 @@ azioni combinabili; scala di escalation.
 
 **File:** `cogs/security/anti_raid.py`, `anti_nuke.py`, `spam_trap.py`,
 `global_ban.py`, `permission_heatmap.py`, `security_score.py`,
-`invite_sync.py`, `core/security_logic.py`.
+`invite_sync.py`, `core/sicurezza/security_logic.py`.
 
 | # | Cosa non va | Modifica | Test | Fase |
 |---|---|---|---|---|
@@ -90,14 +90,14 @@ azioni combinabili; scala di escalation.
 | 3.14 | REVIEW §4 e §12 (3.3): `/global-ban enable` e altri 5 moduli "premium" non controllano il premium. | Aggiungere il controllo `requires_module` a log avanzati, spam-trap, anti-nuke, anti-raid, global-ban, heatmap. | Con premium spento il modulo rifiuta. | F1 |
 | 3.15 | **LIM-14**: `/permission-heatmap` oltre 4096 con molti ruoli. ⚡ | Fermarsi a 4000 caratteri con "…e altri N ruoli". | 60 ruoli critici: embed valido. | F1 |
 | 3.16 | LC-8: `/security-score` pubblica la situazione di sicurezza a tutti. ⚡ | Risposta effimera. | La risposta è `ephemeral`. | F1 |
-| 3.17 | LC-6: `on_ready` scarica gli inviti di tutti i server; attribuzione sbagliata con ingressi simultanei. | Scaricare solo dove serve; un blocco per server in `core/invite_tracker.py`. | Due ingressi insieme: attribuzioni giuste o "sconosciuto". | F1 |
+| 3.17 | LC-6: `on_ready` scarica gli inviti di tutti i server; attribuzione sbagliata con ingressi simultanei. | Scaricare solo dove serve; un blocco per server in `core/utilita/invite_tracker.py`. | Due ingressi insieme: attribuzioni giuste o "sconosciuto". | F1 |
 | 3.18 | Il canale degli allarmi anti-nuke si imposta solo dall'anti-raid. | Impostazione propria tramite il router (NF-01). | Allarme con solo l'anti-nuke attivo. | F6 |
 
 ---
 
 ## 4. Verify
 
-**File:** `cogs/security/verify.py`, `core/verify_logic.py`.
+**File:** `cogs/security/verify.py`, `core/verifica/verify_logic.py`.
 
 | # | Cosa non va | Modifica | Test | Fase |
 |---|---|---|---|---|
@@ -111,7 +111,7 @@ azioni combinabili; scala di escalation.
 
 **File:** `cogs/logging/basic_logs.py`, `advanced_logs.py`,
 `logs_query.py`, `core/soundboard_log_service.py`,
-`core/event_log_retention.py`.
+`core/log/event_log_retention.py`.
 
 | # | Cosa non va | Modifica | Test | Fase |
 |---|---|---|---|---|
@@ -129,7 +129,7 @@ azioni combinabili; scala di escalation.
 
 ## 6. Ticket
 
-**File:** `cogs/tickets/tickets.py`, `core/ticket_logic.py`,
+**File:** `cogs/tickets/tickets.py`, `core/ticket/ticket_logic.py`,
 `core/repositories/ticket_repo.py`.
 
 | # | Cosa non va | Modifica | Test | Fase |
@@ -148,7 +148,7 @@ azioni combinabili; scala di escalation.
 
 ## 7. Vocali temporanei
 
-**File:** `cogs/voice_temp/voice_temp.py`, `core/voice_temp_logic.py`.
+**File:** `cogs/voice_temp/voice_temp.py`, `core/voce/voice_temp_logic.py`.
 
 | # | Cosa non va | Modifica | Test | Fase |
 |---|---|---|---|---|
@@ -163,9 +163,9 @@ azioni combinabili; scala di escalation.
 
 ## 8. Musica
 
-**File:** `cogs/music/player.py`, `core/music_fleet.py`,
-`core/music_logic.py`, `core/music_worker_bot.py`,
-`core/main_radio_logic.py`, `core/memory_guard.py`. Tutto in fase F2,
+**File:** `cogs/music/player.py`, `core/musica/music_fleet.py`,
+`core/musica/music_logic.py`, `core/musica/music_worker_bot.py`,
+`core/musica/main_radio_logic.py`, `core/base/memory_guard.py`. Tutto in fase F2,
 decisione D10.
 
 | # | Cosa non va | Modifica | Test |
@@ -174,14 +174,14 @@ decisione D10.
 | 8.2 | **LIM-41**: un nodo morto blocca gli altri; `Pool.close()` mai chiamato. | Ogni nodo si collega in un task conservato, con `retries` limitati. Chiusura del Pool allo spegnimento. | Primo nodo irraggiungibile: gli altri si collegano. |
 | 8.3 | **LIM-42**, REVIEW §4: ordine dei nodi al contrario. | Scelta esplicita: pubblici prima, locale per ultimo; `Playable.search(…, node=…)`. | Ricerca sul nodo scelto. |
 | 8.4 | **BUG-10**, **LIM-43**: i brani locali diventano ricerche YouTube. | `Pool.fetch_tracks(<percorso visto dal nodo>, node=locale)`; variabile `LAVALINK_LOCAL_ROOT`; cartella creata all'avvio; nome file controllato. | Brano locale trovato solo sul nodo locale. |
-| 8.5 | **LIM-44**: la radio viene scollegata dai canali vuoti. | Esentare il player della radio in `core/memory_guard.py`; `inactive_channel_tokens=None` su quel player. | Radio in canale vuoto: resta. |
-| 8.6 | REVIEW §12 (9.2/9.3): un bot per server, non per canale. | `core/music_fleet.py`: assegnazione per (server, canale vocale). | Due canali nello stesso server: due bot, due code. |
+| 8.5 | **LIM-44**: la radio viene scollegata dai canali vuoti. | Esentare il player della radio in `core/base/memory_guard.py`; `inactive_channel_tokens=None` su quel player. | Radio in canale vuoto: resta. |
+| 8.6 | REVIEW §12 (9.2/9.3): un bot per server, non per canale. | `core/musica/music_fleet.py`: assegnazione per (server, canale vocale). | Due canali nello stesso server: due bot, due code. |
 | 8.7 | REVIEW §4: `/stop` e `/skip` da un altro canale. | Un controllo comune "sei nel canale del player". | Utente in un altro canale rifiutato. |
 | 8.8 | #45: radio automatica quando il bot principale entra in vocale. | Ascolto di `on_voice_state_update` del bot stesso. | Ingresso del bot: radio parte dal punto giusto. |
 | 8.9 | #47, #48: nessun Lavalink proprio documentato. | Cartella `deploy/lavalink/` con `docker-compose.yml`, `application.yml` (solo segnaposto) e guida. | — (documentazione) |
 | 8.10 ⚡ | **LIM-54**: `wavelink>=3.4.0`. | `wavelink>=3.5.1` in `requirements.txt`; rigenerare `requirements.lock`. | Installazione pulita. |
 | 8.11 | **LIM-54**: versione di Lavalink non controllata; nodi pubblici nel codice. | All'avvio leggere `/v4/info` di ogni nodo e scartare quelli sotto 4.2.0. Nodi pubblici solo da `.env`. | Nodo 4.1: scartato con avviso. |
-| 8.12 ⚡ | **LIM-49**: i worker leggono ogni messaggio. | `Intents(guilds=True, voice_states=True)` e `max_messages=None` in `core/music_worker_bot.py`. | Il worker ha solo quei due intent. |
+| 8.12 ⚡ | **LIM-49**: i worker leggono ogni messaggio. | `Intents(guilds=True, voice_states=True)` e `max_messages=None` in `core/musica/music_worker_bot.py`. | Il worker ha solo quei due intent. |
 | 8.13 | **LIM-33**: i worker non reggono oltre 2.500 server. | `AutoShardedBot` anche per i worker. | Il worker è `AutoShardedBot`. |
 | 8.14 | **LIM-34**: canale palco, canale pieno, tempo scaduto. | Messaggi chiari per i tre casi. | Un test per caso. |
 | 8.15 | **LIM-21**: titolo del brano oltre 256; playlist radio oltre 80 brani. ⚡ (solo il taglio del titolo) | Tagliare il titolo; pagine per la playlist. | Titolo di 300 caratteri: embed valido. |
@@ -194,7 +194,7 @@ decisione D10.
 
 ## 9. Livelli, economia, clan
 
-**File:** `cogs/leveling/leveling.py`, `core/leveling_logic.py`,
+**File:** `cogs/leveling/leveling.py`, `core/economia/leveling_logic.py`,
 `core/guild_clan_*.py`, repository collegati.
 
 | # | Cosa non va | Modifica | Test | Fase |
@@ -249,9 +249,9 @@ decisione D10.
 
 ## 11. Feed e alert
 
-**File:** `cogs/utility/feed_alerts.py`, `core/feed_watcher.py`,
-`core/twitch_watcher.py`, `core/youtube_watcher.py`,
-`core/safe_http.py`, `core/custom_webhook_server.py`.
+**File:** `cogs/utility/feed_alerts.py`, `core/alert/feed_watcher.py`,
+`core/alert/twitch_watcher.py`, `core/alert/youtube_watcher.py`,
+`core/web/safe_http.py`, `core/web/custom_webhook_server.py`.
 
 | # | Cosa non va | Modifica | Test | Fase |
 |---|---|---|---|---|
@@ -260,7 +260,7 @@ decisione D10.
 | 11.3 | **LIM-46**: oltre 100 iscrizioni; 401 non gestito. | Togliere i doppioni, blocchi di 100, svuotare il token su 401. | 250 iscrizioni: tre richieste. | F1 |
 | 11.4 | **LC-7**: i feed pubblicano anche con il modulo spento. | Controllo del modulo in ogni giro. | Modulo spento: nessun messaggio, nessuna quota. | F1 |
 | 11.5 | REVIEW §4: se sparisce l'ultimo elemento visto, il feed ripubblica tutto. | Ricordare la data dell'ultimo pubblicato. | Elemento sparito: nessun doppione. | F1 |
-| 11.6 | REVIEW §12 (10.9): modelli di messaggio solo per RSS e webhook. | Modello anche per Twitch e YouTube, con `core/template_renderer.py`. | Modello personalizzato usato. | F1 |
+| 11.6 | REVIEW §12 (10.9): modelli di messaggio solo per RSS e webhook. | Modello anche per Twitch e YouTube, con `core/base/template_renderer.py`. | Modello personalizzato usato. | F1 |
 | 11.7 ⚡ | REVIEW §5: `/alerts add` mostra l'ID senza `RSS-`. | Aggiungere il prefisso al messaggio. | Messaggio con `RSS-3`. | F1 |
 | 11.8 | **LIM-16**: nessun tetto di feed; lista oltre 4096. ⚡ (solo il taglio della lista) | Tetto per server (es. 25 gratis); lista tagliata. | 26º feed rifiutato. | F1 |
 | 11.9 | **LIM-51**, PERF-7: una sessione per feed, nessun `User-Agent`, feed scaricati uno alla volta. | Sessione condivisa, `User-Agent` con il nome del bot, `ETag`; indirizzi uguali scaricati una volta. | Due server, stesso feed: uno scarico. | F1 |
@@ -273,14 +273,14 @@ decisione D10.
 ## 12. Backup e restore
 
 **File:** `cogs/utility/backup.py`, `backup_mirror.py`, `restore.py`,
-`core/backup_*.py`, `core/restore_*.py`, `core/oauth_crypto.py`. Tutto
+`core/backup_*.py`, `core/restore_*.py`, `core/web/oauth_crypto.py`. Tutto
 in fase F3, decisione D8.
 
 | # | Cosa non va | Modifica | Test |
 |---|---|---|---|
 | 12.1 | **LIM-39**: il flusso crea un server; impossibile. | Nuovo flusso (D8, seconda versione): `/define-backup` salva lo snapshot come dati, genera il codice di collegamento e, se richiesto, un link modello (`Guild.create_template`). L'admin crea il server, invita **iYokai Creator** e lancia lì il comando di collegamento. Il Creator copia struttura e messaggi (in ordine, un webhook per canale, un invio alla volta) e poi tiene il server aggiornato. Niente cessione di proprietà. | Collegamento con codice giusto, sbagliato, scaduto. |
 | 12.2 | **LIM-39**: il Creator prova ancora a creare, cedere e cancellare server. | **Il Creator resta** (D8, seconda versione). Togliere solo `create_guild`, la cessione di proprietà, `Guild.delete`, i "10 posti", `pulisci_server_orfani`, `elimina_server_creato`. Il lavoro di copia e di mirror passa sul client del Creator. | Nessuna chiamata a `create_guild`/`Guild.delete` nel codice (cricchetto). La copia usa il client del Creator. |
-| 12.3 | Un modello crea già ruoli e canali. | Mappa per **nome** in `core/backup_clone_logic.py`: riusare ciò che esiste, creare il resto. | Clonazione su server da modello: nessun doppione. |
+| 12.3 | Un modello crea già ruoli e canali. | Mappa per **nome** in `core/backup/backup_clone_logic.py`: riusare ciò che esiste, creare il resto. | Clonazione su server da modello: nessun doppione. |
 | 12.4 | REVIEW §12 (11.3): ordine dei ruoli. | Impostare le posizioni dopo la creazione. | Gerarchia uguale (prova live). |
 | 12.5 ⚡ | **LIM-28**: qualità audio copiata tale e quale. | `bitrate=min(canale.bitrate, int(target.bitrate_limit))` in `backup_clone_logic.py:165`. | Server con boost → senza boost: nessun errore. |
 | 12.6 | **LIM-28**: 16 webhook in un canale; webhook del mirror non riusato. | Copiare al massimo 14 webhook; cercare "iYokai Mirror" prima di crearlo. | Canale con 15 webhook: clonazione completa. |
@@ -300,13 +300,13 @@ in fase F3, decisione D8.
 
 ## 13. Owner
 
-**File:** `cogs/utility/owner_premium.py`, `core/premium.py`.
+**File:** `cogs/utility/owner_premium.py`, `core/abbonamenti/premium.py`.
 
 | # | Cosa non va | Modifica | Test | Fase |
 |---|---|---|---|---|
 | 13.1 | **LIM-57**: `/owner` è a 25 su 25. | Sotto-gruppi `premium`, `blacklist`, `cog`, `system`, `radio`, `privacy`, `ai`; registrato solo nel server dell'owner. | Albero entro i limiti. | F7 |
 | 13.2 | REVIEW §12 (17.5): solo il bot principale esce da un server in blacklist. | Far uscire anche i bot musicali. | Server in blacklist: escono tutti. | F1 |
-| 13.3 ⚡ | REVIEW §5: `OWNER_ID` non numerico dà un errore poco chiaro. | Messaggio chiaro in `core/config.py`. | Valore "abc": messaggio che nomina la variabile. | F1 |
+| 13.3 ⚡ | REVIEW §5: `OWNER_ID` non numerico dà un errore poco chiaro. | Messaggio chiaro in `core/base/config.py`. | Valore "abc": messaggio che nomina la variabile. | F1 |
 | 13.4 | Pagamento vero. | NF-22. | — | F10 |
 
 ---
@@ -318,7 +318,7 @@ in fase F3, decisione D8.
 | # | Cosa non va | Modifica | Test | Fase |
 |---|---|---|---|---|
 | 14.1 | **LIM-1**: 97 opzioni di testo senza `max_length`. | Un test "a cricchetto" sull'albero: ogni opzione di testo ha un massimo. Poi svuotarlo comando per comando. | Elenco `KNOWN_SENZA_MAX_LENGTH` che si svuota. | F1 |
-| 14.2 | **BUG-13**: "non hai i permessi" trattato come errore imprevisto. | In `core/premium.py`: `CheckFailure`, `MissingPermissions`, `NoPrivateMessage` → messaggio effimero chiaro, log INFO. | Tre eccezioni, tre messaggi. | F1 |
+| 14.2 | **BUG-13**: "non hai i permessi" trattato come errore imprevisto. | In `core/abbonamenti/premium.py`: `CheckFailure`, `MissingPermissions`, `NoPrivateMessage` → messaggio effimero chiaro, log INFO. | Tre eccezioni, tre messaggi. | F1 |
 | 14.3 | REVIEW §5: un errore "effimero" dopo un `defer` pubblico diventa visibile a tutti. | Nel gestore errori: cancellare la risposta pubblica e mandare un followup effimero. | Errore dopo `defer()`: effimero. | F1 |
 | 14.4 | **LIM-47**: lo scheduler chiama Discord dentro una transazione. | Prenotare la riga (stato "in corso"), chiudere la transazione, eseguire, segnare l'esito. | Connessione libera durante l'azione. | F1 |
 | 14.5 ⚡ | **LIM-53**: task non conservati. | Tenere il riferimento in `cogs/music/player.py:1094` e `cogs/utility/backup_mirror.py:24`. | Il task è in un insieme del cog. | F1 |
@@ -330,15 +330,15 @@ in fase F3, decisione D8.
 | 14.11 | PERF-3, GDPR-3: tabelle che crescono senza fine. | Lavoro di pulizia unico (NF-04); `event_log.id` a `BIGINT`. | Righe vecchie cancellate. | F5 |
 | 14.12 | DB-2: una sola chiave esterna in 74 tabelle. | Chiavi esterne dove servono, con migrazioni. | Clan sciolto: nessuna riga orfana. | Continuo |
 | 14.13 | REVIEW §9, §11: docstring vecchie, codice morto, copie. | File per file, quando lo si tocca. | Cricchetto `KNOWN_UNCALLED`. | Continuo |
-| 14.14 | `core/i18n.py` con 4 frasi. | NF-06. | — | F8 |
+| 14.14 | `core/base/i18n.py` con 4 frasi. | NF-06. | — | F8 |
 | 14.15 | `NSFW_TOKEN` obbligatorio ma non usato. | Facoltativo fino a NF-23. ⚡ | Avvio senza la variabile. | F1 |
 
 ---
 
 ## 15. Fun
 
-**File:** `cogs/fun/entertainment.py`, `core/image_search_fetcher.py`,
-`core/animal_fetcher.py`.
+**File:** `cogs/fun/entertainment.py`, `core/immagini/image_search_fetcher.py`,
+`core/giochi/animal_fetcher.py`.
 
 | # | Cosa non va | Modifica | Test | Fase |
 |---|---|---|---|---|

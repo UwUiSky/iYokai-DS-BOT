@@ -14,7 +14,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
 |---|---|
 | Memoria | `.claude/memoria/dev-moderazione.md` |
 | File tuoi | `cogs/moderation/`, `cogs/automod/`, `cogs/security/`; in `core/`: `moderation_validation_logic`, `permissions`, `escalation_ladder_logic`, `automod_*`, `security_*`, `alt_detection_logic`, `global_ban_logic`, `lockdown_logic`, `verify_logic`, `captcha_image`, `spam_trap_*`, `phishing_*`, `permission_risk_logic`, `ban_appeal_logic`, `role_safety`; i loro `repositories/` |
-| File non tuoi | `cogs/logging/` (i log sono di `dev-log-ticket`), `core/database.py`, `main.py` |
+| File non tuoi | `cogs/logging/` (i log sono di `dev-log-ticket`), `core/base/database.py`, `main.py` |
 | Issue ed etichette | #57, #58, #59, #60, #133, #137 (correzioni); #138; #3, #40, #31 (permessi, F7); #89, #100, #101, #102 (funzioni nuove); #115–#118 (catalogo); `area:moderazione`, `area:automod`, `area:sicurezza`, `area:verify` |
 | Fase | F1 (resto), poi F7 (`/mod` e `/modban`, D2) |
 | Dettaglio | `MODIFICHE_ESISTENTE.md` §1–§4 (cerca `M 1.`, `M 2.`, `M 3.`, `M 4.`) |
@@ -52,7 +52,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
   (`*_rate_tracker`), non devono contare il bot stesso.
 - D2: `/mod` (warn, timeout, mute, clear, lock, casi, note) e
   `/modban` (ban, tempban, softban, kick, unban) restano separati.
-- Chi può toccare le impostazioni di sicurezza: `core/security_access.py`.
+- Chi può toccare le impostazioni di sicurezza: `core/sicurezza/security_access.py`.
 
 ## Rapporto finale (40 righe al massimo)
 

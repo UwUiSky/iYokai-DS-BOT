@@ -19,10 +19,10 @@ sempre nel canale dove avviene; `/monthly-winners` (podio del mese).
 
 | ID | Funzione o comando | Chi ce l'ha | iYokai oggi | Come farla in iYokai | Scheda |
 |---|---|---|---|---|---|
-| LIV-001 | XP minimo e massimo per messaggio scelti dal server | Arcane (premium) [ARCANE], Carl-bot (da 15 a 100) [CARL] | ❌ manca | `/admin economia livelli xp`; valori con minimo e massimo nello schema unico (`core/config_schema.py`) | NF-15 |
+| LIV-001 | XP minimo e massimo per messaggio scelti dal server | Arcane (premium) [ARCANE], Carl-bot (da 15 a 100) [CARL] | ❌ manca | `/admin economia livelli xp`; valori con minimo e massimo nello schema unico (`core/base/config_schema.py`) | NF-15 |
 | LIV-002 | Pausa tra due guadagni di XP scelta dal server | Arcane (in secondi) [ARCANE], Carl-bot ("level rate") [CARL] | 🟡 parziale: pausa fissa di 60 secondi | Opzione `pausa` (da 10 a 3600 secondi) | NF-15 |
 | LIV-003 | Velocità generale dei livelli regolabile con un solo valore | MEE6 ("XP Rate") [MEE6], Arcane ("Multiplier" sulla formula) [ARCANE], Lurkr (moltiplicatore globale) [LURKR] | ❌ manca | Moltiplicatore del server (da 0,25 a 5) applicato a ogni guadagno | NF-15 |
-| LIV-004 | Scelta della formula dei livelli: lineare, esponenziale, costante | Arcane [ARCANE] | ❌ manca | Tre formule in `core/leveling_logic.py`; il cambio ricalcola i livelli dall'XP totale | nuova |
+| LIV-004 | Scelta della formula dei livelli: lineare, esponenziale, costante | Arcane [ARCANE] | ❌ manca | Tre formule in `core/economia/leveling_logic.py`; il cambio ricalcola i livelli dall'XP totale | nuova |
 | LIV-005 | Livello massimo raggiungibile | Arcane ("Max Level") [ARCANE] | ❌ manca | Opzione `livello-massimo`; oltre il tetto l'XP non sale | nuova |
 | LIV-006 | XP "a parola": più XP per i messaggi più lunghi | Arcane (modo "Per Word", parole da 3 lettere in su) [ARCANE] | ❌ manca | Serve `message_content`; tetto di parole contate per messaggio | nuova |
 | LIV-007 | Bonus "impegno": più XP per messaggi lunghi e con immagini | Arcane ("Effort Booster") [ARCANE] | ❌ manca | Piccolo bonus fisso se il messaggio ha un allegato o supera N caratteri | nuova |
@@ -90,7 +90,7 @@ sempre nel canale dove avviene; `/monthly-winners` (podio del mese).
 | LIV-049 | Rank card come immagine (avatar, livello, barra, posizione) | MEE6 [MEE6], Arcane [ARCANE], Carl-bot [CARL], ProBot (`rank`) [PROBOT], Lurkr [LURKR], Tatsu [TATSU] | ❌ manca: `/rank` è un riquadro di testo | `/level rank`; `defer()` prima di disegnare | NF-12 |
 | LIV-050 | Colore della barra dell'XP scelto dall'utente | Carl-bot [CARL], MEE6 (colori pronti o creatore) [MEE6] | ❌ manca | `/level profilo colore`; esadecimale controllato | NF-12 |
 | LIV-051 | Colore di testo e bordi della card | Carl-bot ("text accent") [CARL] | ❌ manca | Seconda opzione colore | NF-12 |
-| LIV-052 | Sfondo personale caricato dall'utente | Carl-bot (934×282) [CARL], MEE6 (premium) [MEE6], Arcane (800×200, premium) [ARCANE] | ❌ manca | Allegato; regole di `core/safe_image.py`; dato personale (NF-04) | NF-12 |
+| LIV-052 | Sfondo personale caricato dall'utente | Carl-bot (934×282) [CARL], MEE6 (premium) [MEE6], Arcane (800×200, premium) [ARCANE] | ❌ manca | Allegato; regole di `core/immagini/safe_image.py`; dato personale (NF-04) | NF-12 |
 | LIV-053 | Sfondi pronti tra cui scegliere | MEE6 (premium) [MEE6] | ❌ manca | 5–10 sfondi nel repository | NF-12 |
 | LIV-054 | Opacità del velo sopra lo sfondo | Carl-bot (0–100) [CARL] | ❌ manca | Opzione numerica | NF-12 |
 | LIV-055 | Sfondo predefinito del server per tutte le card | Carl-bot ("server background") [CARL] | ❌ manca | `/admin economia livelli card-sfondo` | NF-12 |

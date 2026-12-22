@@ -47,7 +47,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
 - Ruoli premio: controlla la gerarchia prima di assegnarli.
 - Le monete dei giochi d'azzardo non si comprano mai con soldi veri
   (regola di Discord sulla monetizzazione).
-- Immagini (rank card): limite di 16 MP via `core/safe_image.py`,
+- Immagini (rank card): limite di 16 MP via `core/immagini/safe_image.py`,
   lavoro di Pillow fuori dal ciclo principale.
 - BUG-17 è un falso positivo, provato da
   `tests/test_leveling_daily_work_insieme.py`: non "sistemarlo".

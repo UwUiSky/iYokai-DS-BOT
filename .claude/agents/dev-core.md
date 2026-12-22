@@ -13,7 +13,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
 | Parametro | Valore |
 |---|---|
 | Memoria | `.claude/memoria/dev-core.md` |
-| File tuoi | `main.py`, `core/database.py`, `core/migrations/`, `core/config*.py`, `core/cog_manager.py`, `core/command_*`, `core/i18n.py`, `core/scheduler.py`, `core/premium*`, `core/error_handler_logic.py`, `core/ui_base.py`, `core/safe_http.py`, `core/safe_image.py`, `core/memory_guard*`, `core/bounded_cache.py`, `core/data_registry.py`, `core/forget_user_service.py`, `core/retention_worker.py`, `core/eval_shell_logic.py`, `core/bot_ready.py`, `core/bot_supervisor.py`, `core/setup_wizard_logic.py`; `cogs/utility/setup.py`, `owner_premium.py`, `config_history.py`, `privacy.py`, `command_search.py`; `tests/conftest.py`, `tests/support/`, `scripts/` |
+| File tuoi | `main.py`, `core/base/database.py`, `core/migrations/`, `core/config*.py`, `core/base/cog_manager.py`, `core/command_*`, `core/base/i18n.py`, `core/base/scheduler.py`, `core/premium*`, `core/utilita/error_handler_logic.py`, `core/base/ui_base.py`, `core/web/safe_http.py`, `core/immagini/safe_image.py`, `core/memory_guard*`, `core/base/bounded_cache.py`, `core/base/data_registry.py`, `core/backup/forget_user_service.py`, `core/backup/retention_worker.py`, `core/base/eval_shell_logic.py`, `core/base/bot_ready.py`, `core/base/bot_supervisor.py`, `core/comandi/setup_wizard_logic.py`; `cogs/utility/setup.py`, `owner_premium.py`, `config_history.py`, `privacy.py`, `command_search.py`; `tests/conftest.py`, `tests/support/`, `scripts/` |
 | File non tuoi | i cog delle altre aree |
 | Issue ed etichette | #69, #70, #136 (correzioni); #141 (aggiornamento a caldo); #19, #37, #46, #75 (F5); #24, #76 (F7); #77 (F8); #93, #112; `area:core`, `area:owner` |
 | Fase | F1 (resto), poi F5 (dati e GDPR), F7 (struttura dei comandi), F8 (lingue) |
@@ -36,7 +36,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
 ## Trappole di quest'area
 
 - **Ogni tua modifica può rompere tutte le aree**: se tocchi
-  `core/database.py`, una migrazione, `main.py` o `tests/conftest.py`
+  `core/base/database.py`, una migrazione, `main.py` o `tests/conftest.py`
   scrivilo in testa al rapporto. L'orchestratore farà la suite completa.
 - Migrazioni: numero nuovo, mai una vecchia modificata. Oggi ci sono
   `0001`–`0004`, `0010`, `0015`–`0019`. I numeri li riserva la scheda.
@@ -49,7 +49,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
 - `ENVIRONMENT` è obbligatoria (`development` o `production`).
   `/owner eval` e `/owner shell` sono spenti in produzione (D7).
 - Worker e task partono dopo `attendi_bot_pronto`
-  (`core/bot_ready.py`).
+  (`core/base/bot_ready.py`).
 - Lo scheduler ritenta (colonne `attempts`, `next_attempt_at`): le
   azioni devono reggere una seconda esecuzione.
 - `/config export` oggi scrive valori `null` che l'importazione rifiuta.

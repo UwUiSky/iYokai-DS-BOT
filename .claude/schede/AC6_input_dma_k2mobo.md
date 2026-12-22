@@ -2,7 +2,7 @@
 
 Agente generale (C + Python). Ramo `feat/ac-input`, copia `/home/user/wt-ac6`, database `iyokai_wac6`. Issue #179. Decisioni D164, D187, D189, D190, D192, **D197**.
 Migrazioni libere: **1080-1084**. Tuoi: file **nuovi** in `ac_driver/servizio/` (es. `input.c`, `input_analisi.c/.h`), `ac_driver/tests/test_ac_input*.py`,
-la parte di `core/ac_rischio_logic.py` e `core/ac_rapporto_logic.py` per i segnali nuovi, `ac_driver/docs/INPUT.md`, `DMA_COERENZA.md`, `FIRMWARE_SMM.md`.
+la parte di `core/anticheat/ac_rischio_logic.py` e `core/anticheat/ac_rapporto_logic.py` per i segnali nuovi, `ac_driver/docs/INPUT.md`, `DMA_COERENZA.md`, `FIRMWARE_SMM.md`.
 AC5 (`wt-ac5`) sta riscrivendo servizio/pipe/chiavi/pulizia: nei file esistenti del servizio (`main.c`, `rapporto.c`, `pipe.c`) tocca solo
 le righe che agganciano i tuoi moduli, poche e chiare (le unirò io). Non toccare Desktop, tornei, `ac_avvio.py`.
 

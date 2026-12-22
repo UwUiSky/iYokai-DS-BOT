@@ -135,7 +135,7 @@ Stato di iYokai (misurato, D60): 39 comandi globali di primo livello (tetto D56:
 | Canali per server | 500 | audit REST |
 | Canali per categoria | 50 | audit REST |
 | Ruoli per server | 250 | audit REST |
-| Emoji senza boost | 50 fisse + 50 animate | audit avvio (`core/backup_clone_logic.py`) |
+| Emoji senza boost | 50 fisse + 50 animate | audit avvio (`core/backup/backup_clone_logic.py`) |
 | Sticker senza boost | 5 | audit avvio |
 | Suoni soundboard senza boost | 8 | audit avvio |
 | Webhook per canale | 15 | audit REST (errore 30007) |
@@ -217,8 +217,8 @@ Stato di iYokai (misurato, D60): 39 comandi globali di primo livello (tetto D56:
 | RSS | cortesia | nessun limite scritto: usare `User-Agent` e `ETag` | buona pratica |
 | RedGifs (istanza NSFW) | API | gettone temporaneo (`/v2/auth/temporary`), ricerca `/v2/gifs/search`; quota non pubblicata. Nostro uso: cache 10 minuti per tag (200 tag), gettone tenuto 12 ore, 6 anteprime al massimo per pubblicazione, 8 MB per anteprima | **a memoria**, da ricontrollare (rete del giro senza accesso) |
 | RedGifs | condizioni d'uso | solo elementi con `verified` (creatore con età e consenso controllati); link alla pagina della fonte, anteprima come allegato con spoiler | da ricontrollare con le condizioni della fonte |
-| RSS (nostro) | dimensione e tempo | 2 MB, 15 secondi, 3 redirect | `core/safe_http.py` |
-| asyncpg | pool | 5–10 connessioni; tempo massimo 30 s per comando | `core/config.py:325-326`, `core/database.py:81-82` |
+| RSS (nostro) | dimensione e tempo | 2 MB, 15 secondi, 3 redirect | `core/web/safe_http.py` |
+| asyncpg | pool | 5–10 connessioni; tempo massimo 30 s per comando | `core/base/config.py:325-326`, `core/base/database.py:81-82` |
 | Aiven gratuito | connessioni | 20 in tutto, nessun pooler, si spegne se inattivo | [Aiven free](https://aiven.io/docs/products/postgresql/concepts/pg-free-tier) |
 | PostgreSQL | colonna `SERIAL` | finisce a circa 2,1 miliardi | REVIEW PERF-3 |
 | aiohttp (server) | corpo della richiesta | 1 MiB di default | aiohttp |
@@ -231,7 +231,7 @@ Stato di iYokai (misurato, D60): 39 comandi globali di primo livello (tetto D56:
 | GIF: Giphy | `GET /v1/gifs/search` | chiave `GIF_GIPHY_KEY`; beta 100 chiamate/ora (nostro tetto 90); rating=g sempre; «Powered by GIPHY» | developers.giphy.com |
 | GIF: Tenor | `GET /v2/search` | chiave `GIF_TENOR_KEY`; da gennaio 2026 non accetta nuovi clienti API; `contentfilter=high`; attribuzione a Tenor; tetto 300/ora | developers.google.com/tenor (23/11/2026) |
 | GIF: Klipy, waifu.im, nekosia | non aggiunti | documentazione o condizioni non leggibili il 23/11/2026: nessun adattatore finché un permesso scritto o una pagina chiara non c'è (D70, D127) | docs.klipy.com |
-| Pillow (nostro) | immagini | 16 megapixel (4 per WebP e JPEG progressivo), ridotte a 2048 px, allegato fino a 8 MB | `core/safe_image.py` |
+| Pillow (nostro) | immagini | 16 megapixel (4 per WebP e JPEG progressivo), ridotte a 2048 px, allegato fino a 8 MB | `core/immagini/safe_image.py` |
 | Token OAuth Discord | durata | circa 7 giorni, poi va rinnovato con il `refresh_token` | OAuth2 (`expires_in`) |
 
 ---
@@ -270,7 +270,7 @@ Ogni `LIM-n` è assegnato a una fase in
 | LIM-4 | `cogs/moderation/report.py:94` (`/report`) | campo 1024 | Motivo più lungo: errore non gestito (riga 99 cattura solo `Forbidden`), segnalazione persa. | 🔴 |
 | LIM-5 | `cogs/automod/automod.py:474` (`/automod badword-list`) | messaggio 2000 | Si rompe verso le 160 parole; ne può tenere 1000. | 🔴 |
 | LIM-6 | `cogs/tickets/tickets.py:219-220` (menu categorie), `:385-401` (`/ticket-category add`), `:432` | 25 opzioni, etichetta 100, emoji valida | La 26ª categoria, un'etichetta lunga o un testo non-emoji bloccano l'apertura dei ticket **per tutti**. È lo stesso errore di `/setup`. | 🔴 |
-| LIM-7 | `cogs/utility/restore.py:180-247` (`/restore-users`), `core/restore_orchestrator.py` | token 15 minuti; 429; 10.000 richieste non valide | Con qualche centinaio di utenti il riepilogo finale non arriva. Le chiamate saltano il limitatore di discord.py: un 429 conta come "utente fallito" e avvicina al blocco IP di **tutti e 7 i bot**. I contatori salgono prima di sapere l'esito. Nessuna pausa tra i DM. | 🔴 |
+| LIM-7 | `cogs/utility/restore.py:180-247` (`/restore-users`), `core/backup/restore_orchestrator.py` | token 15 minuti; 429; 10.000 richieste non valide | Con qualche centinaio di utenti il riepilogo finale non arriva. Le chiamate saltano il limitatore di discord.py: un 429 conta come "utente fallito" e avvicina al blocco IP di **tutti e 7 i bot**. I contatori salgono prima di sapere l'esito. Nessuna pausa tra i DM. | 🔴 |
 | LIM-8 | `cogs/moderation/actions.py:153,201,268,356`, `softban_mute.py:64,184`, `case_system.py:82,105` | motivo 512 (audit log), campo 1024, descrizione 4096 | Motivo di 513 caratteri: il caso e il DM "sei stato bannato" partono, il ban no. Oltre 1024: `/modcase view` si rompe per quel caso. | 🔴 |
 | LIM-9 | `cogs/security/verify.py:79-130,180` | 3 secondi | Quattro letture, ruolo e log prima della risposta. In un'ondata di ingressi l'utente vede "interazione fallita" anche se il ruolo arriva. | 🔴 |
 | LIM-10 | `cogs/utility/greetings.py:59,68,87,118`, anteprima `:280` | messaggio 2000 | Testo accettato alla configurazione, rifiutato all'invio in silenzio. L'anteprima va in errore. | 🔴 |
@@ -300,19 +300,19 @@ Ogni `LIM-n` è assegnato a una fase in
 
 | Codice | Dove | Limite | Come succede | Stato |
 |---|---|---|---|---|
-| LIM-27 | `core/backup_mirror_dispatch.py:95` | nome webhook | Un utente con "discord" o "clyde" nel nome: il messaggio non viene copiato. Regola non riverificata. | 🔴 |
-| LIM-28 | `core/backup_clone_logic.py:165,294,323` | 96 kbps; 15 webhook per canale | Copia la qualità audio di un server con boost in uno senza: errore, clonazione interrotta. 15 webhook copiati + 1 del mirror = 16. Il webhook "iYokai Mirror" non viene riusato. | 🔴 |
-| LIM-29 | `cogs/automod/automod.py:281-337`, `core/automod_sync.py` | parola 60 caratteri; 6 regole; lista eccezioni | Una parola di 61 caratteri viene salvata e poi rompe **ogni** sincronizzazione. Il tetto di 6 regole non è gestito. `edit()` cancella le eccezioni messe a mano dall'admin. | 🔴 |
+| LIM-27 | `core/backup/backup_mirror_dispatch.py:95` | nome webhook | Un utente con "discord" o "clyde" nel nome: il messaggio non viene copiato. Regola non riverificata. | 🔴 |
+| LIM-28 | `core/backup/backup_clone_logic.py:165,294,323` | 96 kbps; 15 webhook per canale | Copia la qualità audio di un server con boost in uno senza: errore, clonazione interrotta. 15 webhook copiati + 1 del mirror = 16. Il webhook "iYokai Mirror" non viene riusato. | 🔴 |
+| LIM-29 | `cogs/automod/automod.py:281-337`, `core/automod/automod_sync.py` | parola 60 caratteri; 6 regole; lista eccezioni | Una parola di 61 caratteri viene salvata e poi rompe **ogni** sincronizzazione. Il tetto di 6 regole non è gestito. `edit()` cancella le eccezioni messe a mano dall'admin. | 🔴 |
 | LIM-30 | `cogs/moderation/softban_mute.py:84-101`, `cogs/security/anti_raid.py:53-66` | 250 ruoli; tipi di canale | I ruoli Muted e Quarantined non coprono thread, forum, chat dei vocali, canali palco e canali creati dopo. `create_role` cattura solo `Forbidden`. | 🔴 |
 | LIM-31 | `cogs/security/anti_nuke.py:84`, `core/soundboard_log_service.py:80` | ritardo del registro di controllo; 403 | L'anti-nuke legge il registro subito e una volta sola: se la voce non c'è ancora, l'azione non viene contata. Il servizio soundboard fa 3 letture per server ogni 5 minuti, ma discord.py 2.7.1 ha gli eventi soundboard. | 🔴 |
 | LIM-32 | `cogs/automod/escalation.py:48` | un evento per azione | Una regola con "blocca" + "avvisa" conta due infrazioni. | 🔴 |
-| LIM-33 | `core/music_worker_bot.py:20` | 2.500 server senza shard | I worker musicali sono `commands.Bot`: oltre 2.500 server non si collegano. Conta per l'obiettivo dei 10.000. | 🔴 |
+| LIM-33 | `core/musica/music_worker_bot.py:20` | 2.500 server senza shard | I worker musicali sono `commands.Bot`: oltre 2.500 server non si collegano. Conta per l'obiettivo dei 10.000. | 🔴 |
 | LIM-34 | `cogs/music/player.py:318` e avvio della radio | canale palco, canale pieno, tempo scaduto | Nessuno dei tre casi è gestito. | 🔴 |
 | LIM-35 | `cogs/utility/greetings.py:66-70` | DM di massa | Un DM di benvenuto per ogni ingresso, senza pausa, anche durante un raid. | 🔴 |
 | LIM-36 | `cogs/security/spam_trap.py:375,385`, `cogs/utility/restore.py:289-291` | 500 canali; 1000 inviti | Creazione di canali e inviti senza gestire il tetto. | 🔴 |
-| LIM-37 | `core/restore_orchestrator.py:80` | il token dura circa 7 giorni | Esiste solo lo scambio iniziale; il `refresh_token` salvato non viene mai usato. Dopo una settimana ogni consenso raccolto è inutile. | 🔴 |
-| LIM-38 | `core/backup_clone_logic.py:138-182`, `cogs/security/anti_nuke.py:297-310`, `cogs/logging/advanced_logs.py:139-147,258-276` | canali offuscati dal 16/11/2026 | Vedi Parte 2. | 🔴 |
-| LIM-39 | `core/backup_orchestrator.py:62,106,128,167-170`, `core/backup_creator_bot.py`, `core/config.py:138` | i bot non creano server | Vedi Parte 2. Vanno tolte creazione, cessione e cancellazione dei server; il Creator resta per la copia (D8). | 🔴 |
+| LIM-37 | `core/backup/restore_orchestrator.py:80` | il token dura circa 7 giorni | Esiste solo lo scambio iniziale; il `refresh_token` salvato non viene mai usato. Dopo una settimana ogni consenso raccolto è inutile. | 🔴 |
+| LIM-38 | `core/backup/backup_clone_logic.py:138-182`, `cogs/security/anti_nuke.py:297-310`, `cogs/logging/advanced_logs.py:139-147,258-276` | canali offuscati dal 16/11/2026 | Vedi Parte 2. | 🔴 |
+| LIM-39 | `core/backup/backup_orchestrator.py:62,106,128,167-170`, `core/backup/backup_creator_bot.py`, `core/base/config.py:138` | i bot non creano server | Vedi Parte 2. Vanno tolte creazione, cessione e cancellazione dei server; il Creator resta per la copia (D8). | 🔴 |
 
 ### 3.4 Musica
 
@@ -321,30 +321,30 @@ Ogni `LIM-n` è assegnato a una fase in
 | LIM-40 | `cogs/music/player.py:1099`, `:318` | un bot per sessione Lavalink | Tutti i nodi sono collegati con il bot **principale**. I 5 worker usano quella sessione: Lavalink si presenta a Discord con l'identità sbagliata. Quasi certamente **nessun audio** dai worker (da provare live). La radio e un worker nello stesso server si sovrascrivono. | 🔴 |
 | LIM-41 | `cogs/music/player.py:84-110,1094-1099`, `main.py` (spegnimento) | `Pool.connect` in sequenza | Se il primo nodo pubblico è morto, nessun altro nodo si collega, nemmeno quello locale. `Pool.close()` non viene mai chiamato: sessioni lasciate aperte. | 🔴 |
 | LIM-42 | `cogs/music/player.py:280` | scelta del nodo | "Prima i pubblici, poi il locale" è al contrario. La ricerca sceglie un nodo per conto suo. | 🔴 |
-| LIM-43 | `cogs/music/player.py:794,867`, `core/music_logic.py` | `ytmsearch:` | `local:` e `spotify:` diventano ricerche su YouTube Music. È BUG-10. | 🔴 |
-| LIM-44 | `core/memory_guard.py:90-97`, `core/music_fleet.py:135` | canale vuoto | La radio 24/7 viene scollegata: dal controllo memoria ogni 60 secondi e dall'evento "inattivo" dopo 3 brani. | 🔴 |
-| LIM-54 | `requirements.txt:15`, `core/music_logic.py:39-45` | wavelink ≥ 3.5.1, Lavalink ≥ 4.2.0 | `wavelink>=3.4.0`. Nessun controllo della versione del nodo. Cinque nodi pubblici scritti nel codice, di versione ignota. | 🔴 |
+| LIM-43 | `cogs/music/player.py:794,867`, `core/musica/music_logic.py` | `ytmsearch:` | `local:` e `spotify:` diventano ricerche su YouTube Music. È BUG-10. | 🔴 |
+| LIM-44 | `core/base/memory_guard.py:90-97`, `core/musica/music_fleet.py:135` | canale vuoto | La radio 24/7 viene scollegata: dal controllo memoria ogni 60 secondi e dall'evento "inattivo" dopo 3 brani. | 🔴 |
+| LIM-54 | `requirements.txt:15`, `core/musica/music_logic.py:39-45` | wavelink ≥ 3.5.1, Lavalink ≥ 4.2.0 | `wavelink>=3.4.0`. Nessun controllo della versione del nodo. Cinque nodi pubblici scritti nel codice, di versione ignota. | 🔴 |
 | LIM-58 | `cogs/music/player.py` (`url_e_sicuro` prima della ricerca), `cogs/music/playlist.py` (`decodifica_brani`) | DNS rebinding verso Lavalink | Il bot controlla che il nome dell'URL porti a un IP pubblico, poi Lavalink risolve di nuovo lo stesso nome per conto suo: un DNS che cambia risposta tra le due (TTL 0) fa scaricare a Lavalink un indirizzo interno (rete privata, metadati cloud). Lo stesso vale per i redirect. Il bot non può impedirlo: va bloccata la rete in uscita del container di Lavalink (`deploy/lavalink/README.md`, «Rete»), oppure `sources.http: false`. | 🟡 noto |
 
 ### 3.5 Servizi esterni, database, processi
 
 | Codice | Dove | Limite | Come succede | Stato |
 |---|---|---|---|---|
-| LIM-45 | `core/youtube_watcher.py:41-106` | 100 `search.list` al giorno | 288 chiamate al giorno **per canale**. Un canale finisce la quota in 8 ore e 20 minuti; tre canali in meno di 3 ore. È BUG-16. | 🔴 |
-| LIM-46 | `core/twitch_watcher.py:118-129` | 100 nomi; `first` 20 | Oltre 100 iscrizioni: errore 400, alert fermi per tutti. Con più di 20 streamer in diretta gli altri risultano "offline". Un 401 non svuota il token. **01/12/2026 (D158):** un 429 ferma le richieste per il tempo di `Ratelimit-*`/`Retry-After`; l'hub riusa gli stessi token e una cache condivisa (massimo 24 ore, regola Twitch); verso Kick 1 richiesta al secondo; i parser leggono spettatori, anteprima, id e ora di inizio. | 🔴 |
-| LIM-47 | `core/scheduler.py:275-292` | una connessione e un blocco di riga tenuti durante chiamate a Discord | Dopo BUG-27 è una transazione per azione, ma la chiamata a Discord avviene ancora **dentro** la transazione. | 🔴 |
-| LIM-48 | `core/image_search_fetcher.py:56-62`, `cogs/fun/entertainment.py:392-413` | condizioni d'uso Pixabay | Nessuna cache, immagine collegata direttamente (sparisce dopo 24 ore), nessun credito, ricerca oltre 100 caratteri data come "nessun risultato". | 🔴 |
-| LIM-49 | `core/music_worker_bot.py:22`, `core/backup_creator_bot.py:27` | memoria e CPU | Sei bot secondari con `Intents.default()`: leggono ogni messaggio e tengono 1000 messaggi in memoria ciascuno, senza motivo. | 🔴 |
-| LIM-50 | `core/config.py:325-326` | 20 connessioni su Aiven gratuito | Bot sul server + bot di prova sul PC = 10 + 10 = 20: tutte. | 🔴 |
-| LIM-51 | `core/safe_http.py:204` | cortesia verso i siti | Una sessione nuova per ogni feed, nessun `User-Agent`, nessun `ETag`. Reddit può rallentarci. | 🔴 |
-| LIM-52 | `core/oauth_crypto.py:63-87` | rotazione della chiave | Il dato cifrato non dice con quale chiave: la chiave non si può cambiare. | 🔴 |
+| LIM-45 | `core/alert/youtube_watcher.py:41-106` | 100 `search.list` al giorno | 288 chiamate al giorno **per canale**. Un canale finisce la quota in 8 ore e 20 minuti; tre canali in meno di 3 ore. È BUG-16. | 🔴 |
+| LIM-46 | `core/alert/twitch_watcher.py:118-129` | 100 nomi; `first` 20 | Oltre 100 iscrizioni: errore 400, alert fermi per tutti. Con più di 20 streamer in diretta gli altri risultano "offline". Un 401 non svuota il token. **01/12/2026 (D158):** un 429 ferma le richieste per il tempo di `Ratelimit-*`/`Retry-After`; l'hub riusa gli stessi token e una cache condivisa (massimo 24 ore, regola Twitch); verso Kick 1 richiesta al secondo; i parser leggono spettatori, anteprima, id e ora di inizio. | 🔴 |
+| LIM-47 | `core/base/scheduler.py:275-292` | una connessione e un blocco di riga tenuti durante chiamate a Discord | Dopo BUG-27 è una transazione per azione, ma la chiamata a Discord avviene ancora **dentro** la transazione. | 🔴 |
+| LIM-48 | `core/immagini/image_search_fetcher.py:56-62`, `cogs/fun/entertainment.py:392-413` | condizioni d'uso Pixabay | Nessuna cache, immagine collegata direttamente (sparisce dopo 24 ore), nessun credito, ricerca oltre 100 caratteri data come "nessun risultato". | 🔴 |
+| LIM-49 | `core/musica/music_worker_bot.py:22`, `core/backup/backup_creator_bot.py:27` | memoria e CPU | Sei bot secondari con `Intents.default()`: leggono ogni messaggio e tengono 1000 messaggi in memoria ciascuno, senza motivo. | 🔴 |
+| LIM-50 | `core/base/config.py:325-326` | 20 connessioni su Aiven gratuito | Bot sul server + bot di prova sul PC = 10 + 10 = 20: tutte. | 🔴 |
+| LIM-51 | `core/web/safe_http.py:204` | cortesia verso i siti | Una sessione nuova per ogni feed, nessun `User-Agent`, nessun `ETag`. Reddit può rallentarci. | 🔴 |
+| LIM-52 | `core/web/oauth_crypto.py:63-87` | rotazione della chiave | Il dato cifrato non dice con quale chiave: la chiave non si può cambiare. | 🔴 |
 | LIM-53 | `cogs/music/player.py:1094`, `cogs/utility/backup_mirror.py:24` | task non conservati | Python può eliminarli prima che finiscano. | 🔴 |
 | LIM-55 | `Guild.filesize_limit` di discord.py; transcript e esportazioni | 10 MiB per la libreria | Tutti i file generati vanno tenuti sotto 10 MiB (o divisi). | 🔴 |
 | LIM-56 | `cogs/moderation/clear.py` (docstring), `core/backup_reminder_logic.py:23` | testi superati | Parlano di "intent spento" e di "10 server per i bot". | 🔴 |
 | LIM-57 | albero comandi | 100 comandi; 25 per gruppo | 97 su 100 e `/owner` 25 su 25: il 4° comando nuovo fa sparire in silenzio i comandi dell'ultimo cog caricato. | 🔴 |
-| LIM-58 | `core/config.py` (`MUSIC_WORKER_MAX`), `core/music_fleet.py`, `main.py` | istanze musicali | Le istanze sono 5 (obbligatorie) più `MUSIC_TOKEN_6…20` facoltativi: **tetto 20**, lettura senza buchi (si ferma al primo vuoto). Ogni istanza è un'app Discord e un nodo Lavalink in più nello stesso processo (RAM e CPU della VM). Il messaggio «istanze esaurite» elenca al massimo 8 link d'invito (limite 2000 caratteri). | 🟢 |
-| LIM-59 | `core/music_radio_mondo.py` | radio-browser.info | Servizio gratuito e senza chiave, senza quota scritta: chiede solo di essere gentili e di mandare un User-Agent (`safe_http` lo manda). Qui: una ricerca ogni 3 s per utente, memoria di 5 minuti, 11 righe per richiesta, risposta oltre 400 KB scartata, 3 server provati in ordine (de1, de2, fi1). Le condizioni d'uso vanno riguardate dall'owner. | 🟢 |
-| LIM-60 | `core/music_lyrics_logic.py`, `cogs/music/controllo.py` | LRCLIB (lrclib.net) | Servizio gratuito e senza chiave (`/api/get` per titolo, artista e durata, `/api/search` se non trova), con i testi sincronizzati (LRC). Qui: ogni richiesta da `safe_get` con tetto di 300 KB, memoria di 1 ora (100 brani), una richiesta di testo ogni 5 s per utente, al massimo 500 righe di 200 caratteri, testo mostrato troncato a 3.000 caratteri, `allowed_mentions` spenti. Karaoke: un messaggio per server, controllo ogni 2,5 s (modifica solo se cambia la riga; Discord limita le modifiche), si ferma con il brano, con stop o dopo 14 minuti (il gettone dell'interazione vale 15). Se `/api/search` non risponde con una lista il bot dice che il servizio non risponde. Le condizioni d'uso e il rispetto dei diritti dei testi vanno riguardati dall'owner. | 🟢 |
+| LIM-58 | `core/base/config.py` (`MUSIC_WORKER_MAX`), `core/musica/music_fleet.py`, `main.py` | istanze musicali | Le istanze sono 5 (obbligatorie) più `MUSIC_TOKEN_6…20` facoltativi: **tetto 20**, lettura senza buchi (si ferma al primo vuoto). Ogni istanza è un'app Discord e un nodo Lavalink in più nello stesso processo (RAM e CPU della VM). Il messaggio «istanze esaurite» elenca al massimo 8 link d'invito (limite 2000 caratteri). | 🟢 |
+| LIM-59 | `core/musica/music_radio_mondo.py` | radio-browser.info | Servizio gratuito e senza chiave, senza quota scritta: chiede solo di essere gentili e di mandare un User-Agent (`safe_http` lo manda). Qui: una ricerca ogni 3 s per utente, memoria di 5 minuti, 11 righe per richiesta, risposta oltre 400 KB scartata, 3 server provati in ordine (de1, de2, fi1). Le condizioni d'uso vanno riguardate dall'owner. | 🟢 |
+| LIM-60 | `core/musica/music_lyrics_logic.py`, `cogs/music/controllo.py` | LRCLIB (lrclib.net) | Servizio gratuito e senza chiave (`/api/get` per titolo, artista e durata, `/api/search` se non trova), con i testi sincronizzati (LRC). Qui: ogni richiesta da `safe_get` con tetto di 300 KB, memoria di 1 ora (100 brani), una richiesta di testo ogni 5 s per utente, al massimo 500 righe di 200 caratteri, testo mostrato troncato a 3.000 caratteri, `allowed_mentions` spenti. Karaoke: un messaggio per server, controllo ogni 2,5 s (modifica solo se cambia la riga; Discord limita le modifiche), si ferma con il brano, con stop o dopo 14 minuti (il gettone dell'interazione vale 15). Se `/api/search` non risponde con una lista il bot dice che il servizio non risponde. Le condizioni d'uso e il rispetto dei diritti dei testi vanno riguardati dall'owner. | 🟢 |
 
 ### 3.6 Segnalati dai controlli e già sistemati
 
@@ -354,8 +354,8 @@ Ogni `LIM-n` è assegnato a una fase in
 | `cogs/fun/entertainment.py` (comandi immagine) | Nessun `defer`, file troppo grande (SEC-20) | 🟢 `b2303a5` |
 | `cogs/utility/config_history.py` | Conferma oltre 2000, storico oltre 4096 (BUG-32) | 🟢 `c2a9582` |
 | `main.py`, worker di `core/` | Avviati prima del login (BUG-19) | 🟢 `fba882e`, `b0d5302` |
-| `core/music_fleet.py` | Worker non partito (`user=None`) | 🟢 `b1452be` |
-| `core/safe_http.py` | URL malformato ferma i feed (BUG-20) | 🟢 `c5ebd0f` |
+| `core/musica/music_fleet.py` | Worker non partito (`user=None`) | 🟢 `b1452be` |
+| `core/web/safe_http.py` | URL malformato ferma i feed (BUG-20) | 🟢 `c5ebd0f` |
 
 ### 3.7 Controllati e a posto
 

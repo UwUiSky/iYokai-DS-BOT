@@ -1,6 +1,6 @@
 # Domini di phishing noti, uno per riga (iYokai, NF-31). Righe con # sono commenti.
 # Serve da lista di partenza, valida anche senza rete. Se e' impostata
-# PHISHING_LIST_URL il bot la integra con una lista scaricata (vedi core/phishing_list_fetcher.py).
+# PHISHING_LIST_URL il bot la integra con una lista scaricata (vedi core/moderazione/phishing_list_fetcher.py).
 discord-nitro.gift
 discordgift.site
 discord-gifts.com

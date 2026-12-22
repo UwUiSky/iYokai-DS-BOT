@@ -8,7 +8,7 @@ Migrazioni libere per te: **1015-1019**.
 
 ## Voci
 1. **Tetto dispositivi** (D179): al massimo 2 Windows e 2 Android per persona, legati all'account Discord.
-   Lato bot (`core/desktop_licenze.py`, `core/repositories/desktop_repo.py`, `cogs/utility/desktop_licenze.py`) e
+   Lato bot (`core/app/desktop_licenze.py`, `core/repositories/desktop_repo.py`, `cogs/utility/desktop_licenze.py`) e
    lato Desktop. Il terzo dispositivo di una piattaforma: messaggio chiaro con l'elenco e il modo di togliere un
    dispositivo vecchio (da Discord e dal Desktop). Testo della licenza aggiornato.
 2. **«Incolla in Discord» acceso di base** (D182): il Desktop prepara il comando e lo incolla nella casella di
@@ -16,7 +16,7 @@ Migrazioni libere per te: **1015-1019**.
    Passo live: Discord riconosce il comando incollato.
 3. **Clip oltre il limite** (D181): oltre il limite di Discord (oltre 100 MB) il Desktop propone di caricare la
    clip su una piattaforma (account del bot o account collegato della persona) e manda il link. L'originale non
-   compresso resta sul PC. Guarda come lavorano già `core/clip_bottone.py` e il ramo clip. Se una piattaforma non ha
+   compresso resta sul PC. Guarda come lavorano già `core/app/clip_bottone.py` e il ramo clip. Se una piattaforma non ha
    API ufficiali per caricare, non usarla: scrivi le opzioni nel rapporto.
 
 ## Regole

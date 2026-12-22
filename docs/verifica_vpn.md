@@ -53,13 +53,13 @@ del pannello (`/proprietario/storico-vpn`), per la sicurezza della rete.
 ## Soglia dello storico condiviso (D67)
 Il «Lascia passare» vale negli altri server solo con **almeno 3 approvazioni** di server diversi, a **un'ora di distanza**
 una dall'altra, da server con **founder (owner del server) diversi** e da **admin diversi** (chi ha premuto il bottone).
-Basta un gruppo di 3 righe tutte diverse fra loro (`core/verify_vpn_logic.py::storico_basta`). Sotto la soglia vale
+Basta un gruppo di 3 righe tutte diverse fra loro (`core/verifica/verify_vpn_logic.py::storico_basta`). Sotto la soglia vale
 solo nel server che l'ha dato. Le righe di prima della regola (senza founder/admin) non contano. Casi provati:
 stesso founder in 3 server, stesso admin in 3 server, 3 clic nella stessa ora, solo 2 approvazioni.
 
 ## IP cifrati, solo per il proprietario (D67)
 - Ogni verifica web con IP pubblico salva l'IP in `verify_ip` (migrazione 0530), **cifrato** con AES-256-GCM
-  (`core/oauth_crypto.py`, chiave `VERIFY_IP_ENCRYPTION_KEY` nel `.env`, diversa da `OAUTH_ENCRYPTION_KEY`) e legato
+  (`core/web/oauth_crypto.py`, chiave `VERIFY_IP_ENCRYPTION_KEY` nel `.env`, diversa da `OAUTH_ENCRYPTION_KEY`) e legato
   a server e persona (dato associato). Senza chiave **non si salva niente**. Una riga per IP (impronta HMAC), al
   massimo 20 per persona. Non cambiare la chiave: gli IP già salvati diventano «(illeggibile)».
 - Lo vede **solo il proprietario**: `/owner system storico-vpn` e `/proprietario/storico-vpn`. Mai agli admin, mai nei log

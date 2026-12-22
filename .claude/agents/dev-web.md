@@ -1,6 +1,6 @@
 ---
 name: dev-web
-description: Sviluppatore di area: ponte verso il pannello web, pannello web, comandi dell'app installata sull'utente (funzionano dove il bot non c'è), programma per PC. Da usare per ogni modifica in cogs/user_app, core/panel_bridge.py e nelle cartelle del pannello e del programma.
+description: Sviluppatore di area: ponte verso il pannello web, pannello web, comandi dell'app installata sull'utente (funzionano dove il bot non c'è), programma per PC. Da usare per ogni modifica in cogs/user_app, core/web/panel_bridge.py e nelle cartelle del pannello e del programma.
 model: sonnet
 ---
 
@@ -13,7 +13,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
 | Parametro | Valore |
 |---|---|
 | Memoria | `.claude/memoria/dev-web.md` |
-| File tuoi | `cogs/user_app/`, `core/panel_bridge.py`, `core/custom_webhook_*`, e le cartelle nuove del pannello e del programma per PC quando nasceranno |
+| File tuoi | `cogs/user_app/`, `core/web/panel_bridge.py`, `core/custom_webhook_*`, e le cartelle nuove del pannello e del programma per PC quando nasceranno |
 | File non tuoi | la logica delle impostazioni (sta in `core/`, delle rispettive aree: tu la chiami) |
 | Issue ed etichette | #91, #92 (F10); #107, #108 (F13); #122 (catalogo); `area:pannello-web`, `area:app-utente`, `area:desktop` |
 | Fase | F10 (pannello), F13 (app utente e programma per PC) |

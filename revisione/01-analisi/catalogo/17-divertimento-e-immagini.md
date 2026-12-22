@@ -102,7 +102,7 @@ funzioni nuove vanno dentro pochi sotto-comandi con una scelta
 | FUN-061 | Avatar "triggered" (immagine che trema) | Lawliet (`trigger`) [LAWLIET] | ❌ manca | GIF animata con Pillow; attenzione al peso del file | nuova |
 | FUN-062 | Immagine-reazione "qualcuno ha pingato tutti" | Lawliet (`everyone`) [LAWLIET] | ❌ manca | Immagine fissa | nuova |
 | FUN-063 | Altri comandi-scherzo di Yggdrasil di cui il sito dà solo il nome | Yggdrasil (`--useless`, `--spoilers`, `--loading`, `--gold`, `--nitro`, `--icecream`, `--toast`) [YGG] (non verificato: effetto non descritto) | ❌ manca | Da decidere solo dopo averli visti dal vivo | nuova |
-| FUN-064 | Molti generatori di immagini a partire dall'avatar o da un testo | Dank Memer ("image manipulation") [DANK] (non verificato: l'elenco dei singoli comandi non è leggibile) | 🟡 parziale: 4 filtri e il meme con testo | Aggiungere modelli uno alla volta, tutti con le regole di `core/safe_image.py` | nuova |
+| FUN-064 | Molti generatori di immagini a partire dall'avatar o da un testo | Dank Memer ("image manipulation") [DANK] (non verificato: l'elenco dei singoli comandi non è leggibile) | 🟡 parziale: 4 filtri e il meme con testo | Aggiungere modelli uno alla volta, tutti con le regole di `core/immagini/safe_image.py` | nuova |
 | FUN-065 | GIF a tema videogiochi, con l'emozione a scelta | Carl-bot (`games gif`, `league`, `leaguebomb`) [CARL] | ❌ manca | Come FUN-056 | nuova |
 
 ## 4. Schede e strumenti per i videogiochi

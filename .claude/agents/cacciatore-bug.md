@@ -33,7 +33,7 @@ lo fa succedere. Senza prova resta "plausibile".
    scrittura deve essere una sola, condizionata (`UPDATE … WHERE …
    RETURNING`). `tests/support/concorrenza.py` aiuta a provarlo.
 2. **Ordine di avvio**: worker o task partiti prima che il bot sia
-   pronto (`core/bot_ready.py`); `cog_unload` che non ferma i task.
+   pronto (`core/base/bot_ready.py`); `cog_unload` che non ferma i task.
 3. **Risposta oltre 3 secondi** senza `defer()`; `followup` dopo 15
    minuti; doppia risposta alla stessa interazione.
 4. **Limiti di Discord** passati solo con i dati di prova: 25 opzioni,

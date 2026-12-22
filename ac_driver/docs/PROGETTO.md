@@ -269,7 +269,7 @@ per strada; **non** dimostra che il PC è pulito (vedi MINACCE.md).
 
 ### 4.3.1 Manomissione e copie (D197)
 
-Il server separa gli esiti (`core/ac_controllo.py`). L'esclusione parte **solo per una manomissione certa**; un guasto normale non
+Il server separa gli esiti (`core/anticheat/ac_controllo.py`). L'esclusione parte **solo per una manomissione certa**; un guasto normale non
 esclude mai nessuno. **Manomissione** (`esito_manomissione`): impronta di una build di un altro torneo o di un altro giocatore, impronta
 sconosciuta (file alterato), firma non valida (anche quella di una domanda a sorpresa). Esclude giocatore e squadra dal torneo con il
 motivo fisso «tentata manomissione dell'anticheat» (non è un ban; gancio `al_manomissione`). **Copia trovata** (`copia_trovata`): copie
@@ -358,7 +358,7 @@ dall'owner), poi `scripts/ac_costruttore.py registra` sul server. Lotti del driv
 
 - Modulo AC nel Desktop: fatto il client della pipe (`desktop/iyokai_desktop/ac_avvio.py`: AVVIO, RIAVVIO, SONDE, GIOCO, RAPPORTO e invio
   a `POST /api/ac/rapporto`); manca il collegamento alla pagina Tornei. L'elenco firmato arriva al servizio dal Desktop prima del primo rapporto (R10b). Lato bot (AC2): campi del rapporto
-  controllati, punteggio di rischio, avvisi, varianti per torneo; firma, chiave del PC e nonce del server verificati (AC3: `GET /api/ac/nonce`, `core/ac_firma_logic.py`); il campo `driver.variante` lo scrive il servizio (SHA-256 di iyac.sys e del servizio).
+  controllati, punteggio di rischio, avvisi, varianti per torneo; firma, chiave del PC e nonce del server verificati (AC3: `GET /api/ac/nonce`, `core/anticheat/ac_firma_logic.py`); il campo `driver.variante` lo scrive il servizio (SHA-256 di iyac.sys e del servizio).
 - Costruttore automatico sul PC di costruzione (oggi i comandi si lanciano a mano: `ac_costruttore.py coda` → `costruisci.py`).
 - Database lato server delle impronte firmware per modello di scheda madre.
 - Prove nella VM e verifica di sicurezza esterna (VERIFICA_SICUREZZA.md) **prima** della firma di produzione.

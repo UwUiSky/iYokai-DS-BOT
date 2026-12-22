@@ -119,8 +119,8 @@ Fonti: [Discussion #4831 — Update to application command permissions](https://
     qualcun altro. Gli utenti con il token salvato vengono fatti
     entrare a forza nel server X, gli altri ricevono un DM di invito.
 - **SEC-3 🔴 OAuth del restore non firmato.**
-  - **Dove:** `core/restore_oauth_logic.py:35`,
-    `core/restore_web_server.py:86`.
+  - **Dove:** `core/backup/restore_oauth_logic.py:35`,
+    `core/backup/restore_web_server.py:86`.
   - **Il problema:** lo `state` è in chiaro (`origine:dest:user_id`)
     e l'identità dell'utente non viene mai verificata con
     `/users/@me`.
@@ -144,8 +144,8 @@ Fonti: [Discussion #4831 — Update to application command permissions](https://
   - `cogs/music/player.py:801-902`.
   - **Soluzione:** comandi owner-only e nome file validato.
 - **SEC-6 🔴 Template personalizzati passati a `str.format`.**
-  - **Dove:** `core/feed_parsing_logic.py:148`,
-    `core/custom_webhook_logic.py:109`.
+  - **Dove:** `core/alert/feed_parsing_logic.py:148`,
+    `core/web/custom_webhook_logic.py:109`.
   - **Esempio:** un template come `{title:>999999999}` alloca GB di
     RAM e fa crollare **l'intero processo**, compresi i 5 bot musicali
     e il Creator. Un `{` spaiato manda in errore l'intero giro dei
@@ -155,7 +155,7 @@ Fonti: [Discussion #4831 — Update to application command permissions](https://
     webhook esterni possono contenere `@everyone`, e il bot li
     pinga.
   - **Soluzione:** una riga globale nel costruttore del bot.
-- **SEC-8 🟠 SSRF nei feed** (`core/feed_watcher.py:48`).
+- **SEC-8 🟠 SSRF nei feed** (`core/alert/feed_watcher.py:48`).
   - **Il problema:** qualunque URL viene scaricato: indirizzi
     interni, `127.0.0.1:8420` (il nostro stesso server web), metadati
     cloud. In più la risposta non ha limite di dimensione.
@@ -189,7 +189,7 @@ Fonti: [Discussion #4831 — Update to application command permissions](https://
     snapshot settimanale degli utenti non parte mai, e
     `/restore-users` non ha mai dati.
 - **BUG-4 🔴 Gli slot del bot Creator si esauriscono per sempre**
-  (`core/backup_queue_worker.py:169`).
+  (`core/backup/backup_queue_worker.py:169`).
   - **Il problema:** se un job di backup fallisce, il server creato
     non viene cancellato.
   - **Effetto:** dopo 10 fallimenti il Creator è pieno per sempre e
@@ -206,7 +206,7 @@ Fonti: [Discussion #4831 — Update to application command permissions](https://
 
   Si risolvono tutte attivando l'intent (L7).
 - **BUG-6 🔴 `/config rollback` riporta un successo che non c'è.**
-  - **Dove:** `core/database.py:646`, riprodotto con uno script.
+  - **Dove:** `core/base/database.py:646`, riprodotto con uno script.
   - **Effetto:**
     - Il rollback di un `reset` o di un `import` non ripristina
       niente e scrive un'impostazione spazzatura.
@@ -223,14 +223,14 @@ Fonti: [Discussion #4831 — Update to application command permissions](https://
     principale muoia con gli altri.
   - In più, allo spegnimento nessuna sessione HTTP e nessun loop
     viene chiuso.
-- **BUG-8 🔴 Lo scheduler può fermarsi per sempre** (`core/scheduler.py:291`).
+- **BUG-8 🔴 Lo scheduler può fermarsi per sempre** (`core/base/scheduler.py:291`).
   - **Il problema:** il loop non ha try/except.
   - **Effetto:** un errore del database basta a fermare fino al
     riavvio tempban, promemoria e messaggi programmati.
   - Inoltre le righe senza handler restano "in attesa" per sempre:
     con 50 righe così la coda si blocca del tutto.
 - **BUG-9 🔴 Dopo un riavvio la musica può restare bloccata**
-  (`core/music_fleet.py`).
+  (`core/musica/music_fleet.py`).
   - **Il problema:** la tabella `music_sessions` non viene svuotata
     all'avvio.
   - **Effetto:** i bot musicali risultano "occupati" per sempre e la
@@ -252,7 +252,7 @@ Fonti: [Discussion #4831 — Update to application command permissions](https://
     sempre, e ogni ingresso manda un DM al proprietario.
   - Inoltre ingressi simultanei creano più ruoli "Quarantined".
 - **BUG-13 🔴 Il gestore errori globale tratta "non hai i permessi"
-  come un crash** (`core/premium.py:431`).
+  come un crash** (`core/abbonamenti/premium.py:431`).
   - **Effetto:** chi non ha il permesso legge "errore imprevisto", e
     l'evento finisce nei log come ERROR.
 - **BUG-14 🔴 Monete e ricompense sfruttabili** (`cogs/leveling/leveling.py`).
@@ -265,7 +265,7 @@ Fonti: [Discussion #4831 — Update to application command permissions](https://
   dopo 24 ore**, perché non risultano mai "ufficiali". Le monete
   trasferite si perdono.
 - **BUG-16 🔴 Il limite di quota YouTube si esaurisce in circa 3 ore**
-  (`core/youtube_watcher.py`).
+  (`core/alert/youtube_watcher.py`).
   - **Perché:** anche con un solo canale si consumano 28.800 unità al
     giorno, contro le 10.000 gratuite.
   - **Soluzione:** feed RSS + `videos.list` (1 unità).
@@ -440,7 +440,7 @@ tra parentesi):
 ## 7. Lingue, command list ITA/ENG e `/cerca_comando`
 
 **Stato attuale:**
-- `core/i18n.py` ha 4 frasi e nessun file lo usa.
+- `core/base/i18n.py` ha 4 frasi e nessun file lo usa.
 - I nomi dei comandi mescolano italiano e inglese (`/cassa`,
   `/assegna-lobby` accanto a `/shop` e `/daily`).
 - Alcune risposte sono in inglese (role menu, verify, spam-trap,
@@ -688,8 +688,8 @@ spam-trap, heatmap, security score (§7) e i log avanzati §8.6–8.15.
 ## 13. Seconda passata — sicurezza aggiuntiva
 
 - **SEC-9 🔴 Token dei webhook e codici OAuth nei log.**
-  - **Dove:** `core/restore_web_server.py:134`,
-    `core/custom_webhook_server.py:74`.
+  - **Dove:** `core/backup/restore_web_server.py:134`,
+    `core/web/custom_webhook_server.py:74`.
   - **Il problema:** i due server web usano l'access log di default,
     che scrive ogni URL per intero: `/webhook/<token>` e
     `/oauth/callback?code=…`.
@@ -1039,8 +1039,8 @@ sono stati allargati.
 
 **Gravi**
 - **BUG-19 🔴 I worker del backup non girano mai** (confermato).
-  - **Dove:** `main.py` ~592-595, `core/backup_queue_worker.py`,
-    `core/backup_snapshot_worker.py`.
+  - **Dove:** `main.py` ~592-595, `core/backup/backup_queue_worker.py`,
+    `core/backup/backup_snapshot_worker.py`.
   - **Il problema:** vengono avviati prima del login e il loro
     `before_loop` chiama `wait_until_ready()`, che in quel momento
     solleva `RuntimeError`: il loop muore subito.

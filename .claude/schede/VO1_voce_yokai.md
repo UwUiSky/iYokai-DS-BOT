@@ -10,7 +10,7 @@ Migrazioni libere: **1060-1064**. NON toccare `cogs/tickets` (ci lavora TK1): il
    Il lavoro pesante gira fuori dal ciclo principale (executor), in coda, al massimo 2 insieme. Nei test un motore finto.
 2. **Formato di Discord**: PCM → OGG Opus 48 kHz mono 32 kbps (ffmpeg, processo con timeout), forma d'onda di 256 punti in base64, durata.
    Cache: stesso testo + lingua + tono + voce → stesso file (tetto di spazio, scadenza, voce nel data registry se serve).
-3. **Invio del vocale** con chiamata diretta in `core/discord_raw.py` (flag 8192, un solo allegato con `duration_secs` e `waveform`, nient'altro),
+3. **Invio del vocale** con chiamata diretta in `core/base/discord_raw.py` (flag 8192, un solo allegato con `duration_secs` e `waveform`, nient'altro),
    entro 10 MiB. Subito sotto, un messaggio con il nome di chi l'ha mandato e due bottoni persistenti (`custom_id` fisso):
    **Trascrivi** (testo solo a chi preme) e **Nella mia lingua** (traduzione dallo snodo, tipo `traduzione`, salvata per lingua),
    con `defer(ephemeral=True)`.

@@ -5,7 +5,7 @@ Solo lettura. Prove nella scratchpad, cartella `utilita/` (`test_prova_*.py`), d
 ## Confermati
 
 1. **Ruolo premio del giveaway senza controlli di sicurezza** · alta
-   `core/giveaway_logic.py:167` (usato in `cogs/leveling/leveling.py:4597`, `4824`, `cogs/utility/conteggio.py:299`, `368`) e `core/giveaway_fine.py:45`.
+   `core/utilita/giveaway_logic.py:167` (usato in `cogs/leveling/leveling.py:4597`, `4824`, `cogs/utility/conteggio.py:299`, `368`) e `core/utilita/giveaway_fine.py:45`.
    Il controllo guarda solo il bot: non guarda chi crea il giveaway né i permessi pericolosi (`ban_members`, `manage_roles`…), e non lo rifà quando consegna il ruolo.
    Scenario: chi ha il ruolo admin del bot ma non «Gestisci ruoli» crea un giveaway con premio «Moderatore», partecipa da solo e vince. Ora ha un ruolo sopra il suo.
    Correzione: usare `check_role_assignable(guild, ruolo, interaction.user, self_service=True)` alla creazione e `motivo_ruolo_automatico_non_assegnabile` in `dai_ruolo_premio`.
@@ -21,7 +21,7 @@ Solo lettura. Prove nella scratchpad, cartella `utilita/` (`test_prova_*.py`), d
    Correzione: salvare `channel_id` solo se l'utente può scrivere lì, e ricontrollare il permesso alla consegna. Passare il testo da `togli_link_pericolosi`.
 
 4. **Un promemoria che si ripete raddoppia dopo uno spegnimento** · media
-   `cogs/utility/reminders.py:100-104` + `core/scheduler.py:329-334`. L'handler riprogramma il giro dopo PRIMA di consegnare. Se arriva `CancelledError` (spegnimento) mentre manda il DM, lo scheduler libera la prenotazione e rifà l'azione.
+   `cogs/utility/reminders.py:100-104` + `core/base/scheduler.py:329-334`. L'handler riprogramma il giro dopo PRIMA di consegnare. Se arriva `CancelledError` (spegnimento) mentre manda il DM, lo scheduler libera la prenotazione e rifà l'azione.
    Risultato: due serie, e ogni ora arrivano due promemoria. Prova: `test_prova_ripetuto.py` (2 righe in sospeso).
    Correzione: riprogrammare con una chiave fissa (es. `serie` + `execute_at` del giro, con un vincolo unico) oppure segnare l'azione come eseguita insieme al nuovo giro nella stessa transazione.
 
@@ -31,7 +31,7 @@ Solo lettura. Prove nella scratchpad, cartella `utilita/` (`test_prova_*.py`), d
    Correzione: i tag dei non staff scrivono e cancellano solo le chiavi con il loro `autore`, oppure usano un prefisso che li separa.
 
 6. **Il tag di un utente può menzionare chiunque** · bassa
-   `cogs/utility/tag_gestione.py:127` (`escape_mentions`) + `core/tag_script_logic.py:415` (`sostituisci`) + `cogs/utility/custom_commands.py:172` (`users=True`).
+   `cogs/utility/tag_gestione.py:127` (`escape_mentions`) + `core/utilita/tag_script_logic.py:415` (`sostituisci`) + `cogs/utility/custom_commands.py:172` (`users=True`).
    Scenario: `{sostituisci:<#ID>|#|@}` rifà `<@ID>`, e a ogni uso (pausa di 5 s) il tag menziona la vittima. Prova: `test_prova_menzione.py`.
    Correzione: per i tag con `created_by` non staff usare `AllowedMentions(users=False)` (lasciando solo il bersaglio esplicito).
 
@@ -52,7 +52,7 @@ Solo lettura. Prove nella scratchpad, cartella `utilita/` (`test_prova_*.py`), d
 12. **Messaggi programmati dopo l'uscita dell'autore** · bassa
     `scheduled_messages.py:69`: la serie continua, con il permesso di ping letto alla creazione. I promemoria invece si fermano.
 13. **`{displayname}` sostituito prima di `{invitante}`** · bassa
-    `core/greetings_logic.py:128-135`: un nome visibile «{invitante}» diventa la menzione di chi ha invitato.
+    `core/utilita/greetings_logic.py:128-135`: un nome visibile «{invitante}» diventa la menzione di chi ha invitato.
 
 ## Controllato, a posto
 - Menu dei ruoli: `_applica` ricontrolla ogni ruolo (bot e permessi pericolosi). La configurazione usa chi lo crea come attore.

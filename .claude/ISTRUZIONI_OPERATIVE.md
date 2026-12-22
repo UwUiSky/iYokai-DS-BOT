@@ -55,7 +55,7 @@ git config user.name "Yokai Bot Dev" && git config user.email "dev@yokai-bot.loc
 3. **Scheda breve** all'agente di sviluppo (Sonnet): ambiente, disegno, test da
    lanciare, cosa consegnare. Modello di scheda: §7.
 4. **Sviluppo:** prima il test che fallisce, poi il codice. Ogni impostazione dal
-   punto unico (`SETTINGS_SCHEMA`, `core/config_impostazioni.py`). Testi in
+   punto unico (`SETTINGS_SCHEMA`, `core/base/config_impostazioni.py`). Testi in
    `locales/it` e `locales/en-US`; descrizioni inglesi dei comandi in
    `locales/en-US/comandi.json`. Il codice della voce (es. `MUS-030`) va in un
    commento o nel nome di un test: è così che `STATO.md` la vede fatta.

@@ -11,7 +11,7 @@ Migrazioni libere: **1075-1079**. Tuoi: `ac_driver/**`, `desktop/iyokai_desktop/
    quel torneo, si cancella alla pulizia. Migrazione che toglie i dati vecchi.
 2. **Build per torneo e per giocatore**: registro server delle build (`torneo_id`, `user_id`, SHA di driver/servizio, segreto in hash,
    scade alla chiusura). Script di costruzione che rimescola nomi interni, ordine delle funzioni, costanti e disposizione (servizio C e
-   moduli), produce un pacchetto con manifesto firmato (stesso schema di `core/rilasci.py`). Il driver: varianti preparate a creazione
+   moduli), produce un pacchetto con manifesto firmato (stesso schema di `core/base/rilasci.py`). Il driver: varianti preparate a creazione
    del torneo, una per attestazione Microsoft (lo script prepara il pacchetto per l'attestazione; l'invio al Partner Center è un passo
    con credenziali dell'owner, documentato, non eseguito qui). `GET /api/ac/pacchetto` per il Desktop (solo iscritti al torneo con AC, nonce).
    Il server rifiuta rapporti di un'impronta non registrata per quel torneo e giocatore, o di un torneo chiuso.

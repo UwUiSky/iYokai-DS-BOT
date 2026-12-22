@@ -14,8 +14,8 @@ Il resto (firma, controllo dei file, Nuitka) alza molto il costo, non lo azzera.
 
 ## Voci
 
-1. **Rilasci ospitati dal pannello** (`core/web_panel_rilasci.py` o simile, aiohttp già esistente).
-   - Cartella `data/rilasci/` (creata da `core/cartelle.py`): `desktop/<versione>/iyokai-desktop-setup.exe`,
+1. **Rilasci ospitati dal pannello** (`core/pannello/web_panel_rilasci.py` o simile, aiohttp già esistente).
+   - Cartella `data/rilasci/` (creata da `core/utilita/cartelle.py`): `desktop/<versione>/iyokai-desktop-setup.exe`,
      `ffmpeg/<nome-zip>` e **il sorgente di ffmpeg** della stessa versione (GPL: chi distribuisce il binario deve
      offrire il sorgente corrispondente; mettilo accanto e citalo nella licenza).
    - `GET /scarica/<area>/<file>`: solo nomi in una lista ammessa letta dal manifesto (mai percorsi dal client,

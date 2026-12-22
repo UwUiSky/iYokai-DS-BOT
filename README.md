@@ -205,7 +205,7 @@ anno. Per entrare in più di 100 server serve la verifica dell'app.
 
 ### Pannello web
 
-Il pannello (`core/web_panel_server.py`) parte con il bot, ma **solo**
+Il pannello (`core/pannello/web_panel_server.py`) parte con il bot, ma **solo**
 se nel `.env` ci sono `OAUTH2_CLIENT_ID`, `OAUTH2_CLIENT_SECRET`,
 `WEB_PANEL_SECRET_KEY` (almeno 32 caratteri casuali) e
 `WEB_PANEL_PUBLIC_URL`. Altrimenti il log dice «Pannello web spento».
@@ -243,7 +243,7 @@ I nomi dei comandi: minuscoli, 1-32 caratteri, senza spazi; il prefisso `admin-`
 le descrizioni al massimo 100 caratteri.
 
 **Aggiungere una lingua:** `python3 scripts/nuova_lingua.py <codice>` crea la cartella con tutte le chiavi vuote;
-poi si aggiunge il codice a `LINGUE` in `core/i18n.py`. Per salvarla come lingua personale serve anche una migrazione
+poi si aggiunge il codice a `LINGUE` in `core/base/i18n.py`. Per salvarla come lingua personale serve anche una migrazione
 che allarga il CHECK di `user_language`.
 
 **Controllo:** `python3 scripts/controlla_lingue.py` scrive `locales/RIEPILOGO.md` con, per ogni lingua, le chiavi

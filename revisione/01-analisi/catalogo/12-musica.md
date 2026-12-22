@@ -101,7 +101,7 @@ YouTube è scritto nella colonna "Come farla". Regola già scritta in
 | MUS-061 | Titolo del brano come stato del bot | Red (`audioset status`) [RED] | ✅ fatta (giro r6mus, 21/11/2026) | Solo sui bot musicali della flotta (uno per canale); non sul bot principale, che è in molti server | nuova, fatta il 21/11/2026 (r6mus) |
 | MUS-062 | Parole vietate o permesse nei titoli dei brani | Red (`audioset restrictions blacklist`, `whitelist`: `add`, `delete`, `list`, `clear`) [RED] | ❌ manca | Due elenchi per server (max 50 voci) | nuova |
 | MUS-063 | Elenchi di parole vietate validi per tutto il bot | Red (`audioset restrictions global …`) [RED] | ❌ manca | `/owner radio blocca-parola` | nuova |
-| MUS-064 | Solo link di siti conosciuti | Red (`audioset restrict`) [RED] | ❌ manca: i controlli di `core/safe_http.py` valgono solo per i feed | Lista di domini ammessi anche per `/music play` | nuova |
+| MUS-064 | Solo link di siti conosciuti | Red (`audioset restrict`) [RED] | ❌ manca: i controlli di `core/web/safe_http.py` valgono solo per i feed | Lista di domini ammessi anche per `/music play` | nuova |
 | MUS-065 | "Jukebox": mettere un brano in coda costa monete | Red (`audioset jukebox`) [RED] | ❌ manca | Impostazione `prezzo`; addebito nella stessa transazione; i proventi alla cassa del server | nuova |
 | MUS-066 | Riepilogo di tutte le impostazioni musicali | Red (`audioset settings`) [RED], JMusicBot (`settings`) [JMB] | ❌ manca | `/admin musica stato` | nuova |
 | MUS-067 | Statistiche: in quanti server il bot sta suonando | Red (`audiostats`) [RED] | ❌ manca: `/owner stats` non mostra i player attivi | Riga in più in `/owner system` | nuova |

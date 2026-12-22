@@ -8,7 +8,7 @@ Migrazioni libere: **1030-1034**.
 2. **Bottone «Traduci»** nei messaggi che mostrano motivi e dati salvati (apertura dei ticket, casi, avvisi), nella lingua di chi preme (D176).
 3. **Font Noto (OFL)** per giapponese, coreano, cinese e cirillico nelle immagini generate (D177): file nel repository con la licenza, scelta per lingua.
 4. **Nomi di gioco e moduli premium come chiavi tradotte**; i valori salvati sono chiavi, non testi (D177), con migrazione dei vecchi valori.
-5. **Bot NSFW, staff iYokai**: `/owner nsfw sblocca|correggi|stato` (solo OWNER_ID, server dell'owner) che chiamano `core/nsfw_eta.py`, con motivo
+5. **Bot NSFW, staff iYokai**: `/owner nsfw sblocca|correggi|stato` (solo OWNER_ID, server dell'owner) che chiamano `core/nsfw/nsfw_eta.py`, con motivo
    obbligatorio e registro (D195).
 
 ## Regole

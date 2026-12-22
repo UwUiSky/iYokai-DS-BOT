@@ -39,8 +39,8 @@
    oppure rimborsare solo le partite senza un processo vivo (id di avvio nella riga).
 
 5. **Frasi fisse in italiano mostrate agli utenti** · bassa
-   `core/leveling_logic.py:835-837` (puntata min/max, in tutti i giochi);
-   `core/coin_games_logic.py:52,68,149,172,190,216` (esiti); `cogs/fun/blackjack.py:61`
+   `core/economia/leveling_logic.py:835-837` (puntata min/max, in tutti i giochi);
+   `core/economia/coin_games_logic.py:52,68,149,172,190,216` (esiti); `cogs/fun/blackjack.py:61`
    («Banco/Tu/Puntata»); `cogs/fun/giochi_passi.py:128,181` e `:231` (la lingua non viene
    passata: bottoni sempre in italiano); `cogs/fun/tavolo.py:52,77-78,175-176,186`
    («Accetta», «Rifiuta», «contro», «posta», «Vince», «Pareggio», «tempo scaduto»).

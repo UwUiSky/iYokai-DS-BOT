@@ -36,7 +36,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
 ## Trappole di quest'area
 
 - Nessuna funzione parla con un fornitore: chiama lo snodo
-  (`core/ai_router.py`) dicendo tipo, fascia e se ci sono messaggi di
+  (`core/ai/ai_router.py`) dicendo tipo, fascia e se ci sono messaggi di
   utenti.
 - **Ogni funzione deve andare anche con l'AI ferma**: risposta locale
   pronta, o contenuto già salvato nella libreria.

@@ -37,7 +37,7 @@ Leggi **tutto il diff**, riga per riga (`git diff <base>...<ramo>`).
    Parte 4. In dubbio, chiedi all'orchestratore il `guardiano-limiti`.
 5. **Sicurezza**: permessi e gerarchia dei ruoli; `guild_id` in ogni
    query; testi dell'utente con `max_length`; URL dell'utente solo via
-   `core/safe_http.py`; immagini via `core/safe_image.py`; nessun
+   `core/web/safe_http.py`; immagini via `core/immagini/safe_image.py`; nessun
    segreto in codice, log o messaggi d'errore.
 6. **Dati**: migrazione nuova con numero nuovo, mai una vecchia
    modificata; scritture condizionate invece di leggi-poi-scrivi;

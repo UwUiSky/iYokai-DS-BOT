@@ -4,7 +4,7 @@ Ramo `feat/tornei-completa`, copia `/home/user/wt-tornei2`, database `iyokai_wto
 (`postgresql://postgres:testpass@127.0.0.1:5432/iyokai_wtornei2`). Decisione **D167**. Voce SPEC: aggiorna D.17.
 Migrazioni da **0998**.
 
-Il backend (D164, `core/iyokai_ac_*`, `core/ac_registrazioni_servizio.py`, `core/tornei_punteggi_*`) e il modulo
+Il backend (D164, `core/iyokai_ac_*`, `core/anticheat/ac_registrazioni_servizio.py`, `core/tornei_punteggi_*`) e il modulo
 Desktop (D166, `desktop/iyokai_desktop/tornei*.py`, `moduli.py`) sono su main. Il client ha trovato queste lacune
 (rapporto TM): chiudile nel bot, e adatta il client dove serve.
 

@@ -5,7 +5,7 @@ discord.py[voice]>=2.7.1
 # crypto_core_ed25519_is_valid_point, che né discord.py (voce: secretbox/AEAD) né il nostro codice usa. Si sale con discord.py.
 
 # Database
-asyncpg>=0.32.0,<0.33  # core/pool_db.py usa Pool._acquire: si cambia solo con il suo test
+asyncpg>=0.32.0,<0.33  # core/base/pool_db.py usa Pool._acquire: si cambia solo con il suo test
 
 # Variabili d'ambiente
 python-dotenv>=1.2.4
@@ -17,7 +17,7 @@ Pillow>=13.0.0
 # Copia sicura dei PDF (D74): ricostruzione in un documento nuovo, solo dentro la sandbox. Versione fissa, BSD, puro Python
 pypdf==7.1.1
 
-# HEIC/HEIF (D74): si importa solo nel processo a parte della sandbox (core/immagini_worker.py). Versione fissa, BSD-3 (libheif LGPL nella ruota)
+# HEIC/HEIF (D74): si importa solo nel processo a parte della sandbox (core/immagini/immagini_worker.py). Versione fissa, BSD-3 (libheif LGPL nella ruota)
 pillow-heif==1.8.1
 
 # Lettura dei QR nelle immagini (filtro immagini sospette, D62): versione fissa, Apache-2.0, senza dipendenze
@@ -30,7 +30,7 @@ segno>=1.6.6
 wavelink>=3.5.2
 
 # Server web (callback OAuth2 del restore, webhook custom in ricezione
-# — core/restore_web_server.py, core/custom_webhook_server.py). Arriva
+# — core/backup/restore_web_server.py, core/web/custom_webhook_server.py). Arriva
 # già di rimbalzo da discord.py, ma va dichiarato esplicitamente qui:
 # senza una voce propria, il limite di versione che consente arrivava
 # da discord.py, non da una scelta nostra (SEC-15) — >=3.14.4 perché
@@ -40,7 +40,7 @@ wavelink>=3.5.2
 # CVE-2025-69226 (path traversal nei file statici).
 aiohttp>=3.14.5
 
-# Pagine del pannello web (core/web_panel_server.py): template con escape automatico
+# Pagine del pannello web (core/pannello/web_panel_server.py): template con escape automatico
 # dell'HTML. >=3.1.6 per le correzioni di sicurezza della sandbox (CVE-2025-27516).
 jinja2>=3.1.6
 

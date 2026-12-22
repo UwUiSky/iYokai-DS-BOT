@@ -1,11 +1,11 @@
 # Scheda R10b — iYokai AC: l'elenco firmato arriva davvero al servizio (W4)
 
 Agente `dev-web`. Ramo `feat/ac-elenco-servizio`, copia `/home/user/wt-r10b`, database `iyokai_wr10b`. Issue #179, #150. Decisioni D165, D210.
-Nessuna migrazione se non serve (se serve: **1094**). Tuoi: `core/iyokai_ac_api.py`, `core/ac_torneo_logic.py` (solo la parte
-dell'elenco), `core/ac_build_servizio.py` se serve, `desktop/iyokai_desktop/ac_avvio.py`, i loro test, lingue, documenti AC
+Nessuna migrazione se non serve (se serve: **1094**). Tuoi: `core/anticheat/iyokai_ac_api.py`, `core/tornei/ac_torneo_logic.py` (solo la parte
+dell'elenco), `core/anticheat/ac_build_servizio.py` se serve, `desktop/iyokai_desktop/ac_avvio.py`, i loro test, lingue, documenti AC
 (`ac_driver/docs/PROGETTO.md`, `MINACCE.md`), `VERIFICA_LIVE.md`. Non toccare il codice C del servizio: `ELENCO\n<file>` c'è già
-(`servizio/pipe.c`, `servizio/elenco.c`). R10a lavora in `wt-r10a` su altri file `core/`: non toccare `core/clip_*`, `core/tornei_sessione_servizio.py`,
-`core/ac_spazio_servizio.py`, `cogs/`.
+(`servizio/pipe.c`, `servizio/elenco.c`). R10a lavora in `wt-r10a` su altri file `core/`: non toccare `core/clip_*`, `core/tornei/tornei_sessione_servizio.py`,
+`core/anticheat/ac_spazio_servizio.py`, `cogs/`.
 
 ## Il problema
 `PROGETTO.md` §3 dice: «Il Desktop manda `ELENCO` (l'elenco firmato scaricato dal server) e poi `RAPPORTO <nonce>`». Oggi nessuno

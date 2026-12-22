@@ -92,7 +92,7 @@ Le tabelle **si creano da sole** al primo avvio del bot e all'inizio dei test
 ### 2.1 I bot su Discord (Developer Portal)
 
 Il bot è una **flotta**: per partire servono **7 applicazioni Discord** (è un
-requisito del codice, `core/config.py` si ferma se ne manca una):
+requisito del codice, `core/base/config.py` si ferma se ne manca una):
 
 | Token nel `.env` | Applicazione da creare | Obbligatorio |
 |---|---|---|

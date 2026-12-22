@@ -13,14 +13,14 @@ esterni. Tutto il resto lo fa il codice. Lo script le chiede una volta (o lascia
 
 ## Voci
 
-1. **Canale d'archivio delle clip creato dal bot** (`core/clip_servizio.py`, D159).
+1. **Canale d'archivio delle clip creato dal bot** (`core/app/clip_servizio.py`, D159).
    - Se `CLIP_ARCHIVIO_CHANNEL_ID` è 0: all'avvio (dopo `on_ready`, una volta, con la leadership se c'è) il bot cerca
      nel server `MAIN_GUILD_ID` un canale testuale suo d'archivio (per ID salvato nel database; se non c'è, lo crea:
      nome `archivio-clip`, privato: `@everyone` niente `view_channel`, il bot sì con `send_messages`,
      `attach_files`, `read_message_history`). L'ID va nel database (tabella di impostazioni del bot già esistente,
      se c'è; altrimenti una migrazione nuova piccola).
    - Il valore del `.env` vince se c'è. Un solo punto del codice dà l'ID (`clip_servizio.id_archivio()` o simile);
-     `core/desktop_api.py` e la pagina `/clip` lo leggono da lì, non da `config_bot` direttamente.
+     `core/app/desktop_api.py` e la pagina `/clip` lo leggono da lì, non da `config_bot` direttamente.
    - Se manca il permesso «Gestire i canali» o il server non è raggiungibile: un avviso nel log e le clip restano
      spente (come oggi), nessun errore all'avvio. Si riprova al prossimo avvio.
    - Test: crea, ritrova quello salvato, non ne crea due, rispetta il `.env`, permessi del canale giusti.

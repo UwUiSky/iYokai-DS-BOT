@@ -4,7 +4,7 @@ Agente `dev-web`. Ramo `feat/pannello-wp1`, copia `/home/user/wt-wp1`, database 
 Migrazioni libere: **1065-1069**. NON toccare `cogs/tickets` né `core/web_panel_ticket*.py` (TK1 ci lavora): per i ticket solo l'inventario.
 
 ## Voci
-1. **Inventario con cricchetto**: un test che elenca ogni impostazione scritta da un comando (le funzioni del punto unico: `core/config_schema.py`,
+1. **Inventario con cricchetto**: un test che elenca ogni impostazione scritta da un comando (le funzioni del punto unico: `core/base/config_schema.py`,
    `imposta_*` dei moduli, repository chiamati dai comandi di `/setup`, `/admin-*`, `/config*`) e controlla che ognuna abbia una rotta del pannello
    che chiama LA STESSA funzione. Quelle che mancano vanno in un insieme `KNOWN_SENZA_PANNELLO` (cricchetto: solo togliere, mai aggiungere dopo).
    Scrivi l'inventario in `revisione/02-piano/PANNELLO_COPERTURA.md` (modulo → funzione → rotta, o «manca»).

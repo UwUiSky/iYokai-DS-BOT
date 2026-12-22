@@ -21,7 +21,7 @@ Le prove del cacciatore sono in `/tmp/claude-0/-home-user/b08e1c1f-65cb-58bd-a5a
 8. Frasi fisse elencate → `locales/` (10 lingue; pagine della callback nella lingua del browser o del server).
 9. Creator: intent minimi dichiarati (LIM-49).
 10. Dati personali nelle copie (`backup_strutture`, chat salvate, membri): cancellazione per utente in
-    `core/data_registry.py` (anonimizza autore, avatar e testo dei suoi messaggi) e scadenza (variabile, di base 90 giorni
+    `core/base/data_registry.py` (anonimizza autore, avatar e testo dei suoi messaggi) e scadenza (variabile, di base 90 giorni
     dall'ultima copia; scrivilo in D169). Aggiorna la pagina della privacy se elenca le conservazioni.
 I plausibili 12-16 restano nel rapporto: non toccarli.
 

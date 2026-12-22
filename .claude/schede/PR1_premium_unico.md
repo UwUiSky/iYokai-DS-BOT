@@ -4,13 +4,13 @@ Agente `dev-core`. Ramo `feat/premium-unico`, copia `/home/user/wt-pr1`, databas
 Migrazioni libere: **1050-1054**.
 
 ## Voci
-1. **Fonte unica** (proposta dell'issue, scelta consigliata): `core/livelli_funzione.py` decide il livello di ogni funzione;
-   `core/premium.py` dice solo chi ha cosa (whitelist, acquisto, boost, abbonamento). Un solo punto chiede
+1. **Fonte unica** (proposta dell'issue, scelta consigliata): `core/economia/livelli_funzione.py` decide il livello di ogni funzione;
+   `core/abbonamenti/premium.py` dice solo chi ha cosa (whitelist, acquisto, boost, abbonamento). Un solo punto chiede
    «questo server/utente può usare questa funzione?», usato da comandi e pannello. Togli i doppioni senza cambiare il comportamento.
    Scrivi la scelta in `DECISIONI.md` con la data.
 2. **VIP 5 e VIP 20**: fonte degli abbonamenti (tabella, scadenza, chi li assegna: `/owner` e, dopo, il pannello), con migrazione.
    Nessun pagamento vero nel codice: solo l'assegnazione e la scadenza.
-3. **`imposta_livello` chiamato davvero**: un comando owner e il ponte del pannello (`core/panel_bridge.py`) lo chiamano
+3. **`imposta_livello` chiamato davvero**: un comando owner e il ponte del pannello (`core/web/panel_bridge.py`) lo chiamano
    nel processo del bot; `/premium` e `/vip` cambiano senza riavvio (cache invalidata). Test che lo prova.
 4. **Completamenti**: `motivo_negato` nell'`interaction_check` non deve bloccare gli autocomplete (mostra le scelte,
    nega solo all'esecuzione).

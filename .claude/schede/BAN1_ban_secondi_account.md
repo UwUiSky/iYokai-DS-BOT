@@ -7,8 +7,8 @@ Migrazioni libere per te: **1010-1014**.
 **Committa e pubblica il ramo dopo OGNI voce.** Prima il test rosso, poi il codice. Solo i test delle voci.
 
 ## Prima di scrivere
-Guarda cosa c'è già e riusa: `core/blacklist_tree.py`, `core/verify_logic.py`, `core/verify_vpn.py`,
-`core/desktop_licenze.py` (impronta del dispositivo), il sistema dei casi di moderazione e del GDPR (cancellazione
+Guarda cosa c'è già e riusa: `core/moderazione/blacklist_tree.py`, `core/verifica/verify_logic.py`, `core/verifica/verify_vpn.py`,
+`core/app/desktop_licenze.py` (impronta del dispositivo), il sistema dei casi di moderazione e del GDPR (cancellazione
 dei dati). Nessun doppione: ogni impostazione passa da un solo punto (D16).
 
 ## Voci

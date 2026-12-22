@@ -12,10 +12,10 @@ SCF5 finito. Dopo il merge: smoke (test_sicurezza_lacune_sc5, test_server_sync_l
 - MOD2 #168: esiti anti-nuke (ruolo, membro, link, bot, prune) e riepilogo blocco/panico tradotti (chiavi antinuke_int_*, lockdown_riep_*); testo_riepilogo(lingua, canali_scelti); test_security_esiti_tradotti_168
 - MOD1: untimeout con check_can_moderate e test del log con gerarchia vera (voci 1,10); unmute con gerarchia/ruoli immuni (2); lock/unlock/slowmode: view_channel+manage_channels nel canale scelto, chiave channelcontr_non_hai_il_permesso_nel_canale (3); esiti verifica con `chiave` in VerifyOutcome, `testo_esito` in verify.py, reason stabile nel db (4); anti-nuke `EsitoPunizione(testo, ruoli_tolti, fermato)`, rete avvisata solo se fermato (5,6); testi panico/blocco tradotti (lockdown_*); warn/timeout con defer (7); warn togli non su se stessi (8); anti-raid primo_del_raid segnato prima dell'await (9)
 - r3mod: gradino `mute` della scala, shadowban (D127, D128); test_moderation_shadowban, test_moderation_mute_scala
-- r3automod: core/automod_avviso.py, core/moderazione_traduci.py + bottone Traduci; test_automod_avviso, test_moderazione_traduci
+- r3automod: core/automod/automod_avviso.py, core/moderazione/moderazione_traduci.py + bottone Traduci; test_automod_avviso, test_moderazione_traduci
 - r2mod (parti 1-3), r15-r19: vedi git log e REGISTRO_RISOLTE (MOD-008/016/018/019/033/034/035/040/051/053/060/063/091-097/103/104, AMD-030/031/057/071, VER-002...028, UTL-204/205, AutoMod A1-A9)
 ## Cose imparate
-- Rotta nuova del pannello: va anche in core/web_panel_accesso.py (tabella rotte), se no 403. Locales testi.json: json.dumps indent=2 ensure_ascii=False riscrive identico (aggiunge in coda); comandi.json: righe inserite a mano dopo il comando vicino
+- Rotta nuova del pannello: va anche in core/pannello/web_panel_accesso.py (tabella rotte), se no 403. Locales testi.json: json.dumps indent=2 ensure_ascii=False riscrive identico (aggiunge in coda); comandi.json: righe inserite a mano dopo il comando vicino
 - Test con fake_role: is_default() e' vero solo per id 0, quindi @everyone finto = fake_role(0); i canali finti vogliono .guild e overwrites_for/set_permissions a mano; guild.get_member va registrato o check_can_moderate dice «non riesco a verificare»
 - Cog con CogConGruppi: se sovrascrivi cog_load/cog_unload chiama super(), altrimenti i comandi non entrano nell'albero
 - Config e` frozen: nei test l'OWNER_ID e` quello di conftest (123456789); i test non scaricano liste (LINK_LISTE_ATTIVE=nessuna in conftest)

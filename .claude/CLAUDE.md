@@ -59,9 +59,10 @@ memoria compressa, come fermarsi).
   ramo. Un ramo finito si committa, si pubblica e si segna «smoke da fare». Dopo il merge
   l'orchestratore lancia solo i test del blocco unito e delle parti che tocca
   (invarianti dei comandi, migrazioni nuove, cog cambiati), poi si correggono gli errori.
-- **Suite completa** (`python3 -m pytest -q`, circa 1 ora e mezza: ~7.900 test su
+- **Suite completa** (`python3 -m pytest -q`, più di 4 ore: ~16.750 test su
   PostgreSQL vero): **una sola volta, quando tutto il lavoro è finito**, prima del
-  rilascio. Mai durante lo sviluppo.
+  rilascio. Mai durante lo sviluppo. Un comando in background si ferma dopo 2 ore:
+  si lancia in blocchi di file (~1.900 test l'uno), uno dopo l'altro sullo stesso DB.
 - Prima il test che fallisce (per il motivo giusto), poi il fix.
 - Database di test: `postgresql://postgres:testpass@127.0.0.1:5432/iyokai_test`
   (da `tests/conftest.py`; si cambia con `DATABASE_URL`). Se dà

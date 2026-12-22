@@ -27,7 +27,7 @@ e note per realizzarla (Parte 2). Decisione: D22. Lavoro: issue #142.
 >   respiri finti.
 > - **Limite**: il filtro cambia il colore, non il modo di parlare.
 >   L'enfasi viene dalla punteggiatura e da frasi brevi: conta il passo
->   che prepara il testo (`core/voice_text_logic.py`).
+>   che prepara il testo (`core/voce/voice_text_logic.py`).
 > - **Da controllare prima della produzione**: la licenza della voce
 >   Paola rimanda a quella dei dati con cui è stata costruita.
 > - Misure della registrazione di riferimento dell'owner, come
@@ -471,11 +471,11 @@ una scadenza e la cartella ha un tetto di spazio.
 
 | File | Cosa contiene |
 |---|---|
-| `core/voice_profile.py` | `VoiceProfile` e i profili di contesto |
-| `core/voice_text_logic.py` | Pulizia del testo prima della sintesi (punto 10): logica pura, con test |
-| `core/voice_cache.py` | Chiave, ricerca, salvataggio, scadenza, tetto |
-| `core/voice_audio.py` | WAV → OGG Opus, durata, forma d'onda |
-| `core/voice_client.py` | Chiamata al servizio voce, coda, tempo massimo, ripiego |
-| `core/discord_raw.py` | Invio del messaggio vocale (chiamata diretta) |
-| `core/voice_engine.py` | Interfaccia del motore e motore Piper (voce Paola) |
+| `core/voce/voice_profile.py` | `VoiceProfile` e i profili di contesto |
+| `core/voce/voice_text_logic.py` | Pulizia del testo prima della sintesi (punto 10): logica pura, con test |
+| `core/voce/voice_cache.py` | Chiave, ricerca, salvataggio, scadenza, tetto |
+| `core/voce/voice_audio.py` | WAV → OGG Opus, durata, forma d'onda |
+| `core/voce/voice_client.py` | Chiamata al servizio voce, coda, tempo massimo, ripiego |
+| `core/base/discord_raw.py` | Invio del messaggio vocale (chiamata diretta) |
+| `core/voce/voice_engine.py` | Interfaccia del motore e motore Piper (voce Paola) |
 | `scripts/prova_voce.py` | Prova a mano dei profili (già presente) |

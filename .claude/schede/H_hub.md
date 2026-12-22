@@ -9,8 +9,8 @@ avvisi live di un server; chi collega può scegliere di non comparire); Twitch e
    Ratelimit-*; tetto 1 richiesta/s verso Kick.
 2. Dati: canale collegato (Twitch con i ruoli collegati; Kick con OAuth se l'API lo permette, altrimenti slug dichiarato e verificato), consenso, preferiti.
    Migrazione: prossimo numero libero in core/migrations.
-3. Rotte in core/desktop_api.py (ambito `base`): /api/desktop/streamer, /streamer/categorie, /streamer/cerca, /streamer/preferiti (GET/POST/DELETE), /streamer/guarda.
-   Anche nella tabella di core/web_panel_accesso.py.
+3. Rotte in core/app/desktop_api.py (ambito `base`): /api/desktop/streamer, /streamer/categorie, /streamer/cerca, /streamer/preferiti (GET/POST/DELETE), /streamer/guarda.
+   Anche nella tabella di core/pannello/web_panel_accesso.py.
 4. Pannello: /hub, /hub/guarda/<piattaforma>/<canale> (lettore ufficiale + chat; Twitch parent = dominio del pannello; Kick player.kick.com), /hub/griglia (4, max 6,
    audio su uno). CSP propria per queste pagine con frame-src solo player.twitch.tv, www.twitch.tv, player.kick.com, kick.com; il resto del pannello resta senza frame.
    Testi nelle 10 lingue (chiavi pw_*), regole del cricchetto del pannello.

@@ -14,7 +14,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
 |---|---|
 | Memoria | `.claude/memoria/dev-musica.md` |
 | File tuoi | `cogs/music/`; in `core/`: `music_logic`, `music_fleet`, `music_fleet_logic`, `music_request_logic`, `music_worker_bot`, `main_radio_logic`; `repositories/music_*`, `main_radio_repo` |
-| File non tuoi | `main.py`, `core/bot_supervisor.py` (si chiede a `dev-core`) |
+| File non tuoi | `main.py`, `core/base/bot_supervisor.py` (si chiede a `dev-core`) |
 | Issue ed etichette | #64, #45, #47, #48 (F2); #90, #106 (funzioni nuove); #126 (catalogo); `area:musica` |
 | Fase | F2 |
 | Dettaglio | `DECISIONI.md` D10; `LIMITI.md` (cerca `LIM-40`); `MODIFICHE_ESISTENTE.md` §8 (cerca `M 8.`) |

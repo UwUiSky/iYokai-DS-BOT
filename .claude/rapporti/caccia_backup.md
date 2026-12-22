@@ -13,7 +13,7 @@ Lancio: `PYTHONPATH=. pytest -p tests.conftest -c pytest.ini <file>`.
    `restore_oauth_repo.py:133-157` `save_token` lo salva «active».
    Scenario: membro clicca «Sì, avvisami», viene bannato, il ripristino parte entro la settimana dello snapshot
    → riceve il DM, autorizza, entra nel server di backup. Uguale con l'invito classico. Anche la cancellazione dei
-   dati dell'utente (`core/data_registry.py:1044`) toglie il segno di ban.
+   dati dell'utente (`core/base/data_registry.py:1044`) toglie il segno di ban.
    Prova: `test_prova_ban.py` (passa = difetto presente).
    Correzione: tabella dei ban per server (o riga «banned» anche senza token) scritta da `on_member_ban`,
    controllata nel ciclo e in `save_token`; il segno di ban non va via con la cancellazione dei token.
@@ -26,13 +26,13 @@ Lancio: `PYTHONPATH=. pytest -p tests.conftest -c pytest.ini <file>`.
    Correzione: `_puo(interaction, AZIONE_CARICA)` in testa a `utenti` e `modo`, come `promuovi`.
 
 3. **Ricarica di una chat: il riepilogo è sempre «errore»** · media
-   `core/backup_messages_logic.py:256` `RiepilogoChat.testo()` non prende la lingua;
+   `core/backup/backup_messages_logic.py:256` `RiepilogoChat.testo()` non prende la lingua;
    `cogs/utility/backup.py:452` chiama `testo(lingua)` → TypeError. Il caricamento si chiude «finito»,
    nel canale arriva «❌ Caricamento interrotto da un errore». Prova: `test_prova_chat.py` (fallisce).
    Correzione: `testo(self, lingua="it")` con chiavi i18n; un test che passi da `_esegui`.
 
 4. **Copia del backup interrotta da un riavvio: ferma 24 ore** · media
-   `core/backup_queue_worker.py:112` segna «running»; `core/repositories/backup_repo.py:377-390` prende solo
+   `core/backup/backup_queue_worker.py:112` segna «running»; `core/repositories/backup_repo.py:377-390` prende solo
    «pending»; nessuno rimette in coda i «running» all'avvio. Per 24 ore (`expire_stale_jobs`) `/admin-backup
    crea` e `collega` rispondono «già in coda», l'allineamento salta la coppia; poi «timed_out» lascia la coppia
    registrata con un server a metà. Confermato in lettura.
@@ -44,27 +44,27 @@ Lancio: `PYTHONPATH=. pytest -p tests.conftest -c pytest.ini <file>`.
    Correzione: usare il canale padre o `guild.text_channels`; prendere anche AttributeError.
 
 6. **Rotazione di OAUTH_ENCRYPTION_KEY: tutti i link muoiono** · media
-   `core/restore_oauth_logic.py:208` decodifica l'intera stringa «nuova,vecchia»: la firma deriva solo dalla
+   `core/backup/restore_oauth_logic.py:208` decodifica l'intera stringa «nuova,vecchia»: la firma deriva solo dalla
    prima chiave. I link già mandati (7 giorni) non valgono più e `gia_contattato` blocca un nuovo DM per 7 giorni.
    Prova: script in linea (prima True, dopo la rotazione False).
    Correzione: firmare con la prima chiave, verificare con tutte (come `oauth_crypto._carica_chiavi`).
 
 7. **Callback OAuth: un 429 di Discord dà «500 Internal Server Error»** · bassa
-   `core/restore_orchestrator.py:170` solleva `LimiteDiFrequenza`; `core/restore_web_server.py:108` non la
+   `core/backup/restore_orchestrator.py:170` solleva `LimiteDiFrequenza`; `core/backup/restore_web_server.py:108` non la
    prende. Prova: `test_prova_429.py`. Correzione: pagina «riprova tra poco» (status 503).
 
 8. **Frasi fisse in italiano** · bassa
-   `core/restore_web_server.py:43-47,88,101,123,132,144,161,166,177,183` (pagine della callback);
-   `core/backup_orchestrator.py:347-382` (riassunto nel DM all'owner); `core/backup_queue_worker.py:116,121,129,166,
-   181,187` (esiti mostrati da `/admin-backup stato`); `core/backup_copia_logic.py:37,41,61,65` (errori
-   mostrati con `⚠️`); `core/backup_messages_logic.py:257-265`.
+   `core/backup/restore_web_server.py:43-47,88,101,123,132,144,161,166,177,183` (pagine della callback);
+   `core/backup/backup_orchestrator.py:347-382` (riassunto nel DM all'owner); `core/backup/backup_queue_worker.py:116,121,129,166,
+   181,187` (esiti mostrati da `/admin-backup stato`); `core/backup/backup_copia_logic.py:37,41,61,65` (errori
+   mostrati con `⚠️`); `core/backup/backup_messages_logic.py:257-265`.
 
 9. **Creator con `Intents.default()`** (LIM-49 ancora aperto) · bassa
-   `core/backup_creator_bot.py:250`: riceve i messaggi del mirror e ne tiene 1000 in cache. I worker musicali
+   `core/backup/backup_creator_bot.py:250`: riceve i messaggi del mirror e ne tiene 1000 in cache. I worker musicali
    sono già stati sistemati. Correzione: `Intents(guilds=True)`, `max_messages=None`.
 
 10. **Chat salvate e copie con messaggi/membri: niente cancellazione per utente** · media
-    `core/data_registry.py:1008-1011`: `backup_strutture` senza `colonne_utente` né scadenza. Nome, avatar e
+    `core/base/data_registry.py:1008-1011`: `backup_strutture` senza `colonne_utente` né scadenza. Nome, avatar e
     testo di un utente restano dopo la sua richiesta di cancellazione.
     Correzione: scadenza o pulizia dei campi dell'utente nel JSON; almeno dichiararlo.
 

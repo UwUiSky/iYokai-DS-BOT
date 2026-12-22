@@ -19,7 +19,7 @@ e spendendo il meno possibile.
 | Scelte già fatte | `revisione/02-piano/DECISIONI.md` (non si riaprono) |
 | Agenti insieme | al massimo 3 (2 CPU) |
 | Copie di lavoro | `git worktree add /home/claude/wt/<nome> -b <ramo>`; database `iyokai_w<nome>` |
-| Prova | uno smoke unico a giro chiuso, mai per ramo (`python3 scripts/smoke.py --base <sha>`); suite completa solo a fine fase o se cambiano `core/database.py`, migrazioni, `main.py`, `tests/conftest.py` |
+| Prova | uno smoke unico a giro chiuso, mai per ramo (`python3 scripts/smoke.py --base <sha>`); suite completa solo a fine fase o se cambiano `core/base/database.py`, migrazioni, `main.py`, `tests/conftest.py` |
 
 ## Il ciclo
 

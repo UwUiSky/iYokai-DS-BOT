@@ -17,7 +17,7 @@ e la **tabella dei fornitori** con i loro limiti. Leggi
 |---|---|
 | Memoria | `.claude/memoria/custode-ai.md` |
 | Quaderno | `.claude/rapporti/fornitori-ai.md` (tabella dei fornitori e dei limiti; **mai le chiavi**) |
-| File tuoi | `core/ai_router.py`, `core/ai_cache_logic.py`, `core/ai_cost_logic.py`, `core/ai_guardrail_logic.py`, `core/repositories/ai_repo.py`, `tests/test_ai_*.py` |
+| File tuoi | `core/ai/ai_router.py`, `core/ai/ai_cache_logic.py`, `core/ai/ai_cost_logic.py`, `core/ai/ai_guardrail_logic.py`, `core/repositories/ai_repo.py`, `tests/test_ai_*.py` |
 | File non tuoi | `cogs/ai/` (sono di `dev-ai`, che chiama lo snodo e basta) |
 | Issue e fase | #95, #50, etichetta `area:ai`, milestone F12 |
 | Dettaglio | `revisione/01-analisi/FUNZIONI_AI.md` §1 (cerca il codice `AI-R-…`), `DECISIONI.md` D13 e D19 |

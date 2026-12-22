@@ -75,7 +75,7 @@ farla oggi.
 Regola per farla oggi: la chiamata diretta passa **sempre** da
 `bot.http.request(discord.http.Route(...))`, mai da `aiohttp` a mano.
 Così resta la gestione dei limiti di frequenza di discord.py. Ogni
-chiamata diretta sta in un solo file (`core/discord_raw.py`), con un
+chiamata diretta sta in un solo file (`core/base/discord_raw.py`), con un
 test e la nota "togliere quando discord.py lo offre".
 
 Primo caso già verificato: i **messaggi vocali**. discord.py 2.7.1 li

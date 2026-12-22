@@ -36,7 +36,7 @@
 7. **bassa** · frasi fisse in italiano mostrate agli utenti:
    `tickets.py:3371` «Ticket passato a …»; `cogs/logging/basic_logs.py:511,514` «*(nessuno)*»;
    `cogs/logging/logs_query.py:78,80` «da», «(caso #»; `:259` «Storico eventi —»; `:301,304` «Export completo…»;
-   `core/ui_base.py:26` `_MESSAGGIO_ERRORE` (errore di ogni bottone dei ticket, `tickets.py` on_error);
+   `core/base/ui_base.py:26` `_MESSAGGIO_ERRORE` (errore di ogni bottone dei ticket, `tickets.py` on_error);
    motivi salvati e poi mostrati (transcript, DM, log): `tickets.py:1939, 3964, 4067, 4101`.
    Correzione: chiavi in `locales/` e `testo_per`/`testo_guild`; per i motivi salvare la chiave, tradurre in uscita.
 

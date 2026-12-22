@@ -3,7 +3,7 @@ Copia /home/user/wt-indice-comandi, ramo feat/indice-comandi, DB iyokai_windicec
 1. Bot: rotta /api/desktop/comandi?server=<id>[&canale=<id>] (ambito base): l'elenco dei comandi dell'albero con nome, descrizione, opzioni (tipo, scelte, obbligatorie) nella lingua
    dell'utente, divisi per famiglia; per ognuno «puoi usarlo» o il motivo per cui no, calcolato con i controlli VERI (stessa logica dei comandi: permessi Discord e default_permissions,
    livello di GruppoYokai, politica dei comandi del server con il canale se dato, moduli accesi, premium) — riusa le funzioni esistenti, niente doppioni. Include gli alias del server
-   con i loro prefissi. Cache breve ed ETag. Anche nella tabella di core/web_panel_accesso.py.
+   con i loro prefissi. Cache breve ed ETag. Anche nella tabella di core/pannello/web_panel_accesso.py.
 2. Desktop: pagina «Comandi»: scelta del server, ricerca, famiglie, interruttore «mostra anche quelli che non posso usare» (in grigio con il motivo), scheda con descrizione, opzioni,
    esempio, link alla wiki; modulo che costruisce il testo del comando; «Copia» (appunti); «Incolla in Discord» SPENTO di base: porta Discord in primo piano e incolla con
    Ctrl+V tramite input di Windows, MAI Invio; preferiti e recenti.

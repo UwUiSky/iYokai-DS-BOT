@@ -21,7 +21,7 @@ tendina); `/mute-role`. Nessun comando per dare o togliere ruoli.
 |---|---|---|---|---|---|
 | RUO-001 | Benvenuto dentro un embed (titolo, colore, immagine) invece che testo semplice | Arcane [ARCANE], Lawliet [LAWLIET], Mimu (embed "greet") [MIMU] | ❌ manca | `/admin benvenuto` con opzione `embed:<nome>` che usa un embed salvato; limiti embed controllati al salvataggio | NF-17 |
 | RUO-002 | Immagine di benvenuto generata con avatar e nome del nuovo membro | ProBot [PROBOT], Arcane [ARCANE], Lawliet ("Generated Banners") [LAWLIET] | ❌ manca | `/admin benvenuto immagine`; Pillow fuori dal ciclo principale; file sotto 10 MiB | NF-11 |
-| RUO-003 | Sfondo caricabile per l'immagine di benvenuto | ProBot (sotto 3 MB, jpg/png) [PROBOT], Arcane (premium, 1200×500) [ARCANE], Lawliet [LAWLIET] | ❌ manca | Allegato nel comando; regole di `core/safe_image.py` (16 megapixel, 2048 px) | NF-11 |
+| RUO-003 | Sfondo caricabile per l'immagine di benvenuto | ProBot (sotto 3 MB, jpg/png) [PROBOT], Arcane (premium, 1200×500) [ARCANE], Lawliet [LAWLIET] | ❌ manca | Allegato nel comando; regole di `core/immagini/safe_image.py` (16 megapixel, 2048 px) | NF-11 |
 | RUO-004 | Opacità dello sfondo regolabile | Arcane [ARCANE] | ❌ manca | Opzione numerica 0–100 nello stesso comando | NF-11 |
 | RUO-005 | Sfondo trasparente con larghezza e altezza a scelta | ProBot [PROBOT] | ❌ manca | Due opzioni con minimo e massimo; tetto 2048 px | NF-11 |
 | RUO-006 | Avatar tondo o quadrato, con posizione e misura a scelta | ProBot [PROBOT] | ❌ manca | Nei modelli pronti: scelta "tondo/quadrato"; coordinate libere solo nel pannello web | NF-11 |
@@ -35,7 +35,7 @@ tendina); `/mute-role`. Nessun comando per dare o togliere ruoli.
 | RUO-014 | DM di benvenuto anche con embed e immagini | Lawliet [LAWLIET] | ❌ manca | Stesse opzioni di RUO-001 e RUO-012 sul DM | nuova |
 | RUO-015 | Addio con embed e immagine allegata | Lawliet [LAWLIET], Arcane [ARCANE], Mimu (embed "leave") [MIMU] | ❌ manca | Come RUO-001, sul messaggio di addio | NF-17 |
 | RUO-016 | Messaggio pubblico quando un membro viene bannato | Carl-bot (`banmsg`) [CARL] | ❌ manca | Terzo tipo in `/admin benvenuto`; evento `on_member_ban`; canale dal router (NF-01) | nuova |
-| RUO-017 | Testo scelto a caso tra più varianti | Carl-bot (`{random: a ~ b}`) [CARL] | ❌ manca | Segnaposto `{casuale: a ~ b}` in `core/template_renderer.py`; lunghezza controllata sul caso più lungo | nuova |
+| RUO-017 | Testo scelto a caso tra più varianti | Carl-bot (`{random: a ~ b}`) [CARL] | ❌ manca | Segnaposto `{casuale: a ~ b}` in `core/base/template_renderer.py`; lunghezza controllata sul caso più lungo | nuova |
 | RUO-018 | Segnaposto "sei il membro numero 1.234º" (ordinale) | Carl-bot (`{ord:}`) [CARL] | 🟡 parziale: c'è `{membercount}` senza ordinale | Segnaposto `{posizione}` nel renderer | nuova |
 | RUO-019 | Segnaposto con l'ID dell'utente | Carl-bot [CARL], Arcane [ARCANE] | ❌ manca | `{user_id}` nel renderer | nuova |
 | RUO-020 | Segnaposto "nome visualizzato" distinto dal nome utente | Lawliet (`%Display_Name`) [LAWLIET] | ❌ manca | `{display_name}` nel renderer | nuova |
@@ -81,7 +81,7 @@ tendina); `/mute-role`. Nessun comando per dare o togliere ruoli.
 | RUO-050 | Elenco dei menu del server con ID, canale e opzioni | Carl-bot (`rr list`) [CARL], YAGPDB (`/rolemenu listgroups`) [YAGPDB], Lawliet [LAWLIET] | ❌ manca | `/admin ruoli menu elenco`, a pagine | nuova |
 | RUO-051 | Modificare titolo e descrizione di un menu già pubblicato | Carl-bot (`rr edit`) [CARL], Lawliet [LAWLIET] | ❌ manca | `/admin ruoli menu modifica`; titolo 256, descrizione 2000 (M 10.7) | nuova |
 | RUO-052 | Cambiare il colore del messaggio del menu | Carl-bot (`rr color`) [CARL] | ❌ manca | Opzione `colore` in esadecimale | nuova |
-| RUO-053 | Immagine dentro il messaggio del menu | Lawliet ("Included Image") [LAWLIET] | ❌ manca | Allegato o indirizzo; regole di `core/safe_image.py` | nuova |
+| RUO-053 | Immagine dentro il messaggio del menu | Lawliet ("Included Image") [LAWLIET] | ❌ manca | Allegato o indirizzo; regole di `core/immagini/safe_image.py` | nuova |
 | RUO-054 | Modalità "unique": un solo ruolo alla volta dal menu | Carl-bot [CARL], YAGPDB (gruppo "Single") [YAGPDB], Lawliet [LAWLIET] | 🟡 parziale: solo `max_selectable=1` sulla tendina | Modalità per menu, valida per reazioni e bottoni | NF-14 |
 | RUO-055 | Modalità "verify": il ruolo si prende e non si toglie | Carl-bot [CARL], ProBot (modo "Give") [PROBOT], Lawliet (rimozione spenta) [LAWLIET] | 🟡 parziale: `toggle=False` esiste ma è ignorato | Rispettare `toggle=False` (M 10.7), poi la modalità | NF-14 |
 | RUO-056 | Modalità "drop": il menu toglie soltanto | Carl-bot [CARL], ProBot (modo "Take") [PROBOT] | ❌ manca | Modalità per menu | NF-14 |

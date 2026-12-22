@@ -4,7 +4,7 @@ Decisione: le clip NON stanno sul disco del server (200 GB in tutto). Il bot le 
 per file) e salva solo gli ID. I link diretti cdn.discordapp.com scadono (~24 h): non si condividono mai grezzi.
 1. Configurazione: CLIP_ARCHIVIO_CHANNEL_ID (canale nel server del bot) in .env.example e config; senza, la funzione è spenta con un messaggio chiaro.
 2. Rotta dell'API del Desktop (ambito base) per caricare una clip (multipart, massimo 100 MB, solo video mp4/webm controllati dai byte, limiti per utente e al giorno,
-   passa dal cancello dei download core/allegati_cancello.py per non riempire la memoria: stream su file temporaneo e rimozione subito dopo il caricamento su Discord).
+   passa dal cancello dei download core/log/allegati_cancello.py per non riempire la memoria: stream su file temporaneo e rimozione subito dopo il caricamento su Discord).
    Il bot la carica nel canale archivio con titolo e autore, salva id messaggio e allegato, crea un codice per /clip/<codice>.
 3. Condivisione nel server scelto dal creator: solo dove c'è il bot e dove l'utente ha il permesso di scrivere nel canale (permessi veri, politica dei comandi, modulo);
    il bot INOLTRA il messaggio dell'archivio (inoltro ufficiale di Discord, message_reference di tipo inoltro) o, se non si può, ripubblica l'allegato; mai il link CDN grezzo.

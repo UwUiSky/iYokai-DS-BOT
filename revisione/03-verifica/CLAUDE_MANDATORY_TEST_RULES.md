@@ -30,7 +30,7 @@ Prima di affermare che una feature è verificata end-to-end, valgono le sezioni 
 
 ## 2. Token Discord — OBBLIGATORI prima di test live sul bot
 
-Il loader attuale (`core/config.py`) richiede **8** token per avviare il processo:
+Il loader attuale (`core/base/config.py`) richiede **8** token per avviare il processo:
 
 | Variabile | Ruolo |
 |-----------|--------|

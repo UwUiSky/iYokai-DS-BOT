@@ -30,7 +30,7 @@ movimenti dei suoi rapporti**, mai il contenuto (niente tasti, niente testo).
 Nel rapporto ogni dispositivo ha `impronta` (FNV-1a della forma: classi, interfacce, endpoint, collezioni HID; il
 `bcdDevice` non entra) e `impronta_stringhe`. Il **server** le confronta con la maggioranza delle persone che hanno lo
 stesso VID:PID (una KMBox che copia gli ID di un mouse noto ma ha report o endpoint diversi) e confronta i seriali tra
-persone diverse (cloni): vedi `core/ac_confronti_logic.py`.
+persone diverse (cloni): vedi `core/anticheat/ac_confronti_logic.py`.
 
 ### Elenco firmato
 Due righe nuove, stesse regole delle altre (firma prima di leggere, un errore scarta tutto):

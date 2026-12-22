@@ -10,7 +10,7 @@
 - Tutte le voci fatte e pubblicate. Ramo: «smoke da fare» dopo il merge (orchestratore). Prossimo: niente, aspetto revisione.
 
 ## Fatto
-- Voce 1 W2+SC4-2+W6: torneo.c/torneo_analisi.c (P-256, sfida monouso), pipe.c, avvio.c, pcie.c; core/ac_torneo_logic.py,
+- Voce 1 W2+SC4-2+W6: torneo.c/torneo_analisi.c (P-256, sfida monouso), pipe.c, avvio.c, pcie.c; core/tornei/ac_torneo_logic.py,
   autorizza_torneo + POST /api/ac/torneo, segnale stato_torneo_diverso (una volta ogni 30 min); Desktop TORNEO sfida + collega().
 
 - Voce 3 W4: elenco.c rifiuta l'elenco più vecchio (stato «vecchio», data in HKLM ElencoData); server AC_ELENCO_ULTIMO.
@@ -36,6 +36,6 @@
 ## Aperto
 - W1: magia 'SDAK' e NCRYPTBUFFER_CLAIM_KEYATTESTATION_NONCE=49 da confermare su un PC vero (VERIFICA_LIVE punto 12).
 - test_ac_avvisi: il rapporto di prova ora dice torneo aperto e sonde accese (dopo D210 il segnale di stato era giusto).
-- test_desktop_caccia: `troppi_caricamenti` senza err_ in it.json già sulla base (core/desktop_api.py): non mio.
+- test_desktop_caccia: `troppi_caricamenti` senza err_ in it.json già sulla base (core/app/desktop_api.py): non mio.
 - Nessuno manda ELENCO al servizio (né Desktop né pacchetto): da decidere chi lo consegna. AC_ELENCO_ULTIMO nel .env.
 - Server: AC_TORNEO_CHIAVE nel .env e chiave pubblica in torneo.c (owner, prima della build).

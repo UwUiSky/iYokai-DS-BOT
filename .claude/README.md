@@ -90,7 +90,7 @@ scheda già scritta) Sonnet basta.
 | `dev-core` | Avvio, database, migrazioni, configurazione, owner, comandi, lingue | `main.py`, `core/` di base | F1, F5, F7, F8 |
 | `custode-ai` | Snodo AI: scelta del servizio, quote, chiavi, cache | `core/ai_*` | F12 |
 | `dev-ai` | Funzioni AI visibili agli utenti | `cogs/ai` | F12 |
-| `dev-web` | Pannello web, app utente, programma per PC | `cogs/user_app`, `core/panel_bridge.py` | F10, F13 |
+| `dev-web` | Pannello web, app utente, programma per PC | `cogs/user_app`, `core/web/panel_bridge.py` | F10, F13 |
 
 Gli agenti di sviluppo usano `sonnet`.
 

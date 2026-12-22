@@ -2,7 +2,7 @@
 
 Agente `dev-ai`. Ramo `feat/voce-2`, copia `/home/user/wt-vo2`, database `iyokai_wvo2`. Issue #142 (passi 3 e 4). D22, SPEC 25.102-25.105.
 Migrazioni libere: **1070-1074**. NON toccare `cogs/tickets` né `core/web_panel*` (TK1 e WP1 ci lavorano). La base c'è già: `cogs/ai/voce.py::parla`,
-`core/voice_sintesi.py`, `core/voice_client.py`, `core/discord_raw.invia_vocale`, bottoni Trascrivi / Nella mia lingua.
+`core/voce/voice_sintesi.py`, `core/voce/voice_client.py`, `core/discord_raw.invia_vocale`, bottoni Trascrivi / Nella mia lingua.
 
 ## Voci (ognuna spenta di partenza, accesa dall'admin dal punto unico della voce, D16; sempre con il testo sotto)
 1. **Saluti**: «buongiorno» e simili → risposta a voce con il nome. Più persone in poco tempo → una sola risposta per tutti (attesa di raccolta),

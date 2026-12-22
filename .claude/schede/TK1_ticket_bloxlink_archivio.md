@@ -5,9 +5,9 @@ Migrazioni libere: **1055-1059** (la 0527 indicata nell'issue non esiste: usa qu
 
 ## Voci
 1. **Bloxlink (TKT-088)**: chiave API per server inserita con una finestra (modale, `max_length`), salvata cifrata con
-   `core/oauth_crypto.py`, mai nei log né negli errori; tabella `ticket_integrazioni`. Campo «Roblox» nell'embed di apertura del ticket.
+   `core/web/oauth_crypto.py`, mai nei log né negli errori; tabella `ticket_integrazioni`. Campo «Roblox» nell'embed di apertura del ticket.
    Cache 24 h, tempo massimo per la chiamata, su 401/403 l'integrazione si spegne e si avvisa lo staff. L'impostazione passa da un solo punto (D16).
-   Voce nel data registry (`core/data_registry.py`).
+   Voce nel data registry (`core/base/data_registry.py`).
 2. **Archivio dei transcript (TKT-073)**: archivio interno (scaricabile, scadenza nel data registry) e invio in un canale di archivio
    scelto dal server. Google Drive (scope `drive.file`) solo come disegno pronto per dopo l'OAuth del pannello: niente chiavi nel codice.
 3. **Bottone «Traduci»** nel messaggio di apertura del ticket e dove si mostrano motivi o dati salvati del ticket, nella lingua di chi preme (D176).

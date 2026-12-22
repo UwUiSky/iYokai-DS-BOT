@@ -11,15 +11,15 @@
 L'owner ha chiesto di valutare il passaggio a SHA-512. La decisione D213: **AES resta 256**, le curve ECDSA **non si toccano**, lo **SHA-256 legato al TPM/driver/AC non si tocca** (molti TPM non hanno SHA-384/512 e le impronte devono combaciare con quelle che il servizio C produce). SHA-512 si applica **solo** dove è «gratis»: HMAC puramente interno del bot, con entrambe le parti nel nostro codice Python, valore **effimero** (non salvato), nessuna dipendenza esterna/TPM.
 
 ## Cosa cambiare — SOLO questo sottoinsieme sicuro
-1. `core/web_panel_logic.py` → funzione `_firma(chiave, testo)` (riga ~71-72): da `hashlib.sha256` a `hashlib.sha512`. La usano i **token CSRF** (`csrf_per`, «niente da salvare») e lo **`state` OAuth2 firmato**: entrambi effimeri, rigenerati a ogni richiesta/flusso, verificati solo da noi. Verifica che nessun valore firmato da `_firma` sia **salvato** in DB o atteso da terzi (lo è? allora fermati e chiedi).
+1. `core/pannello/web_panel_logic.py` → funzione `_firma(chiave, testo)` (riga ~71-72): da `hashlib.sha256` a `hashlib.sha512`. La usano i **token CSRF** (`csrf_per`, «niente da salvare») e lo **`state` OAuth2 firmato**: entrambi effimeri, rigenerati a ogni richiesta/flusso, verificati solo da noi. Verifica che nessun valore firmato da `_firma` sia **salvato** in DB o atteso da terzi (lo è? allora fermati e chiedi).
 2. Valuta, **solo se davvero effimeri e interni** (verifica leggendo il codice e i chiamanti):
-   - `core/account_segnali.py` `_firma` (riga ~51) — se il MAC è effimero e non salvato.
-   - `core/command_permissions.py` (righe ~153,164) — HMAC di un corpo di permessi: **solo se** quel blob non è salvato né confrontato con valori già salvati; se è salvato, è una migrazione → **NON cambiarlo**, segnalalo all'orchestratore.
+   - `core/sicurezza/account_segnali.py` `_firma` (riga ~51) — se il MAC è effimero e non salvato.
+   - `core/comandi/command_permissions.py` (righe ~153,164) — HMAC di un corpo di permessi: **solo se** quel blob non è salvato né confrontato con valori già salvati; se è salvato, è una migrazione → **NON cambiarlo**, segnalalo all'orchestratore.
    - Qualunque altro HMAC-MAC interno effimero che trovi con gli stessi requisiti.
 
 ## Cosa NON toccare (vietato)
 - **Tutti** gli `hashlib.sha256` che sono **hash di contenuto** o chiavi: dedup allegati/immagini (`allegati_*`, `immagini_*`, `giveaway_immagine`), chiavi di cache (`ai_cache_logic`, `immagini_pipeline`), impronta dei comandi (`command_sync`), impronte di token **salvate** (`desktop_logic`, `custom_webhook_logic`, hash del token di sessione in `web_panel_logic` riga ~68), `fun_logic`, `backup_link_logic`, `clip_connettori` (PKCE: lo impone lo standard OAuth, **deve** restare SHA-256). Cambiarli è inutile e romperebbe valori salvati o protocolli.
-- **Impronte salvate** come `core/chiave_soccorso.py` (`_impronta` con sale, confrontata con `r["impronta"]` in DB): cambiare il digest invaliderebbe i codici di soccorso già salvati → **NON cambiare** (al massimo è una migrazione separata, che qui non facciamo).
+- **Impronte salvate** come `core/sicurezza/chiave_soccorso.py` (`_impronta` con sale, confrontata con `r["impronta"]` in DB): cambiare il digest invaliderebbe i codici di soccorso già salvati → **NON cambiare** (al massimo è una migrazione separata, che qui non facciamo).
 - Tutto ciò che è `ac_*` / `iyokai_ac_*` / legato al TPM/driver/servizio C.
 - AES, curve ECDSA.
 

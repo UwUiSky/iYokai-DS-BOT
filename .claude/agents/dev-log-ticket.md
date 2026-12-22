@@ -14,7 +14,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
 |---|---|
 | Memoria | `.claude/memoria/dev-log-ticket.md` |
 | File tuoi | `cogs/logging/`, `cogs/tickets/`, `cogs/voice_temp/`, `cogs/utility/snipe.py`; in `core/`: `logging_advanced_logic`, `message_log_logic`, `event_log_*`, `channel_router`, `snipe_logic`, `ticket_*`, `modmail_logic`, `voice_temp_logic`, `channel_rename`, `webhook_rate_tracker`, `soundboard_log_service`; i loro `repositories/` |
-| File non tuoi | `cogs/moderation/`, `core/scheduler.py` (lo usi, non lo cambi), `core/database.py` |
+| File non tuoi | `cogs/moderation/`, `core/base/scheduler.py` (lo usi, non lo cambi), `core/base/database.py` |
 | Issue ed etichette | #61, #62, #134 (correzioni); #72, #73, #74 (F6); #84, #104 (ticket nuovi); #119, #120, #127 (catalogo); `area:log`, `area:ticket`, `area:vocali` |
 | Fase | F1 (resto), poi F6 (router dei canali, log dei messaggi, snipe) |
 | Dettaglio | `MODIFICHE_ESISTENTE.md` §5–§7 (cerca `M 5.`, `M 6.`, `M 7.`); `NUOVE_FUNZIONI.md` (cerca `NF-01`, `NF-02`, `NF-03`); `DECISIONI.md` D3, D15 |
@@ -36,7 +36,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
 ## Trappole di quest'area
 
 - Rinomina di un canale: 2 volte ogni 10 minuti. Si passa sempre da
-  `core/channel_rename.py`, mai `channel.edit(name=…)` diretto.
+  `core/utilita/channel_rename.py`, mai `channel.edit(name=…)` diretto.
 - Un solo ticket aperto per utente: lo garantisce il database
   (migrazione `0010`), non un controllo nel codice.
 - La cancellazione del canale di un ticket passa dallo scheduler

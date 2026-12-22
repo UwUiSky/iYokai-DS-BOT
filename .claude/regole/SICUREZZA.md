@@ -29,7 +29,7 @@ servizi esterni e del pannello web.
 ## 2. File e allegati (D61, D62, D74)
 
 - Il processo del bot **non apre mai** un file di un utente. Lo apre solo la
-  sandbox (`core/immagini_sandbox.py`, `core/conversioni_worker.py`).
+  sandbox (`core/immagini/immagini_sandbox.py`, `core/immagini/conversioni_worker.py`).
 - Il tipo si decide **dai primi byte** (`core/allegati_tipo_logic.decidi`), mai
   dal nome o dal content-type.
 - L'originale **non si conserva e non si rimanda**. Esce solo la copia rifatta
@@ -54,7 +54,7 @@ servizi esterni e del pannello web.
 - Valori **sempre** come parametri (`$1`, `$2`). In una stringa SQL entrano solo
   nomi di colonna presi da un elenco fisso nel codice, controllati con
   `raise ValueError` (mai con `assert`).
-- Ogni tabella con dati personali entra in `core/data_registry.py` (cancellazione,
+- Ogni tabella con dati personali entra in `core/base/data_registry.py` (cancellazione,
   copia dei dati, scadenza).
 - Operazioni che devono valere una volta sola: transazione, `FOR UPDATE` o
   vincolo unico. Mai "leggo, poi scrivo" senza blocco.

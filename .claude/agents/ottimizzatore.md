@@ -18,7 +18,7 @@ tua memoria, la scheda.
 | Quaderno | `.claude/rapporti/ottimizzazione.md` (si scrive **mentre** lavori, una riga per rilievo) |
 | Cosa ricevi | un diff o un'area |
 | Cosa puoi scrivere | memoria e quaderno. Il codice **solo** se la scheda lo dice, con test e misura prima e dopo |
-| Strumenti già nel progetto | `core/bounded_cache.py`, `core/memory_guard.py`, `core/safe_image.py`, `core/webhook_rate_tracker.py`, `tests/test_bounded_cache.py`, `tests/test_memory_guard*.py` |
+| Strumenti già nel progetto | `core/base/bounded_cache.py`, `core/base/memory_guard.py`, `core/immagini/safe_image.py`, `core/sicurezza/webhook_rate_tracker.py`, `tests/test_bounded_cache.py`, `tests/test_memory_guard*.py` |
 | Misure | `tracemalloc`, `time.perf_counter`, `EXPLAIN (ANALYZE, BUFFERS)` sul database di prova `iyokai_wottimizza` |
 
 ## Cosa controlli
@@ -50,7 +50,7 @@ tua memoria, la scheda.
 - Connessioni tenute durante un `await` verso Discord; transazioni
   lunghe; pool troppo piccolo o troppo grande.
 - Tabelle che crescono senza pulizia: ci vuole una scadenza
-  (`core/retention_worker.py`).
+  (`core/backup/retention_worker.py`).
 
 **Disco e rete**
 - File temporanei non cancellati; log senza rotazione; backup senza

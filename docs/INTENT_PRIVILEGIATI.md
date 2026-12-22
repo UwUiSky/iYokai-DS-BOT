@@ -1,6 +1,6 @@
 # Privileged intents: where and why iYokai uses them
 
-Generated from `core/intent_usage.py` (`tests/test_intent_usage.py` keeps it in sync). Used for the privileged intents application to Discord (D11).
+Generated from `core/log/intent_usage.py` (`tests/test_intent_usage.py` keeps it in sync). Used for the privileged intents application to Discord (D11).
 
 ## GUILD_MEMBERS
 

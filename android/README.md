@@ -2,7 +2,7 @@
 
 App nativa (Kotlin e Jetpack Compose) che collega il telefono all'account Discord e porta con sé le funzioni di iYokai Desktop che
 hanno senso su un telefono: hub degli streamer, clip, avvisi, tornei e profilo. Usa la stessa API del programma per PC
-(`core/desktop_api.py`) con `piattaforma = android`. **Non c'è l'anti-cheat** (D180): le funzioni solo Windows (iYokai AC, clip dallo
+(`core/app/desktop_api.py`) con `piattaforma = android`. **Non c'è l'anti-cheat** (D180): le funzioni solo Windows (iYokai AC, clip dallo
 schermo del PC, Rich Presence) il servizio le rifiuta ai token Android con `solo_windows`.
 Decisioni: D155, D179, D180, D193. Issue: #183.
 

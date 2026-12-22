@@ -14,9 +14,9 @@
 - Punto di partenza: PERF-1…7 di `REVIEW.md` nel quaderno come "da misurare".
 
 ## Cose imparate
-- Esistono già `core/bounded_cache.py` (cache con tetto) e
-  `core/memory_guard.py`: si usano quelli, non se ne scrivono altri.
-- Immagini: tetto di 16 MP in `core/safe_image.py`.
+- Esistono già `core/base/bounded_cache.py` (cache con tetto) e
+  `core/base/memory_guard.py`: si usano quelli, non se ne scrivono altri.
+- Immagini: tetto di 16 MP in `core/immagini/safe_image.py`.
 - La scheda video non è usata: l'AI passa da servizi esterni.
 - `asyncio.to_thread` costa ~90 µs: per uno stat (<1 µs) non conviene; meglio togliere lo stat se l'operazione dopo dà già l'errore.
 - aiohttp 3.14 legge un file passato come `data=` in un thread: basta spostare open/close.
@@ -27,7 +27,7 @@
 - ruff ASYNC non vede `unlink` su un valore ritornato (es. `percorso(...).unlink()`): cercarli a mano.
 
 ## Aperto
-- `core/voice_audio.py:47`: dopo `proc.kill()` manca `await proc.wait()`.
-- `core/tornei_sessione_servizio.py:264`: unlink dei pezzi scaduti nel ciclo (fuori scheda R10a).
+- `core/voce/voice_audio.py:47`: dopo `proc.kill()` manca `await proc.wait()`.
+- `core/tornei/tornei_sessione_servizio.py:264`: unlink dei pezzi scaduti nel ciclo (fuori scheda R10a).
 - Misurare PERF-1…7 e trasformare in issue quelli confermati.
 - La configurazione della verifica viene letta a ogni ingresso (#133).

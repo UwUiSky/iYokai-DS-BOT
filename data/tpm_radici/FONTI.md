@@ -1,6 +1,6 @@
 # Radici e intermedi dei certificati EK (D205)
 
-Servono a `core/ac_tpm_certificati.py` per dire se il certificato EK di un TPM viene davvero dal suo costruttore.
+Servono a `core/anticheat/ac_tpm_certificati.py` per dire se il certificato EK di un TPM viene davvero dal suo costruttore.
 Un file `.crt` per costruttore, in PEM (radici e intermedi insieme: la radice si riconosce perché è autofirmata).
 
 - **Fonte:** archivio TrustedTpm.cab di Microsoft, lo stesso che Windows usa per l'attestazione

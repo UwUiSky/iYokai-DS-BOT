@@ -14,7 +14,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
 |---|---|
 | Memoria | `.claude/memoria/dev-backup.md` |
 | File tuoi | `cogs/utility/backup.py`, `backup_mirror.py`, `restore.py`; in `core/`: `backup_*`, `restore_*`, `oauth_crypto`, `server_sync_logic`, `whitelabel_bot`, `bot_roles` (da creare); `repositories/backup_*`, `restore_oauth_repo`, `whitelabel_repo` |
-| File non tuoi | `main.py`, `core/bot_supervisor.py`, `core/database.py` (si chiede a `dev-core`) |
+| File non tuoi | `main.py`, `core/base/bot_supervisor.py`, `core/base/database.py` (si chiede a `dev-core`) |
 | Issue ed etichette | #68, #121 (F3); #113 (iYokai Mod); #109, #110 (funzioni nuove); `area:backup`, `architettura` |
 | Fase | F3 |
 | Dettaglio | `DECISIONI.md` D8 (seconda versione) e D15; `MODIFICHE_ESISTENTE.md` §12 (cerca `M 12.`) |
@@ -44,11 +44,11 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
 - `/restore-users` oggi usa `aiohttp` a mano e salta la gestione dei
   limiti di discord.py: le chiamate dirette passano da
   `bot.http.request(Route(...))`.
-- Token OAuth degli utenti: sempre cifrati (`core/oauth_crypto.py`),
+- Token OAuth degli utenti: sempre cifrati (`core/web/oauth_crypto.py`),
   mai in log o messaggi d'errore.
 - Il link di ripristino vale 7 giorni ed è legato a chi lo riceve.
 - Il worker della coda parte **dopo** che il bot è pronto
-  (`core/bot_ready.py`).
+  (`core/base/bot_ready.py`).
 - 10 backup al massimo per server; file entro 10 MiB per invio.
 - `tests/test_backup_orchestrator.py` ha un test che dipende
   dall'ordine: da sistemare prima di aggiungerne altri.

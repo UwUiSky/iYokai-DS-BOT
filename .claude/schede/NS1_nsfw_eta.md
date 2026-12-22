@@ -2,14 +2,14 @@
 
 Agente `dev-utilita`. Ramo `feat/nsfw-eta`, copia `/home/user/wt-ns1`, database `iyokai_wns1`
 (`postgresql://postgres:testpass@127.0.0.1:5432/iyokai_wns1`). Issue #94. Decisioni **D195**, D186, D6.
-Codice: `core/nsfw_bot.py`, `cogs/nsfw/`, pannello `pannello_web/` (login Discord già presente, NF-20). Migrazioni libere: **1035-1039**.
+Codice: `core/nsfw/nsfw_bot.py`, `cogs/nsfw/`, pannello `pannello_web/` (login Discord già presente, NF-20). Migrazioni libere: **1035-1039**.
 
 **Committa e pubblica il ramo dopo OGNI voce.** Niente smoke né suite: solo i test delle voci. A fine lavoro «smoke da fare».
 
 ## Voci
 1. **Tabella** `nsfw_eta` (utente, data di nascita, dichiarata_il, versione_testo, esito maggiorenne/minorenne, bloccato,
    motivo). Una riga per utente; l'utente **non** può cambiarla. Correzione solo con una funzione dello staff iYokai che
-   registra chi, quando e perché. Funzioni in un solo modulo `core/nsfw_eta.py` (D16), usate da sito e bot.
+   registra chi, quando e perché. Funzioni in un solo modulo `core/nsfw/nsfw_eta.py` (D16), usate da sito e bot.
 2. **Pagina sul sito**: dopo l'accesso con Discord, data di nascita + casella «Confermo che è vera; dichiarare il falso è una
    mia responsabilità» + link ai termini. Data plausibile (non nel futuro, non oltre 120 anni). Sotto i 18 anni: blocco,
    nessun nuovo tentativo. Protezione CSRF e limite di richieste. Testi it/en.

@@ -33,9 +33,9 @@ vediamo e non li citiamo nel codice: il codice regge sul consenso del giocatore,
    - `ac_consensi` (utente, torneo, versione informativa, data, cosa accettato) — append, non si cancella la storia.
    - `ac_verdetti` (match, utente, segnali raccolti, esito, data) con scadenza (retention).
    - `ac_segnalazioni` (verso quale partner configurato, cosa inviato, esito, data) — solo se c'è il consenso.
-   - Tutto nel registro dati (`core/data_registry.py`) e tra i `repository_callers`.
+   - Tutto nel registro dati (`core/base/data_registry.py`) e tra i `repository_callers`.
 
-2. **Backend** (`core/iyokai_ac_servizio.py`, `core/web_panel_ac.py` o rotte in `desktop_api`/pannello).
+2. **Backend** (`core/anticheat/iyokai_ac_servizio.py`, `core/web_panel_ac.py` o rotte in `desktop_api`/pannello).
    - Ciclo del match: apertura, giocatori attesi, inizio (consenso verificato), chiusura.
    - `POST /api/ac/verdetto` (dal client, con il codice del dispositivo già esistente): riceve i segnali userspace,
      salva il verdetto, se c'è il consenso mette in coda la segnalazione al partner.
