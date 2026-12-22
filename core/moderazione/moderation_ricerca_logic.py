@@ -18,6 +18,7 @@ from datetime import datetime, timedelta, timezone
 
 from core.bounded_cache import BoundedCache
 from core.i18n import ErroreTesto
+from core.url_host import codici_invito
 
 MAX_BAN_LETTI = 10_000
 SECONDI_CACHE_BAN = 300
@@ -160,13 +161,12 @@ def csv_membri(membri) -> tuple[bytes, int]:
 
 
 _CODICE_INVITO = re.compile(r"^[A-Za-z0-9-]{2,32}$")
-_URL_INVITO = re.compile(r"(?:discord\.gg|discord(?:app)?\.com/invite)/([A-Za-z0-9-]{2,32})", re.IGNORECASE)
 
 
 def codice_invito(testo: str) -> str | None:
     """Il codice da un invito scritto come codice o come link; None se non somiglia a un invito."""
     testo = testo.strip()
-    trovato = _URL_INVITO.search(testo)
-    if trovato:
-        return trovato.group(1)
+    trovati = codici_invito(testo)
+    if trovati:
+        return trovati[0]
     return testo if _CODICE_INVITO.match(testo) else None

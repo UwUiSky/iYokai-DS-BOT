@@ -18,6 +18,7 @@ import re
 from pathlib import Path
 
 from core.automod_advanced_logic import extract_domains, normalize_domain
+from core import url_host
 from core.url_host import pulisci
 
 FILE_LISTA_LOCALE = Path(__file__).resolve().parent.parent.parent / "data" / "phishing_domains.txt"
@@ -216,7 +217,6 @@ def e_accorciatore(domini, consentiti=()) -> bool:
 
 # SIC-042: inviti a server per adulti. Il codice si legge dal testo; il server lo dice Discord.
 MAX_INVITI_PER_MESSAGGIO = 3  # ogni invito costa una chiamata a Discord
-_INVITO = re.compile(r"(?:discord(?:app)?\.com/invite|discord\.gg)/([A-Za-z0-9-]{2,32})", re.IGNORECASE)
 # Parole nel nome del server che lo dicono per adulti anche se il livello NSFW non e' impostato.
 PAROLE_ADULTI = ("nsfw", "18+", "porn", "hentai", "onlyfans", "xxx", "nude", "nudes", "sexy", "e-girl", "egirl")
 LIVELLI_NSFW_ADULTI = frozenset({"explicit", "age_restricted"})
@@ -224,13 +224,7 @@ LIVELLI_NSFW_ADULTI = frozenset({"explicit", "age_restricted"})
 
 def codici_invito(testo: str) -> tuple[str, ...]:
     """I codici d'invito Discord nel testo, senza doppioni, al massimo MAX_INVITI_PER_MESSAGGIO."""
-    visti: list[str] = []
-    for codice in _INVITO.findall(testo or ""):
-        if codice not in visti:
-            visti.append(codice)
-        if len(visti) >= MAX_INVITI_PER_MESSAGGIO:
-            break
-    return tuple(visti)
+    return tuple(url_host.codici_invito(testo)[:MAX_INVITI_PER_MESSAGGIO])
 
 
 def server_per_adulti(livello_nsfw: str, nome: str) -> bool:

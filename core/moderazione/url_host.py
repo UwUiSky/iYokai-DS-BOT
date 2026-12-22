@@ -84,6 +84,20 @@ def estrai_host(url: str) -> str:
     return scomponi(url).host
 
 
+# Un invito a un server Discord, letto come fa un browser: anche con porta, punto finale, barre doppie e «/./».
+_INVITO = re.compile(
+    r"discord(?:\.gg\.?(?::\d*)?|(?:app)?\.com\.?(?::\d*)?/+(?:\./+)*invite)/+([a-z0-9-]{2,32})", re.IGNORECASE
+)
+
+
+def codici_invito(testo: str) -> list[str]:
+    """I codici degli inviti a server Discord nel testo, senza doppioni, anche se l'indirizzo è travestito."""
+    testo = testo or ""
+    if not testo.isascii() or "%" in testo:
+        testo = pulisci(unicodedata.normalize("NFKC", pulisci(unquote(testo))))
+    return list(dict.fromkeys(_INVITO.findall(testo.replace("\\", "/"))))
+
+
 def come_browser(url: str) -> str:
     """L'indirizzo http/https riscritto come lo aprirebbe un browser ('' se non è leggibile)."""
     parti = scomponi(url)

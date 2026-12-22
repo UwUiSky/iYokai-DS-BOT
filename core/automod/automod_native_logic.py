@@ -27,6 +27,33 @@ MODI_PAROLA = {
 # Le eccezioni di una regola sono al massimo 100 per Discord; ne usiamo 25.
 MAX_VOCI_ECCEZIONI = 25
 # Ogni codice d'invito vale 3 voci: discord.gg, discord.com/invite, discordapp.com/invite.
+# Gli inviti per la regola di Discord (motore Rust, al massimo 260 caratteri l'una). Coprono anche gli indirizzi
+# travestiti che un browser apre lo stesso: barre rovesciate, %XX, porta, lettere larghe, caratteri invisibili.
+# Le maiuscole sono scritte una per una: i documenti di Discord non dicono se le ignora.
+def _lettere(parola: str) -> str:
+    return "".join(f"[{c}{c.upper()}]" for c in parola)
+
+
+def _lettere_o_percento(parola: str) -> str:
+    return "".join(f"(?:[{c}{c.upper()}]|%[{ord(c) >> 4 ^ 2}{ord(c) >> 4}]{_cifra(ord(c) & 15)})" for c in parola)
+
+
+def _cifra(n: int) -> str:
+    return str(n) if n < 10 else f"[{n:x}{n:X}]"
+
+
+_BARRE = r"[\\/]+"
+_FINE_SITO = rf"\.?(?::\d*)?{_BARRE}"
+_INVITE = rf"(?:\.{_BARRE})*{_lettere_o_percento('invite')}{_BARRE}\S+"
+_SITO_NON_ASCII = r"://[^\s\\/?#]*[^\x00-\x7F][^\s\\/?#]*"
+INVITE_REGEX_PATTERNS = (
+    rf"{_lettere('discord')}\.{_lettere('gg')}{_FINE_SITO}\S+",
+    rf"{_lettere('discord')}(?:{_lettere('app')})?\.{_lettere('com')}{_FINE_SITO}{_INVITE}",
+    rf"://[^\s\\/?#]*%[0-9a-fA-F]{{2}}[^\s\\/?#]*{_BARRE}\S+",  # un sito scritto con %XX: nessuno lo fa per caso
+    rf"{_SITO_NON_ASCII}[gGｇＧ]{{2}}{_FINE_SITO}\S+",
+    rf"{_SITO_NON_ASCII}[cCｃＣ][oOｏＯ][mMｍＭ]{_FINE_SITO}{_INVITE}",
+)
+
 PREFISSI_INVITO = ("discord.gg/", "discord.com/invite/", "discordapp.com/invite/")
 MAX_CODICI_INVITO = MAX_VOCI_ECCEZIONI // len(PREFISSI_INVITO)
 

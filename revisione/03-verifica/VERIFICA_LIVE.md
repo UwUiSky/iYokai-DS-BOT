@@ -2269,6 +2269,9 @@ conservazione) e impostare nella console la conservazione più corta.
 
 - [ ] `SIC-CLIP` — pubblica dal Desktop una clip vera di OBS (MP4) e una WebM: su Discord partono, con audio e durata giusti.
   Una clip con posizione GPS nei dati (dal telefono): scaricala da Discord, `exiftool` non mostra né posto né modello.
+- [ ] `SIC-INVITI` — un server con «blocca inviti» acceso: fai la sincronizzazione dell'AutoMod (le regole già create si aggiornano solo così),
+  poi da un account senza permessi scrivi `https://discord.gg\\abc123`, `https://discord.com/%69nvite/abc123` e `DISCORD.GG/abc123`: tutti fermati.
+  Un link normale con `%20` dentro passa.
 - [ ] `SIC-EMOJI` — aggiungi un'emoji PNG, una GIF animata e uno sticker APNG: si vedono e si muovono. Una WebP animata è rifiutata con un messaggio chiaro.
 - [ ] `PAN-EDITOR` — pannello, da telefono e da PC: `/editor/benvenuto/immagine` e `/editor/card` mostrano l'anteprima, salvano, e il
   benvenuto e la card nel server sono uguali all'anteprima. Aggiungi e togli una domanda in un modulo dei ticket.

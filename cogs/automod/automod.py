@@ -78,6 +78,7 @@ from core.automod_sync import (
     compute_sync_plan,
 )
 from core.automod_native_logic import (
+    INVITE_REGEX_PATTERNS,
     MAX_CODICI_INVITO,
     codice_da_testo,
     codici_ammessi,
@@ -616,13 +617,6 @@ RULE_NAME_INVITES = "iYokai — Anti-Invite"
 
 # Pattern regex per riconoscere inviti Discord in ogni loro forma
 # comune. Discord AutoMod applica i regex ai messaggi in arrivo.
-INVITE_REGEX_PATTERNS = (
-    r"discord\.gg/\S+",
-    r"discord\.com/invite/\S+",
-    r"discordapp\.com/invite/\S+",
-)
-
-
 def _build_desired_rules(
     custom_badwords: tuple[str, ...],
     block_invites: bool,

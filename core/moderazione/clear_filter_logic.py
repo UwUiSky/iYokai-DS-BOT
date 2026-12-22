@@ -14,11 +14,9 @@ from datetime import datetime, timedelta, timezone
 
 from core.i18n import ErroreTesto
 from core.message_log_logic import corrisponde_regex
+from core.url_host import codici_invito
 
 _LINK = re.compile(r"https?://\S+", re.IGNORECASE)
-_INVITO = re.compile(
-    r"(?:discord\.gg|discord(?:app)?\.com/invite)/[\w-]+", re.IGNORECASE
-)
 # Emoji: intervalli Unicode più usati, selettori di variante, giunzione ZWJ, bandiere
 # e le emoji personalizzate del server (<:nome:id> e <a:nome:id>).
 _EMOJI_PERSONALIZZATA = re.compile(r"<a?:\w+:\d+>")
@@ -137,7 +135,7 @@ def messaggio_passa(msg, filtri: FiltriClear) -> bool:
         return False
     if filtri.solo_link and not _LINK.search(msg.content or ""):
         return False
-    if filtri.solo_inviti and not _INVITO.search(msg.content or ""):
+    if filtri.solo_inviti and not codici_invito(msg.content):
         return False
     if filtri.solo_embed and not msg.embeds:
         return False
