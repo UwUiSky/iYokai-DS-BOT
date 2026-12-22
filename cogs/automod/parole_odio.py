@@ -386,7 +386,7 @@ class ParoleOdioCog(CogConGruppi, commands.Cog):
         if interaction.user.id != config.OWNER_ID:
             await interaction.response.send_message(await testo_per(interaction, "paroleodio_solo_il_proprietario_del_bot"), ephemeral=True)
             return
-        if azione.value != "elenca" and not await owner_totp.richiedi(interaction, codice):
+        if azione.value != "elenca" and not await owner_totp.richiedi(interaction, codice, leggero=True):
             return
         await interaction.response.send_message(await self._libreria(azione.value, testo, lingua), ephemeral=True)
 

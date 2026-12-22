@@ -2030,7 +2030,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         self, interaction: discord.Interaction, query: app_commands.Range[str, 1, 500],
         label: app_commands.Range[str, 1, 200] | None = None, codice: CodiceTotp | None = None
     ) -> None:
-        if not await owner_totp.richiedi(interaction, codice):
+        if not await owner_totp.richiedi(interaction, codice, leggero=True):
             return
         if query.strip().startswith("local:"):
             await interaction.response.send_message(
@@ -2068,7 +2068,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         self, interaction: discord.Interaction, filename: app_commands.Range[str, 1, 255],
         label: app_commands.Range[str, 1, 200] | None = None, codice: CodiceTotp | None = None
     ) -> None:
-        if not await owner_totp.richiedi(interaction, codice):
+        if not await owner_totp.richiedi(interaction, codice, leggero=True):
             return
         if not config.MAIN_RADIO_LOCAL_FOLDER:
             await interaction.response.send_message(
@@ -2118,7 +2118,7 @@ class MusicCog(CogConGruppi, commands.Cog):
     async def nonstop_main_remove_track(
         self, interaction: discord.Interaction, track_id: int, codice: CodiceTotp | None = None
     ) -> None:
-        if not await owner_totp.richiedi(interaction, codice):
+        if not await owner_totp.richiedi(interaction, codice, leggero=True):
             return
         rimossa = await main_radio_repo.remove_track(track_id)
         if rimossa:

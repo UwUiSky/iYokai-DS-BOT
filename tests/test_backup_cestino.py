@@ -108,3 +108,14 @@ async def test_pannello_stessa_regola(monkeypatch, utente, ammesso):
     risposta = await rotte["elimina"](_Richiesta(u=utente))
     assert (len(await repo.lista_strutture(SERVER)) == 1) is ammesso
     assert ammesso or risposta == 403
+
+
+async def test_il_cestino_ha_un_tetto(monkeypatch):
+    """Creare e cancellare a ripetizione non riempie il database: restano le ultime cancellate."""
+    monkeypatch.setattr("core.repositories.backup_struttura_repo.MASSIMO_CESTINO", 3)
+    for i in range(5):
+        await repo.elimina_struttura(SERVER, await repo.salva_struttura(SERVER, f"c{i}", PROPRIETARIO, {"x": i}))
+    assert await repo.recupera(SERVER) == 3
+    assert {c.nome for c in await repo.lista_strutture(SERVER)} == {"c2", "c3", "c4"}
+    await repo.elimina_tutte(SERVER)
+    assert await repo.recupera(SERVER) == 3

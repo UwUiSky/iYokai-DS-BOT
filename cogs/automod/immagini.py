@@ -242,7 +242,7 @@ class ImmaginiCog(CogConGruppi, commands.Cog):
         if interaction.user.id != config.OWNER_ID:
             await interaction.response.send_message(await testo_per(interaction, "amimg_owner_solo_proprietario"), ephemeral=True)
             return
-        if azione.value != "elenca" and not await owner_totp.richiedi(interaction, codice):
+        if azione.value != "elenca" and not await owner_totp.richiedi(interaction, codice, leggero=True):
             return
         if azione.value == "aggiungi":
             await interaction.response.defer(ephemeral=True)

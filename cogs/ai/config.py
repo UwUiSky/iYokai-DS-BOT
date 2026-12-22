@@ -254,7 +254,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         if interaction.user.id != config.OWNER_ID:
             await interaction.response.send_message(await testo_per(interaction, "ai_boss_questo_comando_e_solo_del"), ephemeral=True)
             return
-        if not await owner_totp.richiedi(interaction, codice):
+        if not await owner_totp.richiedi(interaction, codice, leggero=True):
             return
         await imposta_manutenzione_ai(acceso, messaggio or "", interaction.user.id)
         await interaction.response.send_message(
@@ -284,7 +284,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         if interaction.user.id != config.OWNER_ID:
             await interaction.response.send_message(await testo_per(interaction, "ai_boss_questo_comando_e_solo_del"), ephemeral=True)
             return
-        if (fornitore is not None or tetto_token is not None or togli_tetto) and not await owner_totp.richiedi(interaction, codice):
+        if (fornitore is not None or tetto_token is not None or togli_tetto) and not await owner_totp.richiedi(interaction, codice, leggero=True):
             return
         if fornitore is not None or tetto_token is not None or togli_tetto:
             errore = await imposta_scelte_owner(

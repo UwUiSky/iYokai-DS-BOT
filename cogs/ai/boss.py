@@ -423,7 +423,7 @@ class AiBossCog(CogConGruppi, commands.Cog):
         if interaction.user.id != config.OWNER_ID:
             await interaction.response.send_message(await testo_per(interaction, "ai_boss_questo_comando_e_solo_del"), ephemeral=True)
             return
-        if not await owner_totp.richiedi(interaction, codice):
+        if not await owner_totp.richiedi(interaction, codice, leggero=True):
             return
         if nome is None:
             n = await ai_gioco_repo.rete_chiudi()

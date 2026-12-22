@@ -23,6 +23,7 @@ async def _massimo(guild_id: int) -> int:
 # Un caricamento senza notizie da tanto è morto con il bot: non blocca il prossimo.
 MINUTI_CARICAMENTO_MORTO = 30
 GIORNI_CESTINO = 7  # una copia cancellata si può ancora recuperare per questi giorni
+MASSIMO_CESTINO = 50  # per server: creare e cancellare a ripetizione non deve riempire il database
 
 
 @dataclass(frozen=True)
@@ -120,6 +121,7 @@ class BackupStrutturaRepository:
             "UPDATE backup_strutture SET eliminata_il = now() WHERE guild_id = $1 AND id = $2 AND eliminata_il IS NULL",
             guild_id, copia_id,
         )
+        await self._sfoltisci_cestino(guild_id)
         return esito.endswith(" 1")
 
     async def elimina_tutte(self, guild_id: int) -> int:
@@ -127,7 +129,15 @@ class BackupStrutturaRepository:
         esito = await self._pool.execute(
             "UPDATE backup_strutture SET eliminata_il = now() WHERE guild_id = $1 AND eliminata_il IS NULL", guild_id
         )
+        await self._sfoltisci_cestino(guild_id)
         return int(esito.rsplit(" ", 1)[-1])
+
+    async def _sfoltisci_cestino(self, guild_id: int) -> None:
+        await self._pool.execute(
+            "DELETE FROM backup_strutture WHERE id IN (SELECT id FROM backup_strutture WHERE guild_id = $1 "
+            "AND eliminata_il IS NOT NULL ORDER BY eliminata_il DESC, id DESC OFFSET $2)",
+            guild_id, MASSIMO_CESTINO,
+        )
 
     async def recupera(self, guild_id: int) -> int:
         """Riporta le copie cancellate da meno di GIORNI_CESTINO giorni; quante."""
@@ -169,6 +179,11 @@ class BackupStrutturaRepository:
             "UPDATE backup_strutture SET codice_modello = NULL "
             "WHERE guild_id = $1 AND id = $2 AND codice_modello IS NOT NULL",
             guild_id, copia_id,
+        )
+        await self._pool.execute(
+            "DELETE FROM backup_strutture WHERE id IN (SELECT id FROM backup_strutture WHERE guild_id = $1 "
+            "AND eliminata_il IS NOT NULL ORDER BY eliminata_il DESC, id DESC OFFSET $2)",
+            guild_id, MASSIMO_CESTINO,
         )
         return esito.endswith(" 1")
 

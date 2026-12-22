@@ -2696,7 +2696,9 @@ Chiedono il codice i comandi di `/owner` e `/owner-radio` che eseguono codice, d
 parlano a tutti i server (per le azioni miste solo quelle che cambiano). L'elenco completo, e quello degli innocui,
 è in `tests/test_owner_comandi_totp.py`: un comando nuovo non classificato fa fallire il test. Passo usato, errori e
 blocco stanno nel database (`secondo_fattore_stato`): senza database si rifiuta. Il codice vale una volta sola,
-quindi due comandi di fila vogliono due codici (30 secondi l'uno dall'altro).
+quindi due comandi di fila vogliono due codici (30 secondi l'uno dall'altro). Eccezione: radio, parole d'odio, immagini
+trappola e AI, che si ripetono e non fanno danni, accettano anche un codice giusto dato negli ultimi 10 minuti. Chi non è
+l'owner viene respinto prima del codice: non può far scattare il blocco.
 
 ## D219 (22/12/2026) — Le copie di backup le cancella solo il proprietario (#150)
 

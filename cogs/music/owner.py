@@ -163,7 +163,7 @@ class MusicOwnerCog(CogConGruppi, commands.Cog):
     async def sorgente(self, interaction: discord.Interaction, fonte: str, stato: str, codice: CodiceTotp | None = None) -> None:
         if not await self._solo_owner(interaction):  # MUS-011
             return
-        if not await owner_totp.richiedi(interaction, codice):
+        if not await owner_totp.richiedi(interaction, codice, leggero=True):
             return
         try:
             await servizio.imposta_stato_fonte(fonte, stato, interaction.user.id)
@@ -183,7 +183,7 @@ class MusicOwnerCog(CogConGruppi, commands.Cog):
     ) -> None:
         if not await self._solo_owner(interaction):  # MUS-063
             return
-        if azione != "elenco" and not await owner_totp.richiedi(interaction, codice):
+        if azione != "elenco" and not await owner_totp.richiedi(interaction, codice, leggero=True):
             return
         if azione == "elenco":
             parole = await music_owner_repo.parole()
@@ -214,7 +214,7 @@ class MusicOwnerCog(CogConGruppi, commands.Cog):
     ) -> None:
         if not await self._solo_owner(interaction):  # MUS-014
             return
-        if azione != "elenco" and not await owner_totp.richiedi(interaction, codice):
+        if azione != "elenco" and not await owner_totp.richiedi(interaction, codice, leggero=True):
             return
         nessuna_menzione = discord.AllowedMentions.none()
         if azione == "elenco":
