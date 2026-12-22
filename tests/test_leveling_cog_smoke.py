@@ -18,7 +18,8 @@ from discord.ext import commands
 
 from core.premium import registry
 from tests.support.percorsi import percorsi_del_gruppo
-from cogs.leveling.leveling import MODULE_LEVELING, setup as leveling_setup
+from cogs.leveling._comune import MODULE_LEVELING
+from cogs.leveling.leveling import setup as leveling_setup
 
 
 async def test_leveling_cog_si_carica_correttamente():

@@ -18,7 +18,8 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.leveling.leveling import LevelingCog, _comando_rifiutato
+from cogs.leveling._comune import _comando_rifiutato
+from cogs.leveling.leveling import LevelingCog
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.i18n import lingua_interazione, lingua_risposta, t, testo_errore, testo_per
 from core.repositories.lasciti_repo import DURATA_SECONDI, MAX_LASCITO, lasciti_repo

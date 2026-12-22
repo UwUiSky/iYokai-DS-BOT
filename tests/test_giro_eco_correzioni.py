@@ -16,7 +16,6 @@ import discord
 import pytest
 from PIL import ImageFont
 
-import cogs.leveling.leveling as modulo
 from core.leveling_logic import (
     ConfigLivelli,
     LevelingSettings,
@@ -32,6 +31,9 @@ from tests.support.discord_fakes import (
     fake_guild, fake_interaction, fake_member, fake_role, fake_text_channel, fake_voice_channel,
 )
 from tests.test_leveling_settings import _messaggio, cog_xp  # noqa: F401  (fixture condivisa)
+from tests.support.area import area
+
+modulo = area("cogs.leveling.leveling")
 
 GUILD = 100
 NATI_PRIMA_DI = datetime(2099, 1, 1, tzinfo=timezone.utc)

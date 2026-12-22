@@ -11,6 +11,7 @@ from cogs.leveling.leveling import LevelingCog
 from core.database import Database
 from tests.support.discord_fakes import fake_guild, fake_member, fake_role
 from tests.support.moduli import attiva_livelli, togli_configurazione
+from tests.support.area import area
 
 
 class _FakeResponse:
@@ -66,7 +67,7 @@ def _guild_e_admin_per_check_role_assignable(guild_id: int):
 
 @pytest.fixture
 async def cog_e_database(monkeypatch):
-    import cogs.leveling.leveling as leveling_module
+    leveling_module = area("cogs.leveling.leveling")
     from core.repositories.level_reward_repo import LevelRewardRepository
 
     database = Database()
@@ -158,7 +159,7 @@ class _FakeTextChannel:
 
 @pytest.fixture
 async def cog_e_winners_repo(monkeypatch):
-    import cogs.leveling.leveling as leveling_module
+    leveling_module = area("cogs.leveling.leveling")
     from core.repositories.monthly_winners_repo import MonthlyWinnersRepository
 
     database = Database()
@@ -222,7 +223,7 @@ async def test_monthly_winners_disable_senza_configurazione_avvisa(cog_e_winners
 # ----------------------------------------------------------------------
 @pytest.fixture
 async def cog_e_bacheca_repo(monkeypatch):
-    import cogs.leveling.leveling as leveling_module
+    leveling_module = area("cogs.leveling.leveling")
     from core.repositories.clan_leaderboard_config_repo import (
         ClanLeaderboardConfigRepository,
     )

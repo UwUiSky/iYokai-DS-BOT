@@ -11,7 +11,8 @@ Funzioni coperte: SPEC §15
 import pytest
 from discord import app_commands
 
-from cogs.leveling.leveling import MODULE_LEVELING, LevelingCog
+from cogs.leveling._comune import MODULE_LEVELING
+from cogs.leveling.leveling import LevelingCog
 from core.command_groups import costruisci_gruppi, registra_comandi_del_cog
 from core.repositories.leveling_repo import leveling_repo
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member

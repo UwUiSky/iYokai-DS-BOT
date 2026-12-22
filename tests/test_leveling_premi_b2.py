@@ -13,13 +13,15 @@ from unittest.mock import AsyncMock, MagicMock
 import discord
 import pytest
 
-import cogs.leveling.leveling as modulo
 from core.leveling_logic import MAX_RUOLI_PER_LIVELLO, rendi_annuncio
 from core.repositories.leveling_copie_repo import LevelingCopieRepository
 from core.repositories.leveling_repo import LevelingRepository
 from core.repositories.level_reward_repo import LevelRewardRepository
 from tests.support.concorrenza import apri_connessioni
 from tests.support.discord_fakes import fake_guild, fake_member, fake_role
+from tests.support.area import area
+
+modulo = area("cogs.leveling.leveling")
 
 GUILD = 100
 

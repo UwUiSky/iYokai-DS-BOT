@@ -16,7 +16,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.leveling.leveling import _comando_rifiutato
+from cogs.leveling._comune import _comando_rifiutato
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo, togli_comandi_del_cog
 from core import negozio_servizio
 from core.i18n import ErroreTesto, lingua_interazione, testo_per

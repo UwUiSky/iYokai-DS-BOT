@@ -19,6 +19,7 @@ from core.repositories.leveling_settings_repo import LevelingSettingsRepository,
 from tests.support.concorrenza import apri_connessioni
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member
 from tests.support.moduli import attiva_livelli
+from tests.support.area import area
 
 G = 100
 
@@ -102,7 +103,7 @@ async def livelli(monkeypatch, clean_db):
 
 @pytest.mark.asyncio
 async def test_drop_spento_canale_giusto_e_pausa(livelli, monkeypatch):
-    import cogs.leveling.leveling as modulo
+    modulo = area("cogs.leveling.leveling")
     monkeypatch.setattr(modulo.random, "random", lambda: 0.0)  # tira sempre «sì»
     from core.leveling_logic import LevelingSettings
     m = _messaggio()

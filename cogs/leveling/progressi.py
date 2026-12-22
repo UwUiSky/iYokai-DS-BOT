@@ -19,7 +19,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.leveling.leveling import _comando_rifiutato
+from cogs.leveling._comune import _comando_rifiutato
 from core import progressi_service as servizio
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.i18n import lingua_interazione, t, testo_per

@@ -21,7 +21,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.leveling._pagine import taglia
-from cogs.leveling.leveling import MODULE_LEVELING, _comando_rifiutato
+from cogs.leveling._comune import MODULE_LEVELING, _comando_rifiutato
 from core.bounded_cache import BoundedCache
 from core.command_groups import SOTTOGRUPPI, CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.database import db

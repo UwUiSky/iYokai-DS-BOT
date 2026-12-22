@@ -21,6 +21,7 @@ from core.repositories.level_reward_repo import level_reward_repo
 from core.repositories.shop_repo import shop_repo
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member
 from tests.support.moduli import attiva_livelli
+from tests.support.area import area
 
 GUILD_ID = 100
 LIMITE_DESCRIZIONE_EMBED = 4096
@@ -220,7 +221,7 @@ async def test_gilda_con_nome_lunghissimo_non_rompe_clan_info(cog):
 async def test_migrazione_0016_accorcia_i_testi_salvati_prima_del_limite(clean_db):
     from pathlib import Path
 
-    import cogs.leveling.leveling as leveling_module
+    leveling_module = area("cogs.leveling.leveling")
     from core.repositories.giveaway_repo import GiveawayRepository
     from core.repositories.guild_clan_repo import GuildClanRepository
     from core.repositories.shop_repo import ShopRepository

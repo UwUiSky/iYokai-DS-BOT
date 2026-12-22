@@ -15,7 +15,6 @@ from unittest.mock import AsyncMock
 import discord
 import pytest
 
-import cogs.leveling.leveling as modulo
 from core.leveling_logic import level_for_xp, xp_dopo_modifica, xp_for_level
 from core.repositories.level_reward_repo import LevelReward
 from core.repositories.leveling_repo import LevelingRepository
@@ -27,6 +26,9 @@ from tests.support.discord_fakes import (
     fake_role,
 )
 from tests.support.moduli import attiva_livelli
+from tests.support.area import area
+
+modulo = area("cogs.leveling.leveling")
 
 GUILD = 100
 

@@ -183,8 +183,8 @@ async def test_lavalink_cade_a_meta_e_la_musica_si_ricollega_da_sola(monkeypatch
         # lasciava la musica morta per sempre. Si aspetta la rinuncia vera prima di far tornare Lavalink.
         await _aspetta(lambda: nodo.status is wavelink.NodeStatus.DISCONNECTED and nodo._websocket is None, 30)
         assert gestore.node_for(MAIN_KEY) is None  # nessun nodo collegato: la musica non parte, il bot sì
-        await asyncio.sleep(1.5)  # anche dopo un po' non si muove da solo: senza il gestore resterebbe morto
-        assert nodo.status is wavelink.NodeStatus.DISCONNECTED
+        await asyncio.sleep(1.5)  # il gestore riprova (CONNECTING per un attimo), ma con Lavalink spento non si collega
+        assert nodo.status is not wavelink.NodeStatus.CONNECTED and gestore.node_for(MAIN_KEY) is None
 
         # --- Lavalink torna (stessa porta) ---
         await proxy.ripristina()

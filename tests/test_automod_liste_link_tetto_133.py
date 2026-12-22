@@ -30,10 +30,19 @@ async def _domini(cog, azione: str, lista: str, dominio: str):
     return interazione.response.send_message.await_args
 
 
+async def _riempi(cog, lista: str) -> None:
+    """Lista piena: quasi tutta con lo stesso salvataggio dei comandi, l'ultimo dominio dal comando (100 comandi = 80 secondi)."""
+    impostazioni = await automod_advanced_repo.get_settings(GUILD_ID)
+    object.__setattr__(impostazioni.config.anti_link, lista, tuple(f"sito{n}.it" for n in range(MAX_DOMINI_LISTA - 1)))
+    await automod_advanced_repo.save_settings(impostazioni)
+    await _domini(cog, "add", lista, f"sito{MAX_DOMINI_LISTA - 1}.it")
+    salvata = getattr((await automod_advanced_repo.get_settings(GUILD_ID)).config.anti_link, lista)
+    assert len(salvata) == MAX_DOMINI_LISTA
+
+
 @pytest.mark.parametrize("lista", ["whitelist", "blacklist"])
 async def test_oltre_il_tetto_il_dominio_non_si_aggiunge(cog, lista):
-    for numero in range(MAX_DOMINI_LISTA):
-        await _domini(cog, "add", lista, f"sito{numero}.it")
+    await _riempi(cog, lista)
 
     chiamata = await _domini(cog, "add", lista, "uno-di-troppo.it")
 
@@ -48,8 +57,7 @@ async def test_oltre_il_tetto_il_dominio_non_si_aggiunge(cog, lista):
 
 
 async def test_al_tetto_si_puo_ancora_rimuovere_e_poi_aggiungere(cog):
-    for numero in range(MAX_DOMINI_LISTA):
-        await _domini(cog, "add", "blacklist", f"sito{numero}.it")
+    await _riempi(cog, "blacklist")
 
     await _domini(cog, "remove", "blacklist", "sito0.it")
     await _domini(cog, "add", "blacklist", "nuovo.it")
@@ -60,8 +68,7 @@ async def test_al_tetto_si_puo_ancora_rimuovere_e_poi_aggiungere(cog):
 
 
 async def test_dominio_gia_in_lista_al_tetto_non_da_errore(cog):
-    for numero in range(MAX_DOMINI_LISTA):
-        await _domini(cog, "add", "whitelist", f"sito{numero}.it")
+    await _riempi(cog, "whitelist")
 
     chiamata = await _domini(cog, "add", "whitelist", "sito5.it")
 

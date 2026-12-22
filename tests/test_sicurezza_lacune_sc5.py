@@ -219,7 +219,6 @@ async def test_scadenza_sbanna_il_ban_del_tempban(amb, monkeypatch):
 # ---------------------------------------------------------------------------
 # SC5-2/3/4: gilde (/monete-clan crea e sciogli)
 # ---------------------------------------------------------------------------
-import cogs.leveling.leveling as lv  # noqa: E402
 from core import gilda_nome_logic as gnl  # noqa: E402
 
 
@@ -421,6 +420,9 @@ async def test_compra_canale_da_la_gestione_a_capo_e_ufficiali(ambiente, monkeyp
 # SC5-6: vocali temporanei (pausa sul generatore, nome filtrato)
 # ---------------------------------------------------------------------------
 import cogs.voice_temp.voice_temp as vt  # noqa: E402
+from tests.support.area import area
+
+lv = area("cogs.leveling.leveling")  # noqa: E402
 
 
 def _cog_vocale(monkeypatch, *, suoi=()):

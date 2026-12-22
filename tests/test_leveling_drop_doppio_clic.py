@@ -10,10 +10,12 @@ import asyncio
 
 import pytest
 
-import cogs.leveling.leveling as leveling_module
 from cogs.leveling.leveling import LevelingCog
 from core.repositories.leveling_repo import LevelingRepository
 from tests.support.discord_fakes import fake_interaction, fake_member
+from tests.support.area import area
+
+leveling_module = area("cogs.leveling.leveling")
 
 GUILD_ID = 100
 IMPORTO = 40

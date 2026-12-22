@@ -15,7 +15,6 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-import cogs.leveling.leveling as modulo
 from core.giveaway_logic import (
     biglietti_di,
     pick_winners_pesati,
@@ -26,6 +25,9 @@ from core.repositories.giveaway_repo import GiveawayRepository, ModelloPieno
 from core.repositories.leveling_repo import LevelingRepository
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member, fake_role
 from tests.support.moduli import attiva_livelli
+from tests.support.area import area
+
+modulo = area("cogs.leveling.leveling")
 
 GUILD = 100
 ORA = datetime.now(timezone.utc)

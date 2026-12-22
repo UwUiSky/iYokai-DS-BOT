@@ -30,6 +30,7 @@ from tests.support.discord_fakes import (
     fake_member,
     fake_voice_channel,
 )
+from tests.support.area import area
 
 
 class _FakeMember:
@@ -59,7 +60,7 @@ class _FakeMessage:
 class TestLevelingOnMessageIgnoraBlacklist:
     @pytest.mark.asyncio
     async def test_utente_in_blacklist_non_guadagna_xp_ne_coin(self, monkeypatch):
-        import cogs.leveling.leveling as leveling_module
+        leveling_module = area("cogs.leveling.leveling")
 
         async def sempre_bloccato(user_id):
             return True
@@ -86,7 +87,7 @@ class TestLevelingOnMessageIgnoraBlacklist:
 class TestLevelingVoceIgnoraBlacklist:
     @pytest.mark.asyncio
     async def test_membro_in_blacklist_non_guadagna_xp_vocale(self, monkeypatch):
-        import cogs.leveling.leveling as leveling_module
+        leveling_module = area("cogs.leveling.leveling")
 
         class _FakeVoiceState:
             self_deaf = False

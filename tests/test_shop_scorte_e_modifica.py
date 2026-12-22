@@ -11,12 +11,14 @@ from types import SimpleNamespace
 
 import pytest
 
-import cogs.leveling.leveling as modulo
 from core.repositories.leveling_repo import LevelingRepository
 from core.repositories.shop_repo import EsitoAcquisto, ShopRepository
 from tests.support.concorrenza import apri_connessioni
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member, fake_role
 from tests.support.moduli import attiva_livelli
+from tests.support.area import area
+
+modulo = area("cogs.leveling.leveling")
 
 GUILD = 100
 

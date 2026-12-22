@@ -13,7 +13,6 @@ from unittest.mock import AsyncMock, MagicMock, create_autospec
 import discord
 import pytest
 
-import cogs.leveling.leveling as lev
 from cogs.leveling.guadagno import GuadagnoCog
 from cogs.leveling.leveling import LevelingCog
 from core.command_groups import costruisci_gruppi, registra_comandi_del_cog
@@ -24,6 +23,9 @@ from core.repositories.leveling_settings_repo import leveling_settings_repo
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member, fake_message, fake_text_channel
 from tests.support.moduli import attiva_livelli
 from tests.test_leveling_settings import cog_xp  # noqa: F401  (fixture del cog con archivio finto)
+from tests.support.area import area
+
+lev = area("cogs.leveling.leveling")
 
 GUILD = 100
 OWNER = 555

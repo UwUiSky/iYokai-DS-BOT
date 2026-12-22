@@ -13,13 +13,15 @@ from pathlib import Path
 import discord
 import pytest
 
-import cogs.leveling.leveling as leveling_module
 from cogs.leveling.leveling import LevelingCog
 from core.repositories.leveling_repo import LevelingRepository
 from core.repositories.shop_repo import ShopRepository
 from tests.support.concorrenza import apri_connessioni
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member, fake_role
 from tests.support.moduli import attiva_livelli
+from tests.support.area import area
+
+leveling_module = area("cogs.leveling.leveling")
 
 GUILD_ID = 100
 USER_ID = 1

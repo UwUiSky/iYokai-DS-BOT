@@ -12,7 +12,6 @@ from unittest.mock import AsyncMock, MagicMock
 import discord
 import pytest
 
-import cogs.leveling.leveling as modulo
 from cogs.leveling.guadagno import GuadagnoCog
 from core.leveling_logic import ConfigLivelli, LevelingSettings
 from core.repositories.leveling_repo import LevelingRepository
@@ -20,6 +19,9 @@ from core.repositories.leveling_settings_repo import leveling_settings_repo
 from tests.support.discord_fakes import fake_guild, fake_member, fake_text_channel
 from tests.test_leveling_guadagno_b3 import _comando, _inter, ambiente  # noqa: F401
 from tests.test_leveling_settings import cog_xp  # noqa: F401
+from tests.support.area import area
+
+modulo = area("cogs.leveling.leveling")
 
 GUILD = 100
 

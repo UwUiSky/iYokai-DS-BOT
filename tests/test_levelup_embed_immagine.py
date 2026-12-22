@@ -11,11 +11,13 @@ from unittest.mock import AsyncMock
 import pytest
 from PIL import Image
 
-import cogs.leveling.leveling as modulo
 from core import embed_builder_logic as eb
 from core.rank_card_image import ALTEZZA_LEVELUP, LARGHEZZA, render_levelup_card
 from core.repositories.saved_embed_repo import saved_embed_repo
 from tests.test_leveling_premi_b2 import GUILD, _lancia, annuncio, premi, prova, scena  # noqa: F401  (fixture)
+from tests.support.area import area
+
+modulo = area("cogs.leveling.leveling")
 
 
 def test_la_card_del_levelup_e_un_png_della_misura_giusta():

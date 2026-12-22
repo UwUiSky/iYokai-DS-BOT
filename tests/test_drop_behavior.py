@@ -12,9 +12,11 @@ from unittest.mock import patch
 import discord
 import pytest
 
-from cogs.leveling.leveling import LevelingCog, MODULE_LEVELING
+from cogs.leveling._comune import MODULE_LEVELING
+from cogs.leveling.leveling import LevelingCog
 from core.database import Database
 from core.repositories.leveling_repo import LevelingRepository
+from tests.support.area import area
 
 
 class _FakeMember:
@@ -74,7 +76,7 @@ class _FakeButtonInteraction:
 
 @pytest.fixture
 async def cog_e_database(monkeypatch):
-    import cogs.leveling.leveling as leveling_module
+    leveling_module = area("cogs.leveling.leveling")
 
     # SEC-10: on_message ora controlla anche la blacklist globale —
     # non è quello sotto test qui, quindi si disattiva.
@@ -124,7 +126,7 @@ async def test_roll_favorevole_manda_il_drop(cog_e_database):
     canale = _FakeChannel()
     messaggio = _FakeMessage(_FakeMember(1), _FakeGuild(100), canale)
 
-    with patch("cogs.leveling.leveling.random.random", return_value=0.0001):
+    with patch("cogs.leveling._guadagno_xp.random.random", return_value=0.0001):
         await cog.on_message(messaggio)
 
     assert len(canale.sent_views) == 1
@@ -138,7 +140,7 @@ async def test_roll_sfavorevole_non_manda_nulla(cog_e_database):
     canale = _FakeChannel()
     messaggio = _FakeMessage(_FakeMember(1), _FakeGuild(100), canale)
 
-    with patch("cogs.leveling.leveling.random.random", return_value=0.9):
+    with patch("cogs.leveling._guadagno_xp.random.random", return_value=0.9):
         await cog.on_message(messaggio)
 
     assert canale.sent_views == []

@@ -245,10 +245,12 @@ async def test_lingua_senza_voce_ricade_sull_inglese_o_tace(repo, monkeypatch):
 from tests.test_birthdays import _Scena as _ScenaCompleanno  # noqa: E402
 from tests.test_giveaway_extra import GiveawayOpzioni, _scena_fine, concludi  # noqa: E402
 from tests.test_leveling_premi_b2 import annuncio, premi, scena  # noqa: E402,F401
-import cogs.leveling.leveling as _mod_livelli  # noqa: E402
 import cogs.utility.reminders as _mod_promemoria  # noqa: E402
 import core.birthday_worker as _mod_compleanni  # noqa: E402
 import core.giveaway_fine as _mod_giveaway  # noqa: E402
+from tests.support.area import area
+
+_mod_livelli = area("cogs.leveling.leveling")  # noqa: E402
 
 
 async def test_compleanno_lancia_la_voce_con_i_nomi(monkeypatch):

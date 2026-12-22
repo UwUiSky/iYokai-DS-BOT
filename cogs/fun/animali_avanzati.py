@@ -18,7 +18,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.fun.animali import IdAnimale
-from cogs.leveling.leveling import _comando_rifiutato
+from cogs.leveling._comune import _comando_rifiutato
 from core import animali_avanzati_logic as lg
 from core.animali_logic import PESCI, livello
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog, SOTTOGRUPPI

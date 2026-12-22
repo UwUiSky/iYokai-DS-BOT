@@ -17,7 +17,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.leveling.azzeramenti import _bloccato, _puo_gestire
-from cogs.leveling.leveling import _comando_rifiutato
+from cogs.leveling._comune import _comando_rifiutato
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.i18n import testo_per
 from core.leveling_logic import MAX_LUNGHEZZA_PREFISSO, MAX_PREFISSI, MAX_REAZIONI_AL_GIORNO

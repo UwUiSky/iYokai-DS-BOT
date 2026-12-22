@@ -17,7 +17,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.leveling.azzeramenti import _puo_gestire
-from cogs.leveling.leveling import MODULE_LEVELING, _comando_rifiutato
+from cogs.leveling._comune import MODULE_LEVELING, _comando_rifiutato
 from core.moderation_shadowban import add_roles_se_libero
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.database import db

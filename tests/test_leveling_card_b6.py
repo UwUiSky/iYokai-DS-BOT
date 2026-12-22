@@ -13,7 +13,6 @@ import discord
 import pytest
 from PIL import Image
 
-import cogs.leveling.leveling as modulo
 from core.leveling_logic import LevelingSettings, rendi_annuncio
 from core.rank_card_image import (
     ALTEZZA,
@@ -26,6 +25,9 @@ from core.rank_card_image import (
 from core.repositories.leveling_repo import LevelingRepository
 from core.repositories.leveling_settings_repo import LevelingSettingsRepository
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member
+from tests.support.area import area
+
+modulo = area("cogs.leveling.leveling")
 
 GUILD = 100
 

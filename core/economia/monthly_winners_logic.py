@@ -15,7 +15,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 
-# Condivisa con /leaderboard (cogs/leveling/leveling.py) — un solo
+# Condivisa con /leaderboard (cogs/leveling/_livelli.py) — un solo
 # punto che definisce le medaglie del podio.
 MEDALS = ("🥇", "🥈", "🥉")
 

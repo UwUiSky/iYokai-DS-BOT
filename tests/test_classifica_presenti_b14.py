@@ -13,6 +13,7 @@ from cogs.leveling.leveling import LevelingCog
 from core.repositories.leveling_repo import leveling_repo
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member
 from tests.support.moduli import attiva_livelli
+from tests.support.area import area
 
 G = 100
 
@@ -20,7 +21,7 @@ G = 100
 @pytest.mark.asyncio
 async def test_solo_presenti_toglie_chi_e_uscito(monkeypatch, clean_db):
     await attiva_livelli(monkeypatch, clean_db, G)
-    import cogs.leveling.leveling as modulo
+    modulo = area("cogs.leveling.leveling")
     from core.repositories.leveling_repo import LevelingRepository
     repo = LevelingRepository(pool_provider=lambda: clean_db)
     monkeypatch.setattr(modulo, "leveling_repo", repo)

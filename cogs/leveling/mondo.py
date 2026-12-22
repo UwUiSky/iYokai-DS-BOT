@@ -20,7 +20,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.leveling.leveling import _comando_rifiutato
+from cogs.leveling._comune import _comando_rifiutato
 from core import altre_impostazioni_servizio as altre_servizio
 from core import mondo_logic as ml
 from core.nomi_gioco import nome_gioco

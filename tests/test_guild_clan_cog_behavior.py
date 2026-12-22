@@ -19,6 +19,7 @@ from core.repositories.guild_clan_repo import GuildClanRepository
 from core.repositories.leveling_repo import LevelingRepository
 from tests.support.discord_fakes import fake_member, fake_role
 from tests.support.moduli import attiva_livelli, togli_configurazione
+from tests.support.area import area
 
 
 class _FakeResponse:
@@ -239,7 +240,7 @@ class _FakeInteraction:
 
 @pytest.fixture
 async def cog_e_repos(monkeypatch):
-    import cogs.leveling.leveling as leveling_module
+    leveling_module = area("cogs.leveling.leveling")
 
     database = Database()
     await database.connect()

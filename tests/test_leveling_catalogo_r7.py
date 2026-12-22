@@ -12,12 +12,14 @@ from datetime import datetime, timedelta, timezone
 import discord
 import pytest
 
-import cogs.leveling.leveling as modulo
 from core.repositories.level_reward_repo import level_reward_repo
 from core.repositories.leveling_repo import MAX_LEVEL_UP_REGISTRATI, LevelingRepository
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member
 from tests.support.moduli import attiva_livelli
+from tests.support.area import area
+
+modulo = area("cogs.leveling.leveling")
 
 GUILD = 100
 

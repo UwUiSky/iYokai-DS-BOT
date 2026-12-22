@@ -17,7 +17,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.leveling.leveling import MODULE_LEVELING, _comando_rifiutato, _format_seconds
+from cogs.leveling._comune import MODULE_LEVELING, _comando_rifiutato, _format_seconds
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog, SOTTOGRUPPI
 from core.database import db
 from core.i18n import lingua_interazione, t, testo_errore, testo_per

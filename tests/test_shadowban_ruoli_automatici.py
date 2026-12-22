@@ -21,7 +21,7 @@ SERVER, UTENTE = 100, 20
 
 # Punti automatici o su richiesta dell'utente: devono passare da `add_roles_se_libero`.
 AUTOMATICI = [
-    "cogs/ai/boss.py", "cogs/leveling/leveling.py", "cogs/leveling/inventario.py", "cogs/leveling/ruoli_classifica.py",
+    "cogs/ai/boss.py", "cogs/leveling/_guadagno_xp.py", "cogs/leveling/inventario.py", "cogs/leveling/ruoli_classifica.py",
     "cogs/leveling/reputazione.py", "cogs/voice_temp/voice_temp.py", "cogs/utility/ruoli_vocali.py",
     "cogs/utility/backup.py", "cogs/utility/invites.py", "cogs/utility/custom_commands.py",
     "cogs/utility/activity_stats.py", "cogs/utility/ruoli_extra.py", "cogs/utility/conteggio.py",

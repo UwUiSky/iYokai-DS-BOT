@@ -18,7 +18,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.leveling._pagine import taglia
-from cogs.leveling.leveling import _comando_rifiutato
+from cogs.leveling._comune import _comando_rifiutato
 from core.automod_parole_logic import trova
 from core.automod_parole_opzioni import filtro_del_server
 from core.command_groups import CogConGruppi, comando_di_gruppo

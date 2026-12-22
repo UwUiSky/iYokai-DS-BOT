@@ -12,6 +12,7 @@ import pytest
 
 from cogs.leveling.leveling import LevelingCog
 from core.repositories.leveling_repo import VoiceMinuteGrant
+from tests.support.area import area
 
 
 class _FakeVoiceState:
@@ -47,7 +48,7 @@ class _FakeGuild:
 
 @pytest.fixture
 async def cog_e_repo(monkeypatch):
-    import cogs.leveling.leveling as leveling_module
+    leveling_module = area("cogs.leveling.leveling")
 
     # SEC-10: _process_guild_voice_xp ora controlla anche la
     # blacklist per ogni membro — qui non è quello sotto test, quindi

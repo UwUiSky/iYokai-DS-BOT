@@ -15,7 +15,6 @@ import discord
 import pytest
 from PIL import Image
 
-import cogs.leveling.leveling as modulo
 from core.rank_card_image import (
     COLORE_DI_BASE,
     LARGHEZZA,
@@ -315,6 +314,9 @@ from core.rank_card_image import (  # noqa: E402
     prepara_sfondo,
     render_profile_card,
 )
+from tests.support.area import area
+
+modulo = area("cogs.leveling.leveling")
 
 
 def _immagine(larghezza, altezza, colore=(10, 200, 10), formato="PNG") -> bytes:

@@ -10,8 +10,10 @@ from __future__ import annotations
 
 from unittest.mock import AsyncMock, MagicMock
 
-from cogs.leveling import leveling as modulo
 from cogs.leveling.leveling import LevelingCog
+from tests.support.area import area
+
+modulo = area("cogs.leveling.leveling")
 
 
 async def test_con_immagine_si_disegna_il_portafoglio_del_membro(monkeypatch):

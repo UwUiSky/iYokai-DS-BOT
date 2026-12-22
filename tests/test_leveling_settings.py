@@ -13,7 +13,6 @@ from unittest.mock import AsyncMock, create_autospec
 import discord
 import pytest
 
-import cogs.leveling.leveling as modulo
 from core.database import Database
 from core.leveling_logic import (
     ConfigLivelli,
@@ -31,6 +30,9 @@ from core.repositories.leveling_settings_repo import (
     RegolaPiena,
 )
 from tests.support.discord_fakes import fake_member, fake_message, fake_role, fake_text_channel
+from tests.support.area import area
+
+modulo = area("cogs.leveling.leveling")
 
 GUILD = 100
 

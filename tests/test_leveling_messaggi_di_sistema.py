@@ -12,11 +12,13 @@ from unittest.mock import create_autospec
 import discord
 import pytest
 
-import cogs.leveling.leveling as modulo
 from core.database import Database
 from core.repositories.guild_clan_repo import GuildClanRepository
 from core.repositories.leveling_repo import LevelingRepository, TextXpResult
 from tests.support.discord_fakes import fake_message
+from tests.support.area import area
+
+modulo = area("cogs.leveling.leveling")
 
 
 @pytest.fixture

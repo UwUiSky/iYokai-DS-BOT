@@ -124,7 +124,8 @@ async def run_simulation(
         import core.database as database_module
         database_module.db._pool = database._pool
 
-        from cogs.leveling.leveling import LevelingCog, MODULE_LEVELING
+        from cogs.leveling._comune import MODULE_LEVELING
+        from cogs.leveling.leveling import LevelingCog
         from cogs.security.spam_trap import SpamTrapCog, MODULE_SPAM_TRAP
 
         guild_ids = list(range(900_000_001, 900_000_001 + num_guilds))

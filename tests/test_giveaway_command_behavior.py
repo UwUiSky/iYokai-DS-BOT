@@ -15,6 +15,7 @@ from core.database import Database
 from core.repositories.giveaway_repo import GiveawayRepository
 from core.repositories.leveling_repo import LevelingRepository
 from tests.support.moduli import attiva_livelli, togli_configurazione
+from tests.support.area import area
 
 
 class _FakeResponse:
@@ -68,7 +69,7 @@ class _FakeRole:
 
 @pytest.fixture
 async def cog_e_repos(monkeypatch):
-    import cogs.leveling.leveling as leveling_module
+    leveling_module = area("cogs.leveling.leveling")
 
     database = Database()
     await database.connect()

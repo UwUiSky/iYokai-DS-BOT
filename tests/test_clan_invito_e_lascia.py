@@ -14,8 +14,7 @@ import discord
 import pytest
 from discord.ext import commands
 
-import cogs.leveling.leveling as leveling_module
-from cogs.leveling.leveling import BottoneInvitoClan
+from cogs.leveling._gilde import BottoneInvitoClan
 from tests.support.concorrenza import apri_connessioni
 from tests.test_guild_clan_cog_behavior import (  # noqa: F401  (cog_e_repos è una fixture)
     _clicca_invito,
@@ -25,6 +24,9 @@ from tests.test_guild_clan_cog_behavior import (  # noqa: F401  (cog_e_repos è 
     _FakeMember,
     cog_e_repos,
 )
+from tests.support.area import area
+
+leveling_module = area("cogs.leveling.leveling")
 
 GUILD_ID = 100
 CAPO = 1
