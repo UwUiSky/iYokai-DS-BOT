@@ -1,0 +1,57 @@
+# Come si leggono i comandi
+
+## Come si usa un comando
+
+Scrivi `/` nel canale e scegli il comando dalla lista, oppure scrivi il nome intero. Discord mostra le opzioni: quelle obbligatorie si aprono da sole, le altre si aggiungono cliccando su «+».
+
+I comandi sono divisi in famiglie:
+
+| Famiglia | Per chi |
+|---|---|
+| `/utility`, `/level`, `/monete`, `/giochi`, `/music`, `/vocali`, `/ai`… | tutti |
+| `/ticket` | chi ha un ticket e lo staff dei ticket |
+| `/mod-…` | moderatori |
+| `/admin-…` | chi gestisce il server |
+| `/founder` | solo il proprietario del server |
+| `/owner`, `/owner-radio` | solo il proprietario del bot, nel suo server |
+
+I comandi più usati hanno anche un nome breve, per esempio `/play` e `/ban`: vedi [Menu del tasto destro e comandi brevi](Menu-tasto-destro.md).
+
+## Anche scrivendo nel canale
+
+Molti comandi funzionano anche con un punto esclamativo e una sigla: `!p titolo` è `/music play`, `!b` è `/mod-ban ban`. L'elenco è in `/admin-bot alias elenco`; l'admin può aggiungere sigle con `/admin-bot alias aggiungi` e un secondo simbolo al posto di `!` con `/admin-bot alias prefisso`.
+
+## La scheda di un comando
+
+| Voce | Vuol dire |
+|---|---|
+| **Chi** | il livello che serve. I livelli sono in [Ruoli e permessi](Ruoli-e-permessi.md) |
+| **Dove** | solo nel server, anche in privato, o ovunque |
+| **Si scrive** | l'esempio più corto che funziona, con le sole opzioni obbligatorie |
+| **Scorciatoia** | il comando breve che fa la stessa cosa |
+| **Modulo da accendere** | senza quel modulo il comando risponde che è spento |
+| **Opzioni** | cosa va scritto, se è obbligatorio, i limiti |
+| **Quando dice di no** | le risposte possibili quando il comando non parte, o quando avvisa di qualcosa |
+
+`{parole tra graffe}` nelle risposte sono pezzi che il bot riempie al momento, per esempio un nome o un numero.
+
+## Come si scrivono i valori
+
+- **Durate**: numero e lettera, per esempio `30m`, `2h`, `7d`. Le opzioni che finiscono in «minuti», «ore» o «giorni» vogliono solo il numero.
+- **Sì o no**: Discord mostra `True` (sì) e `False` (no).
+- **ID**: accendi la Modalità sviluppatore su Discord (Impostazioni utente → Avanzate), poi tasto destro → «Copia ID».
+- **Colori**: codice esadecimale, per esempio `#C24A3A`.
+
+## Risposte uguali per tutti i comandi
+
+| Risposta | Cosa vuol dire | Cosa fare |
+|---|---|---|
+| Il modulo non è attivo | l'admin non ha acceso quella funzione | `/admin-bot setup attiva` |
+| Serve un permesso o un ruolo del bot | il tuo livello non basta | [Ruoli e permessi](Ruoli-e-permessi.md) |
+| Il comando è spento in questo server o in questo canale | lo ha deciso l'admin | `/admin-bot politica elenco` |
+| Il server è in panico | è acceso il blocco d'emergenza: la moderazione è riservata al proprietario e ai fidati | `/admin-sicurezza panico stato` |
+| Funziona solo in un server | lo hai usato in privato | usalo nel server |
+| Aspetta qualche secondo | hai usato il comando troppe volte di fila | riprova |
+| Qualcosa è andato storto | errore del bot | riprova; se continua, vedi [Problemi](Problemi.md) |
+
+Per sapere perché un comando non risponde proprio a te, un admin può usare `/admin-bot politica diagnosi`.
