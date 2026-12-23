@@ -148,9 +148,7 @@ def giro(monkeypatch, tmp_path):
 async def test_una_copia_per_notte_e_via_le_vecchie(giro):
     vecchia = giro.cartella / logica.nome_del(LUNEDI.date() - dt.timedelta(days=31))
     vecchia.write_bytes(b"x")
-    await giro.lancia(LUNEDI.replace(hour=1))
-    assert giro.esporta.call_count == 0 and not giro.server.called
-    for ora in (3, 4, 15):
+    for ora in (0, 1, 15):
         await giro.lancia(LUNEDI.replace(hour=ora))
     assert giro.esporta.call_count == 1 and [f.name for f in giro.cartella.iterdir()] == [logica.nome_del(LUNEDI.date())]
     assert giro.prova.call_count == 0 and giro.server.await_count == 3 and not giro.avvisi.caduto.called

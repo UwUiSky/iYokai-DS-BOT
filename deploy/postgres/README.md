@@ -46,7 +46,7 @@ Poi crea utente e database con pgAdmin o con `psql` come sopra.
 
 ## Copie di sicurezza
 
-Le fa il bot da solo, ogni notte (tra le 3 e le 4 in Italia). Sono di due tipi (D234).
+Le fa il bot da solo, ogni notte alle 00:00 UTC (l'una in Italia, le due con l'ora legale). Sono di due tipi (D234).
 
 **La copia intera**, con tutti i server e i dati del bot. Resta solo sul tuo server:
 
@@ -54,14 +54,31 @@ Le fa il bot da solo, ogni notte (tra le 3 e le 4 in Italia). Sono di due tipi (
 - riletta per intero appena fatta; la domenica anche **ripristinata davvero** nel database `iyokai_bot_prova_copia`, che poi si svuota;
 - se non riesce, ricevi un messaggio privato e il bot riprova ogni ora. Le vecchie si tolgono solo quando quella nuova è riuscita.
 
-**La copia di ogni server Discord**, con i soli dati di quel server, nel suo canale `database-server`:
+**La copia di ogni server Discord**, nel forum `copie-server` del tuo server (`MAIN_GUILD_ID`):
 
-- il canale lo crea il setup, privato: lo vedono solo il fondatore, chi ha il permesso Amministratore e il bot. Non c'è nessun ID da
-  scrivere. Nei server già configurati nasce da solo la prima notte;
-- una copia ogni notte in cui è cambiato qualcosa. Il bot **non cancella mai niente** lì;
-- il file è cifrato e vale solo per quel server. Non contiene indirizzi IP, chiavi, dati dell'anticheat, premium e log che scadono;
-- sotto ogni copia: «Ripristina» (solo il fondatore, con conferma) e «Copia adesso» (amministratori, una volta all'ora);
-- se gli amministratori cancellano il canale, il bot non lo rifà da solo: lo rifà il prossimo setup.
+- il forum lo crea il bot da solo, privato: nessun ID da scrivere. Il tuo server deve avere la **Comunità attiva** (senza, Discord non
+  permette i forum) e il bot il permesso «Gestire i canali». Lo vedi tu; lo vede anche chi ha il permesso Amministratore nel tuo server;
+- un post per ogni server, con nome e ID. Ogni notte un messaggio con due copie cifrate: `server_…` (ruoli, canali, permessi, emoji,
+  ban, membri con i loro ruoli) e `dati_…` (impostazioni, livelli, economia, casi, contenuti);
+- non contengono indirizzi IP, chiavi, dati dell'anticheat, premium e log che scadono;
+- le copie nel forum non scadono. Il post si cancella da solo quando si cancellano i dati di quel server (90 giorni dopo l'uscita del bot,
+  o l'azzeramento chiesto dal proprietario);
+- se un server non riesce, gli altri vanno avanti: ricevi un avviso e il bot riprova ogni ora.
+
+**Ripristinare un server** lo puoi fare solo tu. Apri il suo post, scegli il giorno e premi il bottone sotto la copia:
+
+| Bottone | Cosa fa |
+|---|---|
+| Ripristina tutto | Prima il server, poi i dati |
+| Solo il server | Ricrea ruoli, canali, emoji e ban che mancano e rimette a posto quelli che ci sono. Non cancella niente |
+| Solo i dati | Riporta i dati di iYokai a quel giorno. Casi e ticket più nuovi restano |
+
+Chiede l'ID del server e il codice dell'app di autenticazione (`OWNER_TOTP_SECRET`). Prima di toccare qualcosa salva com'è adesso, così
+puoi tornare indietro; se non riesce a salvare, si ferma. Alla fine scrive l'esito nel post.
+
+- **Server distrutto e rifatto da zero:** invita il bot nel server nuovo e scrivi il suo ID. I dati si spostano lì e le impostazioni
+  ritrovano ruoli e canali per nome. Vale solo se il bot non è più nel server vecchio.
+- **Non torna:** i messaggi delle chat. I pannelli con i bottoni (ticket, ruoli, verifica) vanno pubblicati di nuovo.
 
 Da preparare una volta:
 

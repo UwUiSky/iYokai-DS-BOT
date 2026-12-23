@@ -17,7 +17,6 @@ import logging
 
 import discord
 
-from core.copia_server import dopo_il_setup
 from core.config_schema import ImpostazioneNonValida
 from core.command_access import TipoRuolo, imposta_ruolo
 from core.config_schema import imposta_modulo
@@ -233,7 +232,6 @@ class SetupWizardView(BaseView):
         from cogs.ai._lore_setup import proponi_tema  # passo del tema (§25.47): saltabile, non blocca il wizard
 
         await proponi_tema(interaction)
-        dopo_il_setup(interaction.guild)
 
     async def _annulla(self, interaction: discord.Interaction) -> None:
         self.stop()

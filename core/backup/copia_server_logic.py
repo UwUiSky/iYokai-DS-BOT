@@ -1,8 +1,9 @@
 """
 core/backup/copia_server_logic.py
 =================================
-La copia dei dati di UN server (impostazioni, ruoli premio, livelli, economia, casi, risposte automatiche...): lettura dal database,
-file cifrato e ripristino. Il file si apre solo con la chiave del bot e solo per il server che l'ha creato.
+La copia di UN server in due file cifrati: i suoi dati nel database (impostazioni, livelli, economia, casi, risposte automatiche...) e il
+server Discord (ruoli, canali, emoji, ban, membri). Qui: creazione, apertura e ripristino dei dati. Se ruoli e canali sono stati rifatti
+hanno ID nuovi: nel ripristino si traducono per nome, così le impostazioni tornano a puntare a quelli giusti.
 Restano fuori (vedi `inclusa`): i dati che scadono, i segreti, gli indirizzi IP, l'anticheat, il premium e ciò che è in corso.
 Funzioni coperte: SPEC D.22 (D234)
 Dipende da: core/base/data_registry.py, core/base/copie_db_logic.py
@@ -13,22 +14,23 @@ from __future__ import annotations
 import datetime as dt
 import graphlib
 import gzip
-import hashlib
 import io
 import json
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field
 
 import asyncpg
 
 from core import copie_db_logic
-from core.copie_db_logic import MIN_CHIAVE, CopiaRotta
+from core.copie_db_logic import CopiaRotta
 from core.data_registry import REGISTRO, UTENTE_CANCELLATO, TabellaDati, tabella
 
 VERSIONE = 1
 LOTTO = 500
+_ID = re.compile(r"(?<!\d)\d{17,20}(?!\d)")
 MAX_BYTE = 80 * 1024 * 1024  # file compresso: 10 allegati in un messaggio solo
 
-# Famiglie che non escono mai dal database dell'owner, anche se domani nasce una tabella nuova.
+# Famiglie che non escono mai dal database, anche se domani nasce una tabella nuova.
 PREFISSI_FUORI = (
     "ac_", "tornei", "verify_", "premium_", "piani_", "guild_premium_", "rete_", "global_ban_", "backup_", "restore_", "telefono_",
     "ai_", "nsfw_", "giveaway", "lockdown_", "spam_trap_", "web_panel_", "whitelabel_", "voto_", "odio_", "immagini_trappola",
@@ -78,27 +80,37 @@ def _filtro(t: TabellaDati) -> str:
     return t.filtro_server or f"{t.colonna_server} = $1"
 
 
-def _segreto(chiave: str, guild_id: int) -> str:
-    if len(chiave) < MIN_CHIAVE:
-        raise CopiaRotta("COPIE_DB_CHIAVE manca o è troppo corta")
-    return f"{chiave}:server:{guild_id}"
-
-
 @dataclass(frozen=True)
-class Copia:
-    dati: bytes      # il file cifrato
-    impronta: str    # SHA-256 del contenuto, senza la data
-    righe: int
+class Aperta:
+    origine: int                                   # il server da cui viene
+    creata: dt.datetime
+    nomi: dict[int, list]                          # ID di ruoli e canali di allora -> [tipo, nome]
+    righe: dict[str, list[dict]] = field(default_factory=dict)
 
 
-async def crea(pool, guild_id: int, chiave: str, adesso: dt.datetime, gia_mandata: str = "") -> Copia | None:
-    """Il file con i dati del server, letti tutti nello stesso istante. None se dall'ultima volta non è cambiato niente."""
-    segreto = _segreto(chiave, guild_id)
-    compresso, impronta, righe = io.BytesIO(), hashlib.sha256(), 0
+def _chiudi(gz: io.BytesIO, chiave: str) -> bytes:
+    gz.seek(0)
+    uscita = io.BytesIO()
+    copie_db_logic.cifra(gz, uscita, chiave)
+    return uscita.getvalue()
+
+
+def cifra_json(dati: dict, chiave: str) -> bytes:
+    """Il file del server Discord (ruoli, canali...)."""
+    return _chiudi(io.BytesIO(gzip.compress(json.dumps(dati, ensure_ascii=False).encode(), mtime=0)), chiave)
+
+
+def apri_json(dati: bytes, chiave: str) -> dict:
+    return json.loads(gzip.decompress(b"".join(copie_db_logic.decifra(io.BytesIO(dati), chiave))))
+
+
+async def crea(pool, guild_id: int, chiave: str, adesso: dt.datetime, nomi: dict[int, list] | None = None) -> tuple[bytes, int]:
+    """Il file con i dati del server, letti tutti nello stesso istante, e quante righe contiene."""
+    compresso, righe = io.BytesIO(), 0
     async with pool.acquire() as conn:
         esistenti = {r["tablename"] for r in await conn.fetch("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")}
         with gzip.GzipFile(fileobj=compresso, mode="wb", mtime=0) as f:
-            f.write(json.dumps({"versione": VERSIONE, "server": guild_id, "creata": adesso.isoformat()}).encode() + b"\n")
+            f.write(json.dumps({"versione": VERSIONE, "server": guild_id, "creata": adesso.isoformat(), "nomi": nomi or {}}).encode() + b"\n")
             async with conn.transaction(isolation="repeatable_read", readonly=True):
                 for t in tabelle_incluse():
                     if t.nome not in esistenti:
@@ -106,32 +118,46 @@ async def crea(pool, guild_id: int, chiave: str, adesso: dt.datetime, gia_mandat
                     # Nomi e filtri vengono dal registro, mai dall'utente.
                     sql = f"SELECT to_jsonb({t.nome})::text FROM {t.nome} WHERE {_filtro(t)} ORDER BY 1"  # nosec B608
                     async for r in conn.cursor(sql, guild_id, prefetch=LOTTO):
-                        riga = json.dumps(t.nome).encode() + b"\t" + r[0].encode() + b"\n"
-                        f.write(riga)
-                        impronta.update(riga)
+                        f.write(json.dumps(t.nome).encode() + b"\t" + r[0].encode() + b"\n")
                         righe += 1
                         if compresso.tell() > MAX_BYTE:
                             raise CopiaRotta("i dati del server sono troppi per un messaggio di Discord")
-    if impronta.hexdigest() == gia_mandata:
-        return None
-    compresso.seek(0)
-    uscita = io.BytesIO()
-    copie_db_logic.cifra(compresso, uscita, segreto)
-    return Copia(uscita.getvalue(), impronta.hexdigest(), righe)
+    return _chiudi(compresso, chiave), righe
 
 
-def apri(dati: bytes, guild_id: int, chiave: str) -> tuple[dt.datetime, dict[str, list[dict]]]:
-    """Data e righe di ogni tabella. Solleva CopiaRotta se il file è di un altro server, rovinato o non nostro."""
-    chiaro = b"".join(copie_db_logic.decifra(io.BytesIO(dati), _segreto(chiave, guild_id)))
+def apri(dati: bytes, chiave: str) -> Aperta:
+    """Solleva CopiaRotta se il file è rovinato o non è nostro."""
+    chiaro = b"".join(copie_db_logic.decifra(io.BytesIO(dati), chiave))
     righe: dict[str, list[dict]] = {}
     with gzip.GzipFile(fileobj=io.BytesIO(chiaro)) as f:
         testa = json.loads(f.readline())
-        if testa["versione"] != VERSIONE or testa["server"] != guild_id:
-            raise CopiaRotta("copia di un'altra versione o di un altro server")
+        if testa["versione"] != VERSIONE:
+            raise CopiaRotta("copia di un'altra versione")
         for linea in f:
             nome, _, riga = linea.partition(b"\t")
             righe.setdefault(json.loads(nome), []).append(json.loads(riga))
-    return dt.datetime.fromisoformat(testa["creata"]), righe
+    return Aperta(testa["server"], dt.datetime.fromisoformat(testa["creata"]), {int(k): v for k, v in testa["nomi"].items()}, righe)
+
+
+def mappa_nuovi(vecchi: dict[int, list], attuali: dict[int, list]) -> dict[int, int]:
+    """ID vecchio -> nuovo per ruoli e canali rifatti con lo stesso nome e tipo. Quelli che esistono ancora non cambiano."""
+    per_nome = {tuple(v): k for k, v in attuali.items()}
+    return {vecchio: per_nome[tuple(v)] for vecchio, v in vecchi.items() if vecchio not in attuali and tuple(v) in per_nome}
+
+
+def traduci(valore, mappa: dict[int, int]):
+    """Cambia gli ID ovunque siano: numeri, testi («<#123>»), elenchi e chiavi di impostazioni."""
+    if isinstance(valore, bool) or valore is None:
+        return valore
+    if isinstance(valore, int):
+        return mappa.get(valore, valore)
+    if isinstance(valore, str):
+        return _ID.sub(lambda m: str(mappa.get(int(m[0]), m[0])), valore)
+    if isinstance(valore, list):
+        return [traduci(v, mappa) for v in valore]
+    if isinstance(valore, dict):
+        return {traduci(k, mappa): traduci(v, mappa) for k, v in valore.items()}
+    return valore
 
 
 def _senza_cancellati(t: TabellaDati, righe: list[dict], cancellati: set[int]) -> list[dict]:
@@ -174,12 +200,15 @@ async def _righe(conn, nome: str, guild_id: int) -> list[dict]:
         f"SELECT to_jsonb({nome})::text FROM {nome} WHERE {_filtro(tabella(nome))}", guild_id)]  # nosec B608
 
 
-async def ripristina(pool, guild_id: int, dati: bytes, chiave: str) -> tuple[dt.datetime, int, int]:
+async def ripristina(pool, guild_id: int, copia: Aperta, mappa: dict[int, int] | None = None) -> tuple[int, int]:
     """
     Riporta i dati del server a com'erano nella copia, in una transazione sola: o tutto o niente. Le tabelle riservate non si toccano;
-    gli storici (casi, ticket) si completano e basta. Torna (data della copia, righe rimesse, righe della copia).
+    gli storici (casi, ticket) si completano e basta. Se `guild_id` è un server nuovo, i dati si spostano lì dal vecchio.
+    Torna (righe rimesse, righe della copia).
     """
-    creata, righe = apri(dati, guild_id, chiave)
+    creata, spostato = copia.creata, guild_id != copia.origine
+    mappa = {**(mappa or {}), **({copia.origine: guild_id} if spostato else {})}
+    righe = {nome: traduci(elenco, mappa) for nome, elenco in copia.righe.items()} if mappa else copia.righe
     incluse = {t.nome: t for t in tabelle_incluse()}
     async with pool.acquire() as conn, conn.transaction():
         await conn.execute("SELECT pg_advisory_xact_lock(hashtextextended('copia_server', $1))", guild_id)
@@ -202,9 +231,11 @@ async def ripristina(pool, guild_id: int, dati: bytes, chiave: str) -> tuple[dt.
         for nome in reversed(ordine):
             if nome not in SOLO_AGGIUNTA:
                 await conn.execute(f"DELETE FROM {nome} WHERE {_filtro(incluse[nome])}", guild_id)  # nosec B608
+            if spostato:
+                await conn.execute(f"DELETE FROM {nome} WHERE {_filtro(incluse[nome])}", copia.origine)  # nosec B608
         rimesse = 0
         for nome in ordine:
             rimesse += await rimetti(nome, _senza_cancellati(incluse[nome], righe.get(nome, []), cancellati))
         for nome, elenco in da_parte.items():
             await rimetti(nome, elenco)
-    return creata, rimesse, sum(map(len, righe.values()))
+    return rimesse, sum(map(len, righe.values()))

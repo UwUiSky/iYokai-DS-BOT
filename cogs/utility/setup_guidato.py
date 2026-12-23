@@ -19,7 +19,6 @@ from discord.ext import commands
 from cogs.utility.setup import ETICHETTE_CATEGORIE
 from core import alias_servizio
 from core import setup_guidato_logic as logica
-from core.copia_server import dopo_il_setup
 from core.alias_comandi import ErroreAlias, PREFISSO_PREDEFINITO
 from core.config_schema import ImpostazioneNonValida
 from core.command_access import Livello, TipoRuolo, errore_ruolo_bot, imposta_ruolo, leggi_ruolo, puo_usare, ruolo_valido_per_server
@@ -179,7 +178,6 @@ async def scrivi_setup(interaction: discord.Interaction, dati: dict[str, Any]) -
             await alias_servizio.imposta_prefisso(guild.id, dati["prefisso"])  # stesso punto del comando e del pannello
         except ErroreAlias as errore:
             raise ValueError(t(errore.chiave, lingua, **errore.valori)) from None
-    dopo_il_setup(guild)
     return t("setup_guidato_fatto", lingua, ruoli=len(ruoli), moduli=len(cambiati))
 
 

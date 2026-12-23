@@ -1,8 +1,8 @@
 """
 core/base/copie_db.py
 =====================
-Le copie di ogni notte (D234). Una intera di tutto il database, cifrata, sul server dell'owner: si tengono 30 giorni e la domenica si
-ripristina davvero in un database di prova. Poi una per ogni server Discord, nel suo canale (core/backup/copia_server.py).
+Le copie di ogni notte, alle 00:00 UTC (D234). Una intera di tutto il database, cifrata, sul server dell'owner: si tengono 30 giorni e
+la domenica si ripristina davvero in un database di prova. Poi quelle di ogni server Discord (core/backup/copia_server.py).
 Se il bot era spento, o qualcosa va storto, si riprova ogni ora; l'owner riceve un avviso quando le copie si fermano e quando tornano.
 Funzioni coperte: SPEC D.22 (D234)
 Dipende da: core/base/copie_db_logic.py, core/backup/copia_server.py, core/base/avvisi_owner.py
@@ -28,7 +28,6 @@ from core.giro_periodico import giro_periodico
 logger = logging.getLogger("iyokai.copie_db")
 
 CARTELLA = Path(__file__).resolve().parents[2] / "data" / "copie_db"
-ORA_UTC = 2          # le 3 o le 4 di notte in Italia
 GIORNO_PROVA = 6     # domenica
 SERVIZIO, SERVIZIO_PROVA = "copia del database", "prova di ripristino del database"
 
@@ -80,8 +79,6 @@ async def prova_domenicale(adesso: dt.datetime, cartella: Path) -> None:
 async def giro(bot: Any, adesso: dt.datetime, cartella: Path = CARTELLA) -> None:
     from core import copia_server
 
-    if adesso.hour < ORA_UTC:
-        return
     for servizio, lavoro in ((SERVIZIO, copia_intera), (SERVIZIO_PROVA, prova_domenicale)):
         try:
             await lavoro(adesso, cartella)
@@ -97,14 +94,15 @@ async def giro(bot: Any, adesso: dt.datetime, cartella: Path = CARTELLA) -> None
 def avvia(bot: Any):
     """Solo con ENVIRONMENT=production, o se la chiave c'è: un bot di prova non deve mandare avvisi."""
 
-    @giro_periodico(hours=1, subito=True)
+    # A ogni ora piena: a mezzanotte le copie nuove, poi si riprova solo ciò che manca (bot spento, rete, disco).
+    @giro_periodico(time=[dt.time(ora) for ora in range(24)])
     async def _copie_della_notte() -> None:
         await bot.wait_until_ready()
         await giro(bot, discord.utils.utcnow())
 
     from core.copia_server import VistaCopia
 
-    bot.add_view(VistaCopia())  # i bottoni sotto le copie già mandate
+    bot.add_view(VistaCopia())  # i bottoni sotto le copie già caricate
     if config.is_production or chiave():
         _copie_della_notte.start()
     return _copie_della_notte
