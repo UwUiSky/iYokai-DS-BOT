@@ -45,7 +45,7 @@ Il lavoro da fare sta in `docs/sviluppo/DA_FARE.md`; le issue di GitHub servono 
 
 ## Documentazione
 
-- **Un comando cambia:** `scripts/generate_command_list.py`, `scripts/elenco_comandi_per_lingua.py` e `scripts/genera_wiki_github.py`
+- **Un comando cambia:** `scripts/elenco_comandi_per_lingua.py` e `scripts/genera_wiki_github.py`
   rifanno gli elenchi e le pagine dei comandi. Non si scrivono a mano.
 - **Cambia come si usa o si installa qualcosa:** si aggiorna la pagina di `docs/guide/` o `docs/wiki/`, nello stesso commit.
 - Niente file di piano, schede, rapporti o diari nel repository: c'è la storia di git.

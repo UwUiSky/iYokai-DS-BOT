@@ -13,7 +13,7 @@ modulo Music si sarebbe disattivato in silenzio in produzione. Il
 bug non è mai stato notato dai test unitari perché ognuno istanzia
 il proprio cog da solo, senza mai unire il suo albero comandi a
 quello di TUTTI gli altri cog insieme come fa il bot vero — è stato
-scoperto solo rilanciando scripts/generate_command_list.py a mano.
+scoperto solo rilanciando scripts/elenco_comandi_per_lingua.py a mano.
 
 Questo test chiude esattamente quel buco: chiama DAVVERO il setup()
 di ogni cog scoperto da `discover_cog_modules()` dentro lo STESSO
@@ -60,7 +60,7 @@ async def test_tutti_i_cog_si_caricano_insieme_senza_collisioni_di_nome():
     Contro PostgreSQL reale: alcuni setup() eseguono query subito
     (es. per registrare un modulo premium o leggere configurazione)
     contro il singleton globale `core.database.db` — lo stesso
-    usato da `scripts/generate_command_list.py`, quindi va connesso
+    usato da `scripts/elenco_comandi_per_lingua.py`, quindi va connesso
     qui esattamente allo stesso modo, non un'istanza `Database()`
     separata che quei moduli non vedrebbero.
     """

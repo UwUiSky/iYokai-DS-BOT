@@ -242,6 +242,7 @@ _JSON_NOSTRI = {
     "core/voce/voice_cache.py", "core/base/i18n.py", "core/base/json_sicuro.py", "core/base/database.py",
     "core/ticket/ticket_trascrizioni_logic.py", "core/backup/forget_user_service.py", "core/alert/lemmy_logic.py",
     "core/utilita/strumenti_rapidi_logic.py",
+    "core/backup/copia_server_logic.py",  # solo file cifrati e autenticati con la nostra chiave: uno finto non si apre
 }
 
 

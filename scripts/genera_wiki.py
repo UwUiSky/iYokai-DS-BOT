@@ -2,9 +2,9 @@
 scripts/genera_wiki.py
 ======================
 Genera la wiki dei comandi come sito statico (issue #147) dall'albero VERO del bot, come
-`generate_command_list.py`. Da servire dalla radice di un dominio.
+`elenco_comandi_per_lingua.py`. Da servire dalla radice di un dominio.
 
-Uso (con le variabili d'ambiente di `generate_command_list.py`):
+Uso (con le stesse variabili d'ambiente):
     python3 scripts/genera_wiki.py [cartella_di_uscita]      # di base: wiki_generata/
 """
 

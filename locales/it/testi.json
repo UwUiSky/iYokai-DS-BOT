@@ -10176,6 +10176,7 @@
   "reg_backup_clone_logic_clonazione_backup": "Clonazione backup iYokai",
   "reg_backup_copia_logic_copia_con_admin_backup": "Copia con {cmd:admin-backup} di iYokai",
   "reg_backup_struttura_logic_caricamento_backup": "Caricamento backup iYokai",
+  "reg_copia_server_forum": "Copie dei server",
   "reg_ruoli_strumenti_ruoli_ridati": "Ruoli ridati dopo l'azzeramento",
   "reg_ruoli_strumenti_operazione_di_massa": "Operazione di massa",
   "reg_ruoli_strumenti_ruolo_creato": "Ruolo creato da comando",

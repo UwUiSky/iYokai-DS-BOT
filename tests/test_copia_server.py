@@ -395,3 +395,27 @@ async def test_i_bottoni_sono_solo_dell_owner_e_vogliono_il_codice(pool, monkeyp
 def test_i_bottoni_restano_vivi_dopo_un_riavvio():
     vista = copia_server.VistaCopia()
     assert vista.is_persistent() and [b.custom_id.rsplit(":", 1)[1] for b in vista.children] == ["tutto", "server", "dati"]
+
+
+@pytest.mark.asyncio
+async def test_un_pezzo_si_puo_sempre_rileggere_e_con_il_bot_carico_si_dice_di_riprovare(pool, monkeypatch):
+    """Anche in un server con 100 MB per file i pezzi restano sotto il tetto dei download, se no la copia non si riaprirebbe."""
+    from core import allegati_cancello
+
+    f = Forum()
+    f.casa.filesize_limit = 100 * 1024 * 1024
+    misure = []
+    vero = copia_server._file_della_copia
+
+    async def spia(guild, adesso, misura):
+        misure.append(misura)
+        return await vero(guild, adesso, misura)
+
+    monkeypatch.setattr(copia_server, "_file_della_copia", spia)
+    f.entra(A)
+    await copia_server.tutti(f.bot, ORA)
+    assert misure and misure[0] < allegati_cancello.MAX_BYTE_IN_VOLO
+    monkeypatch.setattr(allegati_cancello, "cancello", allegati_cancello.CancelloDownload(max_in_attesa=0))
+    messaggio = next(iter(f.post.values())).messaggi[0]
+    with pytest.raises(copia_server.CopiaRotta, match="riprova"):
+        await copia_server.ripristina(f.bot, messaggio, f.server[A], copia_server.SOLO_DATI, "it")

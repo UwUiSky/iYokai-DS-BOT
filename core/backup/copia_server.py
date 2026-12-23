@@ -23,11 +23,13 @@ import discord
 from core import backup_struttura_logic as struttura
 from core import copia_server_logic as logica
 from core import owner_totp
+from core.allegati_cancello import AllegatiSottoCarico, leggi_allegato
 from core.avvisi_owner import avvisi_owner
 from core.config import config
 from core.copie_db_logic import MIN_CHIAVE, CopiaRotta
 from core.database import db
 from core.i18n import lingua_interazione, t, testo_per
+from core.motivi_salvati import motivo_registro
 from core.premium_cache import invalida_cache_premium
 from core.repositories.backup_struttura_repo import backup_struttura_repo
 from core.repositories.copie_server_repo import copie_server_repo
@@ -41,6 +43,7 @@ SERVIZIO = "copie dei server"
 FILE_DATI, FILE_SERVER = "dati", "server"
 TUTTO, SOLO_SERVER, SOLO_DATI = "tutto", "server", "dati"
 MAX_FILE = 10                    # allegati di un messaggio: una copia sta sempre in un messaggio solo
+MAX_PEZZO = 24 * 1024 * 1024     # sotto il tetto del cancello dei download (48 MiB): un pezzo più grande non si potrebbe rileggere
 PAUSA_TRA_SERVER = 1.0
 ERRORI = (CopiaRotta, discord.DiscordException, asyncpg.PostgresError, OSError)
 
@@ -73,8 +76,9 @@ async def forum_delle_copie(bot: Any) -> discord.ForumChannel:
     owner = casa.get_member(config.OWNER_ID)
     if owner is not None:
         permessi[owner] = vede
+    motivo = await motivo_registro(casa, "reg_copia_server_forum")
     try:
-        forum = await casa.create_forum(NOME_FORUM, overwrites=permessi, default_auto_archive_duration=60, reason="Copie dei server")
+        forum = await casa.create_forum(NOME_FORUM, overwrites=permessi, default_auto_archive_duration=60, reason=motivo)
     except discord.HTTPException as errore:
         raise CopiaRotta("non riesco a creare il forum: servono «Gestire i canali» e la Comunità attiva nel server dell'owner") from errore
     await db.set_guild_setting(casa.id, IMPOSTAZIONE_FORUM, forum.id)
@@ -118,7 +122,7 @@ async def _file_della_copia(guild: discord.Guild, adesso: dt.datetime, misura: i
 async def copia(bot: Any, guild: discord.Guild, adesso: dt.datetime, thread_id: int | None) -> int:
     """Carica la copia di un server nel suo post (creandolo se manca) e torna l'ID del post. Si segna solo dopo l'invio."""
     forum = await forum_delle_copie(bot)
-    file, righe, server = await _file_della_copia(guild, adesso, forum.guild.filesize_limit * 99 // 100)
+    file, righe, server = await _file_della_copia(guild, adesso, min(MAX_PEZZO, forum.guild.filesize_limit * 99 // 100))
     lingua = str(getattr(forum.guild, "preferred_locale", "it"))
     testo = t("copia_server_messaggio", lingua, quando=discord.utils.format_dt(adesso, "f"), righe=righe,
               ruoli=len(server["ruoli"]), canali=len(server["canali"]), membri=len(server["membri"]))
@@ -171,7 +175,10 @@ async def _allegati(messaggio: discord.Message, tipo: str) -> bytes:
     pezzi = sorted((a for a in messaggio.attachments if a.filename.startswith(f"{tipo}_")), key=lambda a: a.filename)
     if not pezzi:
         raise CopiaRotta("in questo messaggio non ci sono le copie")
-    return b"".join([await a.read() for a in pezzi])
+    try:
+        return b"".join([await leggi_allegato(a) for a in pezzi])
+    except AllegatiSottoCarico as errore:
+        raise CopiaRotta("il bot sta già scaricando troppi file: riprova tra un minuto") from errore
 
 
 async def _rifai_server(guild: discord.Guild, dati: dict) -> struttura.RiepilogoCaricamento:

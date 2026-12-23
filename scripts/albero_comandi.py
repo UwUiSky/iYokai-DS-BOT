@@ -4,7 +4,7 @@ scripts/albero_comandi.py
 Carica l'albero VERO dei comandi (tutti i cog, `/owner` e `/owner-radio` compresi, più gli alberi delle
 app separate NSFW e App) per gli script che lavorano sui nomi dei comandi.
 Funzioni coperte: SPEC §21
-Dipende da: DATABASE_URL e le variabili di tests/conftest.py (token finti); vedi scripts/generate_command_list.py.
+Dipende da: DATABASE_URL e le variabili di tests/conftest.py (token finti).
 """
 
 from __future__ import annotations
