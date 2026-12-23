@@ -284,6 +284,8 @@ class PaginaTornei(Pagina):
                 self.ctx.messaggio.emit(t("tornei_flusso_riavvio_msg", nome=e["nome"]))
             elif e["tipo"] == "riavvio_errore":
                 self.ctx.messaggio.emit(t("tornei_flusso_errore_msg", nome=e["nome"], errore=self.ctx.testo_errore(ErroreAc(e["codice"]))))
+            elif e["tipo"] == "bannato":
+                self.ctx.messaggio.emit(t("err_ac_hardware_bannato"))
             elif e["tipo"] == "escluso":
                 self.ctx.messaggio.emit(t("tornei_flusso_escluso_squadra_msg" if e["con_la_squadra"] else "tornei_flusso_escluso_msg", nome=e["nome"]))
             elif e["tipo"] == "fine":

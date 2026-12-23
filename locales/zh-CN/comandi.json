@@ -1,6 +1,7 @@
 {
  "nomi": {
   "ban-rete": "网络封禁",
+  "ban-ac": "ac封禁",
   "segnali-account": "账户信号",
   "codice-caso": "案件代码",
   "8ball": "魔法8号球",
@@ -2089,6 +2090,7 @@
   "owner system segnali-account": "用户的IP与设备指纹",
   "owner system codice-caso": "案件代码属于谁",
   "owner system ban-rete": "全网封禁（需确认）",
+  "owner system ban-ac": "禁止参加反作弊比赛",
   "owner system richieste-canale": "设置请求频道",
   "owner system eval": "运行Python代码（需确认）。",
   "owner system shell": "运行shell命令（需确认）。",
@@ -4827,6 +4829,10 @@
   "owner immagini-trappola:codice": "2FA",
   "owner parole-odio:codice": "2FA",
   "owner system ban-rete:codice": "2FA",
+  "owner system ban-ac:utente": "对象",
+  "owner system ban-ac:motivo": "封禁理由。留空则查看状态",
+  "owner system ban-ac:togli": "解除封禁",
+  "owner system ban-ac:codice": "2FA",
   "owner system storico-vpn:codice": "2FA",
   "owner system segnali-account:codice": "2FA",
   "owner system codice-caso:codice_2fa": "2FA",

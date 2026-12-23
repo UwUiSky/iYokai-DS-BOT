@@ -2,7 +2,7 @@
 
 Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol real de comandos. Los nombres y las descripciones son los que Discord muestra con el cliente en este idioma. No se edita a mano: se regenera tras cada cambio en los comandos.
 
-**Total: 1244 comandos en 63 grupos.**
+**Total: 1245 comandos en 63 grupos.**
 
 ## admin-ia
 
@@ -1150,6 +1150,7 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 - **`/owner privacidad solicitudes`** — Solicitudes de borrado de datos pendientes.
 - **`/owner red`** — Bloquea servidores que denuncian mal.
 - **`/owner sistema anunciar`** — Manda un anuncio a todos los servidores.
+- **`/owner sistema ban-ac`** — Ban de torneos con anticheat
 - **`/owner sistema ban-red`** — Ban de red (con confirmación)
 - **`/owner sistema clave-rescate`** — Clave de rescate
 - **`/owner sistema codigo-caso`** — De quién es un código de caso

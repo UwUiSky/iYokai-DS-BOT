@@ -267,3 +267,7 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
   **Pagine owner del pannello:** chiedono il secondo codice, aperte 10 minuti e solo in quella sessione.
   **Android:** Kotlin 2.5.0, plugin 9.5.3, Gradle 9.9.4, Android 37.1 per costruire (36 come obiettivo) e librerie attuali.
   **App web:** `/app` del pannello, con notifiche cifrate, si aggiunge alla schermata Home dell'iPhone senza App Store.
+- Anticheat: tutti i pezzi del PC e ban dell'hardware (23/12, Refs #179; D231, D232):
+  **Pezzi:** il servizio legge RAM, processore, monitor e contaore dei dischi NVMe; il bot riconosce il giro «TPM nuovo, Windows nuovo, seriali falsi».
+  **Ban:** `/owner system ban-ac`; ogni PC nuovo di un bannato entra subito nel ban, gli account sullo stesso PC pure. Migrazione 1305.
+  **Testi:** corretta la frase che diceva ai giocatori che non c'è un driver.

@@ -2,7 +2,7 @@
 
 File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero dei comandi. Nomi e descrizioni sono quelli che Discord mostra con il client in questa lingua. Non si modifica a mano: si rigenera dopo ogni modifica ai comandi.
 
-**Totale: 1244 comandi in 63 gruppi.**
+**Totale: 1245 comandi in 63 gruppi.**
 
 ## admin-ai
 
@@ -1150,6 +1150,7 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 - **`/owner privacy rifiuta`** — Rifiuta una richiesta.
 - **`/owner rete`** — Blocca server che segnalano male.
 - **`/owner system announce`** — Annuncio a tutti i server.
+- **`/owner system ban-ac`** — Ban dai tornei con l'anticheat
 - **`/owner system ban-rete`** — Ban di rete (con conferma)
 - **`/owner system chiave-soccorso`** — Chiave di soccorso
 - **`/owner system codice-caso`** — Di chi è un codice di caso

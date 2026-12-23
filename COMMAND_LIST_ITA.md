@@ -1,8 +1,8 @@
 # Elenco comandi — iYokai
 
-Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-22 14:28 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
+Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-23 10:28 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
 
-**Totale: 1244 comandi in 62 categorie.**
+**Totale: 1245 comandi in 62 categorie.**
 
 ## Admin: AI
 
@@ -1266,6 +1266,7 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-22 14:
 - **`/owner privacy rifiuta`** — Rifiuta una richiesta.
 - **`/owner rete`** — Blocca server che segnalano male.
 - **`/owner system announce`** — Annuncio a tutti i server.
+- **`/owner system ban-ac`** — Ban dai tornei con l'anticheat
 - **`/owner system ban-rete`** — Ban di rete (con conferma)
 - **`/owner system chiave-soccorso`** — Chiave di soccorso
 - **`/owner system codice-caso`** — Di chi è un codice di caso

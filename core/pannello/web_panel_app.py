@@ -45,7 +45,7 @@ ESITI = {
     "menzioni": ("pw_app_ok_salvato", False), "errore": ("pw_app_err", True),
     "ac_torneo_sovrapposto": ("pw_tornei_err_sovrapposto", True),
     **{c: (c, True) for c in (
-        "ac_troppi_tentativi", "ac_codice_non_valido", "ac_escluso", "ac_torneo_pieno", "ac_torneo_non_aperto", "ac_non_iscritto",
+        "ac_troppi_tentativi", "ac_codice_non_valido", "ac_escluso", "ac_hardware_bannato", "ac_torneo_pieno", "ac_torneo_non_aperto", "ac_non_iscritto",
         "ac_informativa_cambiata", "ac_nessun_consenso", "ac_piattaforma_non_ammessa",
     )},
 }

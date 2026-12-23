@@ -627,6 +627,7 @@
   "err_non_in_console": "재시작은 지금 PC를 사용 중인 사람만 요청할 수 있습니다(로그인한 다른 사용자는 안 됨).",
   "err_chiave_server_assente": "이 안티치트 버전에는 아직 봇의 키가 없습니다. 업데이트된 패키지를 내려받으세요.",
   "err_ac_torneo_in_corso": "대회가 진행 중입니다. 안티치트는 끝날 때까지 켜져 있습니다.",
+  "err_ac_hardware_bannato": "회원님의 하드웨어는 iYokai Anticheat 대회에서 차단되었습니다. 오류라고 생각되면 iYokai 지원팀에 문의하세요.",
   "err_ac_autorizzazione_non_valida": "안티치트 요청이 올바르지 않습니다. iYokai Desktop을 다시 열고 다시 시도하세요.",
   "err_ac_torneo_chiave_mancante": "대회 안티치트가 아직 서버에서 준비되지 않았습니다. 나중에 다시 시도하세요.",
   "err_pacchetto_non_valido": "안티치트 패키지가 올바르지 않아 무시했습니다.",

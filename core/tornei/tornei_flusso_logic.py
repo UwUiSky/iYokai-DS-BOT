@@ -18,6 +18,7 @@ RIAVVIO_MINUTI = 5        # a 5 minuti dall'inizio il Desktop riavvia il PC
 ANTICIPO_MINIMO_MINUTI = CONSENSO_MINUTI + 5  # un torneo con l'AC si programma con almeno questo anticipo
 MOTIVO_ESCLUSIONE = "rifiuto_ac"  # la chiave: il testo è `ac_esclusione_motivo` nella lingua di chi legge
 MOTIVO_MANOMISSIONE = "manomissione_ac"  # testo `ac_esclusione_motivo_manomissione`
+MOTIVO_BAN = "ban_ac"  # D232, testo `ac_esclusione_motivo_ban`
 MOTIVI = (MOTIVO_ESCLUSIONE, MOTIVO_MANOMISSIONE)
 TOGLI = "-"               # un orario scritto «-» si toglie
 

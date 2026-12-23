@@ -1,6 +1,7 @@
 {
  "nomi": {
   "ban-rete": "ネットワーク追放",
+  "ban-ac": "ac-追放",
   "segnali-account": "アカウント信号",
   "codice-caso": "事件コード",
   "8ball": "8ボール",
@@ -2089,6 +2090,7 @@
   "owner system segnali-account": "ユーザーのIPと端末指紋",
   "owner system codice-caso": "ケースコードの持ち主",
   "owner system ban-rete": "ネットワーク全体のBAN（確認あり）",
+  "owner system ban-ac": "アンチチート大会からのBAN",
   "owner system richieste-canale": "リクエストチャンネルを設定",
   "owner system eval": "Pythonコードを実行します(確認あり)。",
   "owner system shell": "シェルコマンドを実行します(確認あり)。",
@@ -4827,6 +4829,10 @@
   "owner immagini-trappola:codice": "2FA",
   "owner parole-odio:codice": "2FA",
   "owner system ban-rete:codice": "2FA",
+  "owner system ban-ac:utente": "対象",
+  "owner system ban-ac:motivo": "BANの理由。空なら状態を表示",
+  "owner system ban-ac:togli": "BANを解除",
+  "owner system ban-ac:codice": "2FA",
   "owner system storico-vpn:codice": "2FA",
   "owner system segnali-account:codice": "2FA",
   "owner system codice-caso:codice_2fa": "2FA",

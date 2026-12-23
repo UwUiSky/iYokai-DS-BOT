@@ -20,6 +20,7 @@ from core import tornei_flusso_logic as flusso
 from core import tornei_piattaforme_logic as piattaforme
 from core.i18n import lingua_risposta, t
 from core.iyokai_ac_logic import ErroreAC
+from core.repositories.ac_ban_repo import AcBanRepository
 from core.repositories.tornei_repo import tornei_repo as repo
 
 logger = logging.getLogger(__name__)
@@ -66,6 +67,7 @@ async def giro_consenso(ora: datetime | None = None) -> list[dict]:
     for torneo in await repo.tornei_da_controllare():
         if ora < flusso.scadenza_consenso(torneo["inizio_previsto"]):
             continue
+        esiti += await _escludi_bannati(torneo)   # D232: prima di tutto e senza eccezioni, nemmeno per gli ammessi a mano o le console
         ammessi = await repo.ammessi_a_mano(torneo["id"], logica.MAX_ISCRITTI)   # D201: chi lo staff ha ammesso a mano il giro non lo tocca
         ammessi = ammessi.keys() | await repo.corretti_a_pc(torneo["id"])   # D202: chi lo staff ha corretto a PC non esce da solo, come un ammesso (D201)
         piattaforme_iscritti = await repo.piattaforme_iscritti(torneo["id"], logica.MAX_ISCRITTI)   # D202: console e mobile non hanno l'AC, il giro non le tocca mai
@@ -82,6 +84,22 @@ async def giro_consenso(ora: datetime | None = None) -> list[dict]:
         if esclusi:
             esiti.append({"torneo": torneo, "esclusi": esclusi, "motivo": flusso.MOTIVO_ESCLUSIONE})
     return esiti
+
+
+async def _escludi_bannati(torneo) -> list[dict]:
+    """I bannati dall'anticheat tra gli iscritti escono, da qualunque piattaforma. I compagni restano: non c'entrano."""
+    bannati = await AcBanRepository(pool_provider=lambda: repo._pool).bannati_tra(await repo.iscritti(torneo["id"], logica.MAX_ISCRITTI))
+    esclusi = await _escludi_tutti(torneo, dict.fromkeys(sorted(bannati)), flusso.MOTIVO_BAN)
+    return [{"torneo": torneo, "esclusi": esclusi, "motivo": flusso.MOTIVO_BAN}] if esclusi else []
+
+
+async def escludi_per_ban(torneo_id: int, user_id: int) -> dict | None:
+    """D232: esce solo la persona con l'hardware bannato. L'esito da avvisare, o None se era già fuori."""
+    torneo = await repo.torneo(torneo_id)
+    if torneo is None or await repo.e_escluso(torneo_id, user_id):
+        return None
+    esclusi = await _escludi_tutti(torneo, {user_id: None}, flusso.MOTIVO_BAN)
+    return {"torneo": torneo, "esclusi": esclusi, "motivo": flusso.MOTIVO_BAN} if esclusi else None
 
 
 async def stato_iscritti(torneo_id: int, guild_id: int, limite: int = MAX_ELENCO_STAFF * 5) -> list[dict]:
@@ -166,11 +184,13 @@ async def notifica_esclusioni(bot, esiti: list[dict]) -> None:
     """Un messaggio privato a ogni giocatore uscito e un avviso nel canale dello staff del torneo. Non alza mai errori."""
     for esito in esiti:
         torneo = esito["torneo"]
-        chiave_motivo = "ac_esclusione_motivo_manomissione" if esito.get("motivo") == flusso.MOTIVO_MANOMISSIONE else "ac_esclusione_motivo"
+        bannato = esito.get("motivo") == flusso.MOTIVO_BAN
+        chiave_motivo = {flusso.MOTIVO_MANOMISSIONE: "ac_esclusione_motivo_manomissione",
+                         flusso.MOTIVO_BAN: "ac_esclusione_motivo_ban"}.get(esito.get("motivo"), "ac_esclusione_motivo")
         for escluso in esito["esclusi"]:
             try:
                 lingua = await lingua_risposta(torneo["guild_id"], escluso["user_id"])
-                chiave = "ac_esclusione_dm" if escluso["squadra_di"] is None else "ac_esclusione_dm_squadra"
+                chiave = "ac_hardware_bannato" if bannato else "ac_esclusione_dm" if escluso["squadra_di"] is None else "ac_esclusione_dm_squadra"
                 testo = t(chiave, lingua, torneo=torneo["nome"][:80], motivo=t(chiave_motivo, lingua))
                 utente = await bot.fetch_user(escluso["user_id"])
                 await utente.send(testo[:1900], allowed_mentions=discord.AllowedMentions.none())
@@ -183,4 +203,4 @@ async def notifica_esclusioni(bot, esiti: list[dict]) -> None:
         if resto > 0:
             righe.append(t("ac_esclusione_staff_altri", lingua, n=resto))
         await servizio.avvisa_staff_torneo(bot, torneo, t("ac_esclusione_staff_titolo", lingua, torneo=torneo["nome"][:80]),
-                                           t("ac_esclusione_staff_corpo", lingua, motivo=t(chiave_motivo, lingua)) + "\n" + "\n".join(righe))
+                                           t("ac_esclusione_staff_corpo_ban" if bannato else "ac_esclusione_staff_corpo", lingua, motivo=t(chiave_motivo, lingua)) + "\n" + "\n".join(righe))

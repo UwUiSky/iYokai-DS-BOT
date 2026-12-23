@@ -156,6 +156,7 @@ class Attest:
     firmware: int
     selezione: dict          # algoritmo -> insieme dei PCR
     digest: bytes
+    orologio: int = 0        # millisecondi di vita del TPM acceso (si azzera con TPM2_Clear)
 
 
 def leggi_attest(dati: bytes) -> Attest:
@@ -166,7 +167,7 @@ def leggi_attest(dati: bytes) -> Attest:
     if r.u32() != TPM_GENERATED or r.u16() != ST_ATTEST_QUOTE:
         raise ErroreTpm("non_quote")
     firmatario, extra = r.b2b(), r.b2b()
-    r.u64()
+    orologio = r.u64()
     reset, riavvii = r.u32(), r.u32()
     r.u8()
     firmware = r.u64()
@@ -181,7 +182,7 @@ def leggi_attest(dati: bytes) -> Attest:
     digest = r.b2b()
     if r.pos != len(dati):
         raise ErroreTpm("coda")
-    return Attest(firmatario, extra, reset, riavvii, firmware, selezione, digest)
+    return Attest(firmatario, extra, reset, riavvii, firmware, selezione, digest, orologio)
 
 
 @dataclass(frozen=True)
@@ -504,6 +505,7 @@ class EsitoQuote:
     pcr: tuple[bytes, ...] = ()
     firmware: int | None = None
     corpo: bool = False                           # W1: la quote copre H(nonce || H(corpo)) del rapporto
+    ore: int | None = None                        # D231: ore di vita del TPM, firmate da lui
 
 
 def qualifica(nonce_hex: str, corpo_sha256: str) -> str:
@@ -553,8 +555,8 @@ def verifica_quote(tpm: dict, nonce_hex: str, attivata: Legame | None = None) ->
     legata = attivata is not None and hmac.compare_digest(attivata.aik_nome, nome.hex()) and \
         hmac.compare_digest(attivata.ek_sha256, impronta_ek(tpm.get("ek_pub")) or "")
     if not legata:
-        return EsitoQuote("non_legata", segnali + ["tpm_aik_non_legata"], dich.pcr, attest.firmware, sul_corpo)
-    return EsitoQuote("valida", segnali, dich.pcr, attest.firmware, sul_corpo)
+        return EsitoQuote("non_legata", segnali + ["tpm_aik_non_legata"], dich.pcr, attest.firmware, sul_corpo)   # senza legame le ore non valgono
+    return EsitoQuote("valida", segnali, dich.pcr, attest.firmware, sul_corpo, attest.orologio // 3_600_000)
 
 
 # ---------------------------------------------------------------- EK e tipo di TPM
@@ -673,6 +675,7 @@ class EsitoTpm:
     costruttore: str | None
     quote: str
     attestata: bool = False      # W1: EK verificato, AIK attivata, quote sul corpo, chiave del torneo certificata
+    ore: int | None = None       # D231: ore di vita del TPM, dalla quote valida
 
 def valuta(dati: dict, archivio: certificati.Archivio | None = None, legame: Legame | None = None) -> EsitoTpm:
     """
@@ -707,4 +710,4 @@ def _valuta(dati: dict, archivio: certificati.Archivio | None, legame: Legame | 
         # W1: AIK attivata e chiave del torneo nota, ma manca un pezzo della catena (EK, quote sul corpo, chiave certificata).
         # Senza AIK attivata lo dice già `tpm_aik_non_legata`.
         segnali.add("tpm_non_attestato")
-    return EsitoTpm(sorted(segnali), classe.tipo, classe.costruttore, stato, attestata)
+    return EsitoTpm(sorted(segnali), classe.tipo, classe.costruttore, stato, attestata, quote.ore)

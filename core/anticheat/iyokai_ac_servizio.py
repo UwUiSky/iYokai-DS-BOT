@@ -24,6 +24,7 @@ import aiohttp
 import discord
 
 from core.json_sicuro import carica_json
+from core import ac_ban
 from core import ac_confronti as confronti
 from core import ac_hwid
 from core import ac_tpm_attivazione
@@ -37,7 +38,7 @@ from core import ac_varianti_logic as varianti
 from core import iyokai_ac_logic as logica
 from core import tornei_flusso_logic as flusso_logica
 from core import tornei_piattaforme_logic as piattaforme_logica
-from core.ac_rapporto_logic import MAX_BYTE_RAPPORTO, variante_del_rapporto
+from core.ac_rapporto_logic import MAX_BYTE_RAPPORTO, leggi_rapporto, variante_del_rapporto
 from core.iyokai_ac_logic import ErroreAC
 from core.repositories.tornei_repo import tornei_repo as repo
 from core.web_panel_logic import LimiteFrequenza, chiave_rete
@@ -160,6 +161,8 @@ async def iscrivi(torneo_id: int, guild_id: int, user_id: int, ora=None, piattaf
         raise ErroreAC("ac_escluso")
     if await repo.conta_iscritti(torneo_id) >= logica.MAX_ISCRITTI:
         raise ErroreAC("ac_torneo_pieno")
+    if riga["ac_richiesto"] and not piattaforme_logica.usa_anticheat(scelta) and await ac_ban.e_bannato(user_id, repo._pool):
+        raise ErroreAC("ac_hardware_bannato")   # D232: chi gioca da PC lo ferma il controllo del PC, che vede anche l'hardware nuovo
     await _controlla_iscrizione_ac(riga, user_id, ora, scelta)
     return await repo.iscrivi(torneo_id, user_id, scelta)
 
@@ -516,20 +519,43 @@ async def emetti_nonce(user_id: int) -> dict:
     return {"nonce": nonce, "scade_tra": firma.NONCE_SCADE_SECONDI}
 
 
-async def _controlla_firma(user_id: int, risposta: object, match_id: object):
+async def _controlla_firma(user_id: int, risposta: object, match_id: object, torneo_id: int | None = None):
     """
     Il rapporto dentro la risposta firmata e la sessione del torneo, oppure `ErroreFirma`: firma sul testo grezzo, nonce monouso,
     chiave del torneo registrata per la persona (D197: niente chiave fissa del PC). Ordine: dal più economico.
+    Prima dei match (D232) il torneo lo dice chi chiama, con `torneo_id`.
     """
     letto = firma.leggi_risposta(risposta)
     impronta = hashlib.sha256(letto.rapporto["nonce"].encode("ascii")).hexdigest()
     if not await repo.consuma_nonce(user_id, impronta):
         raise firma.ErroreFirma("nonce")
-    match = await repo.match(match_id) if isinstance(match_id, int) and not isinstance(match_id, bool) and 0 < match_id < 2**63 else None
-    if match is None:
-        raise firma.ErroreFirma("chiave")
-    sessione = await build.controlla_chiave(user_id, match["torneo_id"], letto.chiave)
+    if torneo_id is None:
+        match = await repo.match(match_id) if isinstance(match_id, int) and not isinstance(match_id, bool) and 0 < match_id < 2**63 else None
+        if match is None:
+            raise firma.ErroreFirma("chiave")
+        torneo_id = match["torneo_id"]
+    sessione = await build.controlla_chiave(user_id, torneo_id, letto.chiave)
     return letto.rapporto, dict(sessione) | {"corpo_sha256": letto.corpo_sha256}   # W1: il corpo che la quote deve coprire
+
+
+async def controlla_pc(user_id: int, dati: object) -> dict:
+    """
+    D232: `{torneo, risposta}`, il rapporto firmato appena nasce la sessione, prima dei match. Il PC si confronta con i ban
+    dell'hardware: `ac_hardware_bannato` se non può giocare. Nessun punteggio qui: quello arriva con il rapporto del match.
+    """
+    if not isinstance(dati, dict):
+        raise ErroreAC("ac_rapporto_non_valido")
+    torneo = await build._torneo_con_ac(dati.get("torneo"), user_id)
+    try:
+        rapporto, sessione = await _controlla_firma(user_id, dati.get("risposta"), None, torneo["id"])
+    except firma.ErroreFirma as errore:
+        if errore.motivo == "firma":
+            await controllo.esito_manomissione(torneo["id"], user_id, "firma_non_valida", {"dove": "pc"})
+        raise ErroreAC("ac_rapporto_non_valido") from None
+    await build.controlla_impronta(torneo["id"], user_id, sessione, (rapporto.get("driver") or {}).get("variante"))
+    await ac_ban.ferma_se_bannato(torneo["id"], user_id, leggi_rapporto(rapporto).dati, repo._pool)
+    await repo.segna_pc_controllato(torneo["id"], user_id)
+    return {"pc": "ammesso"}
 
 
 async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
@@ -566,6 +592,7 @@ async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
     if match is not None:  # solo la build di quel torneo e giocatore: un'altra impronta è una manomissione (D197)
         await build.controlla_impronta(match["torneo_id"], user_id, sessione, (rapporto.get("driver") or {}).get("variante"))
         await _confronta_col_torneo(match["torneo_id"], user_id, match["id"], rapporto)
+        await ac_ban.ferma_se_bannato(match["torneo_id"], user_id, leggi_rapporto(rapporto).dati, repo._pool)   # D232
     esito = await registra_verdetto(user_id, base | {"rapporto": rapporto}, ambiente)
     verdetto_id = esito["verdetto"]["id"]
     precedente = await repo.rischio_precedente(esito["match"]["id"], user_id, verdetto_id)

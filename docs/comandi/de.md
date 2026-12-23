@@ -2,7 +2,7 @@
 
 Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehlsbaum. Namen und Beschreibungen sind die, die Discord im Client in dieser Sprache zeigt. Nicht von Hand ändern: nach jeder Änderung an den Befehlen neu erzeugen.
 
-**Gesamt: 1244 Befehle in 63 Gruppen.**
+**Gesamt: 1245 Befehle in 63 Gruppen.**
 
 ## admin-ki
 
@@ -1149,6 +1149,7 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/owner sperrliste server-entfernen`** — Entfernt einen Server.
 - **`/owner sperrliste server-hinzufügen`** — Sperrt einen Server (der Bot verlässt ihn).
 - **`/owner sperrliste server-liste`** — Gesperrte Server.
+- **`/owner system ac-bann`** — Bann von Anticheat-Turnieren
 - **`/owner system anfragen-kanal`** — Anfragen-Kanal festlegen
 - **`/owner system ankündigen`** — Sendet eine Ansage an alle Server.
 - **`/owner system eval`** — Führt Python-Code aus.

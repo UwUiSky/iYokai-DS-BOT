@@ -57,6 +57,11 @@ typedef struct _IYAC_SETUPAPI {
     unsigned long long primo;     /* ora locale AAAAMMGGhhmmss del primo TPM dopo la soglia, 0 se nessuno */
 } IYAC_SETUPAPI;
 
+/* La stringa numero `n` di una struttura SMBIOS (testi da `p`, mai oltre `fine`), ripulita; `out` ha IYAC_HWID_TESTO_MAX byte. */
+void IyacSmbiosTesto(const unsigned char *p, const unsigned char *fine, unsigned n, char *out);
+/* 1 se il seriale è vuoto o di fabbrica e non identifica il pezzo. */
+int IyacSegnaposto(const char *s);
+
 /* TPM2_GetCapability(TPM_CAP_TPM_PROPERTIES, TPM_PT_MANUFACTURER, 8): sola lettura. */
 void IyacTpmComandoProprieta(unsigned char cmd[IYAC_TPM_CMD_PROPRIETA_BYTE]);
 int IyacTpmProprieta(const unsigned char *r, unsigned len, IYAC_TPM_PROP *p);

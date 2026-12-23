@@ -627,6 +627,7 @@
   "err_non_in_console": "Le redémarrage ne peut être demandé que par la personne qui utilise le PC maintenant (pas par un autre utilisateur connecté).",
   "err_chiave_server_assente": "Cette version de l'anti-triche n'a pas encore la clé du bot : télécharge le paquet à jour.",
   "err_ac_torneo_in_corso": "Le tournoi est en cours : l'anti-triche reste actif jusqu'à la fin.",
+  "err_ac_hardware_bannato": "Ton matériel est banni des tournois avec iYokai Anticheat. Si tu penses que c'est une erreur, écris au support iYokai.",
   "err_ac_autorizzazione_non_valida": "Demande de l'anti-triche non valide : rouvre iYokai Desktop et réessaie.",
   "err_ac_torneo_chiave_mancante": "L'anti-triche du tournoi n'est pas encore prêt sur le serveur. Réessaie plus tard.",
   "err_pacchetto_non_valido": "Le paquet de l'anticheat n'est pas valide : je l'ai ignoré.",

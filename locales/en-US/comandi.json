@@ -1,6 +1,7 @@
 {
  "nomi": {
   "ban-rete": "network-ban",
+  "ban-ac": "ac-ban",
   "segnali-account": "account-signals",
   "codice-caso": "case-code",
   "addio": "goodbye",
@@ -2089,6 +2090,7 @@
   "owner system segnali-account": "A person's IP and fingerprint",
   "owner system codice-caso": "Who owns a case code",
   "owner system ban-rete": "Network ban (with confirm)",
+  "owner system ban-ac": "Ban from anticheat tournaments",
   "owner system richieste-canale": "Sets the requests channel",
   "owner system eval": "Runs Python code.",
   "owner system shell": "Runs a shell command.",
@@ -4827,6 +4829,10 @@
   "owner immagini-trappola:codice": "2FA",
   "owner parole-odio:codice": "2FA",
   "owner system ban-rete:codice": "2FA",
+  "owner system ban-ac:utente": "Who",
+  "owner system ban-ac:motivo": "Ban: the reason. Empty = status",
+  "owner system ban-ac:togli": "Lift the ban",
+  "owner system ban-ac:codice": "2FA",
   "owner system storico-vpn:codice": "2FA",
   "owner system segnali-account:codice": "2FA",
   "owner system codice-caso:codice_2fa": "2FA",

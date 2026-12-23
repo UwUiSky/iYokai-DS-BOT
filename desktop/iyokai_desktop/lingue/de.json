@@ -627,6 +627,7 @@
   "err_non_in_console": "Den Neustart kann nur anfordern, wer den PC gerade benutzt (nicht ein anderer angemeldeter Benutzer).",
   "err_chiave_server_assente": "Diese Anti-Cheat-Version hat den Schlüssel des Bots noch nicht: Lade das aktualisierte Paket herunter.",
   "err_ac_torneo_in_corso": "Das Turnier läuft: Das Anti-Cheat bleibt bis zum Ende aktiv.",
+  "err_ac_hardware_bannato": "Deine Hardware ist für Turniere mit iYokai Anticheat gesperrt. Wenn du das für einen Fehler hältst, schreib dem iYokai-Support.",
   "err_ac_autorizzazione_non_valida": "Ungültige Anti-Cheat-Anfrage: Öffne iYokai Desktop erneut und versuche es noch einmal.",
   "err_ac_torneo_chiave_mancante": "Das Turnier-Anti-Cheat ist auf dem Server noch nicht bereit. Versuche es später noch einmal.",
   "err_pacchetto_non_valido": "Das Anti-Cheat-Paket ist ungültig: Ich habe es ignoriert.",

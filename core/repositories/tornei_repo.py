@@ -352,13 +352,17 @@ class TorneiRepository:
         await self._pool.execute(
             "INSERT INTO ac_sessioni (torneo_id, user_id, build_id, chiave, tpm) VALUES ($1, $2, $3, $4, $5) "
             "ON CONFLICT (torneo_id, user_id) DO UPDATE SET build_id = EXCLUDED.build_id, chiave = EXCLUDED.chiave, tpm = EXCLUDED.tpm, "
-            "created_at = now()", torneo_id, user_id, build_id, chiave, tpm)
+            "created_at = now(), pc_controllato_il = NULL", torneo_id, user_id, build_id, chiave, tpm)
 
     async def sessione_ac(self, torneo_id: int, user_id: int):
         """La chiave del torneo registrata e la variante della sua build, o None."""
         return await self._pool.fetchrow(
-            "SELECT s.chiave, s.tpm, s.build_id, b.variante, b.sha_driver, b.sha_servizio, b.scaricata_il FROM ac_sessioni s "
+            "SELECT s.chiave, s.tpm, s.build_id, s.created_at, s.pc_controllato_il, b.variante, b.sha_driver, b.sha_servizio, b.scaricata_il FROM ac_sessioni s "
             "JOIN ac_build b ON b.id = s.build_id WHERE s.torneo_id = $1 AND s.user_id = $2", torneo_id, user_id)
+
+    async def segna_pc_controllato(self, torneo_id: int, user_id: int) -> None:
+        """D232: il PC di questa sessione è stato confrontato con i ban dell'hardware."""
+        await self._pool.execute("UPDATE ac_sessioni SET pc_controllato_il = now() WHERE torneo_id = $1 AND user_id = $2", torneo_id, user_id)
 
     async def conta_build_scaduta(self, torneo_id: int, user_id: int) -> int:
         """Una volta in più con dati di una build già sostituita; 0 se non c'è sessione."""

@@ -2,7 +2,7 @@
 
 Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbre réel des commandes. Les noms et les descriptions sont ceux que Discord affiche avec le client dans cette langue. Ne pas modifier à la main : le régénérer après chaque changement des commandes.
 
-**Total : 1244 commandes dans 63 groupes.**
+**Total : 1245 commandes dans 63 groupes.**
 
 ## admin-ia
 
@@ -1150,6 +1150,7 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/owner premium situation-tout`** — Premium de chaque serveur
 - **`/owner réseau`** — Bloque les serveurs qui signalent mal.
 - **`/owner système annoncer`** — Envoie une annonce à tous les serveurs.
+- **`/owner système ban-ac`** — Ban des tournois avec anticheat
 - **`/owner système ban-reseau`** — Ban réseau (avec confirmation)
 - **`/owner système clé-secours`** — Clé de secours
 - **`/owner système code-cas`** — À qui est un code de cas

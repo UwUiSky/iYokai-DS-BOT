@@ -33,6 +33,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core import ac_ban
 from core import ban_rete
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.config import config as config_bot
@@ -49,6 +50,7 @@ from core.global_ban_logic import (
 )
 from core.i18n import lingua_interazione, t, testo_guild, testo_per
 from core.premium import PremiumModule, registry, requires_module
+from core.repositories.ac_ban_repo import ac_ban_repo
 from core.repositories.global_ban_repo import global_ban_repo
 from core.repositories.rete_repo import rete_repo
 from core.security_raid_state import nuke_in_corso, raid_in_corso
@@ -489,6 +491,56 @@ class GlobalBanCog(CogConGruppi, commands.Cog):
             await testo_per(interaction, "banrete_domanda", id=utente.id, motivo=discord.utils.escape_mentions(motivo)),
             view=vista, ephemeral=True, allowed_mentions=discord.AllowedMentions.none(),
         )
+
+    @comando_di_gruppo(
+        "owner",
+        nome="ban-ac",
+        descrizione="Ban dai tornei con l'anticheat",
+        sottogruppo=("system", "Codice, annunci, statistiche"),
+    )
+    @app_commands.describe(utente="Chi", motivo="Per bannare: il motivo. Vuoto = stato", togli="Togli il ban", codice="2FA")
+    async def ban_ac_cmd(
+        self, interaction: discord.Interaction, utente: discord.User, motivo: app_commands.Range[str, 5, 200] | None = None,
+        togli: bool = False, codice: CodiceTotp | None = None,
+    ) -> None:
+        """D232: con `motivo` banna la persona e i suoi PC da tutti i tornei con l'anticheat, con `togli` la sblocca, se no mostra lo storico."""
+        if interaction.user.id != config_bot.OWNER_ID:
+            await interaction.response.send_message(await testo_per(interaction, "owner_solo_proprietario"), ephemeral=True)
+            return
+        if not await owner_totp.richiedi(interaction, codice):
+            return
+        if utente.bot or utente.id == config_bot.OWNER_ID:
+            await interaction.response.send_message(await testo_per(interaction, "banrete_non_possibile"), ephemeral=True)
+            return
+        if togli:
+            tolti = await ac_ban.sblocca(utente.id, interaction.user.id)
+            testo = await testo_per(interaction, "acban_tolto", id=", ".join(f"`{u}`" for u in tolti)) if tolti else \
+                await testo_per(interaction, "acban_non_bannato", id=utente.id)
+        elif motivo:
+            await ac_ban.banna(utente.id, motivo, interaction.user.id)
+            testo = await testo_per(interaction, "acban_fatto", id=utente.id, pezzi=await self._pezzi_ac(interaction, utente.id))
+        else:
+            testo = await self._stato_ac(interaction, utente.id)
+        await interaction.response.send_message(testo[:2000], ephemeral=True, allowed_mentions=discord.AllowedMentions.none())
+
+    @staticmethod
+    async def _pezzi_ac(interaction: discord.Interaction, utente_id: int) -> str:
+        return ", ".join([await testo_per(interaction, f"ac_ban_pezzo_{p}") for p in await ac_ban_repo.tipi_di_pezzi(utente_id)]) or "-"
+
+    async def _stato_ac(self, interaction: discord.Interaction, utente_id: int) -> str:
+        """Il ban di adesso e gli ultimi eventi, con l'account collegato se c'è. Mai l'indirizzo IP."""
+        ban = await ac_ban_repo.attivo(utente_id)
+        if ban is None:
+            righe = [await testo_per(interaction, "acban_non_bannato", id=utente_id)]
+        else:
+            righe = [await testo_per(interaction, "acban_stato", id=utente_id, data=discord.utils.format_dt(ban["creato_il"], "d"),
+                                     motivo=discord.utils.escape_markdown(ban["motivo"])), await self._pezzi_ac(interaction, utente_id)]
+        for e in await ac_ban_repo.eventi(utente_id):
+            altro = e["dettaglio"].get("con") or e["dettaglio"].get("collegato_a")
+            pezzi = ", ".join([await testo_per(interaction, f"ac_ban_pezzo_{p}") for p in e["dettaglio"].get("pezzi", [])])
+            righe.append(" · ".join(x for x in (discord.utils.format_dt(e["creato"], "f"), await testo_per(interaction, f"acban_evento_{e['azione']}"),
+                                                f"<@{altro}> (`{altro}`)" if altro else "", pezzi) if x))
+        return "\n".join(righe)
 
 
 async def setup(bot: commands.Bot) -> None:

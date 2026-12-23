@@ -2280,3 +2280,9 @@ conservazione) e impostare nella console la conservazione più corta.
 - [ ] `PAN-EDITOR` — pannello, da telefono e da PC: `/editor/benvenuto/immagine` e `/editor/card` mostrano l'anteprima, salvano, e il
   benvenuto e la card nel server sono uguali all'anteprima. Aggiungi e togli una domanda in un modulo dei ticket.
 - [ ] `NSFW-INVITO` — dal pannello, l'invito del bot NSFW compare solo dopo la verifica dell'età e porta il bot nel server giusto.
+
+- [ ] `AC-PEZZI-BAN` — su due PC Windows veri, con un torneo di prova (D231, D232, #179). (1) Nel rapporto ci sono `hwid.pezzi` (RAM, monitor,
+  `cpu_coerente: true`) e, per un disco NVMe, `ore`, `cicli` e `scritti` uguali a quelli di CrystalDiskInfo. Se `ore` è vuoto, segna il modello.
+  (2) `/owner system ban-ac` con il motivo e il secondo codice: chi è bannato esce dal torneo e legge solo «hardware bannato».
+  (3) Lo stesso account dal secondo PC: fermato, e arriva l'avviso «PC nuovo». (4) Un altro account dal primo PC: fermato e bannato.
+  (5) Un terzo account da un PC suo, sulla stessa rete: gioca, e arriva solo l'avviso, senza l'indirizzo IP. (6) `togli`: tutti rientrano.

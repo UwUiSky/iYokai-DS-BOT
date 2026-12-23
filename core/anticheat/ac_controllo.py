@@ -29,7 +29,7 @@ MOTIVO_FISSO = "tentata manomissione dell'anticheat"
 CHIAVE_MOTIVO = "ac_motivo_manomissione"  # chiave dei testi per le lingue
 CAUSE = ("altro_torneo", "altro_giocatore", "file_alterato", "firma_non_valida")   # solo manomissioni certe: escludono
 # Guasti possibili o prove deboli: solo un avviso allo staff. Il testo è `ac_staff_segnale_<tipo>` nelle lingue.
-SEGNALI = ("build_scaduta", "risposte_tardive", "stato_torneo_diverso", "risposta_lenta", "ek_condivisa", "hwid_cambiati_in_torneo")
+SEGNALI = ("build_scaduta", "risposte_tardive", "stato_torneo_diverso", "risposta_lenta", "ek_condivisa", "hwid_cambiati_in_torneo", "pc_non_controllato")
 RIPETI_DOPO_S = 1800          # lo stesso avviso (torneo, persona, tipo, dettaglio) non si ripete entro mezz'ora
 _MAX_RICORDATI = 4096
 _ricordati: dict[tuple, float] = {}

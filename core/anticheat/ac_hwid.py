@@ -5,9 +5,10 @@ Il punto unico di TPM e HWID nel rapporto di iYokai AC (D205): segnali della quo
 sessione), del certificato EK e del tipo di TPM,
 poi confronto degli identificativi con l'ultima sessione e con la prima della stessa installazione di Windows, punti di
 D205-bis che coincidono (con le tracce del PC) e salvataggio delle impronte (HMAC con la chiave `AC_CONFRONTI_CHIAVE`; senza
-chiave il confronto degli HWID si salta). Solo segnali per lo staff, mai ban.
+chiave il confronto degli HWID si salta). D231: confronto con tutte le sessioni ricordate e con i PC degli esclusi.
+Solo segnali per lo staff, mai ban (il ban dell'hardware è in core/anticheat/ac_ban.py).
 `cambi_in_torneo`: EK o HWID cambiati durante il torneo (W5, segnale per lo staff).
-Funzioni coperte: SPEC D.19 (#179, D205, D205-bis, D210)
+Funzioni coperte: SPEC D.19 (#179, D205, D205-bis, D210, D231)
 Dipende da: core/anticheat/ac_tpm_logic.py, core/anticheat/ac_hwid_logic.py, core/repositories/ac_hwid_repo.py
 """
 
@@ -47,15 +48,20 @@ async def segnali(dati: dict, user_id: int, pool=None, legata: ac_tpm_logic.Lega
     attivata nella sessione (core/anticheat/ac_tpm_attivazione.py).
     """
     tpm = ac_tpm_logic.valuta(dati, legame=legata)
-    trovati = set(tpm.segnali)
+    trovati = set(tpm.segnali) | set(logica.pezzi_incoerenti(dati))
     if "tpm" not in dati and "hwid" not in dati:
         return sorted(trovati)                      # rapporto vecchio: niente da confrontare
-    ora = logica.impronte(dati, ac_confronti._chiave())
+    chiave = ac_confronti._chiave()
+    ora = logica.impronte(dati, chiave)
     if ora is not None:
         r = _repo(pool)
         prima = await r.ultimo(user_id)
         stessa = await r.prima_di_installazione(user_id, ora["installazione"]) if ora.get("installazione") else None
         trovati |= set(logica.confronta(prima, ora, tpm.tipo))
-        trovati |= set(logica.coincidenze(logica.punti(prima, ora, stessa, tpm.tipo, dati.get("hwid"))))
-        await r.salva(user_id, ora | {"tpm_tipo": tpm.tipo}, tpm.tipo)
+        contaore = logica.contatori(dati, chiave)
+        trovati |= set(logica.coincidenze(logica.punti(prima, ora, stessa, tpm.tipo, dati.get("hwid"), tpm.ore,
+                                                       max((d["ore"] for d in contaore), default=None))))
+        trovati |= set(logica.confronta_storico(await r.storico(user_id), ora, contaore))        # D231
+        trovati |= set(logica.confronta_esclusi(await r.esclusi(user_id), ora, contaore))
+        await r.salva(user_id, ora | {"tpm_tipo": tpm.tipo}, tpm.tipo, contaore)
     return sorted(trovati)

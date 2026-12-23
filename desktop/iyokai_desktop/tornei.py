@@ -129,7 +129,8 @@ def flusso_valido(dati) -> tuple[list[dict], list[dict], float | None]:
     esclusi, chiusi = dati.get("esclusi"), dati.get("chiusi")
     if not isinstance(esclusi, list) or not isinstance(chiusi, list) or len(esclusi) > 50 or len(chiusi) > 50:
         return [], [], None
-    return ([{"torneo": _intero(e.get("torneo")), "nome": _testo(e.get("nome"), 100), "con_la_squadra": e.get("con_la_squadra") is True}
+    return ([{"torneo": _intero(e.get("torneo")), "nome": _testo(e.get("nome"), 100), "con_la_squadra": e.get("con_la_squadra") is True,
+              "motivo": _testo(e.get("motivo") or "-", 40)}
              for e in esclusi if isinstance(e, dict)],
             [{"id": _intero(c.get("id")), "nome": _testo(c.get("nome"), 100)} for c in chiusi if isinstance(c, dict)],
             epoca(dati["ora_server"]) if dati.get("ora_server") else None)

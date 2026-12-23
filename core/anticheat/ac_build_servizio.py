@@ -39,6 +39,7 @@ from core.repositories.tornei_repo import tornei_repo as repo
 STATI_TORNEO_VALIDI = ("bozza", "aperto")   # la build si prepara prima dell'inizio; a torneo chiuso non vale più
 ROTAZIONE_S = 4 * 3600            # D187: il servizio si ricambia ogni 4 ore (nuovo pacchetto, stessa sessione, stesso driver)
 TOLLERANZA_ROTAZIONE_S = 3600     # oltre ROTAZIONE_S + questo, i rapporti della build vecchia non valgono più (ac_build_scaduta)
+ATTESA_CONTROLLO_PC_S = 600        # D232: entro questo tempo dalla sessione il PC deve essere passato dal controllo dei ban
 DOMANDA_MIN_S, DOMANDA_MAX_S = 120, 360   # una domanda a sorpresa ogni 2-6 minuti, a caso
 RISPOSTA_MAX_MS = 20_000          # più lenta di così: un servizio messo in pausa o emulato (la rete normale sta molto sotto)
 RISPOSTA_LENTA_MS = 5_000         # W5: giusta ma oltre pochi secondi (servizio fermato un attimo, risposta girata altrove): segnale
@@ -311,6 +312,10 @@ async def domanda(user_id: int, torneo_id: object) -> dict:
     sessione = await repo.sessione_ac(torneo["id"], user_id)
     if sessione is None:
         raise ErroreAC("ac_sessione_assente")
+    if sessione["pc_controllato_il"] is None and \
+            (datetime.now(timezone.utc) - sessione["created_at"]).total_seconds() > ATTESA_CONTROLLO_PC_S:
+        # D232: un Desktop modificato può saltare `/api/ac/pc`. Chi lo salta non passa inosservato.
+        await controllo.segnala_staff_una_volta(torneo["id"], user_id, "pc_non_controllato", {})
     ultima = await repo.ultima_domanda(torneo["id"], user_id)
     if ultima is not None:
         passati = (datetime.now(timezone.utc) - ultima["emessa_il"]).total_seconds()

@@ -165,7 +165,7 @@ rotto:
 }
 
 /* Il testo numero `n` (da 1) dell'area dei testi tra `p` e `fine`. Solo ASCII stampabile, spazi tolti ai lati. */
-static void Testo(const unsigned char *p, const unsigned char *fine, unsigned n, char *out)
+void IyacSmbiosTesto(const unsigned char *p, const unsigned char *fine, unsigned n, char *out)
 {
     unsigned i, k = 0;
 
@@ -199,7 +199,7 @@ static int UgualeSenzaMaiuscole(const char *a, const char *b)
 }
 
 /* Valori di fabbrica che non identificano nessun PC. */
-static int Segnaposto(const char *s)
+int IyacSegnaposto(const char *s)
 {
     static const char *noti[] = { "to be filled by o.e.m.", "default string", "system serial number", "not specified",
                                   "not applicable", "none", "n/a", "na", "oem", "o.e.m.", "invalid", "0123456789",
@@ -263,6 +263,16 @@ int IyacTpmChiaveAttestataValida(const unsigned char *blob, unsigned len)
     return testa + attest + firma + chiave == (unsigned long long)len;   /* somme a 64 bit: nessun giro */
 }
 
+/* UUID che alcuni produttori lasciano uguali su ogni scheda (AMI «03000200-0400-...» e «78563412-3412-...»), come byte di SMBIOS. */
+static int UuidDiFabbrica(const unsigned char u[16])
+{
+    static const unsigned char noti[2][16] = {
+        { 0x00, 0x02, 0x00, 0x03, 0x00, 0x04, 0x00, 0x05, 0x00, 0x06, 0x00, 0x07, 0x00, 0x08, 0x00, 0x09 },
+        { 0x12, 0x34, 0x56, 0x78, 0x12, 0x34, 0x56, 0x78, 0x90, 0xAB, 0xCD, 0xDE, 0xEF, 0xAA, 0xBB, 0xCC } };
+
+    return memcmp(u, noti[0], 16) == 0 || memcmp(u, noti[1], 16) == 0;
+}
+
 int IyacSmbiosIdentita(const unsigned char *tab, unsigned len, IYAC_SMBIOS_ID *s)
 {
     unsigned pos = 0, n;
@@ -279,8 +289,8 @@ int IyacSmbiosIdentita(const unsigned char *tab, unsigned len, IYAC_SMBIOS_ID *s
         testi = tab + pos + dim;
         if (tipo == 1u && !s->sistema && dim >= 8u) {
             s->sistema = 1;
-            Testo(testi, tab + fine + 1, tab[pos + 7], s->sistemaSeriale);
-            if (Segnaposto(s->sistemaSeriale)) s->segnaposto |= IYAC_HWID_SEGNAPOSTO_SISTEMA;
+            IyacSmbiosTesto(testi, tab + fine + 1, tab[pos + 7], s->sistemaSeriale);
+            if (IyacSegnaposto(s->sistemaSeriale)) s->segnaposto |= IYAC_HWID_SEGNAPOSTO_SISTEMA;
             if (dim >= 0x18u) {
                 unsigned k, zeri = 0, pieni = 0;
                 s->uuid = 1;
@@ -289,12 +299,12 @@ int IyacSmbiosIdentita(const unsigned char *tab, unsigned len, IYAC_SMBIOS_ID *s
                     zeri += s->uuidByte[k] == 0x00;
                     pieni += s->uuidByte[k] == 0xFF;
                 }
-                if (zeri == 16u || pieni == 16u) s->segnaposto |= IYAC_HWID_SEGNAPOSTO_UUID;
+                if (zeri == 16u || pieni == 16u || UuidDiFabbrica(s->uuidByte)) s->segnaposto |= IYAC_HWID_SEGNAPOSTO_UUID;
             }
         } else if (tipo == 2u && !s->scheda && dim >= 8u) {
             s->scheda = 1;
-            Testo(testi, tab + fine + 1, tab[pos + 7], s->schedaSeriale);
-            if (Segnaposto(s->schedaSeriale)) s->segnaposto |= IYAC_HWID_SEGNAPOSTO_SCHEDA;
+            IyacSmbiosTesto(testi, tab + fine + 1, tab[pos + 7], s->schedaSeriale);
+            if (IyacSegnaposto(s->schedaSeriale)) s->segnaposto |= IYAC_HWID_SEGNAPOSTO_SCHEDA;
         } else if (tipo == 3u && s->telaio == 0 && dim >= 6u) {
             s->telaio = tab[pos + 5] & 0x7Fu;
         } else if (tipo == 127u) {

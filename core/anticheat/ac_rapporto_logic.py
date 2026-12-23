@@ -127,7 +127,8 @@ _SPEC = {
         "pci_letto": "b",
         "dsn": ("l", 32, {"ven": "u", "dev": "u", "classe": "u", "sha256": "h", "oui": "u", "da_mac": "b"}),
         "mac": ("l", 16, {"ven": "u", "dev": "u", "usb": "b", "sha256": "h", "oui": "u", "locale": "b"}),
-        "dischi": ("l", 16, {"bus": "u", "modello": "s40", "seriale_sha256": "?h", "seriale_formato": "u"}),
+        "dischi": ("l", 16, {"bus": "u", "modello": "s40", "seriale_sha256": "?h", "seriale_formato": "u",
+                               "ore": "?u", "cicli": "?u", "scritti": "?u"}),   # contaore del disco (NVMe, D231)
     },
     # Schede madri modificate (K2Mobo, AC6, D187 7.1): SHA-256 degli eventi del PCR0, modello della scheda, mouse PS/2.
     "bios_impronta": ("?", {
@@ -149,7 +150,11 @@ _SPEC = {
                    "discord_dopo_ore": "?u", "mac_sovrascritti": "u", "driver_senza_file": "u", "servizi_dopo": "?u",
                    "setupapi": ("?", {"sezioni_dopo": "u", "tpm_dopo": "u", "disco_dopo": "u", "tpm_primo_dopo_ore": "?u"}),
                    "dispositivi": ("l", 3, {"classe": "s16", "presenti": "u", "tolti": "u", "nuovi_dopo": "u",
-                                            "primo_dopo_ore": "?u"})}),
+                                            "primo_dopo_ore": "?u"}),
+                   # D231: RAM, monitor e processore. Modelli in chiaro, seriali solo SHA-256.
+                   "pezzi": ("?", {"cpu_coerente": "?b",
+                                   "ram": ("l", 16, {"modello": "s40", "mb": "u", "seriale_sha256": "?h"}),
+                                   "monitor": ("l", 8, {"modello": "s8", "seriale_sha256": "?h", "valido": "b", "sostituito": "b"})})}),
     "moduli": ("l", 512, {"percorso": "s260", "dimensione": "u", "sha256": "?h", "vulnerabile_noto": "b"}),
     "moduli_totale": "u",
     "elenco": {"stato": "s32", "data": "?s10", "sha256": "?h"},

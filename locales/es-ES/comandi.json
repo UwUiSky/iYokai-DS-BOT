@@ -1,6 +1,7 @@
 {
  "nomi": {
   "ban-rete": "ban-red",
+  "ban-ac": "ban-ac",
   "segnali-account": "senales-cuenta",
   "codice-caso": "codigo-caso",
   "8ball": "bola8",
@@ -2089,6 +2090,7 @@
   "owner system segnali-account": "IP y huella de una persona",
   "owner system codice-caso": "De quién es un código de caso",
   "owner system ban-rete": "Ban de red (con confirmación)",
+  "owner system ban-ac": "Ban de torneos con anticheat",
   "owner system richieste-canale": "Fija el canal de solicitudes",
   "owner system eval": "Ejecuta código Python.",
   "owner system shell": "Ejecuta un comando shell.",
@@ -4827,6 +4829,10 @@
   "owner immagini-trappola:codice": "2FA",
   "owner parole-odio:codice": "2FA",
   "owner system ban-rete:codice": "2FA",
+  "owner system ban-ac:utente": "Quién",
+  "owner system ban-ac:motivo": "Banear: el motivo. Vacío = estado",
+  "owner system ban-ac:togli": "Quitar el ban",
+  "owner system ban-ac:codice": "2FA",
   "owner system storico-vpn:codice": "2FA",
   "owner system segnali-account:codice": "2FA",
   "owner system codice-caso:codice_2fa": "2FA",

@@ -5,11 +5,12 @@ Confronti tra PC diversi fatti dal server per iYokai AC (AC6): cloni 1 a 1 (stes
 dispositivo di input su persone diverse), forma dei dispositivi di input diversa dalla maggioranza dello stesso VID:PID,
 OUI insolito per il modello, DSN che non viene dal MAC dove il modello lo fa sempre, impronta del firmware diversa dagli altri
 PC con la stessa versione dichiarata del BIOS, mouse PS/2 o emulazione USB legacy dove la scheda di solito non li ha, EK del TPM
-su persone diverse e costruttore del TPM insolito per la scheda (D205). Solo segnali per lo staff.
+su persone diverse e costruttore del TPM insolito per la scheda (D205),
+scheda madre, RAM e monitor visti con un altro account (D231). Solo segnali per lo staff.
 Soglie provvisorie in un solo punto. I valori dei cloni (DSN, MAC, seriali) si salvano e si confrontano solo come
 HMAC-SHA256 con la chiave segreta del server (`proteggi`): mai lo SHA-256 ricevuto. Funzioni pure: i dati li legge e
 scrive `core/anticheat/ac_confronti.py`.
-Funzioni coperte: SPEC D.19 (#179, D187 §7.1, D190 §7.5, AC6, D205)
+Funzioni coperte: SPEC D.19 (#179, D187 §7.1, D190 §7.5, AC6, D205, D231)
 """
 
 from __future__ import annotations
@@ -29,7 +30,9 @@ QUOTA_VALORI_UNICI = 0.5       # ...valori diversi / persone sotto il 50%
 MAX_VOCI = 128                 # voci prese da un rapporto
 
 TIPI_UNICI = {"dsn": "identita_dsn_su_altri_pc", "mac": "identita_mac_su_altri_pc", "disco": "identita_disco_su_altri_pc",
-              "input_seriale": "input_seriale_su_altri_pc", "ek": "tpm_ek_su_altri_pc"}
+              "input_seriale": "input_seriale_su_altri_pc", "ek": "tpm_ek_su_altri_pc",
+              "scheda": "identita_scheda_su_altri_pc", "uuid": "identita_scheda_su_altri_pc", "ram": "identita_ram_su_altri_pc",
+              "monitor": "identita_monitor_su_altri_pc"}
 TIPI_MAGGIORANZA = {"input_forma": "input_descrittore_diverso_dal_modello",
                     "input_stringhe": "input_stringhe_diverse_dal_modello",
                     "dsn_mac": "identita_dsn_non_da_mac",
@@ -84,6 +87,19 @@ def chiave_scheda(dati: dict) -> str | None:
     return hashlib.sha256("|".join(p.strip().lower() for p in parti).encode("utf-8")).hexdigest()[:64]
 
 
+def _voci_dei_pezzi(dati: dict, aggiungi) -> None:
+    """D231: scheda madre, RAM e monitor, per vederli con un altro account."""
+    hwid = dati.get("hwid") or {}
+    segnaposto = hwid.get("segnaposto") if isinstance(hwid.get("segnaposto"), int) else 0
+    for tipo, campo, bit in (("scheda", "scheda_seriale", 2), ("uuid", "uuid", 4)):
+        if _HEX64.fullmatch(hwid.get(campo) or "") and not segnaposto & bit:
+            aggiungi(tipo, chiave_scheda(dati), hwid[campo])
+    for tipo in ("ram", "monitor"):
+        for pezzo in (hwid.get("pezzi") or {}).get(tipo) or []:
+            if _HEX64.fullmatch(pezzo.get("seriale_sha256") or ""):
+                aggiungi(tipo, _testo(pezzo.get("modello"), 40), pezzo["seriale_sha256"])
+
+
 def voci(dati: dict) -> list[Voce]:
     """Le voci da confrontare in un rapporto già ripulito (`ac_rapporto_logic`). Senza doppioni, al massimo `MAX_VOCI`."""
     trovate: list[Voce] = []
@@ -112,6 +128,7 @@ def voci(dati: dict) -> list[Voce]:
     for disco in identita.get("dischi") or []:
         if disco.get("seriale_sha256") and _HEX64.fullmatch(disco["seriale_sha256"]):
             aggiungi("disco", _testo(disco.get("modello"), 40), disco["seriale_sha256"])
+    _voci_dei_pezzi(dati, aggiungi)
     for d in (dati.get("input") or {}).get("dispositivi") or []:
         modello = _modello(d.get("vid"), d.get("pid"))
         if d.get("seriale_sha256") and _HEX64.fullmatch(d["seriale_sha256"]):

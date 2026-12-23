@@ -110,7 +110,13 @@ SEGNALI: dict[str, tuple[int, str]] = {
     "tpm_non_attestato": (5, "tpm"),             # W1: manca un pezzo della catena (spesso solo un TPM senza certificato EK)
     "tpm_ek_non_verificato": (25, "tpm"),        # quote legata a un EK senza catena fino a una radice nota (TPM software?)
     "tpm_ek_certificato_assente": (15, "tpm"),   # TPM 2.0 senza certificato EK (né NV né scaricato da Windows)   # quote firmata da una AIK non attivata con l'EK nella sessione (può essere di software)
-    "tpm_ek_su_altri_pc": (25, "confronto"), "tpm_produttore_insolito_per_la_scheda": (15, "confronto"),
+    "tpm_ek_su_altri_pc": (25, "confronto"), "identita_scheda_su_altri_pc": (35, "confronto"),
+    "identita_ram_su_altri_pc": (25, "confronto"), "identita_monitor_su_altri_pc": (5, "confronto"),   # un monitor si presta e si vende
+    # D231: chi torna con TPM, Windows e seriali nuovi. I PC tutti uguali di una sala LAN possono dare il primo e il terzo
+    "hwid_stessi_modelli_seriali_nuovi": (35, "hwid"), "hwid_disco_stesso_contaore": (45, "hwid"), "tpm_cambiato_piu_volte": (40, "hwid"),
+    "hwid_pezzi_di_un_escluso": (60, "hwid"), "hwid_pc_simile_a_un_escluso": (25, "hwid"), "hwid_cpu_incoerente": (30, "hwid"),
+    "monitor_edid_non_valido": (10, "hwid"), "hwid_punto_tpm_nuovo_su_pc_usato": (1, "hwid"),
+    "tpm_produttore_insolito_per_la_scheda": (15, "confronto"),
     "hwid_cambiati_senza_reinstallazione": (30, "hwid"), "hwid_incoerenti": (30, "hwid"),
     "hwid_machine_guid_cambiato_da_solo": (25, "hwid"),
     # D205-bis: punti che coincidono (TPM cambiato o non di serie, Windows recente, ID cambiati dopo, tempi brevi, driver tolti);

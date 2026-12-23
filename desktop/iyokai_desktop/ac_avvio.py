@@ -352,6 +352,18 @@ class ClientAc:
                 servizio._chiama("POST", "/api/ac/attiva", corpo={"torneo": torneo, "segreto": segreto})
         return esito
 
+    def controlla_pc(self, servizio, torneo: int) -> dict | None:
+        """
+        Subito dopo la sessione (D232): il rapporto firmato va al bot (`POST /api/ac/pc`), che dice se questo PC può giocare.
+        Errore del bot `ac_hardware_bannato` se non può.
+        """
+        if not self.disponibile:
+            return None
+        firmato = self.rapporto(servizio.ac_nonce())
+        if firmato is None:
+            return None
+        return servizio._chiama("POST", "/api/ac/pc", corpo={"torneo": torneo, "risposta": firmato.grezzo})
+
     # ---------------------------------------------------------------- domande a sorpresa (D187)
     def domanda(self, torneo: int, sfida: str) -> str | None:
         """La firma del servizio sulla domanda a sorpresa del bot (solo la build della sessione sa farla). Torna la firma (128 hex)."""

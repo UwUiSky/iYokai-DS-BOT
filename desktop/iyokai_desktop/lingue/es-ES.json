@@ -627,6 +627,7 @@
   "err_non_in_console": "El reinicio solo lo puede pedir quien usa el PC ahora (no otro usuario conectado).",
   "err_chiave_server_assente": "Esta versión del antitrampas aún no tiene la clave del bot: descarga el paquete actualizado.",
   "err_ac_torneo_in_corso": "El torneo está en curso: el antitrampas sigue activo hasta el final.",
+  "err_ac_hardware_bannato": "Tu hardware está baneado de los torneos con iYokai Anticheat. Si crees que es un error, escribe al soporte de iYokai.",
   "err_ac_autorizzazione_non_valida": "Solicitud del antitrampas no válida: vuelve a abrir iYokai Desktop e inténtalo de nuevo.",
   "err_ac_torneo_chiave_mancante": "El antitrampas del torneo aún no está listo en el servidor. Inténtalo más tarde.",
   "err_pacchetto_non_valido": "El paquete del anticheat no es válido: lo he ignorado.",

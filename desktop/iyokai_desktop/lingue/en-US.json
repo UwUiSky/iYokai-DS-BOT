@@ -627,6 +627,7 @@
   "err_non_in_console": "The restart can only be requested by whoever is using the PC right now (not by another signed-in user).",
   "err_chiave_server_assente": "This anti-cheat version does not have the bot's key yet: download the updated package.",
   "err_ac_torneo_in_corso": "The tournament is in progress: the anti-cheat stays on until the end.",
+  "err_ac_hardware_bannato": "Your hardware is banned from tournaments with iYokai Anticheat. If you think this is a mistake, contact iYokai support.",
   "err_ac_autorizzazione_non_valida": "Invalid anti-cheat request: reopen iYokai Desktop and try again.",
   "err_ac_torneo_chiave_mancante": "The tournament anti-cheat is not ready on the server yet. Try again later.",
   "err_pacchetto_non_valido": "The anti-cheat package is not valid: I ignored it.",

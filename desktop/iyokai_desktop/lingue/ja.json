@@ -627,6 +627,7 @@
   "err_non_in_console": "再起動を要求できるのは、いま PC を使っている人だけです(サインイン中の別のユーザーは不可)。",
   "err_chiave_server_assente": "このバージョンのアンチチートにはまだボットの鍵がありません。更新されたパッケージをダウンロードしてください。",
   "err_ac_torneo_in_corso": "大会は進行中です。アンチチートは最後まで有効のままです。",
+  "err_ac_hardware_bannato": "あなたのハードウェアは iYokai Anticheat を使う大会から BAN されています。間違いだと思う場合は iYokai サポートに連絡してください。",
   "err_ac_autorizzazione_non_valida": "アンチチートへの要求が無効です。iYokai Desktop を開き直して、もう一度お試しください。",
   "err_ac_torneo_chiave_mancante": "大会のアンチチートはまだサーバーで準備できていません。あとでもう一度お試しください。",
   "err_pacchetto_non_valido": "アンチチートのパッケージが無効なため、無視しました。",

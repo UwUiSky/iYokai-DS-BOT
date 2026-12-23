@@ -40,6 +40,7 @@ SEMI = {
     "usb": b"\x01" + bytes([9, 2, 34, 0, 1, 1, 0, 160, 50, 9, 4, 0, 0, 1, 3, 1, 2, 0, 9, 33, 17, 1, 0, 1, 34, 52, 0, 7, 5, 129, 3, 4, 0, 10]),
     "pci": b"\x02" + b"\x86\x80\x34\x12\x06\x00\x10\x00" + bytes(44) + b"\x40" + bytes(11) + b"\x10\x00\x02\x00" + bytes(188) + b"\x01\x00\x02\x00" * 960,
     "overlay": "\x03Medal\nprogramma Medal.exe\nimpostazioni Medal\nsezione *medal*\n{\"overlay\": {\"enabled\": true}}".encode(),
+    "ram": b"\x08" + bytes([17, 34, 17, 0]) + bytes(8) + b"\x00\x40" + bytes(9) + bytes([1, 2, 0, 3]) + bytes(7) + b"Ditta\x00A1B2\x00DDR5\x00\x00" + bytes([127, 4, 0, 0, 0, 0]),
     "torneo": b"\x07iYokai-AC-TORNEO 1\nAZIONE apri\nTORNEO 12\nBUILD " + b"a" * 64 + b"\nSESSIONE " + b"b" * 64 + b"\nFIRMA " + b"c" * 128,
 }
 

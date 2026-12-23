@@ -2793,3 +2793,29 @@ animate si rifiutano.
   ai servizi di Apple, Google, Mozilla e Microsoft. La chiave si ricava da `WEB_PANEL_SECRET_KEY`: niente di nuovo nel `.env`. Al massimo 5
   dispositivi a persona; con «Esci» o dopo 90 giorni senza aprirla si cancellano.
 - **Limiti.** Come su Android non c'è l'anti-cheat. L'accesso dura 12 ore come nel pannello, ma le notifiche arrivano anche dopo.
+
+## D231 — L'AC controlla tutti i pezzi del PC, non solo il TPM (owner), 23/12/2026
+- **Problema.** Chi bara cambia il TPM, formatta Windows e falsifica i seriali: per un controllo basato sul TPM è un PC nuovo.
+- **Decisione.** Prima sicuro e completo, poi si ottimizza: l'AC gira solo durante il torneo e può pesare. Il servizio legge, in sola
+  lettura, anche banchi di RAM, processore dichiarato dal BIOS contro quello vero, monitor collegati (EDID) e contaore dei dischi NVMe.
+- **Cosa si vede ora.** Stessi modelli con tutti i seriali nuovi; un disco con le stesse ore di vita ma un altro seriale; il terzo TPM
+  in poco tempo; un TPM nuovo in un PC usato; pezzi, o un PC gemello, di chi è già stato escluso; processore e monitor che non tornano.
+- **Regole.** Dal PC escono solo modelli, numeri e SHA-256; il server li rifà in HMAC. Un valore non letto non è mai una colpa. Questi
+  segnali da soli avvisano (D164, D190): PC nuovo, pezzo in garanzia, RAM aggiunta e due PC della stessa persona sono provati e non pesano.
+- **Limite.** Chi ha il PC in mano può sempre provare a mentire. Nessun AC è sicuro al 100%: si alza il costo, un pezzo alla volta.
+
+## D232 — Il ban dell'hardware segue la persona, anche con dieci PC nuovi (owner), 23/12/2026
+- **Decisione.** Chi bara è bannato da tutti i tornei con l'AC, in ogni server. Il resto del bot e del programma continua a funzionare.
+  Il primo ban lo conferma il proprietario del bot con `/owner system ban-ac`; una manomissione certa gli manda l'avviso.
+- **Dopo il primo ban è automatico.** Ogni PC nuovo che il bannato usa entra subito nei pezzi bannati e nello storico. Cambia l'eccezione a
+  D164 e D190: qui il bot banna da solo, ma solo l'hardware di chi è già bannato e gli account che giocano con quel PC.
+- **Un altro account.** Due pezzi diversi in comune: stesso ban. Scheda madre o TPM da soli: fuori, ma l'account non è bannato. Un pezzo
+  che si compra usato (disco, RAM, rete, monitor): solo avviso; con lo stesso IP, fuori. Solo lo stesso IP: avviso (famiglie, operatori
+  mobili, D184). PC usato da 3 o più altre persone (sala): il PC resta fuori, il ban non passa a chi ci si siede. Un seriale visto su 5 o
+  più PC è di fabbrica e non conta.
+- **Cosa vede chi è bannato.** Solo «hardware bannato». Che esistano account, impronte e dati di rete conservati finché dura il ban è
+  scritto nell'informativa dell'AC e nella pagina della privacy; il punto preciso che l'ha fatto riconoscere non si dice.
+- **IP.** Cifrato, lo legge solo il proprietario del bot: mai gli admin dei server, mai in avvisi, storico o log. Dietro una VPN si vede
+  solo l'indirizzo della VPN; restano gli indirizzi già visti.
+- **Sblocco.** Solo il proprietario: un admin potrebbe sbloccare sé stesso da un server suo. Lo sblocco libera anche gli account presi solo
+  per il collegamento. La richiesta di cancellazione dei dati non toglie il ban.

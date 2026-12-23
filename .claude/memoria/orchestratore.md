@@ -18,6 +18,8 @@ Il diario completo fino al 22/12/2026 è in `archivio/orchestratore_fino_al_22-1
 ## Fatto il 23/12
 - Copie automatiche protette dopo un attacco (D228), secondo codice nelle pagine `/proprietario` (D229).
 - Android: Kotlin 2.5.0, plugin 9.5.3, Gradle 9.9.4, Android 37.1.
+- AC: tutti i pezzi del PC (D231) e ban dell'hardware che segue la persona (D232), `core/anticheat/ac_ban*.py`. Manca la prova su Windows.
+  Prossimo passo proposto: requisiti del PC per torneo (TPM attestato, Secure Boot, IOMMU).
 - App web per iPhone (D230): `/app` del pannello, notifiche Web Push. Manca la prova su un iPhone vero.
 
 ## Regole imparate
@@ -26,7 +28,7 @@ Il diario completo fino al 22/12/2026 è in `archivio/orchestratore_fino_al_22-1
 - Funzioni pesanti (Pillow, ffmpeg, disco) sempre in thread o nella sandbox: mai nel giro del bot.
 - Dopo un comando nuovo: `scripts/generate_command_list.py`, `scripts/elenco_comandi_per_lingua.py`, traduzioni in 10 lingue.
 - Peso dei gruppi vicino al limite di 8.000: `mod-sanzioni`, `admin-alert`, `giochi`. Le descrizioni nuove si scrivono corte.
-- Il laboratorio AC: mai scrivere la flash o la FPGA della scheda in prestito. L'AC avvisa lo staff, non banna mai da solo.
+- Il laboratorio AC: mai scrivere la flash o la FPGA della scheda in prestito. L'AC avvisa lo staff; da solo banna solo l'hardware di chi è già bannato (D232).
 - Il codice deve andare su Python 3.12, 3.13 e 3.14: mai appoggiarsi a un limite interno di Python (RecursionError) come difesa;
   nei test `wait_closed()` si aspetta solo dopo aver chiuso i collegamenti, altrimenti da 3.12 resta fermo per sempre.
 

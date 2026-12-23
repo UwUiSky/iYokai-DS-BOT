@@ -1,6 +1,6 @@
 /*
  * ac_driver/tests/fuzz_analisi.c
- * Byte a caso agli analizzatori puri del servizio: tabelle SMBIOS, log TCG, spazio PCI, descrittori USB, dati del TPM,
+ * Byte a caso agli analizzatori puri del servizio: tabelle SMBIOS, EDID e salute dei dischi, log TCG, spazio PCI, descrittori USB, dati del TPM,
  * messaggi del torneo, file degli overlay. Sono dati che un cheat (o un firmware rotto) può scrivere, letti da un servizio
  * SYSTEM: una lettura fuori dal buffer qui è una falla vera. Il primo byte sceglie l'analizzatore; il resto è l'ingresso,
  * in un blocco della misura esatta, così ASan vede anche un solo byte di troppo.
@@ -16,6 +16,7 @@
 #include "../servizio/input_analisi.h"
 #include "../servizio/overlay_analisi.h"
 #include "../servizio/pcie_analisi.h"
+#include "../servizio/pezzi_analisi.h"
 #include "../servizio/smbios_analisi.h"
 #include "../servizio/torneo_analisi.h"
 #include "../servizio/tpm_analisi.h"
@@ -31,6 +32,17 @@ static void Bios(const uint8_t *d, unsigned n)
     IyacSmbiosScheda(d, n, produttore, prodotto);
     IyacSmbiosTipo0(d, n, &bios);
     IyacSmbiosIdentita(d, n, &id);
+}
+
+static void Pezzi(const uint8_t *d, unsigned n)
+{
+    IYAC_RAM ram[4];
+    IYAC_EDID edid;
+    unsigned long long ore, cicli, scritti;
+    IyacSmbiosRam(d, n, ram, 4);
+    IyacSmbiosCpuUguale(d, n, 0xB0671u);
+    IyacEdidLeggi(d, n, &edid);
+    IyacNvmeSalute(d, n, &ore, &cicli, &scritti);
 }
 
 static void Usb(const uint8_t *d, unsigned n)
@@ -111,7 +123,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *dati, size_t quanti)
     unsigned n = (unsigned)quanti - 1;
     uint8_t *d = malloc(n ? n : 1);     /* misura esatta: ASan vede il primo byte di troppo */
     memcpy(d, dati + 1, n);
-    switch (dati[0] % 8) {
+    switch (dati[0] % 9) {
     case 0: Bios(d, n); break;
     case 1: Usb(d, n); break;
     case 2: Pci(d, n); break;
@@ -119,6 +131,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *dati, size_t quanti)
     case 4: Tpm(d, n); break;
     case 5: Testi(d, n); break;
     case 6: Aiutante(d, n); break;
+    case 8: Pezzi(d, n); break;
     default: {
         IYAC_TORNEO_MSG m;
         IyacTorneoLeggi((const char *)d, n, &m);

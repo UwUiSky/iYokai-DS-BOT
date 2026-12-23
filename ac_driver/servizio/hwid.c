@@ -3,7 +3,7 @@
  * =========================
  * Identificativi del PC per vedere HWID cambiati o falsificati (D205): seriale e UUID del sistema, seriale della scheda e
  * telaio da SMBIOS, MachineGuid e data di installazione di Windows dal registro (sola lettura). Nel rapporto solo SHA-256
- * (il server li rifà in HMAC con la sua chiave) e i bit dei valori di fabbrica. Sezione `hwid` del rapporto.
+ * (il server li rifà in HMAC con la sua chiave) e i bit dei valori di fabbrica. Sezione `hwid` del rapporto (con `pezzi`, da pezzi.c).
  * Tracce dei cambi DOPO l'installazione di Windows (D205-bis), solo conteggi e ore, mai nomi: età di Windows e se è un
  * aggiornamento di funzionalità (Setup\Source OS o profili più vecchi), Discord installato quanto dopo (assente se prima),
  * identificativi della macchina comparsi o tolti dopo: il disco di sistema interno (non rimovibile su tutta la catena dei
@@ -535,17 +535,17 @@ void IyacHwidScrivi(IYAC_JSON *j)
     IYAC_SMBIOS_ID id;
     BOOL smbios = FALSE, guidOk, dataOk;
     UINT size = GetSystemFirmwareTable('RSMB', 0, NULL, 0);
+    BYTE *buffer = NULL;
+    BOOL tabella = FALSE;
     char guid[64];
     size_t guidLen = 0;
     DWORD data = 0, dataSize = sizeof(data);
 
     ZeroMemory(&id, sizeof(id));
     if (size > 8 && size <= IYAC_HWID_SMBIOS_MAX) {
-        BYTE *buffer = (BYTE *)HeapAlloc(GetProcessHeap(), 0, size);
-        if (buffer != NULL) {
-            smbios = GetSystemFirmwareTable('RSMB', 0, buffer, size) == size && IyacSmbiosIdentita(buffer + 8, size - 8, &id);
-            HeapFree(GetProcessHeap(), 0, buffer);
-        }
+        buffer = (BYTE *)HeapAlloc(GetProcessHeap(), 0, size);
+        tabella = buffer != NULL && GetSystemFirmwareTable('RSMB', 0, buffer, size) == size;
+        smbios = tabella && IyacSmbiosIdentita(buffer + 8, size - 8, &id);
     }
     guidOk = IyacHwidMachineGuid(guid, &guidLen);
     dataOk = RegGetValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", L"InstallDate",
@@ -562,5 +562,7 @@ void IyacHwidScrivi(IYAC_JSON *j)
     IyacHwidHash(j, "machine_guid", guidOk, guid, guidLen);
     IyacHwidHash(j, "installazione", dataOk, &data, sizeof(data));
     IyacHwidTracce(j, dataOk, data);
+    IyacPezziScrivi(j, tabella ? buffer + 8 : NULL, tabella ? size - 8 : 0);
+    if (buffer != NULL) HeapFree(GetProcessHeap(), 0, buffer);
     IyacJsonRaw(j, "}");
 }

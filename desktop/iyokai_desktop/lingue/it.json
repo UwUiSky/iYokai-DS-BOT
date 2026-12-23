@@ -627,6 +627,7 @@
   "err_non_in_console": "Il riavvio si chiede solo da chi usa il PC adesso (non da un altro utente collegato).",
   "err_chiave_server_assente": "Questa versione dell'anticheat non ha ancora la chiave del bot: scarica il pacchetto aggiornato.",
   "err_ac_torneo_in_corso": "Il torneo è in corso: l'anticheat resta attivo fino alla fine.",
+  "err_ac_hardware_bannato": "Il tuo hardware è bannato dai tornei con iYokai Anticheat. Se pensi che sia un errore, scrivi al supporto di iYokai.",
   "err_ac_autorizzazione_non_valida": "Richiesta per l'anticheat non valida: riapri iYokai Desktop e riprova.",
   "err_ac_torneo_chiave_mancante": "L'anticheat del torneo non è ancora pronto sul server. Riprova più tardi.",
   "err_pacchetto_non_valido": "Il pacchetto dell'anticheat non è valido: l'ho ignorato.",

@@ -1,6 +1,7 @@
 {
  "nomi": {
   "ban-rete": "netzwerk-bann",
+  "ban-ac": "ac-bann",
   "segnali-account": "konto-signale",
   "codice-caso": "fall-code",
   "8ball": "8ball",
@@ -2089,6 +2090,7 @@
   "owner system segnali-account": "IP und Fingerabdruck einer Person",
   "owner system codice-caso": "Wem ein Fallcode gehört",
   "owner system ban-rete": "Netzwerk-Bann (mit Bestätigung)",
+  "owner system ban-ac": "Bann von Anticheat-Turnieren",
   "owner system richieste-canale": "Anfragen-Kanal festlegen",
   "owner system eval": "Führt Python-Code aus.",
   "owner system shell": "Führt einen Shell-Befehl aus.",
@@ -4827,6 +4829,10 @@
   "owner immagini-trappola:codice": "2FA",
   "owner parole-odio:codice": "2FA",
   "owner system ban-rete:codice": "2FA",
+  "owner system ban-ac:utente": "Wer",
+  "owner system ban-ac:motivo": "Bannen: der Grund. Leer = Status",
+  "owner system ban-ac:togli": "Bann aufheben",
+  "owner system ban-ac:codice": "2FA",
   "owner system storico-vpn:codice": "2FA",
   "owner system segnali-account:codice": "2FA",
   "owner system codice-caso:codice_2fa": "2FA",

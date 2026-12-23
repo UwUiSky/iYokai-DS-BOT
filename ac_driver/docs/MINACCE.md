@@ -87,7 +87,18 @@ Cosa copre il TPM, in breve: che la chiave del torneo vive in **quel** chip (non
 costruttore noto) e che quel chip ha visto un certo avvio. Non copre: un cheat nel kernel dopo l'avvio, una scheda DMA
 che imita bene un dispositivo vero, un secondo PC. Un client sul PC del giocatore non può essere perfetto: chi controlla
 la macchina può sempre mentire su ciò che il TPM non misura. Per questo tutto quello che arriva dal PC resta un
-**segnale per lo staff**, mai un ban automatico (D164, D190, D210).
+**segnale per lo staff**, mai un ban automatico (D164, D190, D210). Fa eccezione l'hardware di chi il proprietario ha già bannato (D232).
+
+### 3.4-bis Il PC che si finge un altro (D231, D232)
+
+| Minaccia | Difesa | Cosa resta |
+|---|---|---|
+| TPM cambiato, Windows formattato, tutti i seriali falsificati | stessi modelli con seriali tutti nuovi; ore, accensioni e scritture del disco NVMe che continuano; ore di vita firmate dal TPM contro quelle del disco; troppi TPM per una persona | chi cambia anche disco e modelli, cioè un PC davvero diverso: lo ferma il ban sull'account |
+| Seriali falsi nel BIOS o nel monitor | il processore dichiarato da SMBIOS si confronta con CPUID; EDID con somma di controllo sbagliata o sostituito dal registro | un falso fatto bene su valori che non hanno un secondo riscontro |
+| Bannato che torna con un PC nuovo | il ban è sull'account: il PC nuovo entra subito nel ban | |
+| Bannato che torna con un account nuovo | pezzi in comune e indirizzo di rete già visto | account, PC e rete tutti nuovi insieme: per il bot è una persona nuova |
+| Desktop modificato che salta il controllo del PC | segnale `pc_non_controllato` dopo 10 minuti, e lo stesso controllo a ogni rapporto del match | |
+| Qualcuno manda i seriali di un altro per farlo bannare | servono i seriali veri di almeno due pezzi e una sessione firmata dal servizio; il proprietario può sbloccare | un amico con accesso al PC della vittima |
 
 ### 3.5 Driver: correzioni della caccia SC4 (dicembre 2026, #150 #179)
 

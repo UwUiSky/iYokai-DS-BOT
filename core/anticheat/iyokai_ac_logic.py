@@ -19,7 +19,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 # L'informativa che il giocatore vede e accetta. Cambia il testo = cambia la versione = serve un nuovo consenso.
-INFORMATIVA_CORRENTE = "2026-12-06"
+INFORMATIVA_CORRENTE = "2026-12-23"
 GIORNI_CONSERVAZIONE = 90
 
 # Cosa si raccoglie (chiavi dei testi): sempre e solo durante un match, solo sul computer del giocatore.
@@ -28,9 +28,9 @@ DATI_RACCOLTI = ("processi", "moduli", "overlay", "firme", "finestra_gioco")
 DATI_PER_MODULO = {
     "tornei": ("iscrizione", "punteggi", "screenshot_punteggio"),
     "registrazione": ("video_pc", "impronte_pezzi", "video_su_richiesta"),
-    "anticheat": DATI_RACCOLTI,
+    "anticheat": DATI_RACCOLTI + ("hardware", "ban"),   # D231, D232: detti prima del consenso (D164)
 }
-# Cosa NON si prende, dichiarato senza giri di parole (D164: niente driver kernel in questo blocco).
+# Cosa può sfuggire, dichiarato senza giri di parole (D164).
 NON_RILEVA = ("dma", "bios_flashato", "driver_kernel")
 
 COSA_RACCOLTA = "raccolta"

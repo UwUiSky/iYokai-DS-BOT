@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 
 from aiohttp import web
 
+from core import ac_ban
 from core import ac_build_servizio as build
 from core import ac_controllo as controllo
 from core import ac_elenco_file
@@ -26,6 +27,7 @@ from core import tornei_sessione_api as sessione_api
 from core import ac_dettagli_servizio as dettagli
 from core import ac_rischio_logic as rischio
 from core import ac_spazio_servizio as spazio
+from core import account_segnali
 from core import iyokai_ac_servizio as servizio
 from core import tornei_flusso_logic as flusso_logica
 from core import tornei_punteggi_servizio as punteggi
@@ -97,9 +99,27 @@ async def _escludi_dal_torneo(man) -> None:
         from core import tornei_flusso_servizio as flusso
     except ImportError:   # il flusso tornei non c'è ancora: la prova resta in ac_manomissioni e lo staff la vede
         return
+    if _bot_tornei is not None:   # D232: il ban da tutti i tornei lo decide il proprietario
+        await servizio.avvisa_sospetto(_bot_tornei, t("ac_ban_avviso_manomissione", await lingua_risposta(None, None), utente=man.user_id,
+                                                      torneo=man.torneo_id, causa=man.causa))
     esito = await flusso.escludi_per_manomissione(man.torneo_id, man.user_id)
     if esito is not None and _bot_tornei is not None:
         await flusso.notifica_esclusioni(_bot_tornei, [esito])
+
+
+async def _al_ban(torneo_id: int, user_id: int, esito: ac_ban.Esito) -> None:
+    """Gancio di `ac_ban.al_ban` (D232): chi è fermato esce dal torneo; il perché lo legge solo il proprietario, senza l'indirizzo di rete."""
+    from core import tornei_flusso_servizio as flusso
+
+    if _bot_tornei is None:
+        return
+    if esito.avviso:
+        lingua = await lingua_risposta(None, None)
+        pezzi = ", ".join(t(f"ac_ban_pezzo_{p}", lingua) for p in esito.pezzi) or "-"
+        testo = t(f"ac_ban_avviso_{esito.avviso}", lingua, utente=user_id, altro=esito.altri[0] if esito.altri else 0, pezzi=pezzi)
+        await servizio.avvisa_sospetto(_bot_tornei, testo + ("\n" + t("ac_ban_stessa_rete", lingua) if esito.rete else ""))
+    if esito.bloccato and (fuori := await flusso.escludi_per_ban(torneo_id, user_id)) is not None:
+        await flusso.notifica_esclusioni(_bot_tornei, [fuori])
 
 
 async def _segnale_staff(torneo_id: int, user_id: int, tipo: str, dati: dict) -> None:
@@ -129,7 +149,7 @@ async def _segnala_copie(bot, esito: dict, utente: int) -> None:
         logger.warning("Avviso delle copie dell'AC non mandato (%s).", type(errore).__name__)
 
 
-def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, json_ris, errore, ip, url_pannello: str = "") -> None:  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
+def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, json_ris, errore, ip, url_pannello: str = "", chiave_impronta: str = "") -> None:  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
     from core.desktop_api import CHIAVE_PIATTAFORMA  # qui dentro: desktop_api registra queste rotte e non può essere importato in cima
     from core.desktop_logic import MODULO_ANDROID
 
@@ -137,6 +157,7 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
     _bot_tornei = bot
     controllo.al_manomissione(_escludi_dal_torneo)
     controllo.al_segnale(_segnale_staff)
+    ac_ban.al_ban(_al_ban)
 
     def _modulo_vietato_al_telefono(request: web.Request, modulo) -> bool:
         """Un telefono Android può dare il consenso solo al modulo `tornei` (D193): l'anti-cheat è di Windows."""
@@ -151,7 +172,7 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
             "ac_match_non_attivo", "ac_consenso_mancante", "ac_informativa_cambiata", "ac_risultato_gia_chiuso", "ac_niente_da_confermare",
             "ac_niente_da_contestare", "ac_match_stato", "ac_impronta_diversa", "ac_modulo_non_disponibile", "ac_richiesta_chiusa", "ac_richiesta_scaduta", "ac_nessuna_richiesta",
             "ac_destinazione_assente", "ac_variante_sconosciuta", "ac_variante_scaduta", "ac_manomissione", "ac_variante_ritirata",
-            "ac_build_non_ammessa", "ac_build_non_pronta", "ac_torneo_in_corso", "ac_riserva_vuota", "ac_build_scaduta", "ac_sessione_assente", "ac_quota_ripiego", "ac_pezzo_gia_verificato", "ac_oggetto_non_trovato") else 400
+            "ac_hardware_bannato", "ac_build_non_ammessa", "ac_build_non_pronta", "ac_torneo_in_corso", "ac_riserva_vuota", "ac_build_scaduta", "ac_sessione_assente", "ac_quota_ripiego", "ac_pezzo_gia_verificato", "ac_oggetto_non_trovato") else 400
         if e.chiave in ("ac_verifica_non_riuscita", "ac_torneo_chiave_mancante"):
             stato = 503  # lo spazio non risponde: il client riprova, nessuna decisione
         return errore(stato, e.chiave)
@@ -292,6 +313,21 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
             return errore(413, "corpo_non_valido")
         try:
             return json_ris(await build.registra_sessione(utente, dati))
+        except ErroreAC as e:
+            return _errore_ac(e)
+
+    async def controlla_pc(request: web.Request) -> web.Response:
+        """`{torneo, risposta}`: il rapporto firmato della sessione appena nata, contro i ban dell'hardware (D232)."""
+        utente = request[chiave_utente]
+        if not limite_sessione.consenti(str(utente)):
+            return errore(429, "troppe_richieste")
+        dati = await servizio.leggi_corpo_rapporto(request)
+        if dati is None:
+            return errore(413, "corpo_non_valido")
+        # Cifrato, lo legge solo il proprietario (D67, D183). Prima del controllo, che cerca i bannati sulla stessa rete.
+        await account_segnali.registra(utente, ip(request), None, account_segnali.FONTE_DESKTOP, chiave_impronta)
+        try:
+            return json_ris(await servizio.controlla_pc(utente, dati))
         except ErroreAC as e:
             return _errore_ac(e)
 
@@ -664,6 +700,7 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
     app.router.add_get("/api/ac/elenco", protetta(elenco))
     app.router.add_get("/api/ac/pacchetto", protetta(pacchetto))
     app.router.add_post("/api/ac/sessione", protetta(sessione))
+    app.router.add_post("/api/ac/pc", protetta(controlla_pc))
     app.router.add_post("/api/ac/attiva", protetta(attiva))
     app.router.add_post("/api/ac/torneo", protetta(autorizza_torneo))
     app.router.add_post("/api/ac/pulizia", protetta(pulizia))

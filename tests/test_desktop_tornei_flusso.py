@@ -12,6 +12,7 @@ import pytest
 from pathlib import Path
 
 from desktop.iyokai_desktop.ac_avvio import ErroreAc
+from desktop.iyokai_desktop.servizio import ErroreServizio
 from desktop.iyokai_desktop.tornei import Tornei, flusso_valido, torneo_valido
 from desktop.iyokai_desktop.tornei_flusso import Flusso
 from tests.support.tornei_finto import torneo as torneo_finto
@@ -26,6 +27,7 @@ class AcFinto:
         self.chiamate: list[str] = []
         self.errore_forzato = errore_forzato
         self.errore_sessione = None
+        self.errore_pc = None
         self.pulizie: list[tuple] = []
         self.azioni = ["ora", "tra_5_minuti", "rimanda"]
         if con_forzato:
@@ -58,6 +60,11 @@ class AcFinto:
         self.chiamate.append(f"sessione{torneo}")
         if self.errore_sessione:
             raise ErroreAc(self.errore_sessione)
+
+    def controlla_pc(self, servizio, torneo):
+        self.chiamate.append(f"pc{torneo}")
+        if self.errore_pc:
+            raise ErroreServizio(self.errore_pc, 409)
 
     def riavvio_ora(self, *_, **__):
         self.chiamate.append("ora")
@@ -171,7 +178,7 @@ def test_la_risposta_del_bot_si_pulisce():
     assert torneo_valido(torneo_finto())["ac_richiesto"] is False  # un bot più vecchio non manda i campi
     esclusi, chiusi, ora = flusso_valido({"esclusi": [{"torneo": 5, "nome": "C", "con_la_squadra": True}], "chiusi": [{"id": 6, "nome": "D"}],
                                           "ora_server": "2026-12-20T17:55:00+00:00"})
-    assert esclusi == [{"torneo": 5, "nome": "C", "con_la_squadra": True}] and chiusi == [{"id": 6, "nome": "D"}] and ora > 0
+    assert esclusi == [{"torneo": 5, "nome": "C", "con_la_squadra": True, "motivo": "-"}] and chiusi == [{"id": 6, "nome": "D"}] and ora > 0
     assert flusso_valido({"tornei": []}) == ([], [], None) and flusso_valido({"esclusi": "x", "chiusi": []}) == ([], [], None)
     with pytest.raises(Exception):
         flusso_valido({"esclusi": [{"torneo": "x", "nome": "C"}], "chiusi": []})
@@ -231,7 +238,7 @@ def test_la_chiave_di_sessione_si_registra_una_volta_per_avvio_a_driver_partito(
     f = flusso(ac, [INIZIO - 1000], seguiti=[5])
     f.aggiorna([t5()], [], [], None)
     f.aggiorna([t5()], [], [], None)
-    assert ac.chiamate == ["sessione5"]
+    assert ac.chiamate == ["sessione5", "pc5"]
     senza = AcFinto()  # driver non ancora partito con Windows: niente da registrare
     flusso(senza, [0], seguiti=[5]).aggiorna([t5()], [], [], None)
     assert senza.chiamate == []
@@ -248,6 +255,21 @@ def test_un_errore_della_chiave_di_sessione_si_dice_e_si_riprova():
     ac.errore_sessione = None
     f.aggiorna([t5()], [], [], None)
     assert ac.chiamate.count("sessione5") == 2
+
+
+def test_un_hardware_bannato_si_dice_una_volta_e_senza_spiegare_il_perche():
+    ac = AcFinto({"torneo_aperto": True, "partito_con_windows": True, "riavvio_necessario": False})
+    ac.errore_pc = "ac_hardware_bannato"
+    f = flusso(ac, [0], seguiti=[5])
+    assert f.aggiorna([t5()], [], [], None)[0] == {"tipo": "bannato", "torneo": 5, "nome": "Coppa"}
+    fuori = [{"torneo": 5, "nome": "Coppa", "con_la_squadra": False, "motivo": "ban_ac"}]
+    assert f.aggiorna([t5()], fuori, [], None) == [] and ac.chiamate == ["sessione5", "pc5"]
+    ac.errore_pc = "rete"                       # il bot non risponde: si riprova, non è un ban
+    altro = flusso(ac, [0], seguiti=[5])
+    with pytest.raises(ErroreServizio):
+        altro.aggiorna([t5()], [], [], None)
+    ac.errore_pc = None
+    assert altro.aggiorna([t5()], [], [], None) == [] and ac.chiamate.count("pc5") == 3
 
 
 # ---------------------------------------------------------------- modalità torneo: pacchetto, elevazione, overlay

@@ -59,7 +59,8 @@ class Flusso:
         for e in esclusi:
             if e["torneo"] not in self._esclusioni:
                 self._esclusioni.add(e["torneo"])
-                nuovi.append({"tipo": "escluso", "torneo": e["torneo"], "nome": e["nome"], "con_la_squadra": e["con_la_squadra"]})
+                nuovi.append({"tipo": "escluso", "torneo": e["torneo"], "nome": e["nome"], "con_la_squadra": e["con_la_squadra"]}
+                             if e.get("motivo") != "ban_ac" else {"tipo": "bannato", "torneo": e["torneo"], "nome": e["nome"]})
         for c in chiusi:
             if c["id"] not in self._gestiti and not any(x["tipo"] == "fine" and x["torneo"] == c["id"] for x in self.eventi):
                 nuovi.append({"tipo": "fine", "torneo": c["id"], "nome": c["nome"]})
@@ -98,7 +99,15 @@ class Flusso:
         if not (copertura.get("torneo_aperto") and copertura.get("partito_con_windows")):
             return []
         try:
-            self.ac.registra_sessione(self._servizio_di(), torneo["id"])
+            servizio = self._servizio_di()
+            self.ac.registra_sessione(servizio, torneo["id"])
+            self.ac.controlla_pc(servizio, torneo["id"])
+        except ErroreServizio as errore:
+            if errore.codice != "ac_hardware_bannato":
+                raise
+            self._sessioni.add(torneo["id"])
+            self._esclusioni.add(torneo["id"])      # l'uscita dal torneo si dice una volta sola, con il motivo giusto
+            return [{"tipo": "bannato", "torneo": torneo["id"], "nome": torneo["nome"]}]
         except ErroreAc as errore:
             return [{"tipo": "sessione_errore", "torneo": torneo["id"], "nome": torneo["nome"], "codice": errore.codice}]
         self._sessioni.add(torneo["id"])

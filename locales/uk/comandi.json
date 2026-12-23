@@ -1,6 +1,7 @@
 {
  "nomi": {
   "ban-rete": "бан-мережі",
+  "ban-ac": "бан-ac",
   "segnali-account": "сигнали-акаунта",
   "codice-caso": "код-справи",
   "8ball": "куля8",
@@ -2089,6 +2090,7 @@
   "owner system segnali-account": "IP і відбиток користувача",
   "owner system codice-caso": "Чий це код справи",
   "owner system ban-rete": "Бан у мережі (з підтвердженням)",
+  "owner system ban-ac": "Бан у турнірах з античитом",
   "owner system richieste-canale": "Задати канал запитів",
   "owner system eval": "Виконує код Python.",
   "owner system shell": "Виконує команду shell.",
@@ -4827,6 +4829,10 @@
   "owner immagini-trappola:codice": "2FA",
   "owner parole-odio:codice": "2FA",
   "owner system ban-rete:codice": "2FA",
+  "owner system ban-ac:utente": "Хто",
+  "owner system ban-ac:motivo": "Забанити: причина. Порожньо = стан",
+  "owner system ban-ac:togli": "Зняти бан",
+  "owner system ban-ac:codice": "2FA",
   "owner system storico-vpn:codice": "2FA",
   "owner system segnali-account:codice": "2FA",
   "owner system codice-caso:codice_2fa": "2FA",

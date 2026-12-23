@@ -400,7 +400,6 @@ static void IyacDmaScriviDischi(IYAC_JSON *j)
             CloseHandle(h);
             continue;
         }
-        CloseHandle(h);
         IyacDmaTesto(buf, letti, sd->ProductIdOffset, modello, sizeof(modello));
         IyacDmaTesto(buf, letti, sd->SerialNumberOffset, seriale, sizeof(seriale));
         for (k = 0; seriale[k] != 0 && k < ARRAYSIZE(largo); k++) largo[k] = (unsigned char)seriale[k];
@@ -418,6 +417,8 @@ static void IyacDmaScriviDischi(IYAC_JSON *j)
             IyacJsonNull(j);
         }
         IyacJsonKey(j, "seriale_formato"); IyacJsonUInt(j, IyacInFormatoSeriale(largo, (unsigned)k));
+        IyacPezziContaore(j, h);
+        CloseHandle(h);
         IyacJsonRaw(j, "}");
         SecureZeroMemory(seriale, sizeof(seriale));
         SecureZeroMemory(largo, sizeof(largo));

@@ -98,6 +98,9 @@ void IyacTpmSessione(IYAC_JSON *j);   /* nella risposta SESSIONE: "aik" e "ek_pu
 BOOL IyacTpmAttivaComando(const char *arg, size_t len, IYAC_JSON *out);   /* ATTIVA: ActivateCredential (D205) */
 /* hwid.c (D205): sezione `hwid` con SHA-256 di seriali e UUID SMBIOS, MachineGuid e data di installazione di Windows. */
 void IyacHwidScrivi(IYAC_JSON *j);
+/* pezzi.c (D231): `hwid.pezzi` (RAM, processore, monitor) e il contaore di un disco NVMe; `smbios` NULL se non letto. */
+void IyacPezziScrivi(IYAC_JSON *j, const BYTE *smbios, UINT len);
+void IyacPezziContaore(IYAC_JSON *j, HANDLE disco);
 
 typedef struct _IYAC_FIRMA {
     NCRYPT_PROV_HANDLE provider;

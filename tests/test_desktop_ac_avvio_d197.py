@@ -81,6 +81,23 @@ def test_sessione_chiede_al_servizio_e_registra_sul_bot():
                                                        "build": SHA, "firma_build": "c" * 128})]
 
 
+def test_il_pc_si_controlla_con_il_rapporto_firmato_tale_e_quale():
+    chiamate = []
+
+    class Srv:
+        def ac_nonce(self):
+            return NONCE
+
+        def _chiama(self, metodo, percorso, query=None, corpo=None, **kw):
+            chiamate.append((metodo, percorso, corpo))
+            return {"pc": "ammesso"}
+
+    testo = _rapporto_testo()
+    c, _ = _client(testo)
+    assert c.controlla_pc(Srv(), 42) == {"pc": "ammesso"}
+    assert chiamate == [("POST", "/api/ac/pc", {"torneo": 42, "risposta": testo.decode()})]
+
+
 def test_la_sessione_attiva_la_aik_del_tpm_con_il_bot():
     """D205: AIK ed EK vanno al bot, la credenziale torna al servizio (ATTIVA), il segreto aperto dal TPM va al bot."""
     chiamate = []

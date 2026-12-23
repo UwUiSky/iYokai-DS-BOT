@@ -1,8 +1,8 @@
 # Command list (English) — iYokai
 
-Generated automatically by `scripts/generate_command_list.py` on 2026-12-22 14:28 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
+Generated automatically by `scripts/generate_command_list.py` on 2026-12-23 10:28 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
 
-**Total: 1244 commands in 62 categories.**
+**Total: 1245 commands in 62 categories.**
 
 ## Admin: AI
 
@@ -1264,6 +1264,7 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-12-22 14:2
 - **`/owner privacy approve`** — Runs a deletion and notifies.
 - **`/owner privacy decline`** — Rejects a request.
 - **`/owner privacy requests`** — Pending deletion requests.
+- **`/owner system ac-ban`** — Ban from anticheat tournaments
 - **`/owner system account-signals`** — A person's IP and fingerprint
 - **`/owner system announce`** — Announcement to all servers.
 - **`/owner system case-code`** — Who owns a case code
