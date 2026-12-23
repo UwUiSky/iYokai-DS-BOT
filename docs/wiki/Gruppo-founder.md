@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-founder.md)
+
 # /founder
 
 Le scelte che restano **solo al proprietario del server**: nemmeno chi ha «Amministratore» può usarle. Così un account dello staff rubato non può toccarle.

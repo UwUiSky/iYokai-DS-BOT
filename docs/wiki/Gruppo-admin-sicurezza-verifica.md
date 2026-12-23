@@ -1,10 +1,12 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-security-verification.md)
+
 # /admin-sicurezza-verifica
 
 Chi entra deve dimostrare di essere una persona prima di vedere il server. Si prepara una volta: un ruolo «verificato», un canale visibile a tutti, `setup` e poi `panel`.
 
-12 comandi · Categoria: [Sicurezza e verifica](Comandi-Sicurezza.md) · Guida: [Sicurezza](Sicurezza.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
+12 comandi · Categoria: [Sicurezza e verifica](Comandi-Sicurezza.md) · Guida: [Sicurezza e verifica](Sicurezza.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
 
 **[Preparare la verifica](#preparare-la-verifica)**
 

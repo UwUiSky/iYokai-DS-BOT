@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Roles-and-permissions.md)
+
 # Ruoli e permessi
 
 ## I livelli

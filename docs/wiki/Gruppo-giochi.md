@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-games.md)
+
 # /giochi
 
 I giochi del bot: da soli, contro un amico o con tutto il canale. Dove c'è una **puntata** si usano le monete del server, mai soldi veri. Lo staff può mettere un minimo, un massimo e una pausa.

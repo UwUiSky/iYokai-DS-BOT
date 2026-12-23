@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-tickets.md)
+
 # /admin-ticket
 
 Le impostazioni generali dei ticket: dove nascono, chi risponde, archivio, risposte pronte, ModMail. Per creare i bottoni: [`/admin-ticket-pannelli`](Gruppo-admin-ticket-pannelli.md). Passo per passo: [Ticket](Ticket.md).

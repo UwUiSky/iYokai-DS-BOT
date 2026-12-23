@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-automod-filters.md)
+
 # /admin-automod-filtri
 
 I filtri pronti, uno per uno. Si accendono con la soglia di base e poi si regolano guardando il log. Consiglio: accendine due o tre per volta, con la sola azione «cancella», e aggiungi le punizioni dopo qualche giorno.

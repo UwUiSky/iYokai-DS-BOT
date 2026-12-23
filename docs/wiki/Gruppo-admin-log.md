@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-log.md)
+
 # /admin-log
 
 Il registro di ciò che succede: messaggi cancellati, ruoli cambiati, ingressi, sanzioni. Serve a capire **chi ha fatto cosa**. Il canale deve vederlo solo lo staff.

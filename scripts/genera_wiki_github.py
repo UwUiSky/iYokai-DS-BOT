@@ -4,9 +4,11 @@ scripts/genera_wiki_github.py
 Le pagine dei comandi e dei moduli della wiki (`docs/wiki/`), scritte dall'albero VERO dei comandi: cosa fa ogni comando, chi può usarlo,
 dove, come si scrive, le opzioni con i loro limiti e quando dice di no (letto dal codice, `scripts/rifiuti_comandi.py`).
 Le spiegazioni e la divisione in sottocategorie sono scritte a mano in `scripts/wiki_testi/<gruppo>.md`: ogni comando deve averne una.
-Le altre pagine della wiki sono scritte a mano; in `Home.md` e `_Sidebar.md` si aggiorna solo l'indice dei comandi. Un test (`tests/test_wiki_github.py`) fallisce se le pagine generate sono vecchie.
+Le altre pagine italiane si scrivono direttamente in `docs/wiki/`. La versione inglese nasce da `scripts/wiki_testi/en/`: un file per gruppo, le altre
+pagine in `en/pagine/`, le parole degli esempi in `en/esempi.json`. L'indice nasce da `scripts/wiki_testi/indice.json`.
+Un test (`tests/test_wiki_github.py`) fallisce se una pagina è vecchia o se manca una traduzione.
 Funzioni coperte: wiki dei comandi (#147)
-Dipende da: scripts/albero_comandi.py
+Dipende da: scripts/albero_comandi.py, scripts/wiki_lingue.py
 
 Uso (con DATABASE_URL di un database di prova):
     python3 scripts/genera_wiki_github.py                       # riscrive le pagine generate
@@ -16,78 +18,54 @@ Uso (con DATABASE_URL di un database di prova):
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 import sys
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
 RADICE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RADICE))
-CARTELLA = RADICE / "docs" / "wiki"
-TESTI = RADICE / "scripts" / "wiki_testi"
-DOCS_SU_GITHUB = "https://github.com/UwUiSky/iYokai-DS-BOT/blob/main/docs"
-AVVISO = "<!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->"
 
-# Pagina -> (titolo, guida scritta a mano da cui si arriva, gruppi di comandi). Un gruppo che manca qui fa fallire il generatore.
-AREE: dict[str, tuple[str, str, tuple[str, ...]]] = {
-    "Comandi-Configurazione": ("Configurazione del bot", "Primi-passi", ("admin-bot", "admin-bot-config", "admin-moduli", "founder", "help")),
-    "Comandi-Moderazione": ("Moderazione", "Moderazione", ("mod-sanzioni", "mod-ban", "mod-casi", "mod-canali")),
-    "Comandi-AutoMod": ("AutoMod", "AutoMod", ("admin-automod", "admin-automod-filtri")),
-    "Comandi-Sicurezza": ("Sicurezza e verifica", "Sicurezza", (
+from scripts.wiki_lingue import EN, FRASI, MENU, PAGINE, TESTI, Lingua, ancora, opzioni_scritte  # noqa: E402
+
+CARTELLA = RADICE / "docs" / "wiki"
+DOCS_SU_GITHUB = "https://github.com/UwUiSky/iYokai-DS-BOT/blob/main/docs"
+
+# Pagina -> (guida scritta a mano da cui si arriva, gruppi di comandi). Un gruppo che manca qui fa fallire il generatore.
+AREE: dict[str, tuple[str, tuple[str, ...]]] = {
+    "Comandi-Configurazione": ("Primi-passi", ("admin-bot", "admin-bot-config", "admin-moduli", "founder", "help")),
+    "Comandi-Moderazione": ("Moderazione", ("mod-sanzioni", "mod-ban", "mod-casi", "mod-canali")),
+    "Comandi-AutoMod": ("AutoMod", ("admin-automod", "admin-automod-filtri")),
+    "Comandi-Sicurezza": ("Sicurezza", (
         "admin-sicurezza", "admin-sicurezza-antiraid", "admin-sicurezza-antinuke", "admin-sicurezza-verifica")),
-    "Comandi-Log": ("Log", "Log", ("admin-log",)),
-    "Comandi-Ticket": ("Ticket", "Ticket", ("ticket", "admin-ticket", "admin-ticket-pannelli", "admin-ticket-opzioni")),
-    "Comandi-Livelli-ed-economia": ("Livelli, monete e clan", "Livelli-ed-economia", (
+    "Comandi-Log": ("Log", ("admin-log",)),
+    "Comandi-Ticket": ("Ticket", ("ticket", "admin-ticket", "admin-ticket-pannelli", "admin-ticket-opzioni")),
+    "Comandi-Livelli-ed-economia": ("Livelli-ed-economia", (
         "level", "monete", "monete-clan", "admin-livelli", "admin-livelli-guadagno", "admin-livelli-rep", "admin-economia",
         "admin-economia-negozio")),
-    "Comandi-Giochi": ("Giochi e divertimento", "Giochi", (
+    "Comandi-Giochi": ("Giochi", (
         "fun", "giochi", "giochi-sala", "giochi-mondo", "giochi-animali", "immagini", "admin-giochi")),
-    "Comandi-Musica": ("Musica e radio", "Musica", ("music", "music-playlist", "admin-musica")),
-    "Comandi-Vocali": ("Canali vocali temporanei", "Vocali-temporanei", ("vocali", "admin-vocali")),
-    "Comandi-Ruoli": ("Ruoli", "Ruoli", ("admin-ruoli", "admin-ruoli-menu")),
-    "Comandi-Messaggi": ("Messaggi, benvenuti, inviti e automazioni", "Messaggi-e-automazioni", (
+    "Comandi-Musica": ("Musica", ("music", "music-playlist", "admin-musica")),
+    "Comandi-Vocali": ("Vocali-temporanei", ("vocali", "admin-vocali")),
+    "Comandi-Ruoli": ("Ruoli", ("admin-ruoli", "admin-ruoli-menu")),
+    "Comandi-Messaggi": ("Messaggi-e-automazioni", (
         "admin-messaggi", "admin-messaggi-tag", "admin-benvenuto", "admin-automazioni", "admin-inviti", "admin-giveaway")),
-    "Comandi-Avvisi": ("Avvisi da Twitch, YouTube, Kick e altri", "Avvisi", ("admin-alert",)),
-    "Comandi-AI": ("Intelligenza artificiale", "Intelligenza-artificiale", ("ai", "admin-ai")),
-    "Comandi-Utility": ("Utilità", "Utilita", ("utility", "utility-server", "utility-web")),
-    "Comandi-Backup": ("Backup del server", "Backup", ("admin-backup",)),
-    "Comandi-Tornei": ("Tornei", "Tornei-e-anticheat", ("torneo", "admin-torneo")),
-    "Comandi-App-utente": ("iYokai App e iYokai Desktop", "App-e-Desktop", ("app:app",)),
-    "Comandi-NSFW": ("iYokai NSFW", "NSFW", ("app:nsfw",)),
-    "Comandi-Owner": ("Proprietario del bot", "Proprietario-del-bot", ("owner", "owner-radio")),
+    "Comandi-Avvisi": ("Avvisi", ("admin-alert",)),
+    "Comandi-AI": ("Intelligenza-artificiale", ("ai", "admin-ai")),
+    "Comandi-Utility": ("Utilita", ("utility", "utility-server", "utility-web")),
+    "Comandi-Backup": ("Backup", ("admin-backup",)),
+    "Comandi-Tornei": ("Tornei-e-anticheat", ("torneo", "admin-torneo")),
+    "Comandi-App-utente": ("App-e-Desktop", ("app:app",)),
+    "Comandi-NSFW": ("NSFW", ("app:nsfw",)),
+    "Comandi-Owner": ("Proprietario-del-bot", ("owner", "owner-radio")),
 }
 
-CHI = {
-    "owner": "solo il proprietario del bot",
-    "founder": "solo il proprietario del server",
-    "security": "chi ha il permesso «Amministratore» o il ruolo admin del bot",
-    "admin": "chi ha il permesso «Gestire il server» o il ruolo admin del bot",
-    "log": "chi ha il permesso «Gestire il server» o il ruolo admin del bot",
-    "modban": "chi ha il permesso «Bannare i membri» o il ruolo ban del bot",
-    "mod": "chi ha il permesso «Mettere in timeout i membri» o il ruolo mod del bot",
-}
-ORDINE_LIVELLI = tuple(CHI)  # dal più stretto: se un comando ne chiede due vale il più stretto
-TIPI = {
-    "string": "testo", "integer": "numero intero", "number": "numero", "boolean": "sì o no", "user": "membro", "channel": "canale",
-    "role": "ruolo", "mentionable": "membro o ruolo", "attachment": "file",
-}
-ESEMPI = {
-    "integer": "10", "number": "1.5", "boolean": "True", "user": "@utente", "channel": "#canale", "role": "@ruolo", "mentionable": "@utente",
-    "attachment": "(file)", "string": "testo",
-}
-# Valori credibili per le opzioni di testo e i numeri che tornano in tanti comandi.
-ESEMPI_PER_NOME = {
-    "duration": "1h", "durata": "1h", "reason": "spam", "motivo": "spam", "user_id": "123456789012345678", "guild_id": "123456789012345678",
-    "utenti": "@utente1 @utente2", "case_number": "42", "caso": "42", "link": "https://esempio.it", "url": "https://esempio.it", "codice": "abc123",
-    "puntata": "50", "importo": "100", "monete": "100", "domanda": "Che ore sono a Tokyo?", "titolo": "Serata giochi", "colore": "#C24A3A",
-    "mese": "6", "giorno": "15", "emoji": "🦊", "lingua": "Italiano", "paese": "Italia", "citta": "Roma", "pannello": "Aiuto",
-    "messaggio_id": "123456789012345678", "level": "10", "livello": "10",
-}
+ORDINE_LIVELLI = ("owner", "founder", "security", "admin", "log", "modban", "mod")  # se un comando ne chiede due vale il più stretto
 # Risposte uguali per tanti comandi: spiegate una volta nella pagina «Come si leggono i comandi».
 COMUNI = ("Questo modulo non è attivo su questo server", "Il server e' in panico", "Questo comando funziona solo in un server",
           "Questo comando si usa solo", "Qualcosa è andato storto")
-
-
 _RISERVATO = re.compile(r"^(Solo |Serve il permesso|Non hai il permesso)|riservat[oa] ", re.I)
 
 
@@ -95,37 +73,28 @@ def _riga(testo: str) -> str:
     return " ".join(str(testo).split()).replace("|", "\\|")
 
 
-def ancora(percorso: str) -> str:
-    """L'ancora che GitHub dà al titolo di un comando."""
-    return re.sub(r"[^\w\- ]", "", f"/{percorso}".lower()).replace(" ", "-")
-
-
-def _limiti(p) -> str:
+def _limiti(p, lin: Lingua) -> str:
     pezzi = []
     if p.choices:
-        pezzi.append("scegli tra: " + ", ".join(_riga(s.name) for s in p.choices))
+        pezzi.append(lin["scegli"] + ", ".join(_riga(lin.scelta(s.name)) for s in p.choices))
     minimo, massimo = p.min_value, p.max_value
-    unita = " caratteri" if p.type.name == "string" else ""
+    unita = lin["caratteri"] if p.type.name == "string" else ""
     if minimo is not None and massimo is not None:
-        pezzi.append(f"da {minimo} a {massimo}{unita}")
+        pezzi.append(lin["da_a"].format(minimo, massimo, unita))
     elif massimo is not None:
-        pezzi.append(f"al massimo {massimo}{unita}")
+        pezzi.append(lin["al_massimo"].format(massimo, unita))
     elif minimo is not None:
-        pezzi.append(f"almeno {minimo}{unita}")
+        pezzi.append(lin["almeno"].format(minimo, unita))
     if p.type.name == "channel" and p.channel_types:
-        nomi = {"text": "testo", "voice": "vocale", "category": "categoria", "forum": "forum", "news": "annunci", "stage_voice": "palco"}
-        pezzi.append("tipo: " + ", ".join(dict.fromkeys(nomi.get(c.name, "thread") for c in p.channel_types)))
+        pezzi.append(lin["tipo"] + ", ".join(dict.fromkeys(lin.tipi_canale.get(c.name, "thread") for c in p.channel_types)))
     return "; ".join(pezzi)
 
 
-def _valore(p) -> str:
-    if p.choices:
-        return _riga(p.choices[0].name)
-    return ESEMPI_PER_NOME.get(p.name) or ESEMPI[p.type.name]
+def _esempio(percorso: str, comando, lin: Lingua) -> str:
+    def valore(p) -> str:
+        return _riga(lin.scelta(p.choices[0].name)) if p.choices else lin.esempi_per_nome.get(p.name) or lin.esempi[p.type.name]
 
-
-def _esempio(percorso: str, comando) -> str:
-    return " ".join([f"/{percorso}", *(f"{p.name}:{_valore(p)}" for p in comando.parameters if p.required)])
+    return " ".join([f"/{lin.percorso(percorso)}", *(f"{lin.opzione(comando, p.name)}:{valore(p)}" for p in comando.parameters if p.required)])
 
 
 @dataclass
@@ -142,9 +111,9 @@ class Sezione:
     comandi: dict[str, Testo] = field(default_factory=dict)
 
 
-def leggi_testi(gruppo: str) -> tuple[str, list[Sezione]]:
-    """`scripts/wiki_testi/<gruppo>.md`: introduzione, `## sottocategoria` con la sua introduzione, `### comando` con la spiegazione."""
-    file = TESTI / f"{gruppo.replace(':', '-')}.md"
+def leggi_testi(gruppo: str, cartella: Path = TESTI) -> tuple[str, list[Sezione]]:
+    """`<gruppo>.md`: introduzione, `## sottocategoria` con la sua introduzione, `### comando` con la spiegazione."""
+    file = cartella / f"{gruppo.replace(':', '-')}.md"
     if not file.exists():
         raise SystemExit(f"Manca {file.relative_to(RADICE)}: la spiegazione del gruppo e dei suoi comandi")
     intro, *pezzi = re.split(r"^## ", file.read_text(encoding="utf-8"), flags=re.M)
@@ -179,10 +148,7 @@ def controlla_esempio(esempio: str, percorso: str, comando) -> str | None:
         return f"comincia con «{testa}» invece di «/{percorso}»"
     opzioni = {p.name: p for p in comando.parameters}
     resto = esempio[len(testa):]
-    nomi = "|".join(sorted(map(re.escape, opzioni), key=len, reverse=True)) or "(?!)"
-    trovate = re.findall(rf"\s({nomi}):(.*?)(?=\s(?:{nomi}):|$)", resto)
-    # Un'opzione che non esiste finirebbe dentro il testo di quella prima: «testo:ciao colore:rosso».
-    if "".join(f" {n}:{v}" for n, v in trovate) != resto or any(re.search(r"\s[a-z_]+:\S", v) for _, v in trovate):
+    if (trovate := opzioni_scritte(resto, comando)) is None:
         return f"opzioni che non esistono in «{resto.strip()}»"
     usate = dict(trovate)
     if mancano := [n for n, p in opzioni.items() if p.required and n not in usate]:
@@ -198,159 +164,194 @@ def controlla_esempio(esempio: str, percorso: str, comando) -> str | None:
     return None
 
 
-def scheda(info, istanza: str | None, diretto: str | None, testo: Testo) -> list[str]:
+def _pagina(lin: Lingua, nome: str, titolo: str, *righe: str) -> str:
+    """Una pagina generata: avviso, collegamento all'altra lingua, titolo e contenuto."""
+    return "\n".join([lin["avviso"], "", _altra_lingua(lin, nome), "", f"# {titolo}", "", *righe]).rstrip() + "\n"
+
+
+def _altra_lingua(lin: Lingua, nome: str) -> str:
+    altra = Lingua(EN if lin.italiano else "it", lin.comandi, lin.percorsi)
+    return lin["altra_lingua"].format(f"{altra.file(nome)}.md")
+
+
+def scheda(info, istanza: str | None, diretto: str | None, testo: Testo, lin: Lingua) -> list[str]:
     """Il pezzo di pagina di un comando."""
-    from core.premium import registry
     from scripts.rifiuti_comandi import rifiuti
 
     comando = info.comando
-    righe = [f"### /{info.percorso}", "", f"**{_riga(info.descrizione)}**", "", testo.spiegazione, ""]
+    righe = [f"### /{lin.percorso(info.percorso)}", "", f"**{_riga(lin.descrizione(info.percorso, info.descrizione))}**", "", testo.spiegazione, ""]
     livelli = [liv.value for liv in info.livelli]
-    risposte = rifiuti(comando)
-    chi = next((CHI[v] for v in ORDINE_LIVELLI if v in livelli), "dipende: vedi «Quando dice di no» qui sotto" if any(_RISERVATO.search(r) for r in risposte) else "tutti")
-    dove = {"nsfw": "nei canali vietati ai minori", "app": "ovunque, dopo aver installato iYokai App sul tuo account"}.get(istanza or "") or (
-        "nel server" if _solo_server(comando) else "nel server e nei messaggi privati del bot")
-    righe += [f"- **Chi:** {chi}", f"- **Dove:** {dove}"]
-    righe += [f"- **Esempio:** `{e}`" for e in testo.esempi] or [f"- **Si scrive:** `{_esempio(info.percorso, comando)}`"]
+    risposte = rifiuti(comando, lin.codice)
+    chi = next((lin.chi[v] for v in ORDINE_LIVELLI if v in livelli), lin["dipende"] if any(_RISERVATO.search(r) for r in risposte) else lin["tutti"])
+    dove = lin[istanza] if istanza else lin["nel_server"] if _solo_server(comando) else lin["anche_privato"]
+    righe += [f"- **{lin['chi']}:** {chi}", f"- **{lin['dove']}:** {dove}"]
+    righe += [f"- **{lin['esempio']}:** `{lin.esempio(e, info.percorso)}`" for e in testo.esempi] or [
+        f"- **{lin['si_scrive']}:** `{_esempio(info.percorso, comando, lin)}`"]
     if diretto:
-        righe.append(f"- **Scorciatoia:** `/{diretto}`")
+        righe.append(f"- **{lin['scorciatoia']}:** `/{diretto}`")
     if len(info.moduli) == 1 and not istanza:
-        righe.append(f"- **Modulo da accendere:** {registry.get(info.moduli[0]).display_name} (`/admin-bot setup attiva`)")
+        righe.append(f"- **{lin['modulo']}:** {lin.modulo(info.moduli[0])} (`/{lin.percorso('admin-bot setup attiva')}`)")
     if comando.parameters:
-        righe += ["", "| Opzione | Serve? | Cosa ci va | Limiti |", "|---|---|---|---|"]
+        righe += ["", lin["tabella_opzioni"], "|---|---|---|---|"]
         for p in comando.parameters:
-            descrizione = _riga(p.description) if str(p.description) != "…" else ""
-            righe.append(f"| `{p.name}` | {'sì' if p.required else 'no'} | {descrizione or TIPI[p.type.name]} ({TIPI[p.type.name]}) | {_limiti(p)} |")
-    risposte = [_riga(r) for r in risposte if not r.startswith(COMUNI)]
-    if risposte:
-        righe += ["", "**Quando dice di no, o avvisa:**", "", *(f"- {r}" for r in risposte)]
+            tipo = lin.tipi[p.type.name]
+            descrizione = _riga(lin.spiegazione_opzione(info.percorso, p)) if str(p.description) != "…" else ""
+            righe.append(f"| `{lin.opzione(comando, p.name)}` | {lin['si'] if p.required else lin['no']} | {descrizione or tipo} ({tipo}) | {_limiti(p, lin)} |")
+    mostrate = [_riga(testo) for italiano, testo in risposte.items() if not italiano.startswith(COMUNI)]
+    if mostrate:
+        righe += ["", f"**{lin['rifiuti']}**", "", *(f"- {r}" for r in dict.fromkeys(mostrate))]
     return [*righe, ""]
 
 
-def _ancora_titolo(titolo: str) -> str:
-    return re.sub(r"[^\w\- ]", "", titolo.lower()).replace(" ", "-")
-
-
-def _nome_gruppo(gruppo: str) -> str:
-    return {"app:app": "iYokai App", "app:nsfw": "iYokai NSFW"}.get(gruppo, f"/{gruppo}")
+def _nome_gruppo(gruppo: str, lin: Lingua) -> str:
+    return {"app:app": "iYokai App", "app:nsfw": "iYokai NSFW"}.get(gruppo) or f"/{lin.percorso(gruppo)}"
 
 
 def _file_gruppo(gruppo: str) -> str:
     return f"Gruppo-{gruppo.replace(':', '-')}"  # non «Comandi-»: `Comandi-Ticket` e `Comandi-ticket` sarebbero lo stesso file su Windows
 
 
-def _pagina_gruppo(gruppo: str, comandi: list, diretti: dict[str, str], area: tuple[str, str, str]) -> tuple[str, str, list[Sezione]]:
-    """(testo della pagina, introduzione, sottocategorie) di un gruppo di comandi."""
-    file_area, titolo_area, guida = area
-    istanza = gruppo.split(":")[1] if gruppo.startswith("app:") else None
-    prefisso = "" if istanza else f"{gruppo} "
+@dataclass
+class Gruppo:
+    """Un gruppo di comandi con le sue parole, pronto per le pagine in una lingua."""
+    nome: str
+    area: str
+    comandi: dict[str, object]  # nome senza il gruppo davanti -> ComandoInfo
+    intro: str
+    sezioni: list[Sezione]
+
+    @property
+    def pagina(self) -> str:
+        return _file_gruppo(self.nome)
+
+
+def prepara_gruppo(nome: str, area: str, comandi: list, lin: Lingua) -> Gruppo:
+    """Legge le parole scritte a mano e controlla che ci siano tutte, una volta sola e con esempi veri."""
+    prefisso = "" if nome.startswith("app:") else f"{nome} "
     veri = {c.percorso.removeprefix(prefisso): c for c in comandi}
-    intro, sezioni = leggi_testi(gruppo)
-    scritti = [nome for s in sezioni for nome in s.comandi]
+    intro, sezioni = leggi_testi(nome)
+    scritti = [n for s in sezioni for n in s.comandi]
     if sorted(scritti) != sorted(veri):
-        raise SystemExit(f"wiki_testi/{gruppo}: senza spiegazione {sorted(set(veri) - set(scritti))}; di troppo o doppi "
+        raise SystemExit(f"wiki_testi/{nome}: senza spiegazione {sorted(set(veri) - set(scritti))}; di troppo o doppi "
                          f"{sorted(set(scritti) - set(veri)) or sorted({n for n in scritti if scritti.count(n) > 1})}")
+    if not lin.italiano:
+        italiane = sezioni
+        intro, sezioni = leggi_testi(nome, lin.testi)
+        if [list(s.comandi) for s in sezioni] != [list(s.comandi) for s in italiane]:
+            raise SystemExit(f"wiki_testi/en/{nome}: sottocategorie o comandi diversi dalla versione italiana: "
+                             f"{sorted(set(scritti) ^ {n for s in sezioni for n in s.comandi}) or 'cambia l ordine'}")
+        fratelli = set(scritti)
+        intro = lin.testo(intro, nome, fratelli)
+        for italiana, sezione in zip(italiane, sezioni, strict=True):
+            sezione.intro = lin.testo(sezione.intro, nome, fratelli)
+            for n, testo in sezione.comandi.items():
+                testo.spiegazione = lin.testo(testo.spiegazione, nome, fratelli, veri[n].comando)
+                testo.esempi = italiana.comandi[n].esempi
     sbagliati = [f"  {n}: {e} -> {errore}" for s in sezioni for n, x in s.comandi.items() for e in x.esempi
                  if (errore := controlla_esempio(e, veri[n].percorso, veri[n].comando))]
     vuoti = [n for s in sezioni for n, x in s.comandi.items() if not x.spiegazione]
     if sbagliati or vuoti:
-        raise SystemExit(f"wiki_testi/{gruppo}: esempi sbagliati\n" + "\n".join(sbagliati) + f"\nspiegazioni vuote: {vuoti}")
-    righe = [AVVISO, "", f"# {_nome_gruppo(gruppo)}", "", intro, "",
-             f"{len(comandi)} comandi · Categoria: [{titolo_area}]({file_area}.md) · Guida: [{guida.replace('-', ' ')}]({guida}.md) · "
-             "[Come si leggono le schede](Come-si-leggono-i-comandi.md)", ""]
-    for s in sezioni:
-        righe += [f"**[{s.titolo}](#{_ancora_titolo(s.titolo)})**", ""]
-        righe += [f"- [`/{veri[n].percorso}`](#{ancora(veri[n].percorso)}): {_riga(veri[n].descrizione)}" for n in s.comandi]
+        raise SystemExit(f"wiki_testi/{nome}: esempi sbagliati\n" + "\n".join(sbagliati) + f"\nspiegazioni vuote: {vuoti}")
+    return Gruppo(nome, area, veri, intro, sezioni)
+
+
+def _pagina_gruppo(g: Gruppo, diretti: dict[str, str], lin: Lingua) -> str:
+    istanza = g.nome.split(":")[1] if g.nome.startswith("app:") else None
+    legenda = f"[{lin['legenda']}]({lin.file('Come-si-leggono-i-comandi')}.md)"
+    righe = [g.intro, "", lin["testa_gruppo"].format(n=len(g.comandi), categoria=lin.collegamento(g.area), guida=lin.collegamento(AREE[g.area][0]), legenda=legenda), ""]
+    for s in g.sezioni:
+        righe += [f"**[{s.titolo}](#{ancora(s.titolo)})**", ""]
+        for n in s.comandi:
+            info = g.comandi[n]
+            percorso = lin.percorso(info.percorso)
+            righe.append(f"- [`/{percorso}`](#{ancora(percorso)}): {_riga(lin.descrizione(info.percorso, info.descrizione))}")
         righe.append("")
-    for s in sezioni:
+    for s in g.sezioni:
         righe += [f"## {s.titolo}", "", *([s.intro, ""] if s.intro else [])]
         for nome, testo in s.comandi.items():
-            righe += scheda(veri[nome], istanza, diretti.get(veri[nome].percorso), testo)
-    return "\n".join(righe).rstrip() + "\n", intro, sezioni
+            righe += scheda(g.comandi[nome], istanza, diretti.get(g.comandi[nome].percorso), testo, lin)
+    return _pagina(lin, g.pagina, _nome_gruppo(g.nome, lin), *righe)
 
 
-def pagine_comandi(gruppi: dict[str, list]) -> dict[str, str]:
-    """{nome del file: testo}: una pagina di indice per area e una pagina per gruppo."""
-    from core.command_search_logic import raccogli_comandi
-    from core.comandi_diretti import percorso_vero
-
-    assegnati = {g for _, _, elenco in AREE.values() for g in elenco}
-    scoperti = set(gruppi) - assegnati - {"menu", "diretti"}
-    if scoperti:
-        raise SystemExit(f"Gruppi senza una pagina della wiki (aggiungili ad AREE): {sorted(scoperti)}")
-    diretti = {percorso_vero(c): c.name for c in gruppi.get("diretti", [])}
-    uscita = {}
-    for file, (titolo, guida, elenco) in AREE.items():
-        blocchi, totale = [], 0
-        for gruppo in elenco:
-            comandi = raccogli_comandi(gruppi.get(gruppo, []))
-            totale += len(comandi)
-            pagina = _file_gruppo(gruppo)
-            uscita[f"{pagina}.md"], intro, sezioni = _pagina_gruppo(gruppo, comandi, diretti, (file, titolo, guida))
-            blocchi += [f"## [{_nome_gruppo(gruppo)}]({pagina}.md)", "", intro, "", "| Sottocategoria | Comandi |", "|---|---|"]
-            for s in sezioni:
-                elenco_comandi = ", ".join(f"[{n}]({pagina}.md#{ancora(n if gruppo.startswith('app:') or n == gruppo else f'{gruppo} {n}')})" for n in s.comandi)
-                blocchi.append(f"| [{s.titolo}]({pagina}.md#{_ancora_titolo(s.titolo)}) | {elenco_comandi} |")
-            blocchi.append("")
-        uscita[f"{file}.md"] = "\n".join([
-            AVVISO, "", f"# Comandi: {titolo}", "", f"{totale} comandi. Come si configura, passo per passo: [{guida.replace('-', ' ')}]({guida}.md).", "",
-            *blocchi]).rstrip() + "\n"
-    return uscita
+def _pagina_area(area: str, gruppi: list[Gruppo], lin: Lingua) -> str:
+    righe = [lin["comandi_intro"].format(n=sum(len(g.comandi) for g in gruppi), guida=lin.collegamento(AREE[area][0])), ""]
+    for g in gruppi:
+        pagina = f"{lin.file(g.pagina)}.md"
+        righe += [f"## [{_nome_gruppo(g.nome, lin)}]({pagina})", "", g.intro, "", lin["tabella_sotto"], "|---|---|"]
+        for s in g.sezioni:
+            comandi = ", ".join(f"[{lin.nel_gruppo(g.nome, n)}]({pagina}#{ancora(lin.percorso(g.comandi[n].percorso))})" for n in s.comandi)
+            righe.append(f"| [{s.titolo}]({pagina}#{ancora(s.titolo)}) | {comandi} |")
+        righe.append("")
+    return _pagina(lin, area, lin["comandi_titolo"].format(lin.titolo(area)), *righe)
 
 
-NOMI_CATEGORIE = {
-    "moderation": "Moderazione", "automod": "AutoMod", "security": "Sicurezza", "logging": "Log", "tickets": "Ticket", "leveling": "Livelli ed economia",
-    "community": "Community", "utility": "Utilità", "music": "Musica", "voice": "Vocali", "fun": "Divertimento",
-}
+def pagina_indice(gruppi: list[Gruppo], lin: Lingua) -> str:
+    """L'indice di tutta la wiki: per obiettivo, per guida e per categoria."""
+    sorgente = json.loads((TESTI / "indice.json").read_text(encoding="utf-8"))
+    quale = 0 if lin.italiano else 1
+    pagina_di = {info.percorso: g for g in gruppi for info in g.comandi.values()}
+    az = lin.collegamento("Indice-A-Z")
+    righe = [lin["indice_intro"], "", *(f"- {m.format(az=az)}" for m in lin["indice_modi"]), "", f"## {lin['indice_fare']}", ""]
+    for *titoli, voci in sorgente["fare"]:
+        righe += [f"**{titoli[quale]}**", "", lin["tabella_fare"], "|---|---|---|"]
+        for *testi, comando, guida in voci:
+            percorso = lin.percorso(comando)
+            righe.append(f"| {testi[quale]} | [`/{percorso}`]({lin.file(pagina_di[comando].pagina)}.md#{ancora(percorso)}) | {lin.collegamento(guida)} |")
+        righe.append("")
+    righe += [f"## {lin['indice_guide']}", ""]
+    for *titoli, pagine in sorgente["guide"]:
+        righe += [f"**{titoli[quale]}**", "", lin["tabella_guide"], "|---|---|"]
+        righe += [f"| {lin.collegamento(p)} | {testi[quale]} |" for p, testi in pagine.items()]
+        righe.append("")
+    righe += [f"## {lin['indice_comandi']}", "", lin["indice_totale"].format(c=sum(len(g.comandi) for g in gruppi), g=len(gruppi), k=len(AREE)), "",
+              " · ".join(f"[{lin.titolo(a)}](#{ancora(lin.titolo(a))})" for a in AREE), ""]
+    for area, (guida, _) in AREE.items():
+        suoi = [g for g in gruppi if g.area == area]
+        righe += [f"### {lin.titolo(area)}", "",
+                  f"[{lin['tutta']}]({lin.file(area)}.md) · " + lin["indice_categoria"].format(n=sum(len(g.comandi) for g in suoi), guida=lin.collegamento(guida)),
+                  "", lin["tabella_indice"], "|---|---|---|"]
+        for g in suoi:
+            pagina = f"{lin.file(g.pagina)}.md"
+            sotto = " · ".join(f"[{s.titolo}]({pagina}#{ancora(s.titolo)})" for s in g.sezioni)
+            righe.append(f"| [{_nome_gruppo(g.nome, lin)}]({pagina}) | {sotto} | {len(g.comandi)} |")
+        righe.append("")
+    righe.append(f"[{lin['menu_titolo']}]({lin.file('Menu-tasto-destro')}.md)")
+    return _pagina(lin, "Indice", lin.titolo("Indice"), *righe)
 
 
-def pagina_moduli() -> str:
+def _iniziale(nome: str) -> str:
+    """La lettera sotto cui sta un nome: «è» sta con la E, i numeri tutti insieme."""
+    lettera = unicodedata.normalize("NFD", nome[0])[0].upper()
+    return lettera if lettera.isalpha() else "0-9"
+
+
+def pagina_alfabetica(gruppi: list[Gruppo], lin: Lingua) -> str:
+    voci = sorted((lin.nel_gruppo(g.nome, n), _nome_gruppo(g.nome, lin), g, info) for g in gruppi for n, info in g.comandi.items())
+    lettere: dict[str, list[str]] = {}
+    for nome, del_gruppo, g, info in voci:
+        dove = f"{lin.file(g.pagina)}.md#{ancora(lin.percorso(info.percorso))}"
+        lettere.setdefault(_iniziale(nome), []).append(f"- [{nome}]({dove}) · {del_gruppo}: {_riga(lin.descrizione(info.percorso, info.descrizione))}")
+    righe = [lin["az_intro"].format(n=len(voci), indice=lin.collegamento("Indice")), "", " · ".join(f"[{x}](#{ancora(x)})" for x in lettere), ""]
+    for lettera, elenco in lettere.items():
+        righe += [f"## {lettera}", "", *elenco, ""]
+    return _pagina(lin, "Indice-A-Z", lin.titolo("Indice-A-Z"), *righe)
+
+
+def pagina_moduli(lin: Lingua) -> str:
     from core.premium import registry
 
-    righe = [AVVISO, "", "# Moduli", "",
-             "Ogni server accende solo i moduli che gli servono, con `/admin-bot setup attiva` o dal pannello web. Un modulo spento non fa niente e i "
-             "suoi comandi rispondono che è spento.", "",
-             "«Può diventare Premium» vuol dire che il proprietario del bot può riservarlo ai server Premium: vedi [Premium](Premium.md).", ""]
-    for categoria, nome in NOMI_CATEGORIE.items():
-        moduli = sorted(registry.modules_in_category(categoria), key=lambda m: m.display_name)
+    righe = [lin.testo(lin["moduli_intro"]), "", lin.testo(lin["moduli_premium"]), ""]
+    for categoria, nome in lin.categorie.items():
+        moduli = sorted((lin.modulo(m.name), m) for m in registry.modules_in_category(categoria))
         if moduli:
-            righe += [f"## {nome}", "", "| Modulo | Cosa fa | Può diventare Premium |", "|---|---|---|"]
-            righe += [f"| {_riga(m.display_name)} | {_riga(m.description)} | {'sì' if m.premium_capable else 'no, sempre gratis'} |" for m in moduli]
+            righe += [f"## {nome}", "", lin["tabella_moduli"], "|---|---|---|"]
+            righe += [f"| {_riga(titolo)} | {_riga(m.description if lin.italiano else m.descrizione_in(lin.codice))} | "
+                      f"{lin['si'] if m.premium_capable else lin['sempre_gratis']} |" for titolo, m in moduli]
             righe.append("")
-    return "\n".join(righe).rstrip() + "\n"
+    return _pagina(lin, "Moduli", lin.titolo("Moduli"), *righe)
 
 
-# Menu del tasto destro: Discord non dà loro una descrizione, quindi sta qui. Un menu senza riga fa fallire il generatore.
-MENU = {
-    "Scheda moderazione": ("mod", "Apre la scheda dell'utente (date, casi, note, rischio) con cinque tasti rapidi per le sanzioni."),
-    "Segnala messaggio": (None, "Manda il messaggio allo staff, come `/utility report`."),
-    "Apri ticket": (None, "Apre un ticket partendo dal messaggio. Lo staff può aggiungere anche l'autore del messaggio."),
-    "Salva citazione": (None, "Salva il messaggio tra le citazioni del server."),
-    "Richiedi copia sicura": ("messaggi", "Mostra solo a te una copia ripulita degli allegati (al massimo 5), senza aprire l'originale."),
-    "Riestrai giveaway": ("admin", "Sull'annuncio di un giveaway finito: estrae altri vincitori tra chi ha partecipato."),
-    "Orari nel mio fuso": (None, "Riscrive gli orari del messaggio in modo che ognuno li veda nel proprio fuso."),
-    "Statistiche del membro": ("viste", "Le statistiche del membro negli ultimi 30 giorni."),
-    "Statistiche del canale": ("viste", "Le statistiche del canale dove sta il messaggio, negli ultimi 30 giorni."),
-    "Profilo": (None, "La scheda pubblica dell'utente."),
-    "Testo pulito": (None, "Il testo del messaggio senza formattazione, pronto da copiare."),
-    "Stato rete iYokai": (None, "Solo su te stesso: dice in quanti server della rete dei ban compare il tuo account."),
-    "Traduci": (None, "Traduce il messaggio nella tua lingua."),
-    "Salva nei segnalibri": (None, "Mette il messaggio nei tuoi segnalibri (`/segnalibri elenco`)."),
-    "Ricordamelo": (None, "Ti ricorda il messaggio in privato, tra il tempo che scegli."),
-    "Citazione come immagine": (None, "Fa un'immagine con il testo e l'autore del messaggio."),
-    "Meme da questa immagine": (None, "Fa un meme con l'immagine del messaggio."),
-    "Controlla i link": (None, "Dice se i link del messaggio sembrano pericolosi."),
-    "Segnala alla rete iYokai": (None, "Segnala il messaggio a chi gestisce iYokai."),
-    "Spiega o riassumi": (None, "Spiega o riassume il messaggio con l'AI."),
-    "Salva come risposta pronta": (None, "Salva il testo tra le tue risposte pronte."),
-    "Trascrivi vocale": (None, "Scrive il testo di un messaggio vocale."),
-    "Leggi ad alta voce": (None, "Ti manda in privato il messaggio letto a voce."),
-}
-CHI_MENU = {None: "tutti", "mod": CHI["mod"], "admin": CHI["admin"], "messaggi": "chi ha il permesso «Gestire i messaggi»",
-            "viste": "tutti, oppure solo i ruoli scelti con `/admin-moduli statistiche impostazioni`"}
-
-
-def pagina_menu(menu: list, app: dict[int, str], diretti: list) -> str:
+def pagina_menu(menu: list, app: dict[int, str], diretti: list, lin: Lingua) -> str:
     """I menu del tasto destro e i comandi diretti, che non hanno una pagina di area."""
     import discord
 
@@ -359,45 +360,109 @@ def pagina_menu(menu: list, app: dict[int, str], diretti: list) -> str:
     mancano = {m.name for m in menu} ^ set(MENU)
     if mancano:
         raise SystemExit(f"Menu del tasto destro da aggiungere o togliere in MENU: {sorted(mancano)}")
-    righe = [AVVISO, "", "# Menu del tasto destro e comandi brevi", "",
-             "Un menu si apre con il tasto destro (o tenendo premuto dal telefono) su un utente o su un messaggio, alla voce **App**.", ""]
-    for titolo, dell_app in (("Nel server (bot principale)", False), ("Ovunque, con iYokai App sul tuo account", True)):
-        righe += [f"## {titolo}", "", "| Menu | Su cosa | Cosa fa | Chi |", "|---|---|---|---|"]
-        for m in sorted(menu, key=lambda m: m.name):
+    righe = [lin["menu_intro"], ""]
+    for titolo, dell_app in ((lin["menu_server"], False), (lin["menu_app"], True)):
+        righe += [f"## {titolo}", "", lin["tabella_menu"], "|---|---|---|---|"]
+        for nome, m in sorted((lin.menu(m.name), m) for m in menu):
             if (id(m) in app) == dell_app:
-                livello, testo = MENU[m.name]
-                su = "un utente" if m.type is discord.AppCommandType.user else "un messaggio"
-                righe.append(f"| **{m.name}** | {su} | {testo} | {CHI_MENU[livello]} |")
+                livello, *testi = MENU[m.name]
+                su = lin["su_utente"] if m.type is discord.AppCommandType.user else lin["su_messaggio"]
+                chi = lin.testo(lin.chi[livello]) if livello else lin["tutti"]
+                righe.append(f"| **{nome}** | {su} | {lin.testo(testi[0 if lin.italiano else 1])} | {chi} |")
         righe.append("")
-    righe += ["## Comandi brevi", "", "Fanno la stessa cosa del comando lungo, con gli stessi permessi.", "", "| Breve | Comando vero |", "|---|---|"]
-    righe += [f"| `/{c.name}` | `/{percorso_vero(c)}` |" for c in sorted(diretti, key=lambda c: c.name)]
-    return "\n".join(righe).rstrip() + "\n"
+    righe += [f"## {lin['brevi_titolo']}", "", lin["brevi_intro"], "", lin["tabella_brevi"], "|---|---|"]
+    righe += [f"| `/{c.name}` | `/{lin.percorso(percorso_vero(c))}` |" for c in sorted(diretti, key=lambda c: c.name)]
+    return _pagina(lin, "Menu-tasto-destro", lin["menu_titolo"], *righe)
 
 
 INIZIO_INDICE, FINE_INDICE = "<!-- indice dei comandi -->", "<!-- fine indice dei comandi -->"
 
 
-def _con_indice(nome: str, gruppi: dict[str, list], per_la_barra: bool) -> str:
-    """Una pagina scritta a mano con dentro, tra i due segni, l'indice categoria -> gruppi tenuto aggiornato."""
-    prima, resto = (CARTELLA / nome).read_text(encoding="utf-8").split(INIZIO_INDICE)
+def _con_indice(testo: str, gruppi: list[Gruppo], lin: Lingua) -> str:
+    """La prima pagina con dentro, tra i due segni, la tabella categoria -> gruppi."""
+    prima, resto = testo.split(INIZIO_INDICE)
     _, dopo = resto.split(FINE_INDICE)
-    righe = [] if per_la_barra else ["| Categoria | Gruppi di comandi |", "|---|---|"]
-    for file, (titolo, _, elenco) in AREE.items():
-        voci = [f"[{_nome_gruppo(g)}]({_file_gruppo(g)}.md)" for g in elenco if gruppi.get(g)]
-        if per_la_barra:
-            righe += [f"<details><summary>{titolo}</summary>", "", f"- [Tutta la categoria]({file}.md)", *(f"- {v}" for v in voci), "", "</details>", ""]
+    righe = [lin["tabella_categorie"], "|---|---|"]
+    for area in AREE:
+        voci = [f"[{_nome_gruppo(g.nome, lin)}]({lin.file(g.pagina)}.md)" for g in gruppi if g.area == area]
+        righe.append(f"| {lin.collegamento(area)} | {' · '.join(voci)} |")
+    return f"{prima}{INIZIO_INDICE}\n" + "\n".join(righe) + f"\n{FINE_INDICE}{dopo}"
+
+
+def pagine_a_mano(gruppi: list[Gruppo], lin: Lingua) -> dict[str, str]:
+    """Le guide. In italiano la sorgente è la pagina stessa: qui si tengono aggiornati solo il collegamento all'inglese e la tabella di `Home`."""
+    uscita = {}
+    for nome in PAGINE:
+        if nome in GENERATE or nome in AREE:
+            continue
+        if lin.italiano:
+            testo = re.sub(r"\A🇬🇧 .*\n\n", "", (CARTELLA / f"{nome}.md").read_text(encoding="utf-8"))
         else:
-            righe.append(f"| [{titolo}]({file}.md) | {' · '.join(voci)} |")
-    return f"{prima}{INIZIO_INDICE}\n" + "\n".join(righe).rstrip() + f"\n{FINE_INDICE}{dopo}"
+            testo = lin.testo((lin.testi / "pagine" / f"{nome}.md").read_text(encoding="utf-8"))
+        if nome == "Home":
+            testo = _con_indice(testo, gruppi, lin)
+        testa = [] if lin.italiano else [lin["avviso"], ""]
+        uscita[nome] = "\n".join([*testa, _altra_lingua(lin, nome), "", testo])
+    return uscita
+
+
+def barra_laterale(per_lingua: list[tuple[Lingua, list[Gruppo]]]) -> str:
+    """La barra è una sola per tutta la wiki: un blocco che si apre per ogni lingua."""
+    guide = json.loads((TESTI / "indice.json").read_text(encoding="utf-8"))["guide"]
+    righe = [FRASI["it"]["avviso"], ""]
+    for lin, _ in per_lingua:
+        righe += [f"{'🇮🇹' if lin.italiano else '🇬🇧'} **[{'Inizio' if lin.italiano else 'Start'}]({lin.file('Home')}.md)** · "
+                  f"{lin.collegamento('Indice')} · [A-Z]({lin.file('Indice-A-Z')}.md)", ""]
+    for lin, gruppi in per_lingua:
+        righe += [f"<details><summary><b>{'🇮🇹 Italiano' if lin.italiano else '🇬🇧 English'}</b></summary>", ""]
+        for *titoli, pagine in guide:
+            righe += [f"**{titoli[0 if lin.italiano else 1]}**", "", *(f"- {lin.collegamento(p)}" for p in pagine), ""]
+        righe += [f"**{lin['barra_comandi']}**", ""]
+        for area in AREE:
+            voci = [f"- [{_nome_gruppo(g.nome, lin)}]({lin.file(g.pagina)}.md)" for g in gruppi if g.area == area]
+            righe += [f"<details><summary>{lin.titolo(area)}</summary>", "", f"- [{lin['tutta']}]({lin.file(area)}.md)", *voci, "", "</details>", ""]
+        righe += ["</details>", ""]
+    return "\n".join(righe).rstrip() + "\n"
+
+
+GENERATE = ("Indice", "Indice-A-Z", "Moduli", "Menu-tasto-destro")
+
+
+def lingua_della_wiki(codice: str, gruppi: dict[str, list]) -> Lingua:
+    """La lingua con tutti i comandi che si possono citare, compresi i gruppi e i comandi brevi."""
+    from core.command_search_logic import raccogli_comandi
+
+    comandi = {i.percorso: i.comando for nome, radici in gruppi.items() if nome != "menu" for i in raccogli_comandi(radici)}
+    comandi |= {c.name: c for c in gruppi.get("diretti", [])}
+    percorsi = {" ".join(parole[:n]) for parole in map(str.split, comandi) for n in range(1, len(parole) + 1)}
+    return Lingua(codice, comandi, percorsi)
 
 
 def tutte(gruppi: dict[str, list], app: dict[int, str]) -> dict[str, str]:
+    """{nome del file: testo} di tutta la wiki, nelle due lingue."""
     from discord import app_commands
 
+    from core.comandi_diretti import percorso_vero
+    from core.command_search_logic import raccogli_comandi
+
+    assegnati = {g for _, elenco in AREE.values() for g in elenco}
+    scoperti = set(gruppi) - assegnati - {"menu", "diretti"}
+    if scoperti:
+        raise SystemExit(f"Gruppi senza una pagina della wiki (aggiungili ad AREE): {sorted(scoperti)}")
     menu = [c for nome in ("menu", "app:app") for c in gruppi.get(nome, []) if isinstance(c, app_commands.ContextMenu)]
-    return {**pagine_comandi(gruppi), "Moduli.md": pagina_moduli(),
-            "Menu-tasto-destro.md": pagina_menu(menu, app, gruppi.get("diretti", [])),
-            "Home.md": _con_indice("Home.md", gruppi, False), "_Sidebar.md": _con_indice("_Sidebar.md", gruppi, True)}
+    diretti = gruppi.get("diretti", [])
+    brevi = {percorso_vero(c): c.name for c in diretti}
+    uscita, per_lingua = {}, []
+    for codice in FRASI:
+        lin = lingua_della_wiki(codice, gruppi)
+        pronti = [prepara_gruppo(g, area, raccogli_comandi(gruppi.get(g, [])), lin) for area, (_, elenco) in AREE.items() for g in elenco]
+        pagine = {g.pagina: _pagina_gruppo(g, brevi, lin) for g in pronti}
+        pagine |= {area: _pagina_area(area, [g for g in pronti if g.area == area], lin) for area in AREE}
+        pagine |= {"Indice": pagina_indice(pronti, lin), "Indice-A-Z": pagina_alfabetica(pronti, lin), "Moduli": pagina_moduli(lin),
+                   "Menu-tasto-destro": pagina_menu(menu, app, diretti, lin), **pagine_a_mano(pronti, lin)}
+        uscita |= {f"{lin.file(nome)}.md": testo for nome, testo in pagine.items()}
+        per_lingua.append((lin, pronti))
+    return {**uscita, "_Sidebar.md": barra_laterale(per_lingua)}
 
 
 def copia(verso: Path) -> int:
@@ -425,6 +490,9 @@ async def main() -> None:
         app = {id(c): f"app:{altro.istanza}" for altro in bots[1:] for c in altro.tree.get_commands()}
         imposta_id_comandi({})
         pagine = tutte(categorie(radici, app), app)
+        for vecchia in CARTELLA.glob("*.md"):
+            if vecchia.name not in pagine and "scripts/genera_wiki_github.py" in vecchia.read_text(encoding="utf-8").split("\n", 1)[0]:
+                vecchia.unlink()  # un gruppo sparito o rinominato
         for nome, testo in pagine.items():
             (CARTELLA / nome).write_text(testo, encoding="utf-8")
         print(f"Scritte {len(pagine)} pagine in {CARTELLA}")

@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Adult-content.md)
+
 # Contenuti per adulti
 
 È un bot **separato**. Nel bot principale questi comandi non esistono. Se il proprietario del bot non lo ha acceso, non c'è.

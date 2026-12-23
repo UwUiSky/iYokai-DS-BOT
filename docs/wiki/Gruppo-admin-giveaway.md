@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-giveaway.md)
+
 # /admin-giveaway
 
 Estrazioni a premi. I membri partecipano con un bottone e alla fine il bot sceglie i vincitori.

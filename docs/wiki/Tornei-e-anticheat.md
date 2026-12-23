@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Tournaments-and-anticheat.md)
+
 # Tornei e anticheat
 
 Tutti i comandi: [Comandi dei tornei](Comandi-Tornei.md).

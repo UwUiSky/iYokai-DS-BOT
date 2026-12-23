@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Roles.md)
+
 # Ruoli
 
 Tutti i comandi: [Comandi dei ruoli](Comandi-Ruoli.md). Quali ruoli il bot accetta di dare: [Ruoli e permessi](Ruoli-e-permessi.md).

@@ -1,10 +1,12 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-utility-server.md)
+
 # /utility-server
 
 La vita del server: eventi, sondaggi, inviti, compleanni, comandi personalizzati e bacheca.
 
-25 comandi · Categoria: [Utilità](Comandi-Utility.md) · Guida: [Utilita](Utilita.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
+25 comandi · Categoria: [Utilità](Comandi-Utility.md) · Guida: [Utilità](Utilita.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
 
 **[Eventi](#eventi)**
 

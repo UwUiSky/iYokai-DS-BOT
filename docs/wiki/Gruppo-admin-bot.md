@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-bot.md)
+
 # /admin-bot
 
 Le impostazioni generali: quali moduli sono accesi, in che lingua parla il bot, dove risponde, i nomi brevi dei comandi, il premium. È il primo gruppo da aprire dopo aver invitato il bot.

@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-games.md)
+
 # /admin-giochi
 
 Regole dei giochi: quiz, conteggio, tela, carte, telefono, e chi non può giocare.

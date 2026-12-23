@@ -18,6 +18,9 @@
 - Funzioni pesanti (Pillow, ffmpeg, disco) sempre in thread o nella sandbox: mai nel giro del bot.
 - Wiki dei comandi: categoria (`Comandi-*.md`) → gruppo (`Gruppo-*.md`) → sottocategoria. Spiegazioni ed esempi si scrivono in
   `scripts/wiki_testi/<gruppo>.md`: un comando senza spiegazione, o un esempio che non si può scrivere, ferma il generatore.
+- Wiki inglese: `scripts/wiki_testi/en/` (gruppi), `en/pagine/` (guide), `en/esempi.json` (parole degli esempi). I comandi e le pagine si citano con il
+  nome italiano: il generatore li traduce. Una guida cambiata in `docs/wiki/` va cambiata anche in `en/pagine/`: i test confrontano comandi citati e
+  tabelle. L'indice delle due lingue è in `scripts/wiki_testi/indice.json`.
 - Dopo un comando nuovo: `scripts/elenco_comandi_per_lingua.py`, `scripts/genera_wiki_github.py`, traduzioni in 10 lingue. `tests/test_wiki_github.py`
   controlla che wiki, guide e README citino solo comandi e file veri.
 - Peso dei gruppi vicino al limite di 8.000: `mod-sanzioni`, `admin-alert`, `giochi`. Le descrizioni nuove si scrivono corte.

@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-voice.md)
+
 # /admin-vocali
 
 Prepara i vocali che nascono e muoiono da soli: niente più venti canali vuoti.

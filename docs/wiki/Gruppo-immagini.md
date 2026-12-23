@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-images.md)
+
 # /immagini
 
 Foto, GIF, meme ed effetti. Dove si può mettere un'immagine, se non la metti il bot usa **la tua foto profilo**; con `utente` quella di un altro.

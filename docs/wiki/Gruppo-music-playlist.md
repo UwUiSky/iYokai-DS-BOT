@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-music-playlist.md)
+
 # /music-playlist
 
 Le **tue** playlist, che ti seguono in ogni server, e quelle del server, uguali per tutti.

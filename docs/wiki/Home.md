@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Home-EN.md)
+
 # iYokai
 
 iYokai è un bot Discord che fa il lavoro di tanti bot insieme: moderazione, sicurezza, ticket, livelli e monete, musica, giochi, avvisi dalle dirette, backup del server, tornei con anticheat e altro. Parla 10 lingue.
@@ -8,6 +10,7 @@ Ogni funzione è un **modulo**. L'admin accende solo quelli che servono, dal ser
 
 | Chi sei | Leggi |
 |---|---|
+| Cerchi una cosa precisa | [Indice](Indice.md) |
 | Hai appena aggiunto il bot al server | [Primi passi](Primi-passi.md) |
 | Vuoi capire chi può fare cosa | [Ruoli e permessi](Ruoli-e-permessi.md) |
 | Vuoi sapere quali canali servono | [Canali](Canali.md) |
@@ -22,7 +25,7 @@ Ogni funzione è un **modulo**. L'admin accende solo quelli che servono, dal ser
 
 **Proteggere il server:** [Moderazione](Moderazione.md) · [AutoMod](AutoMod.md) · [Sicurezza e verifica](Sicurezza.md) · [Log](Log.md) · [Backup](Backup.md)
 
-**Aiutare le persone:** [Ticket](Ticket.md) · [Ruoli](Ruoli.md) · [Messaggi, benvenuti e automazioni](Messaggi-e-automazioni.md) · [Avvisi](Avvisi.md) · [Utilità](Utilita.md)
+**Aiutare e organizzare:** [Ticket](Ticket.md) · [Ruoli](Ruoli.md) · [Messaggi, benvenuti e automazioni](Messaggi-e-automazioni.md) · [Avvisi](Avvisi.md) · [Utilità](Utilita.md)
 
 **Divertirsi:** [Livelli, monete e clan](Livelli-ed-economia.md) · [Giochi](Giochi.md) · [Musica](Musica.md) · [Vocali temporanei](Vocali-temporanei.md) · [Intelligenza artificiale](Intelligenza-artificiale.md) · [Tornei e anticheat](Tornei-e-anticheat.md)
 
@@ -35,6 +38,8 @@ Ogni funzione è un **modulo**. L'admin accende solo quelli che servono, dal ser
 I comandi sono divisi in tre livelli: **categoria** → **gruppo** → **sottocategoria**. Per esempio: [Musica](Comandi-Musica.md) → [`/music`](Gruppo-music.md) → [La coda](Gruppo-music.md#la-coda).
 
 Ogni comando ha una scheda: cosa fa e quando serve, chi lo può usare, dove, come si scrive con esempi veri, le opzioni con i limiti e quando risponde di no.
+
+L'elenco completo, con tutte le sottocategorie, è nell'[Indice](Indice.md); in ordine alfabetico, nell'[Indice dalla A alla Z](Indice-A-Z.md).
 
 <!-- indice dei comandi -->
 | Categoria | Gruppi di comandi |

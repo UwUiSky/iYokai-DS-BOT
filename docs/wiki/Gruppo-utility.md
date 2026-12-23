@@ -1,10 +1,12 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-utility.md)
+
 # /utility
 
 Gli strumenti per **tutti i membri**: promemoria, schede, segnalazioni, lingua, i propri dati.
 
-36 comandi · Categoria: [Utilità](Comandi-Utility.md) · Guida: [Utilita](Utilita.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
+36 comandi · Categoria: [Utilità](Comandi-Utility.md) · Guida: [Utilità](Utilita.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
 
 **[Promemoria](#promemoria)**
 

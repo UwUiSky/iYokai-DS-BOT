@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-owner.md)
+
 # /owner
 
 Questi comandi sono **solo del proprietario del bot** e si vedono solo nel suo server. Quelli delicati chiedono anche un codice a 6 cifre dell'app di autenticazione (`codice`).
@@ -313,7 +315,7 @@ Un modulo diventa a pagamento, o torna gratis.
 
 - **Chi:** solo il proprietario del bot
 - **Dove:** nel server
-- **Esempio:** `/owner premium toggle module_name:musica active:True codice:123456`
+- **Esempio:** `/owner premium toggle module_name:music active:True codice:123456`
 
 | Opzione | Serve? | Cosa ci va | Limiti |
 |---|---|---|---|
@@ -358,7 +360,7 @@ Lo toglie.
 
 - **Chi:** solo il proprietario del bot
 - **Dove:** nel server
-- **Esempio:** `/owner premium revoke guild_id:123456789012345678 module_name:musica codice:123456`
+- **Esempio:** `/owner premium revoke guild_id:123456789012345678 module_name:music codice:123456`
 
 | Opzione | Serve? | Cosa ci va | Limiti |
 |---|---|---|---|

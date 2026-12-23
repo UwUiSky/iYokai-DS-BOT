@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Moderation.md)
+
 # Moderazione
 
 Avvisi, timeout, ban, storico dei casi, note, blocco dei canali e appelli.

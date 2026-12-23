@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-automod.md)
+
 # /admin-automod
 
 Il controllo automatico dei messaggi: parole vietate, insulti, immagini sospette, punteggi e registro di ciò che è successo. I filtri uno per uno (spam, maiuscole, link…) sono in [`/admin-automod-filtri`](Gruppo-admin-automod-filtri.md).

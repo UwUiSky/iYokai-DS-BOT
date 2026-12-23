@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Logs.md)
+
 # Log
 
 Scrive in un canale quello che succede nel server, e lo conserva per cercarlo dopo.

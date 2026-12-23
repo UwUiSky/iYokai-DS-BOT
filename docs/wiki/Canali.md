@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Channels.md)
+
 # Canali
 
 Quali canali usa il bot, con quale comando si scelgono e che permessi vogliono. Nessuno è obbligatorio: senza canale, quella funzione resta ferma o risponde dove l'hai chiamata.

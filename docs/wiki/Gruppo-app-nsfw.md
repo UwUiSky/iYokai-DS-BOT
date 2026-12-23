@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-iYokai-NSFW.md)
+
 # iYokai NSFW
 
 Il bot per **adulti**, separato da quello principale. Funziona solo nei canali con limite d'età e solo per i maggiorenni. Alcuni contenuti sono **vietati sempre**, e nessuno può sbloccarli.

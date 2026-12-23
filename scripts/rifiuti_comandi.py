@@ -78,20 +78,23 @@ def chiavi_dei_rifiuti(funzione, classe: type | None = None, profondita: int = P
 _INUTILI = {"guild_only_command", "errore_generico"}
 
 
-def pulisci(testo: str) -> str:
+def pulisci(testo: str, lingua: str = "it") -> str:
     """Una riga sola, senza segnaposto né icone in testa."""
-    testo = re.sub(r"\{cmd:([^}]*)\}", r"/\1", testo.split("\n\n")[0].replace("\n", " "))
+    from core.percorsi_comandi import percorso_localizzato
+
+    testo = re.sub(r"\{cmd:([^}]*)\}", lambda m: "/" + (m[1] if lingua == "it" else percorso_localizzato(m[1], lingua)), testo.split("\n\n")[0].replace("\n", " "))
     testo = re.sub(r"\{[^}]*\}", "…", testo)
     return re.sub(r"^[^\w«/`*…(]+", "", testo).strip()
 
 
-def rifiuti(comando, lingua: str = "it") -> list[str]:
+def rifiuti(comando, lingua: str = "it") -> dict[str, str]:
+    """{testo italiano: testo nella lingua}: chi li filtra guarda sempre l'italiano, così le due lingue mostrano le stesse righe."""
     from core.i18n import t
 
     lega = getattr(comando, "binding", None)
-    testi = []
+    testi = {}
     for chiave in chiavi_dei_rifiuti(comando.callback, type(lega) if lega is not None else None):
-        testo = t(chiave, lingua) if chiave not in _INUTILI else chiave
-        if testo != chiave and len(pulisci(testo)) > 8:
-            testi.append(pulisci(testo))
-    return list(dict.fromkeys(testi))
+        italiano = pulisci(t(chiave, "it")) if chiave not in _INUTILI and t(chiave, "it") != chiave else ""
+        if len(italiano) > 8:
+            testi.setdefault(italiano, pulisci(t(chiave, lingua), lingua))
+    return testi

@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Commands-Alerts.md)
+
 # Comandi: Avvisi da Twitch, YouTube, Kick e altri
 
 29 comandi. Come si configura, passo per passo: [Avvisi](Avvisi.md).

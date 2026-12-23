@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Utilities.md)
+
 # Utilità
 
 Tutti i comandi: [Comandi di utilità](Comandi-Utility.md).

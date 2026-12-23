@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-music.md)
+
 # /music
 
 Musica nei canali vocali, da YouTube, Spotify, SoundCloud e altri. Entra in un vocale e scrivi `/music play`. Più bot musicali possono suonare in canali diversi nello stesso momento.

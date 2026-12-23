@@ -1,8 +1,10 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Commands-Levels-and-economy.md)
+
 # Comandi: Livelli, monete e clan
 
-164 comandi. Come si configura, passo per passo: [Livelli ed economia](Livelli-ed-economia.md).
+164 comandi. Come si configura, passo per passo: [Livelli, monete e clan](Livelli-ed-economia.md).
 
 ## [/level](Gruppo-level.md)
 

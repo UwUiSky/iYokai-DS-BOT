@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Member-guide.md)
+
 # Guida per i membri
 
 Non sei staff? Questa pagina è per te: cosa puoi fare con il bot, senza configurare niente.

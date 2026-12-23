@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Levels-and-economy.md)
+
 # Livelli, monete e clan
 
 Chi partecipa sale di livello e guadagna monete. Le monete si spendono nel negozio, nei giochi e nei clan.

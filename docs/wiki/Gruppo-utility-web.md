@@ -1,10 +1,12 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-utility-web.md)
+
 # /utility-web
 
 Cercare cose senza uscire da Discord. Ogni risposta dice da dove vengono i dati.
 
-11 comandi · Categoria: [Utilità](Comandi-Utility.md) · Guida: [Utilita](Utilita.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
+11 comandi · Categoria: [Utilità](Comandi-Utility.md) · Guida: [Utilità](Utilita.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
 
 **[Cercare](#cercare)**
 

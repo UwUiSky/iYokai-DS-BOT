@@ -1,10 +1,12 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-security-antinuke.md)
+
 # /admin-sicurezza-antinuke
 
 Ferma chi distrugge il server **da dentro**: un admin impazzito, un account rubato, un bot malevolo. Conta le azioni pericolose di ognuno e, oltre la soglia, gli toglie il potere. Il ruolo del bot deve stare **in cima**, altrimenti non può fermare chi gli sta sopra.
 
-12 comandi · Categoria: [Sicurezza e verifica](Comandi-Sicurezza.md) · Guida: [Sicurezza](Sicurezza.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
+12 comandi · Categoria: [Sicurezza e verifica](Comandi-Sicurezza.md) · Guida: [Sicurezza e verifica](Sicurezza.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
 
 **[Accendere e controllare](#accendere-e-controllare)**
 

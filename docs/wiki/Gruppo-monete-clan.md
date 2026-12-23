@@ -1,10 +1,12 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-coins-clan.md)
+
 # /monete-clan
 
 I clan (gilde): un gruppo con sigla, tesoreria, canali privati e una classifica. Il Capo Clan può nominare vice e moderatori.
 
-14 comandi · Categoria: [Livelli, monete e clan](Comandi-Livelli-ed-economia.md) · Guida: [Livelli ed economia](Livelli-ed-economia.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
+14 comandi · Categoria: [Livelli, monete e clan](Comandi-Livelli-ed-economia.md) · Guida: [Livelli, monete e clan](Livelli-ed-economia.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
 
 **[Entrare e uscire](#entrare-e-uscire)**
 

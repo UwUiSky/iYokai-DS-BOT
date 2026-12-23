@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Commands-Moderation.md)
+
 # Comandi: Moderazione
 
 85 comandi. Come si configura, passo per passo: [Moderazione](Moderazione.md).

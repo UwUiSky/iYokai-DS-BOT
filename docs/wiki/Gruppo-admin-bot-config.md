@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-bot-config.md)
+
 # /admin-bot-config
 
 Chi comanda, dove arrivano segnalazioni e suggerimenti, come si presenta il bot, e lo **storico** di ogni modifica: quasi tutto si può annullare.

@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Commands-Logs.md)
+
 # Comandi: Log
 
 16 comandi. Come si configura, passo per passo: [Log](Log.md).

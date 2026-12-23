@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-messages-tag.md)
+
 # /admin-messaggi-tag
 
 I **tag** sono i comandi personalizzati del server: scrivi `regole`, il bot risponde col testo che hai scelto. Si usano con `/utility-server tag usa` o con `!nome` in chat.

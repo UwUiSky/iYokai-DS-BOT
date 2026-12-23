@@ -1,10 +1,12 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-coins.md)
+
 # /monete
 
 Guadagnare, spendere, scambiare. Le monete sono **finte**: non si comprano e non si vendono con soldi veri. Ogni settimana una piccola parte va nella cassa del server, così i saldi non crescono all'infinito.
 
-49 comandi · Categoria: [Livelli, monete e clan](Comandi-Livelli-ed-economia.md) · Guida: [Livelli ed economia](Livelli-ed-economia.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
+49 comandi · Categoria: [Livelli, monete e clan](Comandi-Livelli-ed-economia.md) · Guida: [Livelli, monete e clan](Livelli-ed-economia.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
 
 **[Il saldo](#il-saldo)**
 
@@ -29,7 +31,7 @@ Guadagnare, spendere, scambiare. Le monete sono **finte**: non si comprano e non
 - [`/monete conto dimettiti`](#monete-conto-dimettiti): Lascia il lavoro e ricomincia da stagista.
 - [`/monete conto potenzia`](#monete-conto-potenzia): Potenzia il lavoro o il premio periodico: più livelli, più monete.
 - [`/monete conto banca`](#monete-conto-banca): La tua banca: vedi, deposita o preleva (i furti toccano solo i contanti).
-- [`/monete conto deposito`](#monete-conto-deposito): Blocca monete della banca per 7 giorni e ricevi il 10% in più (ECO-005).
+- [`/monete conto deposito`](#monete-conto-deposito): Blocca monete della banca per 7 giorni e ricevi il 10% in più.
 - [`/monete conto prestigio`](#monete-conto-prestigio): Ricomincia da capo per un bonus permanente (+5% a lavoro e premio per livello).
 - [`/monete conto lotteria`](#monete-conto-lotteria): Compra biglietti della lotteria di oggi o guarda le ultime estrazioni.
 - [`/monete conto rimborso`](#monete-conto-rimborso): Riscuoti una parte delle tue perdite nei giochi, se il server la rimborsa.
@@ -304,7 +306,7 @@ Metti al sicuro le monete: i furti toccano solo i contanti.
 
 ### /monete conto deposito
 
-**Blocca monete della banca per 7 giorni e ricevi il 10% in più (ECO-005).**
+**Blocca monete della banca per 7 giorni e ricevi il 10% in più.**
 
 Blocca monete della banca per 7 giorni e ne riprendi il 10% in più. Senza numero ritiri, o vedi quanto manca.
 

@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Web-panel.md)
+
 # Pannello web
 
 Le stesse impostazioni dei comandi, in una pagina. È lo stesso posto: cambi qui e vale anche su Discord, e il contrario.

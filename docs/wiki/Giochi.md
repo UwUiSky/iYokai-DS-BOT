@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Games.md)
+
 # Giochi e divertimento
 
 Tutti i comandi: [Comandi dei giochi](Comandi-Giochi.md).

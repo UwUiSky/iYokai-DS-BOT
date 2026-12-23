@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-mod-sanctions.md)
+
 # /mod-sanzioni
 
 Tutto ciò che si dà a una persona che **resta nel server**: avvisi, timeout, mute, quarantena, shadowban. Per farla uscire c'è [`/mod-ban`](Gruppo-mod-ban.md). Ogni sanzione crea un caso numerato, che poi si legge e si corregge con [`/mod-casi`](Gruppo-mod-casi.md).

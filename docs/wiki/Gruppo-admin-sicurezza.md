@@ -1,10 +1,12 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-security.md)
+
 # /admin-sicurezza
 
 La sicurezza in generale: quanto è protetto il server, la scala delle punizioni, il panico, la trappola per gli spammer e le reti di ban tra server. Le due difese principali hanno un gruppo loro: [anti-raid](Gruppo-admin-sicurezza-antiraid.md) e [anti-nuke](Gruppo-admin-sicurezza-antinuke.md).
 
-22 comandi · Categoria: [Sicurezza e verifica](Comandi-Sicurezza.md) · Guida: [Sicurezza](Sicurezza.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
+22 comandi · Categoria: [Sicurezza e verifica](Comandi-Sicurezza.md) · Guida: [Sicurezza e verifica](Sicurezza.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
 
 **[Controllo generale](#controllo-generale)**
 

@@ -1,0 +1,107 @@
+{
+  "guide": [
+    ["Per cominciare", "Getting started", {
+      "Primi-passi": ["Dal bot appena aggiunto al server configurato, in dieci minuti", "From a freshly added bot to a configured server, in ten minutes"],
+      "Ricette": ["Configurazioni pronte da copiare: amici, gaming, streamer, tornei, assistenza", "Ready-made setups to copy: friends, gaming, streamers, tournaments, support"],
+      "Guida-per-i-membri": ["Cosa puoi fare se non sei dello staff", "What you can do if you aren't staff"],
+      "Come-si-leggono-i-comandi": ["Come sono fatte le schede e come si scrivono durate, ID e colori", "How the cards are made and how to write durations, IDs and colors"],
+      "Ruoli-e-permessi": ["Chi può usare cosa, e i permessi che servono al bot", "Who can use what, and the permissions the bot needs"],
+      "Canali": ["Quali canali usa il bot e quale comando li sceglie", "Which channels the bot uses and which command chooses them"],
+      "Pannello-web": ["Le stesse impostazioni dei comandi, su una pagina", "The same settings as the commands, on a page"]
+    }],
+    ["Proteggere il server", "Protecting the server", {
+      "Moderazione": ["Avvisi, timeout, ban, casi, ricorsi e blocco dei canali", "Warnings, timeouts, bans, cases, appeals and channel lockdown"],
+      "AutoMod": ["I filtri che controllano i messaggi da soli", "The filters that check messages by themselves"],
+      "Sicurezza": ["Verifica, anti-raid, anti-nuke, panico e reti tra server", "Verification, anti-raid, anti-nuke, panic and networks between servers"],
+      "Log": ["Il registro di quello che succede, e come cercarci dentro", "The record of what happens, and how to search it"],
+      "Backup": ["Copie del server, ripristino e server di riserva", "Copies of the server, restoring and the spare server"]
+    }],
+    ["Aiutare e organizzare", "Helping and organizing", {
+      "Ticket": ["Pannelli, domande, archivio e ticket per messaggio privato", "Panels, questions, archive and tickets by private message"],
+      "Ruoli": ["Menu dei ruoli, ruoli automatici, a tempo e in massa", "Role menus, automatic, temporary and mass roles"],
+      "Messaggi-e-automazioni": ["Benvenuti, embed, messaggi programmati e comandi inventati da te", "Welcomes, embeds, scheduled messages and commands you invent"],
+      "Avvisi": ["Dirette, video, post e podcast annunciati da soli", "Streams, videos, posts and podcasts announced by themselves"],
+      "Utilita": ["Promemoria, sondaggi, eventi, giveaway, inviti, compleanni", "Reminders, polls, events, giveaways, invites, birthdays"]
+    }],
+    ["Divertirsi", "Having fun", {
+      "Livelli-ed-economia": ["Come si guadagna, il negozio, i clan e la cassa del server", "How people earn, the shop, clans and the server treasury"],
+      "Giochi": ["Tutti i giochi, dal quiz alla tela di pixel", "All the games, from the quiz to the pixel canvas"],
+      "Musica": ["I cinque bot musicali, la coda e il canale delle richieste", "The five music bots, the queue and the request channel"],
+      "Vocali-temporanei": ["Stanze vocali che nascono e spariscono da sole", "Voice rooms that come and go by themselves"],
+      "Intelligenza-artificiale": ["Cosa sa fare l'AI, come si accende e i suoi limiti", "What the AI can do, how to turn it on and its limits"],
+      "Tornei-e-anticheat": ["Organizzare un torneo, giocarci, e cosa guarda l'anticheat", "Running a tournament, playing in it, and what the anticheat looks at"]
+    }],
+    ["Fuori dal server", "Outside the server", {
+      "App-e-Desktop": ["I comandi sul tuo account, il programma per PC e l'app Android", "Commands on your account, the PC program and the Android app"],
+      "NSFW": ["Il bot separato per i contenuti per adulti", "The separate bot for adult content"]
+    }],
+    ["Da sapere", "Good to know", {
+      "Moduli": ["Tutte le funzioni che si accendono e si spengono", "All the features you turn on and off"],
+      "Menu-tasto-destro": ["Le voci del tasto destro e i comandi con il nome corto", "The right-click entries and the commands with a short name"],
+      "Premium": ["Cosa cambia e come si ottiene, anche senza soldi", "What changes and how to get it, even without money"],
+      "Limiti": ["Quanto si può creare e quanto dura", "How much you can create and how long it lasts"],
+      "Lingue": ["Chi decide in che lingua parla il bot", "Who decides which language the bot speaks"],
+      "Privacy": ["Quali dati si tengono, per quanto, e come cancellarli", "Which data is kept, for how long, and how to delete it"],
+      "Glossario": ["Le parole difficili, in una riga", "The difficult words, in one line"],
+      "Problemi": ["Qualcosa non va: le cause più comuni e come si risolve", "Something is wrong: the most common causes and how to fix them"],
+      "Proprietario-del-bot": ["Solo per chi fa funzionare iYokai", "Only for whoever runs iYokai"]
+    }]
+  ],
+  "fare": [
+    ["Configurare il bot", "Setting up the bot", [
+      ["configurarlo la prima volta, un passo alla volta", "set it up for the first time, one step at a time", "admin-bot setup guidato", "Primi-passi"],
+      ["accendere o spegnere una funzione", "turn a feature on or off", "admin-bot setup attiva", "Moduli"],
+      ["scegliere i ruoli dello staff", "choose the staff roles", "admin-bot-config staff", "Ruoli-e-permessi"],
+      ["cambiare la lingua del bot nel server", "change the bot's language in the server", "admin-bot lingua set", "Lingue"],
+      ["annullare una modifica sbagliata", "undo a wrong change", "admin-bot-config rollback", "Problemi"],
+      ["capire perché un comando non funziona", "find out why a command doesn't work", "admin-bot politica diagnosi", "Problemi"]
+    ]],
+    ["Moderare", "Moderating", [
+      ["avvisare una persona", "warn a person", "mod-sanzioni warn", "Moderazione"],
+      ["zittirla per un po'", "silence them for a while", "mod-sanzioni timeout", "Moderazione"],
+      ["bannarla", "ban them", "mod-ban ban", "Moderazione"],
+      ["togliere un ban", "remove a ban", "mod-ban unban", "Moderazione"],
+      ["cancellare tanti messaggi insieme", "delete many messages at once", "mod-canali clear", "Moderazione"],
+      ["vedere la storia di una persona", "see a person's history", "mod-casi scheda", "Moderazione"],
+      ["chiudere tutto il server in un'emergenza", "close the whole server in an emergency", "mod-canali blocco attiva", "Moderazione"]
+    ]],
+    ["Proteggere il server", "Protecting the server", [
+      ["sapere quanto è protetto", "know how protected it is", "admin-sicurezza score", "Sicurezza"],
+      ["fermare ondate di account finti", "stop waves of fake accounts", "admin-sicurezza-antiraid enable", "Sicurezza"],
+      ["fermare chi distrugge canali e ruoli", "stop anyone destroying channels and roles", "admin-sicurezza-antinuke enable", "Sicurezza"],
+      ["verificare chi entra", "verify people who join", "admin-sicurezza-verifica setup", "Sicurezza"],
+      ["bloccare parole", "block words", "admin-automod parole add", "AutoMod"],
+      ["bloccare link pericolosi", "block dangerous links", "admin-automod-filtri phishing", "AutoMod"],
+      ["registrare quello che succede", "record what happens", "admin-log crea-canali", "Log"],
+      ["fare una copia del server", "make a copy of the server", "admin-backup salva", "Backup"]
+    ]],
+    ["Organizzare la community", "Organizing the community", [
+      ["dare il benvenuto", "welcome new people", "admin-benvenuto messaggio", "Messaggi-e-automazioni"],
+      ["far scegliere i ruoli ai membri", "let members choose their roles", "admin-ruoli-menu guidata", "Ruoli"],
+      ["dare un ruolo a chi entra", "give a role to people who join", "admin-ruoli auto aggiungi", "Ruoli"],
+      ["aprire un servizio di ticket", "open a ticket service", "admin-ticket-pannelli modello", "Ticket"],
+      ["avvisare quando uno streamer va in diretta", "announce when a streamer goes live", "admin-alert piattaforme twitch", "Avvisi"],
+      ["programmare un messaggio", "schedule a message", "admin-messaggi programmati crea", "Messaggi-e-automazioni"],
+      ["inventare un comando tuo", "invent a command of your own", "admin-messaggi-tag crea", "Messaggi-e-automazioni"],
+      ["fare un sondaggio", "make a poll", "utility-server sondaggi crea", "Utilita"],
+      ["organizzare una serata con le iscrizioni", "organize an event with sign-ups", "utility-server eventi crea", "Utilita"],
+      ["estrarre un premio", "draw a prize", "admin-giveaway guidato", "Utilita"],
+      ["organizzare un torneo", "run a tournament", "admin-torneo crea", "Tornei-e-anticheat"],
+      ["premiare chi sale di livello", "reward people who level up", "admin-livelli premi aggiungi", "Livelli-ed-economia"],
+      ["creare le stanze vocali automatiche", "create automatic voice rooms", "admin-vocali crea", "Vocali-temporanei"],
+      ["accendere l'intelligenza artificiale", "turn on artificial intelligence", "admin-ai attiva", "Intelligenza-artificiale"]
+    ]],
+    ["Per tutti i membri", "For all members", [
+      ["trovare un comando con parole tue", "find a command in your own words", "help", "Utilita"],
+      ["ascoltare musica", "listen to music", "music play", "Musica"],
+      ["farti ricordare una cosa", "get a reminder", "utility reminder set", "Utilita"],
+      ["segnalare una persona allo staff", "report a person to the staff", "utility report", "Guida-per-i-membri"],
+      ["vedere il tuo livello", "see your level", "level rank", "Livelli-ed-economia"],
+      ["prendere il premio del giorno", "get the reward of the day", "monete daily", "Livelli-ed-economia"],
+      ["comandare la tua stanza vocale", "control your voice room", "vocali rename", "Vocali-temporanei"],
+      ["fare un quiz con gli altri", "play a quiz with others", "giochi quiz avvia", "Giochi"],
+      ["tradurre un testo", "translate a text", "ai traduci", "Intelligenza-artificiale"],
+      ["scaricare i tuoi dati", "download your data", "utility privacy esporta", "Privacy"]
+    ]]
+  ]
+}

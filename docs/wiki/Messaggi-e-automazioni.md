@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Messages-and-automations.md)
+
 # Messaggi e automazioni
 
 Benvenuto, embed, messaggi programmati, comandi inventati da te e risposte automatiche.

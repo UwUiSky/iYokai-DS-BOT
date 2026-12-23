@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Bot-owner.md)
+
 # Per il proprietario del bot
 
 I comandi di chi **gestisce** iYokai. Si vedono solo nel suo server e rispondono solo a lui.

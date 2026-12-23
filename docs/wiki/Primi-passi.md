@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Getting-started.md)
+
 # Primi passi
 
 Questa pagina porta un server da zero a configurato. Servono circa dieci minuti. Tutto quello che si fa con i comandi si può fare anche dal [pannello web](Pannello-web.md).

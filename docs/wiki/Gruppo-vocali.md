@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-voice.md)
+
 # /vocali
 
 Il telecomando del **tuo** canale vocale temporaneo. Entri nel canale generatore, il bot te ne crea uno e ne diventi proprietario; quando resta vuoto sparisce. Quasi tutto si fa anche con i bottoni del pannello.

@@ -1,10 +1,12 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-levels-earnings.md)
+
 # /admin-livelli-guadagno
 
 Le regole fini su cosa dà XP. Quelle di base vanno bene per quasi tutti: si cambiano se qualcuno «bara» o se il server vive di vocali, forum o reazioni.
 
-8 comandi · Categoria: [Livelli, monete e clan](Comandi-Livelli-ed-economia.md) · Guida: [Livelli ed economia](Livelli-ed-economia.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
+8 comandi · Categoria: [Livelli, monete e clan](Comandi-Livelli-ed-economia.md) · Guida: [Livelli, monete e clan](Livelli-ed-economia.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
 
 **[Messaggi](#messaggi)**
 

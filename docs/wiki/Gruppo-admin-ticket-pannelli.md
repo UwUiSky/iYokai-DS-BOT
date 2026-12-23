@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-ticket-panels.md)
+
 # /admin-ticket-pannelli
 
 Un **pannello** è un tipo di ticket con il suo bottone, le sue domande e la sua categoria: «Aiuto», «Candidature», «Segnalazioni». Si crea, si riempie e si pubblica.

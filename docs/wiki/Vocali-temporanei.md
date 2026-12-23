@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Temporary-voice-channels.md)
+
 # Vocali temporanei
 
 Stanze vocali personali che nascono quando servono e spariscono quando sono vuote.

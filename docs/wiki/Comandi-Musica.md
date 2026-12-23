@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Commands-Music.md)
+
 # Comandi: Musica e radio
 
 65 comandi. Come si configura, passo per passo: [Musica](Musica.md).

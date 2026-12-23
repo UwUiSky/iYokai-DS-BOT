@@ -1,1 +1,1 @@
-iYokai · [Home](Home.md) · [Problemi](Problemi.md) · [Privacy](Privacy.md)
+iYokai · 🇮🇹 [Inizio](Home.md) · [Indice](Indice.md) · [Problemi](Problemi.md) · [Privacy](Privacy.md) · 🇬🇧 [Start](Home-EN.md) · [Index](Index.md) · [Troubleshooting](Troubleshooting.md) · [Privacy](Privacy-and-data.md)

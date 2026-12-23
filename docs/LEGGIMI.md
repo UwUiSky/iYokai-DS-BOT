@@ -2,7 +2,7 @@
 
 | Cartella | Per chi | Cosa c'è |
 |---|---|---|
-| [`wiki/`](wiki/Home.md) | chi usa il bot | ogni funzione, canale, ruolo, permesso e comando |
+| [`wiki/`](wiki/Home.md) | chi usa il bot | ogni funzione, canale, ruolo, permesso e comando, in italiano e in [inglese](wiki/Home-EN.md). Si parte dall'[indice](wiki/Indice.md) |
 | [`guide/`](guide/LEGGIMI.md) | chi lo installa | da zero all'avvio, compilare Desktop, Android, anticheat e sito |
 | [`comandi/`](comandi/it.md) | tutti | l'elenco secco dei comandi, un file per lingua |
 | `sviluppo/` | chi scrive il codice | vedi sotto |
@@ -29,4 +29,4 @@
 
 ## Cosa si scrive a mano e cosa no
 
-`comandi/` e le pagine della wiki che iniziano con «Pagina generata» si rifanno con uno script: [guida 12](guide/12-prove.md). Tutto il resto è scritto a mano.
+`comandi/` e le pagine della wiki che iniziano con «Pagina generata» si rifanno con uno script: [guida 12](guide/12-prove.md). Le pagine inglesi della wiki nascono da `scripts/wiki_testi/en/`. Tutto il resto è scritto a mano.

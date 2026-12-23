@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Commands-Owner.md)
+
 # Comandi: Proprietario del bot
 
 61 comandi. Come si configura, passo per passo: [Proprietario del bot](Proprietario-del-bot.md).

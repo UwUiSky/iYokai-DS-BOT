@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](App-and-Desktop.md)
+
 # App e programma per PC
 
 iYokai non è solo nei server.

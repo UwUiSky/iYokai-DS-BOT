@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-iYokai-App.md)
+
 # iYokai App
 
 **iYokai App** si installa **sul tuo account**, non su un server: i comandi funzionano ovunque, anche in privato e dove il bot non c'è (tranne `/canale`, vedi sotto). Con `privata:True` la risposta la vedi solo tu.

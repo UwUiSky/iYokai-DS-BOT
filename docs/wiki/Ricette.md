@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Recipes.md)
+
 # Ricette: server già pronti
 
 Copia i comandi nell'ordine. Prima di tutto fai i passi 1, 2 e 3 di [Primi passi](Primi-passi.md): bot invitato, ruolo in alto, setup guidato. Ogni ricetta si può mescolare con le altre.

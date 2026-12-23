@@ -6,7 +6,7 @@
 
 Oltre 1.200 comandi · 10 lingue · pannello web · programma per PC · app Android
 
-[Wiki](docs/wiki/Home.md) · [Installarlo](docs/guide/LEGGIMI.md) · [Tutti i comandi](docs/comandi/it.md) · [Segnala un problema](https://github.com/UwUiSky/iYokai-DS-BOT/issues)
+[Wiki](docs/wiki/Home.md) · [Wiki in English](docs/wiki/Home-EN.md) · [Installarlo](docs/guide/LEGGIMI.md) · [Tutti i comandi](docs/comandi/it.md) · [Segnala un problema](https://github.com/UwUiSky/iYokai-DS-BOT/issues)
 
 *Fase di prova: il codice è completo e controllato in automatico, mancano le prove dal vivo su Discord.*
 

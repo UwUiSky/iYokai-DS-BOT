@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-automations.md)
+
 # /admin-automazioni
 
 Far succedere le cose da sole: rispondere a una parola, far partire un tag a un orario, creare comandi del server.

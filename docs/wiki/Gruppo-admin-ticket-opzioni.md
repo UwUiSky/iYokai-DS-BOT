@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-ticket-options.md)
+
 # /admin-ticket-opzioni
 
 Le regolazioni fini di **ogni pannello**. Nessuna è obbligatoria: si cambiano quando serve. Dove si può scrivere «nessuno», quella parola toglie la scelta.

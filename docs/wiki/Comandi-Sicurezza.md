@@ -1,8 +1,10 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Commands-Security.md)
+
 # Comandi: Sicurezza e verifica
 
-63 comandi. Come si configura, passo per passo: [Sicurezza](Sicurezza.md).
+63 comandi. Come si configura, passo per passo: [Sicurezza e verifica](Sicurezza.md).
 
 ## [/admin-sicurezza](Gruppo-admin-sicurezza.md)
 

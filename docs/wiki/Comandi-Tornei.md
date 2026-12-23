@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Commands-Tournaments.md)
+
 # Comandi: Tornei
 
 37 comandi. Come si configura, passo per passo: [Tornei e anticheat](Tornei-e-anticheat.md).

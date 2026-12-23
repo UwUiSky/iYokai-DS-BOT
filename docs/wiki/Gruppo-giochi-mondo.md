@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-games-world.md)
+
 # /giochi-mondo
 
 I giochi che continuano nel tempo: auto da collezione, borsa finta, orto, casa, storie. Un po' ogni giorno.

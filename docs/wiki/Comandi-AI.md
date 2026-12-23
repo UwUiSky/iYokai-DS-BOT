@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Commands-AI.md)
+
 # Comandi: Intelligenza artificiale
 
 49 comandi. Come si configura, passo per passo: [Intelligenza artificiale](Intelligenza-artificiale.md).

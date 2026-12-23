@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Backups.md)
+
 # Backup del server
 
 Una copia di ruoli, canali, permessi e impostazioni, da rimettere se qualcosa va storto.

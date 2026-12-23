@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Tickets.md)
+
 # Ticket
 
 Un canale privato tra una persona e lo staff, aperto con un bottone.

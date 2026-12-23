@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](How-to-read-the-commands.md)
+
 # Come si leggono i comandi
 
 ## Come si usa un comando
@@ -17,13 +19,17 @@ I comandi sono divisi in famiglie:
 
 I comandi più usati hanno anche un nome breve, per esempio `/play` e `/ban`: vedi [Menu del tasto destro e comandi brevi](Menu-tasto-destro.md).
 
+## I nomi nella tua lingua
+
+Discord mostra i comandi nella lingua della **tua app**. In questa metà della wiki sono scritti in **italiano**; se il tuo Discord è in inglese, usa le [pagine inglesi](Home-EN.md). I nomi in tutte le lingue sono in [docs/comandi](../comandi).
+
 ## Anche scrivendo nel canale
 
 Molti comandi funzionano anche con un punto esclamativo e una sigla: `!p titolo` è `/music play`, `!b` è `/mod-ban ban`. L'elenco è in `/admin-bot alias elenco`; l'admin può aggiungere sigle con `/admin-bot alias aggiungi` e un secondo simbolo al posto di `!` con `/admin-bot alias prefisso`.
 
 ## Come trovarlo in questa wiki
 
-**Categoria** (per esempio [Musica](Comandi-Musica.md)) → **gruppo** ([`/music`](Gruppo-music.md)) → **sottocategoria** ([La coda](Gruppo-music.md#la-coda)). In cima alla pagina di ogni gruppo c'è l'elenco dei suoi comandi.
+**Categoria** (per esempio [Musica](Comandi-Musica.md)) → **gruppo** ([`/music`](Gruppo-music.md)) → **sottocategoria** ([La coda](Gruppo-music.md#la-coda)). In cima alla pagina di ogni gruppo c'è l'elenco dei suoi comandi. Tutto è elencato nell'[Indice](Indice.md).
 
 ## La scheda di un comando
 
@@ -40,7 +46,7 @@ Sotto il nome c'è una riga in grassetto, la stessa che vedi su Discord, poi la 
 | **Opzioni** | cosa va scritto, se è obbligatorio, i limiti |
 | **Quando dice di no** | le risposte possibili quando il comando non parte, o quando avvisa di qualcosa |
 
-`{parole tra graffe}` nelle risposte sono pezzi che il bot riempie al momento, per esempio un nome o un numero.
+`…` nelle risposte è un pezzo che il bot riempie al momento, per esempio un nome o un numero.
 
 ## Come si scrivono i valori
 

@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-messages.md)
+
 # /admin-messaggi
 
 Tutto ciò che il bot scrive al posto tuo: messaggi, riquadri colorati (embed), messaggi programmati e messaggi che restano sempre in fondo al canale.

@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Commands-Setup.md)
+
 # Comandi: Configurazione del bot
 
 69 comandi. Come si configura, passo per passo: [Primi passi](Primi-passi.md).

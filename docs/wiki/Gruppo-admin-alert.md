@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-alerts.md)
+
 # /admin-alert
 
 Il bot avvisa quando uno streamer va in diretta, esce un video, un post, un episodio. Ogni avviso ha un codice (`TW-2`, `RSS-1`): serve per cambiarlo o toglierlo.

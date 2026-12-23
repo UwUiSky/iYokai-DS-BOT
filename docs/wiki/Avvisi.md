@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Alerts.md)
+
 # Avvisi
 
 Il bot scrive in un canale quando qualcuno va in diretta o pubblica qualcosa.

@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-mod-channels.md)
+
 # /mod-canali
 
 Lavorare sui canali invece che sulle persone: pulire, chiudere, rallentare, gestire i vocali. In emergenza chiude tutto il server con un comando.

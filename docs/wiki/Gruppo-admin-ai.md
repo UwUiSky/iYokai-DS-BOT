@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-ai.md)
+
 # /admin-ai
 
 Accendere l'AI, decidere cosa può fare, quanto può spendere e quali messaggi può leggere. Finché non usi `attiva`, è **tutto spento**.

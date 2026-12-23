@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-mod-cases.md)
+
 # /mod-casi
 
 La memoria dello staff: ogni sanzione ha un numero, un motivo e un autore. Da qui si legge lo storico, si corregge un errore, si aggiungono prove e note. Le note non le vede mai la persona interessata.

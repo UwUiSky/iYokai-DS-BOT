@@ -1,10 +1,12 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-level.md)
+
 # /level
 
 Quello che vedi e fai **tu**: la tua scheda, la classifica, il profilo, gli amici. Livelli e monete valgono dentro un server. Le regole le decide lo staff con [`/admin-livelli`](Gruppo-admin-livelli.md).
 
-25 comandi · Categoria: [Livelli, monete e clan](Comandi-Livelli-ed-economia.md) · Guida: [Livelli ed economia](Livelli-ed-economia.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
+25 comandi · Categoria: [Livelli, monete e clan](Comandi-Livelli-ed-economia.md) · Guida: [Livelli, monete e clan](Livelli-ed-economia.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
 
 **[Livello e classifica](#livello-e-classifica)**
 

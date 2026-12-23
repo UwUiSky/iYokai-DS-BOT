@@ -1,10 +1,12 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-economy.md)
+
 # /admin-economia
 
 Le monete del server: quanto se ne guadagna, cosa si vende, come si premiano le persone. Eventi, ricette, stipendi e offerte sono in [`/admin-economia-negozio`](Gruppo-admin-economia-negozio.md).
 
-21 comandi · Categoria: [Livelli, monete e clan](Comandi-Livelli-ed-economia.md) · Guida: [Livelli ed economia](Livelli-ed-economia.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
+21 comandi · Categoria: [Livelli, monete e clan](Comandi-Livelli-ed-economia.md) · Guida: [Livelli, monete e clan](Livelli-ed-economia.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
 
 **[Regole](#regole)**
 
@@ -375,7 +377,7 @@ Annuncia i primi del mese, oppure la top 10 di ogni lunedì. Con `registro:True`
 |---|---|---|---|
 | `channel` | sì | Canale dell'annuncio (canale) | tipo: testo, annunci |
 | `settimanale` | no | Sì = annuncia la top 10 di ogni settimana (il lunedì) invece dei vincitori del mese (sì o no) |  |
-| `registro` | no | Sì = il canale riceve ogni minuto il riepilogo dei movimenti di monete (ECO-006) (sì o no) |  |
+| `registro` | no | Sì = il canale riceve ogni minuto il riepilogo dei movimenti di monete (sì o no) |  |
 
 **Quando dice di no, o avvisa:**
 
@@ -394,7 +396,7 @@ Spegne uno di questi annunci.
 | Opzione | Serve? | Cosa ci va | Limiti |
 |---|---|---|---|
 | `settimanale` | no | Sì = spegne la top 10 della settimana invece dei vincitori del mese (sì o no) |  |
-| `registro` | no | Sì = spegne il registro dei movimenti di monete (ECO-006) (sì o no) |  |
+| `registro` | no | Sì = spegne il registro dei movimenti di monete (sì o no) |  |
 
 ### /admin-economia annunci clan-set
 

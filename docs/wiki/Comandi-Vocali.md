@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Commands-Voice.md)
+
 # Comandi: Canali vocali temporanei
 
 21 comandi. Come si configura, passo per passo: [Vocali temporanei](Vocali-temporanei.md).

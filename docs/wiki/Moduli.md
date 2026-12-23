@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Modules.md)
+
 # Moduli
 
 Ogni server accende solo i moduli che gli servono, con `/admin-bot setup attiva` o dal pannello web. Un modulo spento non fa niente e i suoi comandi rispondono che è spento.

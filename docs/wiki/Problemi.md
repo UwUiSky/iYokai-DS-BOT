@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Troubleshooting.md)
+
 # Qualcosa non va
 
 Prima di tutto: `/admin-bot politica diagnosi` con il nome del comando. Dice il motivo esatto per cui non funziona, qui e adesso.

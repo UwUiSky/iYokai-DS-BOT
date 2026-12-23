@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-tournament.md)
+
 # /admin-torneo
 
 Organizzare un torneo dall'inizio alla fine. L'ordine normale è: `crea` → `apri` → `match genera` → `match inizia` → `match fine` → `chiudi`.

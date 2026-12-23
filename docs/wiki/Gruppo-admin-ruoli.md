@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-roles.md)
+
 # /admin-ruoli
 
 Dare e togliere ruoli: a uno, a tanti, da soli all'ingresso, a tempo. Il ruolo del bot deve stare **sopra** quelli che dà. I menu dove i membri scelgono da soli sono in [`/admin-ruoli-menu`](Gruppo-admin-ruoli-menu.md).

@@ -1,10 +1,12 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-security-antiraid.md)
+
 # /admin-sicurezza-antiraid
 
 Ferma le ondate di account falsi che entrano tutti insieme. Appena acceso funziona già con valori sensati; il resto serve ad adattarlo al tuo server.
 
-17 comandi · Categoria: [Sicurezza e verifica](Comandi-Sicurezza.md) · Guida: [Sicurezza](Sicurezza.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
+17 comandi · Categoria: [Sicurezza e verifica](Comandi-Sicurezza.md) · Guida: [Sicurezza e verifica](Sicurezza.md) · [Come si leggono le schede](Come-si-leggono-i-comandi.md)
 
 **[Accendere e controllare](#accendere-e-controllare)**
 

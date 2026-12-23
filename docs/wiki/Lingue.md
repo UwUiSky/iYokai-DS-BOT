@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Languages.md)
+
 # Lingue
 
 Il bot parla **10 lingue**: italiano, inglese, tedesco, spagnolo, francese, giapponese, coreano, russo, ucraino e cinese semplificato.
@@ -8,7 +10,7 @@ Il bot parla **10 lingue**: italiano, inglese, tedesco, spagnolo, francese, giap
 | Ogni persona | `/utility lingua` | le risposte che vede solo lei |
 | Discord | la lingua della tua app | nome e descrizione dei comandi |
 
-Per questo due persone possono vedere lo stesso comando con parole diverse. I nomi in questa wiki sono in **italiano**. L'elenco completo in ogni lingua è in [docs/comandi](../comandi).
+Per questo due persone possono vedere lo stesso comando con parole diverse. Questa wiki esiste in **italiano** e in **inglese**, ognuna con i nomi che vedi in quella lingua. L'elenco completo in ogni lingua è in [docs/comandi](../comandi).
 
 `/admin-bot lingua show` mostra la lingua del server. Manca la tua? Il bottone **Chiedi una lingua** sotto `/utility lingua` manda la richiesta.
 

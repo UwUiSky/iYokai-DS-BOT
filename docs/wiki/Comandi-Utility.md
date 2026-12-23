@@ -1,8 +1,10 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Commands-Utilities.md)
+
 # Comandi: Utilità
 
-72 comandi. Come si configura, passo per passo: [Utilita](Utilita.md).
+72 comandi. Come si configura, passo per passo: [Utilità](Utilita.md).
 
 ## [/utility](Gruppo-utility.md)
 

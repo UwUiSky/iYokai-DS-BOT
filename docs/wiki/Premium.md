@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Premium-plans.md)
+
 # Premium
 
 Il bot si usa **gratis**. Premium alza alcuni limiti e sblocca alcuni moduli.

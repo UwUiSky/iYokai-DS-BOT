@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Music.md)
+
 # Musica e radio
 
 Tutti i comandi: [Comandi della musica](Comandi-Musica.md).

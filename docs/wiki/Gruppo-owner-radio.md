@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-owner-radio.md)
+
 # /owner-radio
 
 La radio e le fonti della musica. **Solo per il proprietario del bot**, con il codice a 6 cifre dove serve.

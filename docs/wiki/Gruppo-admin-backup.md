@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-backup.md)
+
 # /admin-backup
 
 Salvare il server e rimetterlo a posto. Una copia contiene ruoli, canali e permessi; se vuoi anche ban, soprannomi e gli ultimi messaggi. Caricare una copia **aggiunge** ciò che manca: quello che c'è già, con lo stesso nome, si riusa.

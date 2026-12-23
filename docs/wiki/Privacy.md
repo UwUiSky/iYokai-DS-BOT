@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Privacy-and-data.md)
+
 # Privacy
 
 In parole semplici. Il testo completo è nella pagina `/privacy` del sito.

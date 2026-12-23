@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-ai.md)
+
 # /ai
 
 Le funzioni con l'intelligenza artificiale. Funzionano solo se lo staff le ha accese. L'AI **può sbagliare**: controlla le cose importanti. Ci sono limiti al giorno.

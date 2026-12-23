@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-invites.md)
+
 # /admin-inviti
 
 Sapere chi porta persone nel server, e gestire i link d'invito.

@@ -1,0 +1,1300 @@
+<!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
+
+🇬🇧 [Read this page in English](Index-A-Z.md)
+
+# Indice dalla A alla Z
+
+I 1213 comandi in ordine alfabetico, senza il nome del gruppo davanti: `/mod-ban ban` sta sotto la B. Per cercarli per argomento c'è l'[Indice](Indice.md). Sul computer `Ctrl+F` cerca nella pagina.
+
+[0-9](#0-9) · [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [J](#j) · [K](#k) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [W](#w) · [X](#x) · [Y](#y)
+
+## 0-9
+
+- [8ball](Gruppo-fun.md#fun-8ball) · /fun: Fai una domanda alla palla magica 8.
+
+## A
+
+- [abbandona](Gruppo-giochi-animali.md#giochi-animali-abbandona) · /giochi-animali: Lascia un tuo animale nella coda di adozione del server.
+- [accesso](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-accesso) · /admin-ruoli-menu: Limita un menu a certi ruoli o escludine altri.
+- [accesso](Gruppo-admin-ticket-opzioni.md#admin-ticket-opzioni-accesso) · /admin-ticket-opzioni: Chi può aprire: regole per ruolo, lette dall'alto.
+- [accorcia](Gruppo-utility-web.md#utility-web-accorcia) · /utility-web: Accorcia un link (se il server ha acceso il comando).
+- [account-age](Gruppo-admin-sicurezza-antiraid.md#admin-sicurezza-antiraid-account-age) · /admin-sicurezza-antiraid: Età minima dell'account per non essere considerato sospetto.
+- [acronimi](Gruppo-giochi.md#giochi-acronimi) · /giochi: Inventa frasi che seguono le lettere date e vota la migliore.
+- [actions-set](Gruppo-admin-automod-filtri.md#admin-automod-filtri-actions-set) · /admin-automod-filtri: Configura quali azioni eseguire quando un filtro avanzato scatta.
+- [add](Gruppo-ticket.md#ticket-add) · /ticket: Aggiungi un utente o un ruolo a questo ticket.
+- [add-local](Gruppo-owner-radio.md#owner-radio-add-local) · /owner-radio: Aggiunge un file inedito alla playlist della radio.
+- [add-track](Gruppo-owner-radio.md#owner-radio-add-track) · /owner-radio: Aggiunge una traccia alla playlist della radio.
+- [addio](Gruppo-admin-benvenuto.md#admin-benvenuto-addio) · /admin-benvenuto: Configura il messaggio di addio.
+- [adotta](Gruppo-giochi-animali.md#giochi-animali-adotta) · /giochi-animali: Adotta un animale della coda (serve un posto libero).
+- [adozioni](Gruppo-giochi-animali.md#giochi-animali-adozioni) · /giochi-animali: Gli animali in attesa di una famiglia.
+- [aggiorna](Gruppo-music-playlist.md#music-playlist-aggiorna) · /music-playlist: Rilegge il link da cui hai salvato una playlist.
+- [aggiungi](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-aggiungi) · /admin-ruoli-menu: Aggiungi un'opzione a un role menu.
+- [aggiungi](Gruppo-music-playlist.md#music-playlist-aggiungi) · /music-playlist: Aggiunge un brano (o un link) a una tua playlist.
+- [aggiungi-molti](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-aggiungi-molti) · /admin-ruoli-menu: Aggiungi a un menu più coppie emoji-ruolo in un colpo solo.
+- [ai boss-rete](Gruppo-owner.md#owner-ai-boss-rete) · /owner: Pubblica o chiude il boss di rete.
+- [ai manutenzione](Gruppo-owner.md#owner-ai-manutenzione) · /owner: AI in manutenzione ovunque.
+- [ai modello](Gruppo-owner.md#owner-ai-modello) · /owner: Modello, fascia e tipi; tetto.
+- [alert-channel](Gruppo-admin-sicurezza-antiraid.md#admin-sicurezza-antiraid-alert-channel) · /admin-sicurezza-antiraid: Canale dove ricevere gli alert di sicurezza (Anti-Raid + Anti-Nuke).
+- [alias](Gruppo-admin-messaggi-tag.md#admin-messaggi-tag-alias) · /admin-messaggi-tag: Nomi alternativi di un tag (al massimo 3).
+- [alias aggiungi](Gruppo-admin-bot.md#admin-bot-alias-aggiungi) · /admin-bot: Crea o cambia un alias: un nome breve per un comando.
+- [alias elenco](Gruppo-admin-bot.md#admin-bot-alias-elenco) · /admin-bot: Mostra gli alias del server.
+- [alias prefisso](Gruppo-admin-bot.md#admin-bot-alias-prefisso) · /admin-bot: Mostra o aggiunge un prefisso a «!» per alias e comandi personalizzati.
+- [alias togli](Gruppo-admin-bot.md#admin-bot-alias-togli) · /admin-bot: Toglie un alias (uno di base si spegne soltanto qui).
+- [alt elenco](Gruppo-admin-sicurezza.md#admin-sicurezza-alt-elenco) · /admin-sicurezza: Gli account doppi trovati dalla verifica web.
+- [ammetti](Gruppo-admin-torneo.md#admin-torneo-ammetti) · /admin-torneo: Iscrive a mano un ritardatario dopo la chiusura delle iscrizioni.
+- [animal](Gruppo-immagini.md#immagini-animal) · /immagini: Mostra immagini casuali di animali (fino a 5).
+- [annulla](Gruppo-admin-backup.md#admin-backup-annulla) · /admin-backup: Ferma il caricamento in corso (ciò che è già fatto resta).
+- [annulla](Gruppo-admin-giveaway.md#admin-giveaway-annulla) · /admin-giveaway: Annulla un giveaway in corso, senza vincitori.
+- [annunci clan-off](Gruppo-admin-economia.md#admin-economia-annunci-clan-off) · /admin-economia: Disattiva l'annuncio automatico della top 3 gilde.
+- [annunci clan-set](Gruppo-admin-economia.md#admin-economia-annunci-clan-set) · /admin-economia: Imposta il canale dove annunciare la top 3 gilde del mese.
+- [annunci vincitori-off](Gruppo-admin-economia.md#admin-economia-annunci-vincitori-off) · /admin-economia: Disattiva l'annuncio dei vincitori del mese.
+- [annunci vincitori-set](Gruppo-admin-economia.md#admin-economia-annunci-vincitori-set) · /admin-economia: Imposta il canale dove annunciare i vincitori del mese.
+- [annuncio](Gruppo-admin-livelli.md#admin-livelli-annuncio) · /admin-livelli: Dove e quando annunciare i level-up.
+- [anteprima](Gruppo-admin-benvenuto.md#admin-benvenuto-anteprima) · /admin-benvenuto: Mostra un'anteprima di come apparirebbe un messaggio.
+- [anti-attachment](Gruppo-admin-automod-filtri.md#admin-automod-filtri-anti-attachment) · /admin-automod-filtri: Configura l'anti-attachment-spam (troppi allegati in poco tempo).
+- [anti-caps](Gruppo-admin-automod-filtri.md#admin-automod-filtri-anti-caps) · /admin-automod-filtri: Configura l'anti-caps (troppo maiuscolo).
+- [anti-link-domain](Gruppo-admin-automod-filtri.md#admin-automod-filtri-anti-link-domain) · /admin-automod-filtri: Aggiunge o rimuove un dominio dalla whitelist/blacklist link.
+- [anti-link-mode](Gruppo-admin-automod-filtri.md#admin-automod-filtri-anti-link-mode) · /admin-automod-filtri: Imposta la modalità del filtro link.
+- [anti-mention](Gruppo-admin-automod-filtri.md#admin-automod-filtri-anti-mention) · /admin-automod-filtri: Configura l'anti-mass-mention (troppi utenti taggati in un messaggio).
+- [anti-spam-emoji](Gruppo-admin-automod-filtri.md#admin-automod-filtri-anti-spam-emoji) · /admin-automod-filtri: Configura l'anti-spam emoji (troppe emoji in un messaggio).
+- [anti-spam-messages](Gruppo-admin-automod-filtri.md#admin-automod-filtri-anti-spam-messages) · /admin-automod-filtri: Configura l'anti-spam messaggi (troppi messaggi in poco tempo).
+- [anti-spam-sticker](Gruppo-admin-automod-filtri.md#admin-automod-filtri-anti-spam-sticker) · /admin-automod-filtri: Configura l'anti-spam sticker (troppi sticker in poco tempo).
+- [anti-zalgo](Gruppo-admin-automod-filtri.md#admin-automod-filtri-anti-zalgo) · /admin-automod-filtri: Attiva o disattiva l'anti-zalgo (testo con segni diacritici anomali).
+- [appelli canale](Gruppo-mod-ban.md#mod-ban-appelli-canale) · /mod-ban: Sceglie il canale staff per gli appelli (vuoto per spegnerli).
+- [appelli elenco](Gruppo-mod-ban.md#mod-ban-appelli-elenco) · /mod-ban: Mostra gli ultimi appelli del server.
+- [appelli timeout](Gruppo-mod-ban.md#mod-ban-appelli-timeout) · /mod-ban: Accende o spegne gli appelli anche per i timeout.
+- [applica](Gruppo-mod-sanzioni.md#mod-sanzioni-applica) · /mod-sanzioni: Dà la sanzione di un motivo pronto, che puoi cambiare prima di confermare.
+- [apri](Gruppo-admin-torneo.md#admin-torneo-apri) · /admin-torneo: Apre il torneo: i giocatori possono iscriversi.
+- [apri](Gruppo-ticket.md#ticket-apri) · /ticket: Apri un ticket (lo staff anche per un utente o da un messaggio).
+- [archivio](Gruppo-admin-ticket.md#admin-ticket-archivio) · /admin-ticket: Canale dove il bot archivia il transcript di ogni ticket chiuso.
+- [archivio-canale](Gruppo-admin-log.md#admin-log-archivio-canale) · /admin-log: Scarica in un file gli ultimi messaggi di un canale, anche quelli appena cancellati.
+- [aspetto](Gruppo-admin-ticket-pannelli.md#admin-ticket-pannelli-aspetto) · /admin-ticket-pannelli: Colore del bottone, testo del menu e messaggio di apertura di un pannello.
+- [assegna-lobby](Gruppo-admin-economia.md#admin-economia-assegna-lobby) · /admin-economia: Premio partecipazione: assegna coin a chi è in vocale ORA, dalla cassa del server.
+- [assegna-winner](Gruppo-admin-economia.md#admin-economia-assegna-winner) · /admin-economia: Premio vincitore: assegna coin a un membro, dalla cassa del server.
+- [assistente](Gruppo-ticket.md#ticket-assistente) · /ticket: Risposta dell'assistente AI (per lo staff: bozza e smistamento).
+- [assistente](Gruppo-app-app.md#assistente) · iYokai App: Il tuo assistente personale: chiedi come fare una cosa.
+- [attesa](Gruppo-admin-ticket-opzioni.md#admin-ticket-opzioni-attesa) · /admin-ticket-opzioni: Sposta in una categoria i ticket che aspettano l'utente.
+- [attese](Gruppo-monete.md#monete-attese) · /monete: Quando potrai di nuovo usare daily e work.
+- [attiva](Gruppo-admin-ai.md#admin-ai-attiva) · /admin-ai: Accende o spegne l'AI (serve consenso)
+- [attivita](Gruppo-giochi-animali.md#giochi-animali-attivita) · /giochi-animali: Un'attività con un tuo animale in salute: ti porta qualche moneta (ogni 2 ore).
+- [auto](Gruppo-admin-messaggi.md#admin-messaggi-auto) · /admin-messaggi: Automatismi: citazioni, correzione link, pubblicazione annunci, accorciatore.
+- [auto aggiungi](Gruppo-admin-ruoli.md#admin-ruoli-auto-aggiungi) · /admin-ruoli: Aggiungi un ruolo dato in automatico a chi entra.
+- [auto catalogo](Gruppo-giochi-mondo.md#giochi-mondo-auto-catalogo) · /giochi-mondo: Le auto da collezione che puoi comprare.
+- [auto compra](Gruppo-giochi-mondo.md#giochi-mondo-auto-compra) · /giochi-mondo: Compra un'auto da collezione per il tuo garage.
+- [auto elenco](Gruppo-admin-ruoli.md#admin-ruoli-auto-elenco) · /admin-ruoli: Mostra i ruoli automatici del server.
+- [auto foto](Gruppo-giochi-mondo.md#giochi-mondo-auto-foto) · /giochi-mondo: Metti la foto della tua auto (solo l'immagine ricodificata si conserva).
+- [auto foto-togli](Gruppo-giochi-mondo.md#giochi-mondo-auto-foto-togli) · /giochi-mondo: Toglie la foto di una tua auto.
+- [auto gara](Gruppo-giochi-mondo.md#giochi-mondo-auto-gara) · /giochi-mondo: Gara con una tua auto contro il banco o contro un membro, anche con una puntata.
+- [auto garage](Gruppo-giochi-mondo.md#giochi-mondo-auto-garage) · /giochi-mondo: Le auto del tuo garage (o di un altro membro).
+- [auto potenzia](Gruppo-giochi-mondo.md#giochi-mondo-auto-potenzia) · /giochi-mondo: Potenzia una parte della tua auto con le monete.
+- [auto ricorda](Gruppo-admin-ruoli.md#admin-ruoli-auto-ricorda) · /admin-ruoli: Ridai i ruoli a chi esce e rientra entro un certo tempo.
+- [auto ricorda-ruoli](Gruppo-admin-ruoli.md#admin-ruoli-auto-ricorda-ruoli) · /admin-ruoli: Scegli quali ruoli si ridanno a chi rientra e quali mai.
+- [auto sincronizza](Gruppo-admin-ruoli.md#admin-ruoli-auto-sincronizza) · /admin-ruoli: Dai i ruoli automatici anche ai membri già nel server.
+- [auto togli](Gruppo-admin-ruoli.md#admin-ruoli-auto-togli) · /admin-ruoli: Togli un ruolo dato in automatico a chi entra.
+- [auto togli-foto](Gruppo-admin-giochi.md#admin-giochi-auto-togli-foto) · /admin-giochi: Toglie la foto di un'auto di un membro (una o tutte).
+- [auto vedi](Gruppo-giochi-mondo.md#giochi-mondo-auto-vedi) · /giochi-mondo: La scheda di un'auto del garage, con la sua foto.
+- [autovendita](Gruppo-giochi-mondo.md#giochi-mondo-autovendita) · /giochi-mondo: Vendi un oggetto da solo quando il cambio del giorno arriva alla soglia.
+- [avatar-check](Gruppo-admin-sicurezza-antiraid.md#admin-sicurezza-antiraid-avatar-check) · /admin-sicurezza-antiraid: Attiva/disattiva il rilevamento avatar assente.
+- [avventura](Gruppo-giochi-mondo.md#giochi-mondo-avventura) · /giochi-mondo: Una storia a scelte: il finale dà monete (una volta ogni 6 ore).
+- [avvia](Gruppo-admin-giveaway.md#admin-giveaway-avvia) · /admin-giveaway: Avvia un giveaway.
+- [avvisi](Gruppo-admin-ticket-opzioni.md#admin-ticket-opzioni-avvisi) · /admin-ticket-opzioni: Chi avvisare all'apertura e primo messaggio fissato.
+- [avvisi azzera](Gruppo-mod-casi.md#mod-casi-avvisi-azzera) · /mod-casi: Toglie tutti i warn attivi di un membro (serve «Gestire il server»).
+- [avvisi azzera-tutti](Gruppo-mod-casi.md#mod-casi-avvisi-azzera-tutti) · /mod-casi: Toglie i warn attivi di tutto il server (serve «Gestire il server»).
+- [avvisi classifica](Gruppo-mod-casi.md#mod-casi-avvisi-classifica) · /mod-casi: I membri con più warn attivi.
+- [avvisi elenco](Gruppo-mod-casi.md#mod-casi-avvisi-elenco) · /mod-casi: Tutti i warn attivi del server, a pagine.
+- [avvisi togli](Gruppo-mod-casi.md#mod-casi-avvisi-togli) · /mod-casi: Toglie un singolo warn (per numero di caso).
+- [avviso](Gruppo-admin-automod.md#admin-automod-avviso) · /admin-automod: Avvisa chi si vede cancellare un messaggio dall'AutoMod.
+- [avviso](Gruppo-ai.md#ai-avviso) · /ai: Segui fino a 3 parole: ti avviso quando se ne parla molto.
+- [avviso-topic](Gruppo-admin-benvenuto.md#admin-benvenuto-avviso-topic) · /admin-benvenuto: Avvisa in un canale quando cambia l'argomento di un canale.
+- [azioni](Gruppo-admin-messaggi-tag.md#admin-messaggi-tag-azioni) · /admin-messaggi-tag: Azioni sicure di un tag: ruolo, messaggio, reazione (fino a 3).
+- [azzera](Gruppo-admin-automod.md#admin-automod-azzera) · /admin-automod: Azzera un contatore delle regole AutoMod.
+- [azzera](Gruppo-admin-economia.md#admin-economia-azzera) · /admin-economia: Azzera i saldi di tutto il server (scrivi il nome del server).
+- [azzera](Gruppo-admin-inviti.md#admin-inviti-azzera) · /admin-inviti: Cancella lo storico degli inviti e i bonus del server.
+- [azzera](Gruppo-admin-livelli-rep.md#admin-livelli-rep-azzera) · /admin-livelli-rep: Azzera la reputazione di tutto il server (serve la parola di conferma).
+- [azzera](Gruppo-admin-ruoli.md#admin-ruoli-azzera) · /admin-ruoli: Togli tutti i ruoli a un membro, con conferma.
+- [azzera auto](Gruppo-admin-livelli.md#admin-livelli-azzera-auto) · /admin-livelli: Azzera chi esce o viene bannato; blocca XP e azzeramenti al proprietario.
+- [azzera importa](Gruppo-admin-livelli.md#admin-livelli-azzera-importa) · /admin-livelli: Carica gli XP da un file JSON o CSV esportato da un altro bot.
+- [azzera ripristina](Gruppo-admin-livelli.md#admin-livelli-azzera-ripristina) · /admin-livelli: Rimette gli XP di una copia di sicurezza (valida 30 giorni).
+- [azzera server](Gruppo-admin-livelli.md#admin-livelli-azzera-server) · /admin-livelli: Azzera gli XP di tutto il server (prima fa una copia di sicurezza).
+- [azzera-inventari](Gruppo-admin-economia.md#admin-economia-azzera-inventari) · /admin-economia: Svuota gli inventari di tutto il server (scrivi il nome del server).
+- [azzera-pausa](Gruppo-ticket.md#ticket-azzera-pausa) · /ticket: Togli la pausa tra due ticket a un utente.
+
+## B
+
+- [backup automatico](Gruppo-founder.md#founder-backup-automatico) · /founder: Copie automatiche della struttura a intervalli.
+- [backup permessi](Gruppo-founder.md#founder-backup-permessi) · /founder: Chi può creare e chi può caricare i backup (solo l'owner).
+- [backup sincronia](Gruppo-founder.md#founder-backup-sincronia) · /founder: Tieni uguali ban e ruoli con un altro tuo server.
+- [backup sincronia-canali](Gruppo-founder.md#founder-backup-sincronia-canali) · /founder: Copia i messaggi tra due canali tuoi, in una o in due direzioni.
+- [balance](Gruppo-monete.md#monete-balance) · /monete: Mostra i tuoi coin.
+- [ban](Gruppo-mod-ban.md#mod-ban-ban) · /mod-ban: Banna permanentemente un membro.
+- [battitura](Gruppo-giochi.md#giochi-battitura) · /giochi: Gara di battitura: copia il testo mostrato nell'immagine.
+- [battitura aggiungi](Gruppo-admin-giochi.md#admin-giochi-battitura-aggiungi) · /admin-giochi: Aggiunge un testo per la battitura (finestra).
+- [battitura elenca](Gruppo-admin-giochi.md#admin-giochi-battitura-elenca) · /admin-giochi: I testi di battitura del server.
+- [battitura rimuovi](Gruppo-admin-giochi.md#admin-giochi-battitura-rimuovi) · /admin-giochi: Toglie un testo di battitura.
+- [bingo](Gruppo-giochi-sala.md#giochi-sala-bingo) · /giochi-sala: Bingo tra membri: completa una riga della cartella per vincere il piatto.
+- [bitrate](Gruppo-vocali.md#vocali-bitrate) · /vocali: Imposta la qualità audio del canale (kbps).
+- [blacklist server-add](Gruppo-owner.md#owner-blacklist-server-add) · /owner: Blocca un server (il bot esce).
+- [blacklist server-list](Gruppo-owner.md#owner-blacklist-server-list) · /owner: Server bloccati.
+- [blacklist server-remove](Gruppo-owner.md#owner-blacklist-server-remove) · /owner: Toglie un server.
+- [blacklist utente-add](Gruppo-owner.md#owner-blacklist-utente-add) · /owner: Blocca un utente dal bot.
+- [blacklist utente-list](Gruppo-owner.md#owner-blacklist-utente-list) · /owner: Utenti bloccati.
+- [blacklist utente-remove](Gruppo-owner.md#owner-blacklist-utente-remove) · /owner: Toglie un utente.
+- [blacklist-add](Gruppo-admin-sicurezza-verifica.md#admin-sicurezza-verifica-blacklist-add) · /admin-sicurezza-verifica: Aggiungi un utente alla blacklist.
+- [blacklist-remove](Gruppo-admin-sicurezza-verifica.md#admin-sicurezza-verifica-blacklist-remove) · /admin-sicurezza-verifica: Rimuovi un utente dalla blacklist.
+- [blocca-parola](Gruppo-owner-radio.md#owner-radio-blocca-parola) · /owner-radio: Parole vietate nei titoli in tutto il bot.
+- [blocco attiva](Gruppo-mod-canali.md#mod-canali-blocco-attiva) · /mod-canali: Blocca tutti i canali, gli inviti e gli ingressi del server.
+- [blocco canali](Gruppo-mod-canali.md#mod-canali-blocco-canali) · /mod-canali: Blocca solo alcuni canali (scelti da un menu) o il gruppo salvato.
+- [blocco stato](Gruppo-mod-canali.md#mod-canali-blocco-stato) · /mod-canali: Mostra se c'e' un blocco attivo, da quando e quando finisce.
+- [blocco togli](Gruppo-mod-canali.md#mod-canali-blocco-togli) · /mod-canali: Riapre il server com'era prima del blocco.
+- [bloxlink](Gruppo-admin-ticket.md#admin-ticket-bloxlink) · /admin-ticket: Inserisci o togli la chiave Bloxlink del server (per il profilo Roblox nei ticket).
+- [bluesky](Gruppo-admin-alert.md#admin-alert-bluesky) · /admin-alert: Avvisa dei nuovi post di un profilo Bluesky.
+- [blur](Gruppo-immagini.md#immagini-blur) · /immagini: Applica una sfocatura a un'immagine.
+- [bomba](Gruppo-giochi-sala.md#giochi-sala-bomba) · /giochi-sala: Taglia il filo giusto: chi fa esplodere la bomba esce, l'ultimo vince.
+- [bonus](Gruppo-admin-inviti.md#admin-inviti-bonus) · /admin-inviti: Aggiungi o togli inviti a un membro (punti dello staff).
+- [boost](Gruppo-admin-benvenuto.md#admin-benvenuto-boost) · /admin-benvenuto: Configura il messaggio di boost.
+- [boost gilda](Gruppo-monete-clan.md#monete-clan-boost-gilda) · /monete-clan: Acquista un boost ×2 per 24h per TUTTI i membri, dalla tesoreria.
+- [boost individuale](Gruppo-monete-clan.md#monete-clan-boost-individuale) · /monete-clan: Acquista un boost personale ×2 per 24h sul tuo tick vocale di gilda.
+- [borsa ordine](Gruppo-giochi-mondo.md#giochi-mondo-borsa-ordine) · /giochi-mondo: Un ordine automatico: compra o vendi quando il prezzo arriva alla soglia.
+- [borsa ordini](Gruppo-giochi-mondo.md#giochi-mondo-borsa-ordini) · /giochi-mondo: I tuoi ordini automatici (con un numero lo annulli).
+- [borsa prezzi](Gruppo-giochi-mondo.md#giochi-mondo-borsa-prezzi) · /giochi-mondo: I prezzi della borsa finta e i tuoi titoli.
+- [borsa scambia](Gruppo-giochi-mondo.md#giochi-mondo-borsa-scambia) · /giochi-mondo: Compra o vendi titoli della borsa finta al prezzo di adesso.
+- [boss avvia](Gruppo-admin-ai.md#admin-ai-boss-avvia) · /admin-ai: Fa comparire subito il World Boss.
+- [boss imposta](Gruppo-admin-ai.md#admin-ai-boss-imposta) · /admin-ai: Canale, giorni, ora e premi del boss
+- [brano cerca](Gruppo-music.md#music-brano-cerca) · /music: Cerca un brano e scegli tra 10 risultati.
+- [brano karaoke](Gruppo-music.md#music-brano-karaoke) · /music: Mostra le righe del brano mentre suona, a tempo.
+- [brano ricomincia](Gruppo-music.md#music-brano-ricomincia) · /music: Rifà partire da capo il brano in corso.
+- [brano testo](Gruppo-music.md#music-brano-testo) · /music: Mostra il testo del brano in corso.
+- [brano vai-a](Gruppo-music.md#music-brano-vai-a) · /music: Va a un punto del brano: 1:30, +0:30 avanti, -0:15 indietro.
+
+## C
+
+- [calcola](Gruppo-level.md#level-calcola) · /level: Quanti messaggi o minuti in vocale mancano per arrivare a un livello.
+- [calore](Gruppo-admin-automod.md#admin-automod-calore) · /admin-automod: Calore: le regole danno punti che calano col tempo; alla soglia scatta una sanzione.
+- [canale](Gruppo-admin-ai.md#admin-ai-canale) · /admin-ai: Spegne o riaccende l'AI in un canale.
+- [canale](Gruppo-admin-log.md#admin-log-canale) · /admin-log: Imposta il canale (o il forum) dei log del server.
+- [canale](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-canale) · /admin-ruoli-menu: Crea un canale per i menu dei ruoli: tutti leggono, scrive solo il bot.
+- [canale](Gruppo-admin-ticket-opzioni.md#admin-ticket-opzioni-canale) · /admin-ticket-opzioni: Nome del canale, categorie di riserva e ticket come thread privati.
+- [canale cerca](Gruppo-app-app.md#canale-cerca) · iYokai App: Cerca un testo negli ultimi messaggi del canale.
+- [canale promemoria](Gruppo-app-app.md#canale-promemoria) · iYokai App: Il bot scrive un promemoria in questo canale tra il tempo che scegli.
+- [canale riassumi](Gruppo-app-app.md#canale-riassumi) · iYokai App: Riassume gli ultimi messaggi del canale.
+- [canale traduci](Gruppo-app-app.md#canale-traduci) · iYokai App: Traduce gli ultimi messaggi del canale nella tua lingua.
+- [canale-allarmi](Gruppo-admin-sicurezza-antinuke.md#admin-sicurezza-antinuke-canale-allarmi) · /admin-sicurezza-antinuke: Sceglie dove arrivano gli allarmi dell'Anti-Nuke (canale o forum).
+- [canale-media](Gruppo-admin-automod-filtri.md#admin-automod-filtri-canale-media) · /admin-automod-filtri: Canale solo media, senza allegati o normale.
+- [canale-report](Gruppo-admin-bot-config.md#admin-bot-config-canale-report) · /admin-bot-config: Imposta il canale delle segnalazioni.
+- [canale-richieste](Gruppo-admin-musica.md#admin-musica-canale-richieste) · /admin-musica: Canale dove si scrive un titolo per metterlo in coda, con il player.
+- [canale-suggerimenti](Gruppo-admin-bot-config.md#admin-bot-config-canale-suggerimenti) · /admin-bot-config: Imposta il canale dei suggerimenti.
+- [canali](Gruppo-admin-livelli-guadagno.md#admin-livelli-guadagno-canali) · /admin-livelli-guadagno: Dà XP in tutti i canali tranne gli esclusi, oppure solo in quelli dell'elenco.
+- [cancella](Gruppo-admin-inviti.md#admin-inviti-cancella) · /admin-inviti: Cancella inviti: uno, quelli poco usati o quelli di un canale.
+- [cancella](Gruppo-admin-livelli-rep.md#admin-livelli-rep-cancella) · /admin-livelli-rep: Porta a zero la reputazione di un membro.
+- [cancella](Gruppo-torneo.md#torneo-cancella) · /torneo: Cancelli i tuoi verdetti e segnalazioni di iYokai AC.
+- [candidature crea](Gruppo-admin-moduli.md#admin-moduli-candidature-crea) · /admin-moduli: Crea un modulo o una candidatura.
+- [candidature elenco](Gruppo-admin-moduli.md#admin-moduli-candidature-elenco) · /admin-moduli: I moduli di questo server.
+- [candidature elimina](Gruppo-admin-moduli.md#admin-moduli-candidature-elimina) · /admin-moduli: Elimina un modulo e le sue risposte.
+- [cap](Gruppo-admin-vocali.md#admin-vocali-cap) · /admin-vocali: Imposta il numero massimo di vocali temporanei per categoria.
+- [card](Gruppo-admin-livelli.md#admin-livelli-card) · /admin-livelli: Mostra o nascondi in questo server gli sfondi con immagine di card e profili.
+- [carica](Gruppo-admin-backup.md#admin-backup-carica) · /admin-backup: Ricarica in questo server una copia salvata, scegliendo le parti.
+- [carica](Gruppo-music-playlist.md#music-playlist-carica) · /music-playlist: Mette in coda una tua playlist salvata.
+- [carico](Gruppo-mod-casi.md#mod-casi-carico) · /mod-casi: Carico dello staff e turni proposti. Solo amministratori, mai pubblico.
+- [carta](Gruppo-giochi.md#giochi-carta) · /giochi: Indovina la carta estratta: colore, seme o valore.
+- [carte](Gruppo-giochi-sala.md#giochi-sala-carte) · /giochi-sala: Carte a turni: stesso colore o stesso numero, chi finisce le carte vince.
+- [carte avvia](Gruppo-giochi.md#giochi-carte-avvia) · /giochi: Gioco di carte: completa la frase con la carta più divertente.
+- [carte pacchetti](Gruppo-admin-giochi.md#admin-giochi-carte-pacchetti) · /admin-giochi: Quali pacchetti di carte sono accesi nel server.
+- [cartella](Gruppo-owner-radio.md#owner-radio-cartella) · /owner-radio: Cartella dell'owner: elenco, rilettura, anteprime.
+- [casa](Gruppo-giochi-mondo.md#giochi-mondo-casa) · /giochi-mondo: La tua casa: arredala con i gettoni (la moneta di tutti i server).
+- [casi](Gruppo-admin-sicurezza-antinuke.md#admin-sicurezza-antinuke-casi) · /admin-sicurezza-antinuke: Registro degli attacchi fermati: elenco o dettaglio di un caso.
+- [caso attive](Gruppo-mod-casi.md#mod-casi-caso-attive) · /mod-casi: Sanzioni ancora in corso: tempban, timeout, mute, lock a tempo.
+- [caso chat](Gruppo-mod-casi.md#mod-casi-caso-chat) · /mod-casi: Manda il registro degli ultimi messaggi del canale salvato con un caso.
+- [caso classifica-staff](Gruppo-mod-casi.md#mod-casi-caso-classifica-staff) · /mod-casi: Classifica dei moderatori per numero di azioni, o casi di uno solo.
+- [caso durata](Gruppo-mod-casi.md#mod-casi-caso-durata) · /mod-casi: Cambia la durata di un tempban, di un timeout o di un mute ancora in corso.
+- [caso elimina](Gruppo-mod-casi.md#mod-casi-caso-elimina) · /mod-casi: Elimina un caso (serve «Gestire il server»).
+- [caso esporta](Gruppo-mod-casi.md#mod-casi-caso-esporta) · /mod-casi: Manda in un file di testo i casi e le note di un membro.
+- [caso motivo](Gruppo-mod-casi.md#mod-casi-caso-motivo) · /mod-casi: Cambia il motivo di un caso già registrato.
+- [caso nascondi](Gruppo-mod-casi.md#mod-casi-caso-nascondi) · /mod-casi: Nasconde un caso (non conta in classifiche e avvisi) o lo riattiva.
+- [caso prova](Gruppo-mod-casi.md#mod-casi-caso-prova) · /mod-casi: Allega una prova (immagine, PDF o TXT) a un caso; senza file mostra quelle già allegate.
+- [caso registra](Gruppo-mod-casi.md#mod-casi-caso-registra) · /mod-casi: Registra un caso senza eseguire l'azione (sanzione data fuori dal bot).
+- [caso storico](Gruppo-mod-casi.md#mod-casi-caso-storico) · /mod-casi: Mostra lo storico casi di un membro.
+- [caso vedi](Gruppo-mod-casi.md#mod-casi-caso-vedi) · /mod-casi: Mostra i dettagli di un singolo caso.
+- [cassa](Gruppo-monete.md#monete-cassa) · /monete: Mostra il saldo della cassa del server.
+- [cassa-premium](Gruppo-admin-economia.md#admin-economia-cassa-premium) · /admin-economia: Sblocca un mese di bot premium spendendo dalla cassa.
+- [casuale](Gruppo-fun.md#fun-casuale) · /fun: Preferiresti, argomento, consiglio, oggetto magico, classe.
+- [categoria aggiungi](Gruppo-admin-ticket.md#admin-ticket-categoria-aggiungi) · /admin-ticket: Aggiungi (o aggiorna) una categoria di ticket.
+- [categoria elenco](Gruppo-admin-ticket.md#admin-ticket-categoria-elenco) · /admin-ticket: Elenca le categorie di ticket configurate.
+- [categoria togli](Gruppo-admin-ticket.md#admin-ticket-categoria-togli) · /admin-ticket: Rimuovi una categoria di ticket.
+- [cerca](Gruppo-mod-ban.md#mod-ban-cerca) · /mod-ban: Cerca tra i ban del server per nome, ID o motivo.
+- [cerca](Gruppo-utility-web.md#utility-web-cerca) · /utility-web: Cerca qualsiasi cosa: una risposta rapida, il web o dei video.
+- [cerca canale](Gruppo-admin-log.md#admin-log-cerca-canale) · /admin-log: Mostra lo storico eventi di un canale.
+- [cerca ruolo](Gruppo-admin-log.md#admin-log-cerca-ruolo) · /admin-log: Mostra lo storico eventi di un ruolo.
+- [cerca utente](Gruppo-admin-log.md#admin-log-cerca-utente) · /admin-log: Mostra lo storico eventi di un utente.
+- [chat carica](Gruppo-admin-backup.md#admin-backup-chat-carica) · /admin-backup: Ricarica una chat salvata in un canale, anche diverso.
+- [chat salva](Gruppo-admin-backup.md#admin-backup-chat-salva) · /admin-backup: Salva gli ultimi messaggi di un canale (fino a 1000) per ricaricarli dopo.
+- [chiedi-chiusura](Gruppo-ticket.md#ticket-chiedi-chiusura) · /ticket: Chiedi all'utente se il ticket si può chiudere.
+- [chiudi](Gruppo-admin-giveaway.md#admin-giveaway-chiudi) · /admin-giveaway: Chiude un giveaway prima del tempo ed estrae i vincitori.
+- [chiudi](Gruppo-admin-torneo.md#admin-torneo-chiudi) · /admin-torneo: Chiude il torneo.
+- [chiudi-tutti](Gruppo-admin-ticket.md#admin-ticket-chiudi-tutti) · /admin-ticket: Chiudi i ticket aperti (fino a 25 alla volta).
+- [chiusura](Gruppo-admin-ticket-opzioni.md#admin-ticket-opzioni-chiusura) · /admin-ticket-opzioni: Conferma, chiusura in due passi, chiusi, nomi.
+- [chiusura-auto](Gruppo-admin-ticket.md#admin-ticket-chiusura-auto) · /admin-ticket: Chiudi i ticket fermi da N minuti (0 = spenta).
+- [citazioni aggiungi](Gruppo-fun.md#fun-citazioni-aggiungi) · /fun: Salva una citazione del server.
+- [citazioni azione](Gruppo-admin-moduli.md#admin-moduli-citazioni-azione) · /admin-moduli: Esporta, importa o elimina le citazioni (JSON).
+- [citazioni caso](Gruppo-fun.md#fun-citazioni-caso) · /fun: Mostra una citazione a caso: del server o tra quelle famose.
+- [citazioni cerca](Gruppo-fun.md#fun-citazioni-cerca) · /fun: Cerca una parola tra le citazioni del server.
+- [citazioni elimina](Gruppo-fun.md#fun-citazioni-elimina) · /fun: Elimina una citazione che hai salvato tu.
+- [claim](Gruppo-ticket.md#ticket-claim) · /ticket: Prendi in carico questo ticket.
+- [claim](Gruppo-vocali.md#vocali-claim) · /vocali: Prendi il canale se il proprietario non c'è più.
+- [classifica](Gruppo-admin-torneo.md#admin-torneo-classifica) · /admin-torneo: Pubblica la classifica dal vivo in questo canale.
+- [classifica](Gruppo-monete-clan.md#monete-clan-classifica) · /monete-clan: Classifica delle gilde per XP (mensile o totale).
+- [classifica](Gruppo-torneo.md#torneo-classifica) · /torneo: La classifica di un torneo.
+- [classifica-ruoli](Gruppo-admin-livelli.md#admin-livelli-classifica-ruoli) · /admin-livelli: Un ruolo al primo della classifica XP, ai primi 3 o ai primi 10 (aggiornato ogni ora).
+- [clear](Gruppo-mod-canali.md#mod-canali-clear) · /mod-canali: Cancella un numero di messaggi, con filtri opzionali.
+- [close](Gruppo-ticket.md#ticket-close) · /ticket: Chiudi questo ticket.
+- [coda anteprime](Gruppo-music.md#music-coda-anteprime) · /music: Mette in coda i brani in anteprima dell'owner del bot.
+- [coda cerca](Gruppo-music.md#music-coda-cerca) · /music: Cerca un brano nella coda per titolo.
+- [coda cima](Gruppo-music.md#music-coda-cima) · /music: Porta un brano della coda in cima, subito dopo quello in corso.
+- [coda miei](Gruppo-music.md#music-coda-miei) · /music: Toglie dalla coda tutti i tuoi brani.
+- [coda mostra](Gruppo-music.md#music-coda-mostra) · /music: Mostra la coda di riproduzione.
+- [coda pulisci](Gruppo-music.md#music-coda-pulisci) · /music: Toglie dalla coda i brani di chi non e' piu' nel canale vocale.
+- [coda ripristina](Gruppo-music.md#music-coda-ripristina) · /music: Rimette in coda i brani salvati del tuo canale vocale (dopo un riavvio).
+- [coda salta](Gruppo-music.md#music-coda-salta) · /music: Toglie dalla coda un intervallo di posizioni e/o i brani di un utente.
+- [coda salta-a](Gruppo-music.md#music-coda-salta-a) · /music: Salta direttamente al brano numero N della coda.
+- [coda sposta](Gruppo-music.md#music-coda-sposta) · /music: Sposta un brano della coda in un'altra posizione.
+- [coda subito](Gruppo-music.md#music-coda-subito) · /music: Fa partire subito un brano della coda, saltando quello in corso.
+- [coda svuota](Gruppo-music.md#music-coda-svuota) · /music: Svuota la coda, senza toccare la traccia in riproduzione.
+- [coda togli](Gruppo-music.md#music-coda-togli) · /music: Toglie un brano dalla coda.
+- [coda ultimo](Gruppo-music.md#music-coda-ultimo) · /music: Toglie l'ultimo brano che hai messo in coda.
+- [codice](Gruppo-admin-torneo.md#admin-torneo-codice) · /admin-torneo: Genera il codice del torneo da dare ai giocatori al briefing.
+- [codici](Gruppo-admin-inviti.md#admin-inviti-codici) · /admin-inviti: I codici d'invito creati da un membro, a pagine da 10.
+- [cog load](Gruppo-owner.md#owner-cog-load) · /owner: Carica un'estensione.
+- [cog reload](Gruppo-owner.md#owner-cog-reload) · /owner: Ricarica o aggiorna un'estensione.
+- [cog unload](Gruppo-owner.md#owner-cog-unload) · /owner: Scarica un'estensione.
+- [coinflip](Gruppo-fun.md#fun-coinflip) · /fun: Lancia una moneta: testa o croce.
+- [collabora](Gruppo-music-playlist.md#music-playlist-collabora) · /music-playlist: Chi può modificare una tua playlist.
+- [collega](Gruppo-admin-backup.md#admin-backup-collega) · /admin-backup: Collega QUESTO server come backup, con il codice ricevuto dal server principale.
+- [collezione compra](Gruppo-level.md#level-collezione-compra) · /level: Compra un badge o uno sfondo con le tue coin.
+- [collezione equipaggia](Gruppo-level.md#level-collezione-equipaggia) · /level: Metti un badge o uno sfondo sul tuo profilo (senza oggetto lo togli).
+- [collezione negozio](Gruppo-level.md#level-collezione-negozio) · /level: Mostra badge e sfondi in vendita e quelli che hai.
+- [colori](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-colori) · /admin-ruoli-menu: Usa i ruoli di un menu «unique» come tavolozza dei colori del nome.
+- [comandi](Gruppo-admin-livelli-guadagno.md#admin-livelli-guadagno-comandi) · /admin-livelli-guadagno: Accende o spegne l'XP per l'uso dei comandi slash (di base spento).
+- [combattimento](Gruppo-giochi-sala.md#giochi-sala-combattimento) · /giochi-sala: Combattimento fino a 6 con regole tue: vite, giri e oggetti.
+- [compleanni canale](Gruppo-admin-moduli.md#admin-moduli-compleanni-canale) · /admin-moduli: Scegli il canale degli auguri (vuoto per spegnerli).
+- [compleanni membro](Gruppo-admin-moduli.md#admin-moduli-compleanni-membro) · /admin-moduli: Registra il compleanno di un membro (solo giorno e mese).
+- [compleanni ruolo](Gruppo-admin-moduli.md#admin-moduli-compleanni-ruolo) · /admin-moduli: Un ruolo per 24 ore a chi compie gli anni (vuoto per toglierlo).
+- [compleanni stato](Gruppo-admin-moduli.md#admin-moduli-compleanni-stato) · /admin-moduli: Come sono impostati gli auguri di compleanno.
+- [compleanno imposta](Gruppo-utility-server.md#utility-server-compleanno-imposta) · /utility-server: Registra il tuo compleanno (solo giorno e mese).
+- [compleanno mostra](Gruppo-utility-server.md#utility-server-compleanno-mostra) · /utility-server: Mostra il tuo compleanno o quello di un membro.
+- [compleanno prossimi](Gruppo-utility-server.md#utility-server-compleanno-prossimi) · /utility-server: I prossimi compleanni del server.
+- [compleanno rimuovi](Gruppo-utility-server.md#utility-server-compleanno-rimuovi) · /utility-server: Cancella il tuo compleanno.
+- [compra](Gruppo-giochi-animali.md#giochi-animali-compra) · /giochi-animali: Compra un animale da accudire.
+- [compra-canale](Gruppo-monete-clan.md#monete-clan-compra-canale) · /monete-clan: Sblocca un nuovo canale extra per la tua gilda.
+- [condividi](Gruppo-music-playlist.md#music-playlist-condividi) · /music-playlist: Crea un codice per condividere una tua playlist.
+- [conferma](Gruppo-torneo.md#torneo-conferma) · /torneo: Confermi il risultato dichiarato dal tuo avversario.
+- [conoscenza aggiungi](Gruppo-admin-ai.md#admin-ai-conoscenza-aggiungi) · /admin-ai: Aggiunge una voce alla conoscenza
+- [conoscenza elenco](Gruppo-admin-ai.md#admin-ai-conoscenza-elenco) · /admin-ai: Le voci della base di conoscenza.
+- [conoscenza togli](Gruppo-admin-ai.md#admin-ai-conoscenza-togli) · /admin-ai: Toglie una voce dalla base di conoscenza.
+- [consenso](Gruppo-torneo.md#torneo-consenso) · /torneo: Leggi cosa raccoglie iYokai AC e decidi se accettare.
+- [contatori azzera](Gruppo-admin-moduli.md#admin-moduli-contatori-azzera) · /admin-moduli: Smetti di aggiornare tutti i contatori (i canali restano).
+- [contatori categoria](Gruppo-admin-moduli.md#admin-moduli-contatori-categoria) · /admin-moduli: Crea una categoria con i contatori più usati.
+- [contatori crea](Gruppo-admin-moduli.md#admin-moduli-contatori-crea) · /admin-moduli: Crea un canale che mostra un numero.
+- [contatori elenco](Gruppo-admin-moduli.md#admin-moduli-contatori-elenco) · /admin-moduli: Mostra i contatori del server.
+- [contatori elimina](Gruppo-admin-moduli.md#admin-moduli-contatori-elimina) · /admin-moduli: Smetti di aggiornare un contatore (il canale resta).
+- [contatori modifica](Gruppo-admin-moduli.md#admin-moduli-contatori-modifica) · /admin-moduli: Cambia l'etichetta o l'obiettivo di un contatore.
+- [conteggio avvisami](Gruppo-giochi.md#giochi-conteggio-avvisami) · /giochi: Ti avviso nel canale quando il conteggio arriva a un numero.
+- [conteggio canale](Gruppo-admin-giochi.md#admin-giochi-conteggio-canale) · /admin-giochi: Scegli i canali dove si conta (fino a 10) e come.
+- [conteggio classifica](Gruppo-giochi.md#giochi-conteggio-classifica) · /giochi: Chi ha contato più numeri giusti.
+- [conteggio importa](Gruppo-admin-giochi.md#admin-giochi-conteggio-importa) · /admin-giochi: Porta in un canale i punteggi di un file CSV o JSON.
+- [conteggio regole](Gruppo-admin-giochi.md#admin-giochi-conteggio-regole) · /admin-giochi: Punizione dopo uno sbaglio e ruolo di chi ha contato per ultimo.
+- [conteggio traguardo](Gruppo-admin-giochi.md#admin-giochi-conteggio-traguardo) · /admin-giochi: Ruolo o messaggio quando il conteggio tocca un numero.
+- [contenuto](Gruppo-admin-automod-filtri.md#admin-automod-filtri-contenuto) · /admin-automod-filtri: Embed e inoltri controllati dai filtri; tipi di file vietati.
+- [contesta](Gruppo-torneo.md#torneo-contesta) · /torneo: Contesti un risultato: decidono i moderatori.
+- [contesti](Gruppo-admin-livelli-guadagno.md#admin-livelli-guadagno-contesti) · /admin-livelli-guadagno: Se thread, post dei forum e chat dei canali vocali danno XP.
+- [conto banca](Gruppo-monete.md#monete-conto-banca) · /monete: La tua banca: vedi, deposita o preleva (i furti toccano solo i contanti).
+- [conto deposito](Gruppo-monete.md#monete-conto-deposito) · /monete: Blocca monete della banca per 7 giorni e ricevi il 10% in più.
+- [conto dimettiti](Gruppo-monete.md#monete-conto-dimettiti) · /monete: Lascia il lavoro e ricomincia da stagista.
+- [conto guadagni](Gruppo-monete.md#monete-conto-guadagni) · /monete: Come si guadagnano monete in questo server.
+- [conto lavoro](Gruppo-monete.md#monete-conto-lavoro) · /monete: Il tuo lavoro attuale e quanto manca alla promozione.
+- [conto lotteria](Gruppo-monete.md#monete-conto-lotteria) · /monete: Compra biglietti della lotteria di oggi o guarda le ultime estrazioni.
+- [conto potenzia](Gruppo-monete.md#monete-conto-potenzia) · /monete: Potenzia il lavoro o il premio periodico: più livelli, più monete.
+- [conto prestigio](Gruppo-monete.md#monete-conto-prestigio) · /monete: Ricomincia da capo per un bonus permanente (+5% a lavoro e premio per livello).
+- [conto rimborso](Gruppo-monete.md#monete-conto-rimborso) · /monete: Riscuoti una parte delle tue perdite nei giochi, se il server la rimborsa.
+- [conto voto](Gruppo-monete.md#monete-conto-voto) · /monete: Riscatta il premio per aver votato il bot, o scegli il riscatto automatico.
+- [copia canale](Gruppo-admin-backup.md#admin-backup-copia-canale) · /admin-backup: Copia un canale con i permessi; una categoria con i suoi canali.
+- [copia ruolo](Gruppo-admin-backup.md#admin-backup-copia-ruolo) · /admin-backup: Copia un ruolo con i permessi e, a scelta, i permessi nei canali.
+- [corsa](Gruppo-giochi-sala.md#giochi-sala-corsa) · /giochi-sala: Corsa di animali: chi arriva primo prende il piatto.
+- [costruisci](Gruppo-admin-ai.md#admin-ai-costruisci) · /admin-ai: L'AI propone ruoli e canali; confermi tu
+- [crea](Gruppo-admin-backup.md#admin-backup-crea) · /admin-backup: Prepara il backup: codice di collegamento e link per il nuovo server.
+- [crea](Gruppo-admin-inviti.md#admin-inviti-crea) · /admin-inviti: Crea un invito senza scadenza, con nome e ruolo.
+- [crea](Gruppo-admin-messaggi-tag.md#admin-messaggi-tag-crea) · /admin-messaggi-tag: Crea un comando personalizzato.
+- [crea](Gruppo-admin-ruoli.md#admin-ruoli-crea) · /admin-ruoli: Crea un ruolo nuovo.
+- [crea](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-crea) · /admin-ruoli-menu: Crea un nuovo role menu.
+- [crea](Gruppo-admin-ticket-pannelli.md#admin-ticket-pannelli-crea) · /admin-ticket-pannelli: Crea un pannello di ticket.
+- [crea](Gruppo-admin-torneo.md#admin-torneo-crea) · /admin-torneo: Crea un torneo (resta in bozza finché non lo apri).
+- [crea](Gruppo-admin-vocali.md#admin-vocali-crea) · /admin-vocali: Crea la categoria e il canale generatore e configura tutto in un colpo.
+- [crea](Gruppo-monete-clan.md#monete-clan-crea) · /monete-clan: Crea una nuova gilda/clan.
+- [crea](Gruppo-music-playlist.md#music-playlist-crea) · /music-playlist: Crea una playlist vuota.
+- [crea-canali](Gruppo-admin-log.md#admin-log-crea-canali) · /admin-log: Crea una categoria privata con un canale per ogni tipo di log.
+- [crea-forum](Gruppo-admin-log.md#admin-log-crea-forum) · /admin-log: Crea un forum privato per i log: un post per ogni tipo.
+- [crea-personaggio](Gruppo-ai.md#ai-crea-personaggio) · /ai: Crea un personaggio AI con cui chattare.
+- [creatori](Gruppo-admin-messaggi-tag.md#admin-messaggi-tag-creatori) · /admin-messaggi-tag: Scegli il ruolo di chi può creare tag propri con /utility-server tag crea.
+- [cura](Gruppo-giochi-animali.md#giochi-animali-cura) · /giochi-animali: Dai da mangiare, pulisci o gioca con un animale (una volta all'ora per tipo).
+
+## D
+
+- [dado-del-giorno](Gruppo-giochi.md#giochi-dado-del-giorno) · /giochi: Un tiro al giorno da 1 a 100 e la classifica del server.
+- [dai](Gruppo-admin-ruoli.md#admin-ruoli-dai) · /admin-ruoli: Dai uno o più ruoli a un membro, anche per un tempo.
+- [daily](Gruppo-monete.md#monete-daily) · /monete: Riscuoti la ricompensa giornaliera.
+- [dati](Gruppo-torneo.md#torneo-dati) · /torneo: Vedi cosa iYokai AC ha di te: consensi, verdetti e segnalazioni.
+- [deny](Gruppo-vocali.md#vocali-deny) · /vocali: Vieta a un utente o a un ruolo di entrare nel canale.
+- [desktop avvisi](Gruppo-app-app.md#desktop-avvisi) · iYokai App: Accendi o spegni gli avvisi per menzioni e risposte sul programma.
+- [desktop collega](Gruppo-app-app.md#desktop-collega) · iYokai App: Collega iYokai Desktop: scrivi il codice breve che mostra il programma.
+- [desktop dispositivi](Gruppo-app-app.md#desktop-dispositivi) · iYokai App: I dispositivi collegati a iYokai Desktop: guardali e scollegali.
+- [desktop licenza](Gruppo-owner.md#owner-desktop-licenza) · /owner: Licenza Desktop di una persona.
+- [desktop parole](Gruppo-app-app.md#desktop-parole) · iYokai App: Le parole chiave che ti avvisano (separate da virgole; vuoto le toglie).
+- [desktop scollega](Gruppo-app-app.md#desktop-scollega) · iYokai App: Revoca il codice: il programma non entra più.
+- [desktop staff](Gruppo-app-app.md#desktop-staff) · iYokai App: Dai o togli a un dispositivo il permesso di agire sui server dove sei staff.
+- [desktop stato](Gruppo-app-app.md#desktop-stato) · iYokai App: Come è collegato iYokai Desktop e quali avvisi hai.
+- [diagnosi](Gruppo-admin-livelli.md#admin-livelli-diagnosi) · /admin-livelli: Spiega perché un membro non prende XP in un canale.
+- [diagnosi](Gruppo-admin-ruoli.md#admin-ruoli-diagnosi) · /admin-ruoli: Scopri perché il bot non riesce a dare un ruolo.
+- [dice](Gruppo-fun.md#fun-dice) · /fun: Tira un dado.
+- [diretta](Gruppo-admin-alert.md#admin-alert-diretta) · /admin-alert: Controlla ora se un canale Twitch, Kick o YouTube è in diretta.
+- [diretta](Gruppo-giochi-mondo.md#giochi-mondo-diretta) · /giochi-mondo: La tua diretta di oggi: più giorni di fila, più monete.
+- [disconnect](Gruppo-music.md#music-disconnect) · /music: Disconnette il music bot dal canale vocale.
+- [divertimento animale](Gruppo-app-app.md#divertimento-animale) · iYokai App: Mostra l'immagine di un animale a caso.
+- [divertimento barzelletta](Gruppo-app-app.md#divertimento-barzelletta) · iYokai App: Racconta una barzelletta a caso.
+- [divertimento casuale](Gruppo-app-app.md#divertimento-casuale) · iYokai App: Preferiresti, argomento, consiglio, oggetto magico.
+- [divertimento citazione](Gruppo-app-app.md#divertimento-citazione) · iYokai App: Mostra una citazione a caso.
+- [divertimento curiosita](Gruppo-app-app.md#divertimento-curiosita) · iYokai App: Mostra una curiosità a caso.
+- [divertimento dado](Gruppo-app-app.md#divertimento-dado) · iYokai App: Tira un dado, o una formula come 3d6+2.
+- [divertimento effetto](Gruppo-app-app.md#divertimento-effetto) · iYokai App: Effetto sull'avatar: arcobaleno, R.I.P., ricercato, triggered.
+- [divertimento forbici](Gruppo-app-app.md#divertimento-forbici) · iYokai App: Carta, forbici, sasso contro il bot.
+- [divertimento immagine](Gruppo-app-app.md#divertimento-immagine) · iYokai App: Cerca un'immagine adatta a tutti su Pixabay.
+- [divertimento meme](Gruppo-app-app.md#divertimento-meme) · iYokai App: Un meme con testo sopra e sotto, su un'immagine o su un avatar.
+- [divertimento moneta](Gruppo-app-app.md#divertimento-moneta) · iYokai App: Lancia una moneta: testa o croce.
+- [divertimento numero](Gruppo-app-app.md#divertimento-numero) · iYokai App: Un numero a caso in un intervallo.
+- [divertimento palla8](Gruppo-app-app.md#divertimento-palla8) · iYokai App: Fai una domanda alla palla magica 8.
+- [divertimento scegli](Gruppo-app-app.md#divertimento-scegli) · iYokai App: Scelgo a caso tra le opzioni che scrivi.
+- [divertimento ship](Gruppo-app-app.md#divertimento-ship) · iYokai App: Calcola la compatibilità tra due utenti.
+- [divertimento testo](Gruppo-app-app.md#divertimento-testo) · iYokai App: Scrivi un testo in uno stile speciale.
+- [divertimento valuta](Gruppo-app-app.md#divertimento-valuta) · iYokai App: Valuta qualcosa da 0 a 10.
+- [divieti](Gruppo-admin-messaggi-tag.md#admin-messaggi-tag-divieti) · /admin-messaggi-tag: Vieta un tag a un ruolo, un canale o un utente (al massimo 10 per elenco).
+- [dizionario](Gruppo-utility-web.md#utility-web-dizionario) · /utility-web: Il significato di una parola, da Wikizionario.
+- [dm-chiudi](Gruppo-ticket.md#ticket-dm-chiudi) · /ticket: Chiudi questa conversazione ModMail.
+- [documento](Gruppo-admin-torneo.md#admin-torneo-documento) · /admin-torneo: Imposta EULA, contratti, privacy o regolamento di questo torneo.
+- [drop](Gruppo-admin-economia.md#admin-economia-drop) · /admin-economia: Drop casuali: probabilità, importi, pausa e canale.
+- [dungeon avvia](Gruppo-admin-ai.md#admin-ai-dungeon-avvia) · /admin-ai: Avvia un dungeon di gruppo in un canale.
+- [dungeon storie](Gruppo-admin-ai.md#admin-ai-dungeon-storie) · /admin-ai: Storie di dungeon pronte per il tema
+- [duplica](Gruppo-admin-ticket-pannelli.md#admin-ticket-pannelli-duplica) · /admin-ticket-pannelli: Duplica un pannello già configurato, o copia una risposta pronta su un altro pannello.
+
+## E
+
+- [effetto](Gruppo-immagini.md#immagini-effetto) · /immagini: Effetto sull'avatar: arcobaleno, R.I.P., ricercato, pingato, sepia, neon...
+- [elenco](Gruppo-admin-giveaway.md#admin-giveaway-elenco) · /admin-giveaway: I giveaway in corso nel server.
+- [elenco](Gruppo-admin-messaggi-tag.md#admin-messaggi-tag-elenco) · /admin-messaggi-tag: Mostra i comandi personalizzati del server.
+- [elenco](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-elenco) · /admin-ruoli-menu: Mostra i menu di ruoli del server, con gli ID.
+- [elenco](Gruppo-admin-sicurezza-antiraid.md#admin-sicurezza-antiraid-elenco) · /admin-sicurezza-antiraid: File con tutti gli account dei raid nelle ultime ore.
+- [elenco](Gruppo-admin-ticket-pannelli.md#admin-ticket-pannelli-elenco) · /admin-ticket-pannelli: Elenca i pannelli di ticket del server.
+- [elenco](Gruppo-admin-torneo.md#admin-torneo-elenco) · /admin-torneo: Tutti i tornei del server.
+- [elenco](Gruppo-music-playlist.md#music-playlist-elenco) · /music-playlist: Le tue playlist salvate, o i brani di una.
+- [elenco](Gruppo-torneo.md#torneo-elenco) · /torneo: I tornei aperti di questo server.
+- [elimina](Gruppo-admin-backup.md#admin-backup-elimina) · /admin-backup: Elimina una copia salvata, o tutte (con conferma).
+- [elimina](Gruppo-admin-messaggi-tag.md#admin-messaggi-tag-elimina) · /admin-messaggi-tag: Elimina un comando personalizzato.
+- [elimina](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-elimina) · /admin-ruoli-menu: Elimina un role menu.
+- [elimina](Gruppo-music-playlist.md#music-playlist-elimina) · /music-playlist: Cancella una tua playlist salvata.
+- [embed](Gruppo-admin-benvenuto.md#admin-benvenuto-embed) · /admin-benvenuto: Usa un embed salvato per il benvenuto, il DM o l'addio.
+- [embed bottoni](Gruppo-admin-messaggi.md#admin-messaggi-embed-bottoni) · /admin-messaggi: Aggiungi o togli i bottoni di un embed (link o mostra tag).
+- [embed colore](Gruppo-admin-messaggi.md#admin-messaggi-embed-colore) · /admin-messaggi: Il colore predefinito dei tuoi embed (vuoto per toglierlo).
+- [embed crea](Gruppo-admin-messaggi.md#admin-messaggi-embed-crea) · /admin-messaggi: Crea un embed e guarda l'anteprima.
+- [embed elenco](Gruppo-admin-messaggi.md#admin-messaggi-embed-elenco) · /admin-messaggi: Mostra gli embed salvati.
+- [embed elimina](Gruppo-admin-messaggi.md#admin-messaggi-embed-elimina) · /admin-messaggi: Elimina un embed salvato (il messaggio pubblicato resta).
+- [embed json](Gruppo-admin-messaggi.md#admin-messaggi-embed-json) · /admin-messaggi: Importa un embed da un JSON o esportalo in un file.
+- [embed modifica](Gruppo-admin-messaggi.md#admin-messaggi-embed-modifica) · /admin-messaggi: Cambia un embed salvato (e il messaggio già pubblicato).
+- [embed pubblica](Gruppo-admin-messaggi.md#admin-messaggi-embed-pubblica) · /admin-messaggi: Manda un embed salvato in un canale.
+- [emergenza](Gruppo-admin-automod-filtri.md#admin-automod-filtri-emergenza) · /admin-automod-filtri: Blocco dei canali per troppe menzioni e modalità panico dell'AutoMod.
+- [emergenza](Gruppo-utility-web.md#utility-web-emergenza) · /utility-web: I numeri di emergenza di un paese.
+- [enable](Gruppo-admin-sicurezza-antinuke.md#admin-sicurezza-antinuke-enable) · /admin-sicurezza-antinuke: Attiva o disattiva l'Anti-Nuke.
+- [enable](Gruppo-admin-sicurezza-antiraid.md#admin-sicurezza-antiraid-enable) · /admin-sicurezza-antiraid: Attiva o disattiva l'Anti-Raid.
+- [escalation disable](Gruppo-admin-sicurezza.md#admin-sicurezza-escalation-disable) · /admin-sicurezza: Disattiva l'escalation ladder.
+- [escalation enable](Gruppo-admin-sicurezza.md#admin-sicurezza-escalation-enable) · /admin-sicurezza: Attiva l'escalation ladder.
+- [escalation remove-step](Gruppo-admin-sicurezza.md#admin-sicurezza-escalation-remove-step) · /admin-sicurezza: Rimuove un livello dalla scala personalizzata.
+- [escalation reset](Gruppo-admin-sicurezza.md#admin-sicurezza-escalation-reset) · /admin-sicurezza: Azzera il conteggio infrazioni di un membro.
+- [escalation set-reset-days](Gruppo-admin-sicurezza.md#admin-sicurezza-escalation-set-reset-days) · /admin-sicurezza: Giorni di buona condotta per azzerare il conteggio.
+- [escalation set-step](Gruppo-admin-sicurezza.md#admin-sicurezza-escalation-set-step) · /admin-sicurezza: Configura l'azione per un livello della scala.
+- [escalation status](Gruppo-admin-sicurezza.md#admin-sicurezza-escalation-status) · /admin-sicurezza: Mostra la scala di escalation configurata.
+- [escludi](Gruppo-admin-inviti.md#admin-inviti-escludi) · /admin-inviti: Nascondi membri o ruoli dalla classifica degli inviti.
+- [escludi](Gruppo-admin-livelli.md#admin-livelli-escludi) · /admin-livelli: Un canale, una categoria o un ruolo non dà XP (rifallo per toglierlo).
+- [esenzioni channel-add](Gruppo-admin-automod.md#admin-automod-esenzioni-channel-add) · /admin-automod: Esenta un canale da tutti i filtri AutoMod avanzati.
+- [esenzioni channel-remove](Gruppo-admin-automod.md#admin-automod-esenzioni-channel-remove) · /admin-automod: Rimuove l'esenzione di un canale.
+- [esenzioni role-add](Gruppo-admin-automod.md#admin-automod-esenzioni-role-add) · /admin-automod: Esenta un ruolo da tutti i filtri AutoMod avanzati.
+- [esenzioni role-remove](Gruppo-admin-automod.md#admin-automod-esenzioni-role-remove) · /admin-automod: Rimuove l'esenzione di un ruolo.
+- [espelli](Gruppo-monete-clan.md#monete-clan-espelli) · /monete-clan: Espelli un membro dalla tua gilda.
+- [esporta](Gruppo-admin-backup.md#admin-backup-esporta) · /admin-backup: Esporta struttura, canali, ruoli, ban o reazioni in un file.
+- [esporta](Gruppo-admin-inviti.md#admin-inviti-esporta) · /admin-inviti: Esporta ingressi, classifica o codici in un file.
+- [esporta](Gruppo-admin-log.md#admin-log-esporta) · /admin-log: Esporta lo storico eventi completo del server come file JSON.
+- [esporta](Gruppo-admin-messaggi-tag.md#admin-messaggi-tag-esporta) · /admin-messaggi-tag: Esporta i tag del server in un codice o in un file.
+- [esporta](Gruppo-music-playlist.md#music-playlist-esporta) · /music-playlist: Scarica una tua playlist come file.
+- [esporta-chat](Gruppo-mod-canali.md#mod-canali-esporta-chat) · /mod-canali: Manda in un file di testo gli ultimi messaggi di un canale (solo a te).
+- [espressione](Gruppo-mod-canali.md#mod-canali-espressione) · /mod-canali: Aggiungi un'emoji o uno sticker al server da un file o da un'emoji.
+- [etichetta](Gruppo-admin-inviti.md#admin-inviti-etichetta) · /admin-inviti: Dai un nome a un codice, con un ruolo per chi entra.
+- [etichette aggiungi](Gruppo-admin-ticket.md#admin-ticket-etichette-aggiungi) · /admin-ticket: Crea un'etichetta colorata per i ticket (max 25).
+- [etichette elenco](Gruppo-admin-ticket.md#admin-ticket-etichette-elenco) · /admin-ticket: Elenca le etichette dei ticket.
+- [etichette togli](Gruppo-admin-ticket.md#admin-ticket-etichette-togli) · /admin-ticket: Togli un'etichetta (sparisce dai ticket che la hanno).
+- [eventi](Gruppo-admin-log.md#admin-log-eventi) · /admin-log: Accendi o spegni ogni singolo evento dei log.
+- [eventi annulla](Gruppo-utility-server.md#utility-server-eventi-annulla) · /utility-server: Annulla un evento: gli iscritti non possono più cambiare.
+- [eventi crea](Gruppo-utility-server.md#utility-server-eventi-crea) · /utility-server: Crea un evento con iscrizioni, posti e promemoria.
+- [eventi elenco](Gruppo-utility-server.md#utility-server-eventi-elenco) · /utility-server: I prossimi eventi, o gli iscritti di un evento.
+- [eventi modifica](Gruppo-utility-server.md#utility-server-eventi-modifica) · /utility-server: Cambia titolo, data, posti o descrizione di un evento.
+- [eventi-twitch](Gruppo-admin-alert.md#admin-alert-eventi-twitch) · /admin-alert: Crea eventi Discord dal calendario di un canale Twitch.
+- [evento avvia](Gruppo-admin-economia-negozio.md#admin-economia-negozio-evento-avvia) · /admin-economia-negozio: Avvia l'evento: chi scrive nel canale riceve monete.
+- [evento bonus](Gruppo-admin-economia-negozio.md#admin-economia-negozio-evento-bonus) · /admin-economia-negozio: Lascia in chat un bonus a tempo: il primo che lo prende guadagna di più per un po'.
+- [evento casuali](Gruppo-admin-economia-negozio.md#admin-economia-negozio-evento-casuali) · /admin-economia-negozio: Accendi o spegni gli eventi casuali del server in un canale.
+- [evento chiudi](Gruppo-admin-economia-negozio.md#admin-economia-negozio-evento-chiudi) · /admin-economia-negozio: Chiudi l'evento di monete in corso.
+- [evento codice](Gruppo-admin-economia-negozio.md#admin-economia-negozio-evento-codice) · /admin-economia-negozio: Lancia un codice in chat: chi lo scrive per primo vince le monete.
+- [evento riffa](Gruppo-admin-economia-negozio.md#admin-economia-negozio-evento-riffa) · /admin-economia-negozio: Una riffa pagata dalla cassa del server: chi clicca può vincere il premio.
+- [evento server](Gruppo-admin-economia-negozio.md#admin-economia-negozio-evento-server) · /admin-economia-negozio: Bonus a tempo per tutto il server, subito (lavoro e premio).
+- [export](Gruppo-admin-bot-config.md#admin-bot-config-export) · /admin-bot-config: Esporta la configurazione di questo server in un file.
+- [extra](Gruppo-admin-benvenuto.md#admin-benvenuto-extra) · /admin-benvenuto: Benvenuto: DM, varianti, reazioni; messaggi di ban e addio.
+
+## F
+
+- [fact](Gruppo-fun.md#fun-fact) · /fun: Mostra una curiosità a caso.
+- [fattoria](Gruppo-giochi-mondo.md#giochi-mondo-fattoria) · /giochi-mondo: Pianta nel tuo orto e raccogli quando è maturo (3 posti).
+- [feed-noto](Gruppo-admin-alert.md#admin-alert-feed-noto) · /admin-alert: Notizie di anime e manga o giochi gratis, da feed già scelti.
+- [ferma-tutti](Gruppo-admin-alert.md#admin-alert-ferma-tutti) · /admin-alert: Cancella tutti gli avvisi del server o di un canale (con conferma).
+- [film](Gruppo-utility-web.md#utility-web-film) · /utility-web: Informazioni su un film o una serie TV.
+- [filtro-ingresso](Gruppo-admin-sicurezza-antiraid.md#admin-sicurezza-antiraid-filtro-ingresso) · /admin-sicurezza-antiraid: Azione per un filtro all'ingresso (vale anche fuori da un raid).
+- [fissi elenco](Gruppo-admin-messaggi.md#admin-messaggi-fissi-elenco) · /admin-messaggi: Elenca i messaggi fissi del server.
+- [fissi imposta](Gruppo-admin-messaggi.md#admin-messaggi-fissi-imposta) · /admin-messaggi: Imposta lo sticky message di un canale.
+- [fissi togli](Gruppo-admin-messaggi.md#admin-messaggi-fissi-togli) · /admin-messaggi: Rimuove lo sticky message di un canale.
+- [fondo dai](Gruppo-admin-economia-negozio.md#admin-economia-negozio-fondo-dai) · /admin-economia-negozio: Dai a un membro un oggetto donato al fondo premi.
+- [fonti](Gruppo-owner-radio.md#owner-radio-fonti) · /owner-radio: Mostra lo stato delle fonti musicali (accesa, chiavi sì/no, pausa).
+- [forceclose](Gruppo-ticket.md#ticket-forceclose) · /ticket: Chiudi immediatamente questo ticket, senza attesa.
+- [forma-testo](Gruppo-admin-automod-filtri.md#admin-automod-filtri-forma-testo) · /admin-automod-filtri: Limiti sulla forma del messaggio: a-capo, lunghezza, spoiler (0 = spento).
+- [formato](Gruppo-admin-alert.md#admin-alert-formato) · /admin-alert: Testo o embed, embed salvato come modello, Short di YouTube.
+- [formato](Gruppo-admin-log.md#admin-log-formato) · /admin-log: Scrivi tu il testo di un evento di log, con i segnaposto. Senza testo, torna al testo di prima.
+- [formula](Gruppo-admin-livelli-guadagno.md#admin-livelli-guadagno-formula) · /admin-livelli-guadagno: Sceglie la curva dei livelli e ricalcola i livelli di tutti.
+- [forziere](Gruppo-admin-economia.md#admin-economia-forziere) · /admin-economia: Fai comparire dei forzieri di monete in un canale.
+- [foto](Gruppo-immagini.md#immagini-foto) · /immagini: Una foto bella da vedere: cibo o buonumore.
+- [frammenti](Gruppo-ai.md#ai-frammenti) · /ai: I frammenti di lore che hai raccolto.
+- [funzioni](Gruppo-admin-ai.md#admin-ai-funzioni) · /admin-ai: Funzioni automatiche: menzione, bandiere
+- [fusione](Gruppo-immagini.md#immagini-fusione) · /immagini: Due Pokémon: il nome fuso e le loro immagini ufficiali affiancate.
+
+## G
+
+- [generatore](Gruppo-admin-vocali.md#admin-vocali-generatore) · /admin-vocali: Altri canali generatori con regole proprie.
+- [genere](Gruppo-music.md#music-genere) · /music: Scegli una playlist per genere dal menu.
+- [genere](Gruppo-owner-radio.md#owner-radio-genere) · /owner-radio: Playlist del menu /music genere.
+- [gif azione](Gruppo-immagini.md#immagini-gif-azione) · /immagini: Una GIF di azione verso un utente: abbraccio, bacio, schiaffo...
+- [gif cerca](Gruppo-immagini.md#immagini-gif-cerca) · /immagini: Cerca una GIF con le parole (spento di base: serve una chiave del bot).
+- [gif preferenze](Gruppo-immagini.md#immagini-gif-preferenze) · /immagini: Le tue preferenze per le GIF: genere, personaggi preferiti, anime o no.
+- [gif privacy](Gruppo-immagini.md#immagini-gif-privacy) · /immagini: Scegli chi può farti le azioni con le GIF.
+- [gif reazione](Gruppo-immagini.md#immagini-gif-reazione) · /immagini: Una GIF di reazione: piangi, balli, ridi...
+- [gioca](Gruppo-giochi.md#giochi-gioca) · /giochi: Gioca le tue coin: monetina, dadi o slot.
+- [gioco](Gruppo-utility-web.md#utility-web-gioco) · /utility-web: Un gioco di Steam: prezzo, data e generi.
+- [globalban controlla](Gruppo-admin-sicurezza.md#admin-sicurezza-globalban-controlla) · /admin-sicurezza: Da quanti server della rete questo utente è stato bannato dalla Spam Trap.
+- [globalban disable](Gruppo-admin-sicurezza.md#admin-sicurezza-globalban-disable) · /admin-sicurezza: Abbandona la rete di ban globali.
+- [globalban enable](Gruppo-admin-sicurezza.md#admin-sicurezza-globalban-enable) · /admin-sicurezza: Aderisci alla rete di ban globali (propaga e ricevi).
+- [globalban status](Gruppo-admin-sicurezza.md#admin-sicurezza-globalban-status) · /admin-sicurezza: Mostra lo stato e la storia recente del ban globale.
+- [grayscale](Gruppo-immagini.md#immagini-grayscale) · /immagini: Trasforma un'immagine in scala di grigi.
+- [gruppi](Gruppo-admin-messaggi-tag.md#admin-messaggi-tag-gruppi) · /admin-messaggi-tag: Regole per gruppo di tag: un solo canale e/o un ruolo richiesto.
+- [gruppo](Gruppo-admin-automod.md#admin-automod-gruppo) · /admin-automod: Accende o spegne tutte le regole di un gruppo.
+- [gruppo](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-gruppo) · /admin-ruoli-menu: Collega più menu: tra tutti si tiene un solo ruolo. Nome vuoto: scollega.
+- [guadagno crea](Gruppo-admin-economia-negozio.md#admin-economia-negozio-guadagno-crea) · /admin-economia-negozio: Crea un comando di guadagno: chi lo usa riceve monete, con una pausa.
+- [guadagno elimina](Gruppo-admin-economia-negozio.md#admin-economia-negozio-guadagno-elimina) · /admin-economia-negozio: Elimina un comando di guadagno del server.
+- [guardie](Gruppo-admin-sicurezza-antinuke.md#admin-sicurezza-antinuke-guardie) · /admin-sicurezza-antinuke: Protezioni su azioni singole: permessi dei ruoli, ruoli ai membri, link, bot.
+- [guidata](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-guidata) · /admin-ruoli-menu: Crea un menu dei ruoli a passi: tipo, testo, canale, ruoli ed emoji.
+- [guidato](Gruppo-admin-giveaway.md#admin-giveaway-guidato) · /admin-giveaway: Crea un giveaway passo per passo: premio, durata, canale e requisiti.
+
+## H
+
+- [heatmap](Gruppo-admin-sicurezza.md#admin-sicurezza-heatmap) · /admin-sicurezza: Mostra quali ruoli hanno permessi critici e chi li possiede.
+- [help](Gruppo-help.md#help) · /help: Scrivi cosa vuoi fare: ti mostro i comandi giusti.
+- [history](Gruppo-admin-bot-config.md#admin-bot-config-history) · /admin-bot-config: Mostra le ultime modifiche alla configurazione.
+- [history](Gruppo-music.md#music-history) · /music: Mostra gli ultimi brani già suonati.
+
+## I
+
+- [identita colore](Gruppo-utility.md#utility-identita-colore) · /utility: Scegli il colore del tuo nome dalla tavolozza del server.
+- [identita ruolo-mio](Gruppo-utility.md#utility-identita-ruolo-mio) · /utility: Cambia nome e colore del tuo ruolo personale (se lo staff te l'ha concesso).
+- [ignora](Gruppo-admin-log.md#admin-log-ignora) · /admin-log: Cosa i log non registrano (canali, utenti, ruoli; testi solo per i messaggi).
+- [immagina](Gruppo-ai.md#ai-immagina) · /ai: Genera un'immagine da una descrizione.
+- [immagine](Gruppo-admin-benvenuto.md#admin-benvenuto-immagine) · /admin-benvenuto: Aggiungi al benvenuto un'immagine con avatar, nome e numero del membro.
+- [immagine](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-immagine) · /admin-ruoli-menu: Metti un'immagine dentro il messaggio del menu (allegato o indirizzo).
+- [immagini](Gruppo-admin-automod.md#admin-automod-immagini) · /admin-automod: Impostazioni del filtro per le immagini sospette.
+- [immagini](Gruppo-admin-benvenuto.md#admin-benvenuto-immagini) · /admin-benvenuto: Immagini proprie del benvenuto (al massimo 10): a ogni ingresso se ne sceglie una a caso.
+- [immagini-trappola](Gruppo-owner.md#owner-immagini-trappola) · /owner: Libreria delle immagini trappola.
+- [impiccato](Gruppo-giochi-sala.md#giochi-sala-impiccato) · /giochi-sala: Impiccato di gruppo: indovinate la parola insieme e vincete un premio.
+- [import](Gruppo-admin-bot-config.md#admin-bot-config-import) · /admin-bot-config: Importa una configurazione da un file esportato con /admin-bot-config export.
+- [importa](Gruppo-admin-backup.md#admin-backup-importa) · /admin-backup: Importa la struttura da un file JSON, scegliendo cosa applicare.
+- [importa](Gruppo-admin-messaggi-tag.md#admin-messaggi-tag-importa) · /admin-messaggi-tag: Importa tag da un codice o da un file JSON.
+- [importa](Gruppo-music-playlist.md#music-playlist-importa) · /music-playlist: Salva una playlist da un file esportato.
+- [imposta](Gruppo-admin-livelli-rep.md#admin-livelli-rep-imposta) · /admin-livelli-rep: Fissa i punti reputazione di un membro.
+- [impostazioni](Gruppo-admin-inviti.md#admin-inviti-impostazioni) · /admin-inviti: Registro degli inviti, link personale e ingressi non contati.
+- [impostazioni](Gruppo-admin-livelli-rep.md#admin-livelli-rep-impostazioni) · /admin-livelli-rep: Accendi la reputazione e scegli nome, pausa, limiti, ruoli e «grazie».
+- [impostazioni](Gruppo-admin-musica.md#admin-musica-impostazioni) · /admin-musica: Cambia le impostazioni musicali del server.
+- [impostazioni](Gruppo-admin-torneo.md#admin-torneo-impostazioni) · /admin-torneo: Regola del microfono e giorni di revisione delle registrazioni.
+- [impostazioni dm](Gruppo-app-app.md#impostazioni-dm) · iYokai App: L'app può scriverti in DM (promemoria, ricordamelo)?
+- [impostazioni lingua](Gruppo-app-app.md#impostazioni-lingua) · iYokai App: Italiano o inglese per le risposte che vedi solo tu.
+- [impostazioni mostra](Gruppo-app-app.md#impostazioni-mostra) · iYokai App: Le tue impostazioni di adesso.
+- [impostazioni profilo](Gruppo-app-app.md#impostazioni-profilo) · iYokai App: Gli altri vedono il tuo profilo globale (livello, clan, medaglie).
+- [impostazioni risposte](Gruppo-app-app.md#impostazioni-risposte) · iYokai App: Le risposte dei comandi le vedi solo tu, o le vedono tutti.
+- [impostazioni storico](Gruppo-app-app.md#impostazioni-storico) · iYokai App: Salvare i tuoi ultimi comandi (spegnere cancella lo storico).
+- [incontro](Gruppo-giochi-animali.md#giochi-animali-incontro) · /giochi-animali: Fai incontrare due animali: giocano insieme e può nascere un cucciolo.
+- [indovina-canzone](Gruppo-giochi.md#giochi-indovina-canzone) · /giochi: Indovina la canzone da un breve estratto, in vocale.
+- [info](Gruppo-admin-messaggi-tag.md#admin-messaggi-tag-info) · /admin-messaggi-tag: Scheda di un tag: autore, usi, nomi alternativi e testo grezzo.
+- [info](Gruppo-monete-clan.md#monete-clan-info) · /monete-clan: Mostra le informazioni di una gilda.
+- [info](Gruppo-utility.md#utility-info) · /utility: Informazioni sul bot: versione, invito e supporto.
+- [ingrandisci](Gruppo-ai.md#ai-ingrandisci) · /ai: Ingrandisce e ripulisce un'immagine che carichi.
+- [inneschi aggiungi](Gruppo-admin-automazioni.md#admin-automazioni-inneschi-aggiungi) · /admin-automazioni: Fa partire un tag da solo: reazione, intervallo, orario, bottone, ruolo.
+- [inneschi avvia-ora](Gruppo-admin-automazioni.md#admin-automazioni-inneschi-avvia-ora) · /admin-automazioni: Fa partire un innesco subito, per provarlo.
+- [inneschi elenco](Gruppo-admin-automazioni.md#admin-automazioni-inneschi-elenco) · /admin-automazioni: Gli inneschi del server.
+- [inneschi togli](Gruppo-admin-automazioni.md#admin-automazioni-inneschi-togli) · /admin-automazioni: Toglie un innesco.
+- [interruttore](Gruppo-admin-ai.md#admin-ai-interruttore) · /admin-ai: Spegne o riaccende una funzione dell'AI
+- [inventario](Gruppo-monete.md#monete-inventario) · /monete: Gli oggetti che hai comprato.
+- [invert](Gruppo-immagini.md#immagini-invert) · /immagini: Inverte i colori di un'immagine.
+- [invia](Gruppo-admin-sicurezza-verifica.md#admin-sicurezza-verifica-invia) · /admin-sicurezza-verifica: Rimanda a un membro il messaggio per verificarsi.
+- [invita](Gruppo-monete-clan.md#monete-clan-invita) · /monete-clan: Invita un membro nella tua gilda.
+- [invita](Gruppo-vocali.md#vocali-invita) · /vocali: Manda a un utente un invito al tuo canale.
+- [invites](Gruppo-admin-automod-filtri.md#admin-automod-filtri-invites) · /admin-automod-filtri: Attiva o disattiva il blocco automatico degli inviti Discord.
+- [inviti classifica](Gruppo-utility-server.md#utility-server-inviti-classifica) · /utility-server: I 10 membri che hanno invitato più persone.
+- [inviti codici](Gruppo-utility-server.md#utility-server-inviti-codici) · /utility-server: I tuoi codici d'invito, a pagine da 10.
+- [inviti link](Gruppo-utility-server.md#utility-server-inviti-link) · /utility-server: Il tuo link d'invito personale, che passa dal sito del bot.
+- [inviti storico](Gruppo-utility-server.md#utility-server-inviti-storico) · /utility-server: Chi ha invitato un membro e le ultime persone che ha portato.
+- [inviti utente](Gruppo-utility-server.md#utility-server-inviti-utente) · /utility-server: Quante persone ha invitato un membro.
+- [invito](Gruppo-mod-casi.md#mod-casi-invito) · /mod-casi: Mostra cosa c'è dietro un invito: server, canale, chi l'ha creato.
+- [iscritti](Gruppo-admin-torneo.md#admin-torneo-iscritti) · /admin-torneo: Chi è iscritto al torneo e se l'anticheat è pronto.
+- [iscriviti](Gruppo-torneo.md#torneo-iscriviti) · /torneo: Ti iscrivi a un torneo aperto.
+- [istantanea](Gruppo-admin-log.md#admin-log-istantanea) · /admin-log: Un canale in una pagina web privata che scade. Crea, elenca o togli.
+
+## J
+
+- [join](Gruppo-music.md#music-join) · /music: Fa entrare il music bot nel tuo canale, senza suonare.
+- [join-rate](Gruppo-admin-sicurezza-antiraid.md#admin-sicurezza-antiraid-join-rate) · /admin-sicurezza-antiraid: Configura il limite di join in un intervallo di tempo.
+- [joke](Gruppo-fun.md#fun-joke) · /fun: Racconta una barzelletta a caso.
+
+## K
+
+- [kick](Gruppo-mod-ban.md#mod-ban-kick) · /mod-ban: Espelle un membro dal server.
+- [kick](Gruppo-vocali.md#vocali-kick) · /vocali: Espelli un utente dal tuo canale.
+
+## L
+
+- [lascia](Gruppo-monete.md#monete-lascia) · /monete: Lascia delle monete in questo canale: le prende chi arriva prima.
+- [lascia](Gruppo-monete-clan.md#monete-clan-lascia) · /monete-clan: Lascia la gilda di cui fai parte.
+- [leaderboard](Gruppo-level.md#level-leaderboard) · /level: Mostra la classifica del server.
+- [libera](Gruppo-mod-sanzioni.md#mod-sanzioni-libera) · /mod-sanzioni: Toglie la quarantena a un membro e gli ridà i ruoli di prima.
+- [limit](Gruppo-vocali.md#vocali-limit) · /vocali: Imposta il limite di utenti del canale.
+- [limite](Gruppo-admin-ticket.md#admin-ticket-limite) · /admin-ticket: Quanti ticket aperti alla volta può avere ogni utente (predefinito 1).
+- [limiti](Gruppo-admin-ai.md#admin-ai-limiti) · /admin-ai: Tetto di spesa e quote dell'AI
+- [limiti](Gruppo-admin-economia.md#admin-economia-limiti) · /admin-economia: Saldo di partenza, tetto al saldo, puntate dei giochi e saldo di chi esce.
+- [limiti](Gruppo-admin-ticket-opzioni.md#admin-ticket-opzioni-limiti) · /admin-ticket-opzioni: Tetto di ticket aperti, pausa e ruoli esenti.
+- [limits](Gruppo-admin-sicurezza-antinuke.md#admin-sicurezza-antinuke-limits) · /admin-sicurezza-antinuke: Configura la soglia di rilevamento per una categoria.
+- [lingua](Gruppo-utility.md#utility-lingua) · /utility: Mostra o cambia la tua lingua personale.
+- [lingua set](Gruppo-admin-bot.md#admin-bot-lingua-set) · /admin-bot: Imposta la lingua di questo server.
+- [lingua show](Gruppo-admin-bot.md#admin-bot-lingua-show) · /admin-bot: Mostra la lingua impostata per questo server.
+- [list-tracks](Gruppo-owner-radio.md#owner-radio-list-tracks) · /owner-radio: Mostra la playlist della radio.
+- [lista](Gruppo-admin-backup.md#admin-backup-lista) · /admin-backup: Le copie salvate, con la data; con un numero, cosa contiene una copia.
+- [lista](Gruppo-giochi-animali.md#giochi-animali-lista) · /giochi-animali: I tuoi animali: fame, pulizia, gioco e livello.
+- [lista-nera](Gruppo-admin-ticket.md#admin-ticket-lista-nera) · /admin-ticket: Utenti e ruoli che non possono aprire ticket.
+- [liste](Gruppo-admin-automod.md#admin-automod-liste) · /admin-automod: Apre il pannello delle liste con nome: parole e domini.
+- [livelli-recenti](Gruppo-level.md#level-livelli-recenti) · /level: Gli ultimi 25 level-up del server.
+- [livello](Gruppo-admin-sicurezza-antiraid.md#admin-sicurezza-antiraid-livello) · /admin-sicurezza-antiraid: Livelli di allerta: normale, allerta, alto, blocco.
+- [lock](Gruppo-mod-canali.md#mod-canali-lock) · /mod-canali: Blocca la possibilità di scrivere in un canale.
+- [lock](Gruppo-vocali.md#vocali-lock) · /vocali: Blocca il canale (nessun nuovo ingresso).
+- [lockdown-action](Gruppo-admin-sicurezza-antiraid.md#admin-sicurezza-antiraid-lockdown-action) · /admin-sicurezza-antiraid: Cosa fare quando un raid viene rilevato.
+- [log](Gruppo-admin-ticket.md#admin-ticket-log) · /admin-ticket: Quali azioni sui ticket finiscono nel log, e in quale canale.
+- [log](Gruppo-owner-radio.md#owner-radio-log) · /owner-radio: Coda del log del Lavalink locale (senza chiavi).
+- [log-channel](Gruppo-admin-automod.md#admin-automod-log-channel) · /admin-automod: Imposta il canale dove pubblicare il log delle azioni AutoMod avanzate.
+- [loop queue](Gruppo-music.md#music-loop-queue) · /music: Attiva/disattiva la ripetizione dell'intera coda.
+- [loop track](Gruppo-music.md#music-loop-track) · /music: Attiva/disattiva la ripetizione della traccia corrente.
+- [lore](Gruppo-admin-ai.md#admin-ai-lore) · /admin-ai: Tono e ambientazione del server
+- [lore](Gruppo-ai.md#ai-lore) · /ai: Scheda di lore su un nome, un luogo o uno yokai.
+- [lotta](Gruppo-giochi-animali.md#giochi-animali-lotta) · /giochi-animali: Fai lottare il tuo animale con quello di un altro membro (senza puntata).
+- [lotta](Gruppo-giochi-sala.md#giochi-sala-lotta) · /giochi-sala: Lotta fino a 6 con il tuo animale: l'ultimo in piedi prende il piatto.
+
+## M
+
+- [main](Gruppo-admin-backup.md#admin-backup-main) · /admin-backup: Registra questo server come 'main' per il Backup System.
+- [manuale](Gruppo-admin-sicurezza-verifica.md#admin-sicurezza-verifica-manuale) · /admin-sicurezza-verifica: Verifica a mano un membro, senza controlli.
+- [massa](Gruppo-admin-ruoli.md#admin-ruoli-massa) · /admin-ruoli: Dai o togli un ruolo a molti membri insieme, con filtri.
+- [massa ban](Gruppo-mod-ban.md#mod-ban-massa-ban) · /mod-ban: Banna più utenti insieme, anche fuori dal server (ID o menzioni).
+- [massa entrati](Gruppo-mod-ban.md#mod-ban-massa-entrati) · /mod-ban: Banna o espelle chi è entrato negli ultimi minuti (dopo una conferma).
+- [massa invito](Gruppo-mod-ban.md#mod-ban-massa-invito) · /mod-ban: Banna o espelle chi è entrato con un certo invito (dopo una conferma).
+- [massa kick](Gruppo-mod-ban.md#mod-ban-massa-kick) · /mod-ban: Espelle più membri insieme (ID o menzioni).
+- [massa timeout](Gruppo-mod-sanzioni.md#mod-sanzioni-massa-timeout) · /mod-sanzioni: Mette in timeout più membri insieme (max 28 giorni).
+- [massa unban](Gruppo-mod-ban.md#mod-ban-massa-unban) · /mod-ban: Toglie il ban a più utenti insieme (ID).
+- [massa warn](Gruppo-mod-sanzioni.md#mod-sanzioni-massa-warn) · /mod-sanzioni: Assegna un warn a più membri insieme.
+- [massa-ferma](Gruppo-admin-ruoli.md#admin-ruoli-massa-ferma) · /admin-ruoli: Ferma l'operazione di massa in corso.
+- [match crea](Gruppo-admin-torneo.md#admin-torneo-match-crea) · /admin-torneo: Crea un match con i giocatori attesi.
+- [match decidi](Gruppo-admin-torneo.md#admin-torneo-match-decidi) · /admin-torneo: Decidi un risultato (con il motivo scritto).
+- [match fine](Gruppo-admin-torneo.md#admin-torneo-match-fine) · /admin-torneo: Chiude il match: iYokai AC si ferma.
+- [match genera](Gruppo-admin-torneo.md#admin-torneo-match-genera) · /admin-torneo: Crea i match dagli iscritti: girone o eliminazione.
+- [match inizia](Gruppo-admin-torneo.md#admin-torneo-match-inizia) · /admin-torneo: Inizia il match: parte solo se tutti hanno dato il consenso.
+- [match verdetti](Gruppo-admin-torneo.md#admin-torneo-match-verdetti) · /admin-torneo: I verdetti di un match (prima i sospetti).
+- [match visione](Gruppo-admin-torneo.md#admin-torneo-match-visione) · /admin-torneo: Link a tempo (15 minuti) ai pezzi caricati da un giocatore.
+- [mazzo](Gruppo-giochi.md#giochi-mazzo) · /giochi: Un mazzo di 52 carte per il server: pesca, rimescola, controlla.
+- [membri](Gruppo-mod-casi.md#mod-casi-membri) · /mod-casi: Cerca tra i membri del server con dei filtri.
+- [membri](Gruppo-monete-clan.md#monete-clan-membri) · /monete-clan: Mostra i membri di una gilda.
+- [membro](Gruppo-admin-livelli.md#admin-livelli-membro) · /admin-livelli: Modifica XP e livello di un membro.
+- [meme](Gruppo-immagini.md#immagini-meme) · /immagini: Genera un meme con testo sopra/sotto.
+- [mensile](Gruppo-monete.md#monete-mensile) · /monete: Riscuoti il premio del mese.
+- [mercato accetta](Gruppo-monete.md#monete-mercato-accetta) · /monete: Accetta l'offerta di un membro sul tuo annuncio (senza membro: vedi le offerte).
+- [mercato compra](Gruppo-monete.md#monete-mercato-compra) · /monete: Compra un annuncio al prezzo indicato.
+- [mercato dona](Gruppo-monete.md#monete-mercato-dona) · /monete: Dona monete o un oggetto al fondo premi del server.
+- [mercato elenco](Gruppo-monete.md#monete-mercato-elenco) · /monete: Gli annunci del mercato (anche solo di un membro).
+- [mercato fondo](Gruppo-monete.md#monete-mercato-fondo) · /monete: Gli oggetti donati al fondo premi del server.
+- [mercato offri](Gruppo-monete.md#monete-mercato-offri) · /monete: Fai un'offerta più bassa: le monete restano in custodia finché non risponde.
+- [mercato ritira](Gruppo-monete.md#monete-mercato-ritira) · /monete: Ritira un tuo annuncio (o una tua offerta): oggetto e monete tornano a chi spettano.
+- [mercato vendi](Gruppo-monete.md#monete-mercato-vendi) · /monete: Metti un tuo oggetto in vendita agli altri membri.
+- [messaggi](Gruppo-admin-automod-filtri.md#admin-automod-filtri-messaggi) · /admin-automod-filtri: Ripetuti, troppo corti, link e menzioni contati nel tempo (0 = spento).
+- [messaggi](Gruppo-admin-livelli-guadagno.md#admin-livelli-guadagno-messaggi) · /admin-livelli-guadagno: XP per messaggio: fisso o a parola, più il bonus per messaggi lunghi o con immagini.
+- [messaggi](Gruppo-admin-ticket-opzioni.md#admin-ticket-opzioni-messaggi) · /admin-ticket-opzioni: DM all'utente e testi di presa e rilascio.
+- [messaggio](Gruppo-admin-alert.md#admin-alert-messaggio) · /admin-alert: Cambia il testo di un avviso (anche Twitch, YouTube, Kick).
+- [messaggio](Gruppo-admin-benvenuto.md#admin-benvenuto-messaggio) · /admin-benvenuto: Configura il messaggio di benvenuto.
+- [meteo](Gruppo-utility-web.md#utility-web-meteo) · /utility-web: Il meteo di una città: adesso e i prossimi giorni.
+- [mie-sanzioni](Gruppo-utility.md#utility-mie-sanzioni) · /utility: Le sanzioni che hai ricevuto in questo server (solo tu le vedi).
+- [minato](Gruppo-giochi.md#giochi-minato) · /giochi: Campo minato: tocca gli spoiler ed evita le mine.
+- [mistero](Gruppo-ai.md#ai-mistero) · /ai: Rispondi a un mistero del server con il codice.
+- [mistero crea](Gruppo-admin-ai.md#admin-ai-mistero-crea) · /admin-ai: Nasconde un mistero con codice e premio
+- [mistero elenco](Gruppo-admin-ai.md#admin-ai-mistero-elenco) · /admin-ai: I misteri del server (codice segreto)
+- [mistero togli](Gruppo-admin-ai.md#admin-ai-mistero-togli) · /admin-ai: Toglie un mistero.
+- [misura](Gruppo-fun.md#fun-misura) · /fun: Misura da 0 a 100% quanto c'è di una cosa a tua scelta.
+- [modello](Gruppo-admin-backup.md#admin-backup-modello) · /admin-backup: Modelli: pronti, tuoi o di Discord. Elenco, scheda, uso e condivisione.
+- [modello](Gruppo-admin-giveaway.md#admin-giveaway-modello) · /admin-giveaway: Modelli di giveaway: salva, elenca, elimina, avvia.
+- [modello](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-modello) · /admin-ruoli-menu: Crea un menu da un modello pronto: verifica, notifiche, colori, interessi.
+- [modello](Gruppo-admin-ticket-pannelli.md#admin-ticket-pannelli-modello) · /admin-ticket-pannelli: Importa un modello pronto di pannello (modulo, motivi, risposte).
+- [moderazione](Gruppo-admin-ai.md#admin-ai-moderazione) · /admin-ai: L'AI segnala allo staff messaggi sospetti
+- [moderazione immuni](Gruppo-founder.md#founder-moderazione-immuni) · /founder: Ruoli che la moderazione manuale non tocca (solo il proprietario).
+- [modifica](Gruppo-admin-giveaway.md#admin-giveaway-modifica) · /admin-giveaway: Cambia durata, vincitori, premio o immagine di un giveaway.
+- [modifica](Gruppo-admin-messaggi-tag.md#admin-messaggi-tag-modifica) · /admin-messaggi-tag: Cambia un comando personalizzato.
+- [modifica](Gruppo-admin-ruoli.md#admin-ruoli-modifica) · /admin-ruoli: Cambia nome, colore e opzioni di un ruolo.
+- [modifica](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-modifica) · /admin-ruoli-menu: Cambia titolo, descrizione o comportamento di un menu già pubblicato.
+- [modmail attiva](Gruppo-admin-ticket.md#admin-ticket-modmail-attiva) · /admin-ticket: Accendi o spegni il ModMail (ticket in DM).
+- [modmail blocca](Gruppo-admin-ticket.md#admin-ticket-modmail-blocca) · /admin-ticket: Blocca o sblocca un utente dal ModMail.
+- [modmail opzioni](Gruppo-admin-ticket.md#admin-ticket-modmail-opzioni) · /admin-ticket: Opzioni del ModMail: risposte anonime, inoltro, conferma.
+- [modulo](Gruppo-utility.md#utility-modulo) · /utility: Compila un modulo o una candidatura di questo server.
+- [modulo-aggiungi](Gruppo-admin-ticket-pannelli.md#admin-ticket-pannelli-modulo-aggiungi) · /admin-ticket-pannelli: Aggiungi una domanda al modulo (max 5).
+- [modulo-copia](Gruppo-admin-ticket-pannelli.md#admin-ticket-pannelli-modulo-copia) · /admin-ticket-pannelli: Copia il modulo di un pannello su un altro (sostituisce le sue domande).
+- [modulo-mostra](Gruppo-admin-ticket-pannelli.md#admin-ticket-pannelli-modulo-mostra) · /admin-ticket-pannelli: Mostra le domande del modulo di un pannello.
+- [modulo-togli](Gruppo-admin-ticket-pannelli.md#admin-ticket-pannelli-modulo-togli) · /admin-ticket-pannelli: Togli una domanda dal modulo.
+- [moltiplicatore](Gruppo-admin-livelli.md#admin-livelli-moltiplicatore) · /admin-livelli: XP moltiplicati in un canale o per un ruolo (fattore 1 = toglie la regola).
+- [monete](Gruppo-admin-economia.md#admin-economia-monete) · /admin-economia: Modifica il saldo di un membro.
+- [mostra](Gruppo-admin-livelli.md#admin-livelli-mostra) · /admin-livelli: Mostra le impostazioni dei livelli di questo server.
+- [mostra](Gruppo-admin-ticket-opzioni.md#admin-ticket-opzioni-mostra) · /admin-ticket-opzioni: Tutte le opzioni di un pannello.
+- [motivi aggiungi](Gruppo-mod-casi.md#mod-casi-motivi-aggiungi) · /mod-casi: Aggiunge un motivo pronto, da richiamare nel campo «motivo» (serve «Gestire il server»).
+- [motivi elenco](Gruppo-mod-casi.md#mod-casi-motivi-elenco) · /mod-casi: Mostra i motivi pronti del server.
+- [motivi modifica](Gruppo-mod-casi.md#mod-casi-motivi-modifica) · /mod-casi: Cambia testo, severità o sanzione di un motivo pronto (serve «Gestire il server»).
+- [motivi togli](Gruppo-mod-casi.md#mod-casi-motivi-togli) · /mod-casi: Toglie un motivo pronto (serve «Gestire il server»).
+- [motivo-aggiungi](Gruppo-admin-ticket-pannelli.md#admin-ticket-pannelli-motivo-aggiungi) · /admin-ticket-pannelli: Aggiungi un motivo pronto al pannello (max 24).
+- [motivo-togli](Gruppo-admin-ticket-pannelli.md#admin-ticket-pannelli-motivo-togli) · /admin-ticket-pannelli: Togli un motivo pronto dal pannello (senza numero: li elenca).
+- [movimenti](Gruppo-level.md#level-movimenti) · /level: Gli ultimi movimenti delle tue monete (si tengono 30 giorni).
+- [mute](Gruppo-mod-sanzioni.md#mod-sanzioni-mute) · /mod-sanzioni: Silenzia un membro con un ruolo dedicato (alternativa al timeout).
+- [mute-duration](Gruppo-admin-automod.md#admin-automod-mute-duration) · /admin-automod: Imposta la durata del timeout usato dall'azione 'mute' dell'AutoMod.
+
+## N
+
+- [nascondi](Gruppo-vocali.md#vocali-nascondi) · /vocali: Nascondi o mostra il canale a chi non è dentro.
+- [negozio](Gruppo-admin-livelli.md#admin-livelli-negozio) · /admin-livelli: Chiedi conferma prima di ogni acquisto nel negozio (si può spegnere).
+- [nick](Gruppo-mod-sanzioni.md#mod-sanzioni-nick) · /mod-sanzioni: Cambia o azzera il soprannome di un membro.
+- [nickname-bot](Gruppo-admin-bot-config.md#admin-bot-config-nickname-bot) · /admin-bot-config: Cambia il nome del bot in questo server.
+- [nodi](Gruppo-owner-radio.md#owner-radio-nodi) · /owner-radio: Mostra i nodi Lavalink di ogni bot musicale (senza password).
+- [nomi](Gruppo-mod-casi.md#mod-casi-nomi) · /mod-casi: Mostra i nomi e i soprannomi che un membro ha avuto.
+- [nomi-vietati](Gruppo-admin-sicurezza-antiraid.md#admin-sicurezza-antiraid-nomi-vietati) · /admin-sicurezza-antiraid: Lista di parole o schemi (con *) vietati nei nomi di chi entra.
+- [nonstop off](Gruppo-music.md#music-nonstop-off) · /music: Disattiva il loop continuo.
+- [nonstop on](Gruppo-music.md#music-nonstop-on) · /music: Attiva il loop continuo sulla coda attuale.
+- [nota aggiungi](Gruppo-mod-casi.md#mod-casi-nota-aggiungi) · /mod-casi: Aggiunge una nota su un utente.
+- [nota elenca](Gruppo-mod-casi.md#mod-casi-nota-elenca) · /mod-casi: Elenca le note su un utente.
+- [nota modifica](Gruppo-mod-casi.md#mod-casi-nota-modifica) · /mod-casi: Cambia il testo di una nota.
+- [nota rimuovi](Gruppo-mod-casi.md#mod-casi-nota-rimuovi) · /mod-casi: Toglie una nota (il numero è nell'elenco delle note).
+- [nota svuota](Gruppo-mod-casi.md#mod-casi-nota-svuota) · /mod-casi: Cancella tutte le note di un membro (serve «Gestire il server»).
+- [note](Gruppo-ticket.md#ticket-note) · /ticket: Thread privato dello staff per parlare del ticket.
+- [note aggiungi](Gruppo-app-app.md#note-aggiungi) · iYokai App: Aggiunge una nota, o una voce a una lista.
+- [note elenco](Gruppo-app-app.md#note-elenco) · iYokai App: Mostra le tue note, o una lista.
+- [note rimuovi](Gruppo-app-app.md#note-rimuovi) · iYokai App: Toglie una nota o una voce di lista.
+- [novita](Gruppo-utility.md#utility-novita) · /utility: Le ultime novità del bot.
+- [nowplaying](Gruppo-music.md#music-nowplaying) · /music: Mostra la traccia in riproduzione con una barra di avanzamento.
+- [nsfw](Gruppo-owner.md#owner-nsfw) · /owner: Età nel bot NSFW
+- [nsfw cerca](Gruppo-app-nsfw.md#nsfw-cerca) · iYokai NSFW: Pubblica qui un contenuto con un tag permesso dal server.
+- [nsfw-admin attiva](Gruppo-app-nsfw.md#nsfw-admin-attiva) · iYokai NSFW: Accende o spegne l'istanza NSFW in questo server.
+- [nsfw-admin autopost](Gruppo-app-nsfw.md#nsfw-admin-autopost) · iYokai NSFW: Pubblica da solo in un canale vietato ai minori.
+- [nsfw-admin autopost-ferma](Gruppo-app-nsfw.md#nsfw-admin-autopost-ferma) · iYokai NSFW: Ferma la pubblicazione automatica (vuoto: tutte).
+- [nsfw-admin segnala-minorenne](Gruppo-app-nsfw.md#nsfw-admin-segnala-minorenne) · iYokai NSFW: Segnala un account come minorenne: nel bot NSFW è bloccato subito.
+- [nsfw-admin stato](Gruppo-app-nsfw.md#nsfw-admin-stato) · iYokai NSFW: Mostra le impostazioni NSFW del server.
+- [nsfw-admin tag-aggiungi](Gruppo-app-nsfw.md#nsfw-admin-tag-aggiungi) · iYokai NSFW: Aggiunge un tag alla lista permessa del server.
+- [nsfw-admin tag-togli](Gruppo-app-nsfw.md#nsfw-admin-tag-togli) · iYokai NSFW: Toglie un tag dalla lista permessa del server.
+- [numero](Gruppo-fun.md#fun-numero) · /fun: Un numero a caso in un intervallo.
+
+## O
+
+- [odio base](Gruppo-admin-automod.md#admin-automod-odio-base) · /admin-automod: Accende o spegne la lista di base degli insulti d'odio.
+- [odio blocco](Gruppo-admin-automod.md#admin-automod-odio-blocco) · /admin-automod: Blocco preventivo delle frasi d'odio.
+- [odio nomi](Gruppo-admin-automod.md#admin-automod-odio-nomi) · /admin-automod: Controlla nickname e nomi visualizzati all'ingresso e al cambio.
+- [odio parola](Gruppo-admin-automod.md#admin-automod-odio-parola) · /admin-automod: Aggiunge o toglie una parola propria o una parola lecita.
+- [odio prova](Gruppo-admin-automod.md#admin-automod-odio-prova) · /admin-automod: Prova un testo contro le parole vietate, senza agire.
+- [odio richiami](Gruppo-admin-automod.md#admin-automod-odio-richiami) · /admin-automod: Richiami per parole d'odio prima del timeout.
+- [odio stato](Gruppo-admin-automod.md#admin-automod-odio-stato) · /admin-automod: Mostra come sono impostate le parole vietate.
+- [offerta chiudi](Gruppo-admin-economia-negozio.md#admin-economia-negozio-offerta-chiudi) · /admin-economia-negozio: Chiude subito l'offerta lampo di un oggetto.
+- [offerta lampo](Gruppo-admin-economia-negozio.md#admin-economia-negozio-offerta-lampo) · /admin-economia-negozio: Lancia un'offerta lampo a tempo con il bottone per comprare.
+- [oggetto](Gruppo-monete.md#monete-oggetto) · /monete: La scheda di un oggetto del negozio.
+- [oggetto-azione](Gruppo-admin-economia-negozio.md#admin-economia-negozio-oggetto-azione) · /admin-economia-negozio: Cosa fa un oggetto del negozio quando lo si usa: monete, un ruolo o una creatura.
+- [opzione](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-opzione) · /admin-ruoli-menu: Cambia emoji, etichetta, descrizione, colore o posto di un'opzione di un menu.
+- [opzioni](Gruppo-admin-giveaway.md#admin-giveaway-opzioni) · /admin-giveaway: Aspetto, messaggi, log e ruoli esclusi dei giveaway.
+- [opzioni](Gruppo-admin-messaggi-tag.md#admin-messaggi-tag-opzioni) · /admin-messaggi-tag: Come si comporta un tag: permesso, bersaglio, dove risponde.
+- [opzioni](Gruppo-admin-sicurezza-verifica.md#admin-sicurezza-verifica-opzioni) · /admin-sicurezza-verifica: Ruolo «non verificato» e ruoli extra.
+- [opzioni](Gruppo-admin-vocali.md#admin-vocali-opzioni) · /admin-vocali: Nome dei nuovi canali, blocco, registro, copia, pannello.
+- [opzioni aspetto](Gruppo-mod-sanzioni.md#mod-sanzioni-opzioni-aspetto) · /mod-sanzioni: Sceglie colore e icona di un tipo di caso nel log di moderazione.
+- [opzioni avvisi](Gruppo-mod-sanzioni.md#mod-sanzioni-opzioni-avvisi) · /mod-sanzioni: Scrive l'avviso delle sanzioni in un canale invece che nel messaggio privato.
+- [opzioni azioni](Gruppo-mod-sanzioni.md#mod-sanzioni-opzioni-azioni) · /mod-sanzioni: Dà a un ruolo il permesso di una sola azione di moderazione (o lo toglie).
+- [opzioni dm](Gruppo-mod-sanzioni.md#mod-sanzioni-opzioni-dm) · /mod-sanzioni: Sceglie se l'utente riceve un DM per un tipo di azione.
+- [opzioni imposta](Gruppo-mod-sanzioni.md#mod-sanzioni-opzioni-imposta) · /mod-sanzioni: Messaggi al ban, timeout, casi esterni, avvisi. Vuoto: mostra le opzioni.
+- [opzioni memoria](Gruppo-mod-sanzioni.md#mod-sanzioni-opzioni-memoria) · /mod-sanzioni: Accende lo storico dei nomi e il soprannome e il mute vocale ridati a chi rientra.
+- [opzioni muto](Gruppo-mod-sanzioni.md#mod-sanzioni-opzioni-muto) · /mod-sanzioni: Sceglie o crea il ruolo del mute e rimette il blocco su tutti i canali.
+- [orari](Gruppo-admin-ticket-opzioni.md#admin-ticket-opzioni-orari) · /admin-ticket-opzioni: Orari di apertura e cosa succede fuori orario.
+
+## P
+
+- [pacchetto](Gruppo-ai.md#ai-pacchetto) · /ai: Compra 5 immagini AI in più con le monete del server.
+- [paese](Gruppo-owner-radio.md#owner-radio-paese) · /owner-radio: Paese delle ricerche musicali (di base nessuno).
+- [panel](Gruppo-admin-sicurezza-verifica.md#admin-sicurezza-verifica-panel) · /admin-sicurezza-verifica: Pubblica il pannello di verifica.
+- [panel](Gruppo-admin-ticket.md#admin-ticket-panel) · /admin-ticket: Pubblica il pannello per l'apertura dei ticket in questo canale.
+- [panel](Gruppo-admin-vocali.md#admin-vocali-panel) · /admin-vocali: Pubblica il pannello per la creazione manuale di un vocale.
+- [panico attiva](Gruppo-admin-sicurezza.md#admin-sicurezza-panico-attiva) · /admin-sicurezza: Accende il panico: blocco totale con le regole d'emergenza.
+- [panico configura](Gruppo-admin-sicurezza.md#admin-sicurezza-panico-configura) · /admin-sicurezza: Scelte del panico: ruoli avvisati, categorie escluse, sblocco, regole.
+- [panico stato](Gruppo-admin-sicurezza.md#admin-sicurezza-panico-stato) · /admin-sicurezza: Mostra se il server e' bloccato e le scelte del panico.
+- [panico togli](Gruppo-admin-sicurezza.md#admin-sicurezza-panico-togli) · /admin-sicurezza: Spegne il panico e riapre il server com'era.
+- [parla](Gruppo-ai.md#ai-parla) · /ai: Yokai dice una frase a voce, in questo canale o in privato.
+- [parole add](Gruppo-admin-automod.md#admin-automod-parole-add) · /admin-automod: Aggiunge una parola vietata.
+- [parole list](Gruppo-admin-automod.md#admin-automod-parole-list) · /admin-automod: Mostra le parole vietate configurate.
+- [parole remove](Gruppo-admin-automod.md#admin-automod-parole-remove) · /admin-automod: Rimuove una parola vietata.
+- [parole-odio](Gruppo-owner.md#owner-parole-odio) · /owner: Libreria delle parole.
+- [partecipanti](Gruppo-admin-giveaway.md#admin-giveaway-partecipanti) · /admin-giveaway: Chi partecipa a un giveaway, a pagine da 20.
+- [passa](Gruppo-ticket.md#ticket-passa) · /ticket: Passa la presa in carico a un collega.
+- [pause](Gruppo-music.md#music-pause) · /music: Mette in pausa la riproduzione.
+- [pay](Gruppo-monete.md#monete-pay) · /monete: Trasferisci coin a un altro utente.
+- [permessi](Gruppo-admin-bot-config.md#admin-bot-config-permessi) · /admin-bot-config: Mostra il livello di permesso di un membro e perché.
+- [permessi](Gruppo-admin-ticket-opzioni.md#admin-ticket-opzioni-permessi) · /admin-ticket-opzioni: Permessi dell'utente, osservatori, ruoli durante, squadra.
+- [permit](Gruppo-vocali.md#vocali-permit) · /vocali: Permetti a un utente o a un ruolo di entrare anche se il canale è bloccato.
+- [personaggio](Gruppo-admin-ai.md#admin-ai-personaggio) · /admin-ai: Installa, toglie o cancella un personaggio
+- [personaggio](Gruppo-ai.md#ai-personaggio) · /ai: Parla con un personaggio AI del server.
+- [personaggio](Gruppo-giochi-mondo.md#giochi-mondo-personaggio) · /giochi-mondo: Parla con un personaggio: una domanda al giorno, un regalo se rispondi bene.
+- [personale](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-personale) · /admin-ruoli-menu: Concedi o togli a un membro il ruolo personale (nome e colore scelti da lui).
+- [pesca abilita](Gruppo-giochi-animali.md#giochi-animali-pesca-abilita) · /giochi-animali: Le abilità di pesca: si sbloccano con i punti delle sfide.
+- [pesca acquario](Gruppo-giochi-animali.md#giochi-animali-pesca-acquario) · /giochi-animali: Il tuo acquario: le specie trovate e quanti ne hai.
+- [pesca attrezzi](Gruppo-giochi-animali.md#giochi-animali-pesca-attrezzi) · /giochi-animali: Il negozio di attrezzi: si pagano con le perle che trovi pescando.
+- [pesca classifica](Gruppo-giochi-animali.md#giochi-animali-pesca-classifica) · /giochi-animali: I migliori pescatori di oggi.
+- [pesca guida](Gruppo-giochi-animali.md#giochi-animali-pesca-guida) · /giochi-animali: Il tuo deposito di pesci e le specie che hai già trovato.
+- [pesca lancia](Gruppo-giochi-animali.md#giochi-animali-pesca-lancia) · /giochi-animali: Getta la lenza in un luogo (ogni 15 minuti).
+- [pesca rete](Gruppo-giochi-animali.md#giochi-animali-pesca-rete) · /giochi-animali: Raccogli i pesci che la tua rete ha preso mentre eri via (un lancio all'ora).
+- [pesca stagione](Gruppo-giochi-animali.md#giochi-animali-pesca-stagione) · /giochi-animali: Il pass del mese: ogni 100 punti di pesca un premio (traccia gratuita).
+- [pesca storico](Gruppo-giochi-animali.md#giochi-animali-pesca-storico) · /giochi-animali: Gli ultimi pesci presi e le ultime vendite (30 giorni).
+- [pesca vendi](Gruppo-giochi-animali.md#giochi-animali-pesca-vendi) · /giochi-animali: Vendi tutti i pesci del deposito.
+- [phishing](Gruppo-admin-automod-filtri.md#admin-automod-filtri-phishing) · /admin-automod-filtri: Attiva o disattiva il blocco dei link di phishing (finti regali, finti login).
+- [piattaforma](Gruppo-admin-torneo.md#admin-torneo-piattaforma) · /admin-torneo: Corregge la piattaforma di una persona iscritta al torneo.
+- [piattaforme](Gruppo-admin-torneo.md#admin-torneo-piattaforme) · /admin-torneo: Sceglie da quali piattaforme si può giocare il torneo.
+- [piattaforme](Gruppo-admin-vocali.md#admin-vocali-piattaforme) · /admin-vocali: Configura i ruoli informativi PC/Console/Mobile per i vocali temporanei.
+- [piattaforme elenco](Gruppo-admin-alert.md#admin-alert-piattaforme-elenco) · /admin-alert: Elenca gli avvisi del server.
+- [piattaforme feed](Gruppo-admin-alert.md#admin-alert-piattaforme-feed) · /admin-alert: Segui un feed RSS/Atom.
+- [piattaforme guida-social](Gruppo-admin-alert.md#admin-alert-piattaforme-guida-social) · /admin-alert: Avvisi per TikTok, Instagram e X.
+- [piattaforme kick](Gruppo-admin-alert.md#admin-alert-piattaforme-kick) · /admin-alert: Avvisa quando un canale Kick va in diretta.
+- [piattaforme opzioni](Gruppo-admin-alert.md#admin-alert-piattaforme-opzioni) · /admin-alert: Opzioni di un avviso: ruolo, fine diretta, bottone.
+- [piattaforme rimuovi](Gruppo-admin-alert.md#admin-alert-piattaforme-rimuovi) · /admin-alert: Rimuove un avviso o un webhook.
+- [piattaforme ruolo-live](Gruppo-admin-alert.md#admin-alert-piattaforme-ruolo-live) · /admin-alert: Ruolo dato a chi è in diretta.
+- [piattaforme twitch](Gruppo-admin-alert.md#admin-alert-piattaforme-twitch) · /admin-alert: Avvisa quando uno streamer Twitch va live.
+- [piattaforme webhook](Gruppo-admin-alert.md#admin-alert-piattaforme-webhook) · /admin-alert: Crea un webhook per pubblicare da servizi esterni.
+- [piattaforme youtube-live](Gruppo-admin-alert.md#admin-alert-piattaforme-youtube-live) · /admin-alert: Avvisa quando un canale YouTube va live.
+- [picarto](Gruppo-admin-alert.md#admin-alert-picarto) · /admin-alert: Avvisa quando un canale Picarto va in diretta.
+- [ping](Gruppo-utility.md#utility-ping) · /utility: Controlla se iYokai Main è online e la sua latenza.
+- [ping-ruoli](Gruppo-admin-sicurezza-antiraid.md#admin-sicurezza-antiraid-ping-ruoli) · /admin-sicurezza-antiraid: Ruoli dello staff pingati al primo allarme di un raid (vuoto: nessuno).
+- [pixelate](Gruppo-immagini.md#immagini-pixelate) · /immagini: Pixela un'immagine.
+- [play](Gruppo-music.md#music-play) · /music: Riproduce una canzone o playlist.
+- [playlist aggiungi](Gruppo-app-app.md#playlist-aggiungi) · iYokai App: Aggiunge un brano a una tua playlist.
+- [playlist crea](Gruppo-app-app.md#playlist-crea) · iYokai App: Crea una playlist vuota.
+- [playlist elenco](Gruppo-app-app.md#playlist-elenco) · iYokai App: Le tue playlist.
+- [playlist elimina](Gruppo-app-app.md#playlist-elimina) · iYokai App: Elimina una tua playlist.
+- [playlist mostra](Gruppo-app-app.md#playlist-mostra) · iYokai App: Mostra i brani di una tua playlist.
+- [playlist togli](Gruppo-app-app.md#playlist-togli) · iYokai App: Toglie un brano da una tua playlist.
+- [podcast](Gruppo-admin-alert.md#admin-alert-podcast) · /admin-alert: Cerca un podcast per nome e avvisa dei nuovi episodi.
+- [politica canali](Gruppo-admin-bot.md#admin-bot-politica-canali) · /admin-bot: Dove il bot risponde ai comandi.
+- [politica comando](Gruppo-admin-bot.md#admin-bot-politica-comando) · /admin-bot: Spegne o riaccende un singolo comando.
+- [politica diagnosi](Gruppo-admin-bot.md#admin-bot-politica-diagnosi) · /admin-bot: Scopre perché un comando non funziona qui.
+- [politica elenco](Gruppo-admin-bot.md#admin-bot-politica-elenco) · /admin-bot: Mostra la politica dei comandi e, se vuoi, azzera un elenco.
+- [politica ignora](Gruppo-admin-bot.md#admin-bot-politica-ignora) · /admin-bot: Il bot ignora un ruolo o un utente.
+- [politica ruolo-richiesto](Gruppo-admin-bot.md#admin-bot-politica-ruolo-richiesto) · /admin-bot: Chi usa un comando deve avere un certo ruolo.
+- [post](Gruppo-immagini.md#immagini-post) · /immagini: Un'immagine da una comunità Lemmy (spento di base: lo accende l'admin).
+- [posto](Gruppo-giochi-animali.md#giochi-animali-posto) · /giochi-animali: Compra un posto in più per un altro animale (massimo 2 in più).
+- [preferenza](Gruppo-ai.md#ai-preferenza) · /ai: Le tue scelte sull'AI: risposte per te e stile imitabile dagli altri.
+- [prefissi](Gruppo-admin-livelli-guadagno.md#admin-livelli-guadagno-prefissi) · /admin-livelli-guadagno: Prefissi di altri bot: i messaggi che iniziano così non danno XP.
+- [prefisso](Gruppo-admin-messaggi-tag.md#admin-messaggi-tag-prefisso) · /admin-messaggi-tag: Aggiunge un prefisso a «!» per usare i comandi scrivendo nel canale.
+- [premi](Gruppo-admin-economia.md#admin-economia-premi) · /admin-economia: Premio giornaliero, serie di giorni, settimanale, mensile e lavoro.
+- [premi](Gruppo-level.md#level-premi) · /level: Mostra i ruoli-premio dei livelli e i moltiplicatori di XP attivi.
+- [premi aggiungi](Gruppo-admin-livelli.md#admin-livelli-premi-aggiungi) · /admin-livelli: Assegna un ruolo a chi raggiunge un livello.
+- [premi elenco](Gruppo-admin-livelli.md#admin-livelli-premi-elenco) · /admin-livelli: Mostra i ruoli-premio configurati su questo server.
+- [premi modo](Gruppo-admin-livelli.md#admin-livelli-premi-modo) · /admin-livelli: Ruoli-premio: tienili tutti o tieni solo quello più alto.
+- [premi togli](Gruppo-admin-livelli.md#admin-livelli-premi-togli) · /admin-livelli: Rimuove un ruolo-premio configurato.
+- [premio](Gruppo-admin-livelli-rep.md#admin-livelli-rep-premio) · /admin-livelli-rep: Ruoli dati a una soglia di reputazione (senza soglia: l'elenco).
+- [premium aspetto](Gruppo-admin-bot.md#admin-bot-premium-aspetto) · /admin-bot: Avatar, banner e descrizione del bot in questo server (premium).
+- [premium assegna](Gruppo-admin-bot.md#admin-bot-premium-assegna) · /admin-bot: Metti uno dei tuoi posti premium su questo server.
+- [premium chiave](Gruppo-admin-bot.md#admin-bot-premium-chiave) · /admin-bot: Usa la tua chiave API per i servizi AI: dà il livello VIP.
+- [premium grant](Gruppo-owner.md#owner-premium-grant) · /owner: Dà premium o crea un codice
+- [premium list](Gruppo-owner.md#owner-premium-list) · /owner: Premium dei moduli
+- [premium marchio](Gruppo-admin-bot.md#admin-bot-premium-marchio) · /admin-bot: Usa un bot con il tuo nome e il tuo avatar (premium).
+- [premium panel](Gruppo-owner.md#owner-premium-panel) · /owner: Pannello dei moduli premium.
+- [premium piano](Gruppo-owner.md#owner-premium-piano) · /owner: Limiti, prezzi e sconti
+- [premium revoke](Gruppo-owner.md#owner-premium-revoke) · /owner: Revoca un abbonamento
+- [premium riscatta](Gruppo-admin-bot.md#admin-bot-premium-riscatta) · /admin-bot: Riscatta un codice premium per questo server.
+- [premium sblocca](Gruppo-admin-bot.md#admin-bot-premium-sblocca) · /admin-bot: Sblocca un modulo premium per 30 giorni con le monete della cassa del server.
+- [premium stato](Gruppo-admin-bot.md#admin-bot-premium-stato) · /admin-bot: Mostra come è sbloccato il premium in questo server.
+- [premium status-all](Gruppo-owner.md#owner-premium-status-all) · /owner: Premium di ogni server
+- [premium subscriptions](Gruppo-owner.md#owner-premium-subscriptions) · /owner: Abbonamenti attivi di un server.
+- [premium toggle](Gruppo-owner.md#owner-premium-toggle) · /owner: Rende premium un modulo, o no.
+- [premium togli-posto](Gruppo-admin-bot.md#admin-bot-premium-togli-posto) · /admin-bot: Togli il tuo posto premium da questo server.
+- [premium whitelist-add](Gruppo-owner.md#owner-premium-whitelist-add) · /owner: Aggiunge alla whitelist
+- [premium whitelist-list](Gruppo-owner.md#owner-premium-whitelist-list) · /owner: Elenca la whitelist
+- [premium whitelist-remove](Gruppo-owner.md#owner-premium-whitelist-remove) · /owner: Toglie dalla whitelist
+- [presa](Gruppo-admin-ticket-opzioni.md#admin-ticket-opzioni-presa) · /admin-ticket-opzioni: Presa in carico: categoria, esclusiva, assegnazione automatica.
+- [previous](Gruppo-music.md#music-previous) · /music: Torna al brano precedente.
+- [prezzo](Gruppo-utility-web.md#utility-web-prezzo) · /utility-web: Il prezzo di una criptovaluta.
+- [priority](Gruppo-ticket.md#ticket-priority) · /ticket: Imposta la priorità di questo ticket.
+- [privacy](Gruppo-admin-ai.md#admin-ai-privacy) · /admin-ai: Messaggi all'AI, memoria e lunghezza
+- [privacy approva](Gruppo-owner.md#owner-privacy-approva) · /owner: Esegue una cancellazione e avvisa.
+- [privacy cancella](Gruppo-utility.md#utility-privacy-cancella) · /utility: Chiedi la cancellazione dei tuoi dati personali.
+- [privacy esporta](Gruppo-utility.md#utility-privacy-esporta) · /utility: Ricevi una copia dei dati che il bot conserva su di te.
+- [privacy richieste](Gruppo-owner.md#owner-privacy-richieste) · /owner: Richieste di cancellazione in attesa.
+- [privacy rifiuta](Gruppo-owner.md#owner-privacy-rifiuta) · /owner: Rifiuta una richiesta.
+- [privacy statistiche](Gruppo-utility.md#utility-privacy-statistiche) · /utility: Mostra il tuo nome nelle classifiche delle statistiche, o resta anonimo.
+- [profilo](Gruppo-level.md#level-profilo) · /level: Mostra il profilo di un membro; con «presentazione» cambi il tuo.
+- [profilo](Gruppo-app-app.md#profilo) · iYokai App: La scheda di un utente; il tuo profilo globale e la rank card.
+- [programma](Gruppo-admin-automazioni.md#admin-automazioni-programma) · /admin-automazioni: Programma un'azione sicura per più tardi (ruolo, messaggio, sblocco canale): fino a 5.
+- [programmati](Gruppo-admin-giveaway.md#admin-giveaway-programmati) · /admin-giveaway: Giveaway programmati: elenca (anche quelli in errore) o annulla.
+- [programmati annulla](Gruppo-admin-messaggi.md#admin-messaggi-programmati-annulla) · /admin-messaggi: Annulla un messaggio programmato.
+- [programmati crea](Gruppo-admin-messaggi.md#admin-messaggi-programmati-crea) · /admin-messaggi: Programma un messaggio.
+- [programmati elenco](Gruppo-admin-messaggi.md#admin-messaggi-programmati-elenco) · /admin-messaggi: Mostra i messaggi programmati di questo server.
+- [programmati salta](Gruppo-admin-messaggi.md#admin-messaggi-programmati-salta) · /admin-messaggi: Salta il prossimo giro di un messaggio che si ripete.
+- [progressi](Gruppo-admin-livelli.md#admin-livelli-progressi) · /admin-livelli: Accende o spegne missioni, serie, traguardi e pass, e fissa l'obiettivo del server.
+- [progressi](Gruppo-level.md#level-progressi) · /level: Missioni, serie, traguardi e pass di 90 giorni, in un menu.
+- [promemoria](Gruppo-admin-messaggi.md#admin-messaggi-promemoria) · /admin-messaggi: Per lo staff: i promemoria impostati in questo server.
+- [promemoria annulla](Gruppo-app-app.md#promemoria-annulla) · iYokai App: Annulla un tuo promemoria.
+- [promemoria crea](Gruppo-app-app.md#promemoria-crea) · iYokai App: Ti scrivo in DM tra il tempo che scegli.
+- [promemoria elenco](Gruppo-app-app.md#promemoria-elenco) · iYokai App: Mostra i tuoi promemoria in sospeso.
+- [promuovi](Gruppo-admin-backup.md#admin-backup-promuovi) · /admin-backup: Promuove QUESTO server (finora backup) a nuovo main, se il main originale è perso.
+- [promuovi](Gruppo-monete-clan.md#monete-clan-promuovi) · /monete-clan: Cambia il ruolo di un membro della tua gilda.
+- [pronta](Gruppo-ticket.md#ticket-pronta) · /ticket: Scrivi nel ticket una risposta pronta (articolo approvato).
+- [pubblica](Gruppo-admin-ticket-pannelli.md#admin-ticket-pannelli-pubblica) · /admin-ticket-pannelli: Pubblica qui i bottoni di uno o più pannelli.
+- [pulisci](Gruppo-admin-bot-config.md#admin-bot-config-pulisci) · /admin-bot-config: Canali e ruoli cancellati: cosa si pulirà dalla configurazione e quando (dopo 7 giorni).
+- [pulizia](Gruppo-admin-automod.md#admin-automod-pulizia) · /admin-automod: Pulisce un canale ogni tanto, per tipo di messaggio.
+- [punish-action](Gruppo-admin-sicurezza-antinuke.md#admin-sicurezza-antinuke-punish-action) · /admin-sicurezza-antinuke: Cosa fare all'autore di un'azione distruttiva di massa.
+- [punteggi azzera](Gruppo-admin-giochi.md#admin-giochi-punteggi-azzera) · /admin-giochi: Azzera i punteggi di una gara (con conferma).
+
+## Q
+
+- [quarantena](Gruppo-mod-sanzioni.md#mod-sanzioni-quarantena) · /mod-sanzioni: Toglie i ruoli a un membro e gli dà il ruolo di quarantena (anche a tempo).
+- [quarantine-hold](Gruppo-admin-sicurezza-antiraid.md#admin-sicurezza-antiraid-quarantine-hold) · /admin-sicurezza-antiraid: Impedisce a chi non è fidato di togliere la quarantena a mano.
+- [quiz](Gruppo-giochi-sala.md#giochi-sala-quiz) · /giochi-sala: Quiz a tempo con premio in monete: cinque domande, quattro risposte.
+- [quiz avvia](Gruppo-giochi.md#giochi-quiz-avvia) · /giochi: Avvia un quiz a domande nel canale.
+- [quiz carica](Gruppo-admin-giochi.md#admin-giochi-quiz-carica) · /admin-giochi: Carica domande per il quiz da un file CSV o JSON.
+- [quiz classifica](Gruppo-giochi.md#giochi-quiz-classifica) · /giochi: Classifica del quiz: questa settimana o di sempre.
+- [quiz elenca](Gruppo-admin-giochi.md#admin-giochi-quiz-elenca) · /admin-giochi: Le domande del quiz caricate dal server.
+- [quiz regole](Gruppo-admin-giochi.md#admin-giochi-quiz-regole) · /admin-giochi: Regole del quiz: punti, tempo, risposta mostrata, il bot gioca.
+- [quiz rimuovi](Gruppo-admin-giochi.md#admin-giochi-quiz-rimuovi) · /admin-giochi: Toglie una domanda caricata dal server.
+
+## R
+
+- [raccolta](Gruppo-admin-backup.md#admin-backup-raccolta) · /admin-backup: Raccolta pubblica di modelli: elenco, voto, uso e proposta.
+- [radio](Gruppo-music.md#music-radio) · /music: Cerca una radio da tutto il mondo e la mette in coda.
+- [radio ora](Gruppo-app-app.md#radio-ora) · iYokai App: Cosa suona adesso nella radio iYokai, con il link per cercare il testo.
+- [rank](Gruppo-level.md#level-rank) · /level: Mostra la rank card: livello, XP, posizione e coin.
+- [rate](Gruppo-fun.md#fun-rate) · /fun: Valuta qualcosa da 0 a 10.
+- [reazioni](Gruppo-admin-livelli-guadagno.md#admin-livelli-guadagno-reazioni) · /admin-livelli-guadagno: XP per le reazioni messe e ricevute (di base spento).
+- [reazioni](Gruppo-mod-canali.md#mod-canali-reazioni) · /mod-canali: Toglie le reazioni dagli ultimi messaggi di un canale, senza cancellarli.
+- [record](Gruppo-giochi.md#giochi-record) · /giochi: Le 10 vincite più grosse del server.
+- [recovery](Gruppo-admin-sicurezza-antinuke.md#admin-sicurezza-antinuke-recovery) · /admin-sicurezza-antinuke: Attiva/disattiva la ricreazione automatica di canali/ruoli cancellati durante un attacco.
+- [regala](Gruppo-monete.md#monete-regala) · /monete: Regala un oggetto del tuo inventario a un altro membro.
+- [regalabile](Gruppo-admin-economia.md#admin-economia-regalabile) · /admin-economia: Decidi se un oggetto del negozio si può regalare.
+- [registro](Gruppo-admin-backup.md#admin-backup-registro) · /admin-backup: Chi ha usato backup, modelli e sincronie (ultimi 20, 365 giorni).
+- [regola](Gruppo-admin-torneo.md#admin-torneo-regola) · /admin-torneo: Scrive la regola dei controlli dello staff per chi gioca senza anticheat.
+- [regole](Gruppo-admin-automod.md#admin-automod-regole) · /admin-automod: Apre il pannello delle regole AutoMod: condizioni e azioni.
+- [regole](Gruppo-admin-ticket-opzioni.md#admin-ticket-opzioni-regole) · /admin-ticket-opzioni: Regole: se nessuno scrive da N minuti, chiudi, elimina o scrivi.
+- [reminder cancel](Gruppo-utility.md#utility-reminder-cancel) · /utility: Annulla un promemoria, o tutti i tuoi.
+- [reminder list](Gruppo-utility.md#utility-reminder-list) · /utility: Mostra i tuoi promemoria in sospeso.
+- [reminder set](Gruppo-utility.md#utility-reminder-set) · /utility: Imposta un promemoria.
+- [remove](Gruppo-ticket.md#ticket-remove) · /ticket: Rimuovi un utente o un ruolo da questo ticket.
+- [remove-track](Gruppo-owner-radio.md#owner-radio-remove-track) · /owner-radio: Rimuove una traccia dalla playlist della radio.
+- [rename](Gruppo-ticket.md#ticket-rename) · /ticket: Rinomina questo ticket.
+- [rename](Gruppo-vocali.md#vocali-rename) · /vocali: Rinomina il tuo canale vocale.
+- [rep classifica](Gruppo-level.md#level-rep-classifica) · /level: Classifica della reputazione del server.
+- [rep dai](Gruppo-level.md#level-rep-dai) · /level: Dai punti reputazione a un membro.
+- [rep mostra](Gruppo-level.md#level-rep-mostra) · /level: Reputazione e posizione di un membro (senza nome: la tua).
+- [rep registro](Gruppo-level.md#level-rep-registro) · /level: Chi ha dato o tolto reputazione (la tua; lo staff può vedere quella di altri).
+- [rep togli](Gruppo-level.md#level-rep-togli) · /level: Togli punti reputazione a un membro (solo chi ha il ruolo scelto dal server).
+- [reperibile](Gruppo-ticket.md#ticket-reperibile) · /ticket: Entra o esci dallo staff avvisato a ogni nuovo ticket.
+- [report](Gruppo-utility.md#utility-report) · /utility: Segnala un utente allo staff del server.
+- [reset](Gruppo-admin-bot-config.md#admin-bot-config-reset) · /admin-bot-config: Azzera la configurazione di questo server (e, a richiesta, tutti i dati dopo 30 giorni).
+- [resume](Gruppo-music.md#music-resume) · /music: Riprende la riproduzione in pausa.
+- [rete](Gruppo-owner.md#owner-rete) · /owner: Blocca server che segnalano male.
+- [rete ban](Gruppo-admin-sicurezza.md#admin-sicurezza-rete-ban) · /admin-sicurezza: Rete facoltativa dei ban: aderisci, scegli proposta o automatico, annulla.
+- [rete impostazioni](Gruppo-admin-sicurezza.md#admin-sicurezza-rete-impostazioni) · /admin-sicurezza: Rete di protezione: avvisi dagli altri server e timeout di sicurezza.
+- [rete timeout-togli](Gruppo-admin-sicurezza.md#admin-sicurezza-rete-timeout-togli) · /admin-sicurezza: Toglie il timeout messo dalla rete per un account compromesso.
+- [revoca](Gruppo-torneo.md#torneo-revoca) · /torneo: Revochi il consenso a iYokai AC per un torneo.
+- [riallinea](Gruppo-admin-inviti.md#admin-inviti-riallinea) · /admin-inviti: Rileggi gli inviti da Discord e confrontali con gli ingressi salvati.
+- [riapri](Gruppo-ticket.md#ticket-riapri) · /ticket: Riapri questo ticket chiuso (se il pannello tiene il canale).
+- [riassumi](Gruppo-ai.md#ai-riassumi) · /ai: Riassunto degli ultimi messaggi di un canale.
+- [ricetta crea](Gruppo-admin-economia-negozio.md#admin-economia-negozio-ricetta-crea) · /admin-economia-negozio: Crea una ricetta: certi oggetti diventano un altro oggetto.
+- [ricetta elimina](Gruppo-admin-economia-negozio.md#admin-economia-negozio-ricetta-elimina) · /admin-economia-negozio: Elimina una ricetta.
+- [ricevi](Gruppo-music-playlist.md#music-playlist-ricevi) · /music-playlist: Salva una copia di una playlist condivisa con un codice.
+- [richiedi-comando](Gruppo-utility.md#utility-richiedi-comando) · /utility: Proponi un nuovo comando per il bot.
+- [riconnetti](Gruppo-owner-radio.md#owner-radio-riconnetti) · /owner-radio: Ricollega i nodi Lavalink caduti.
+- [riepilogo](Gruppo-admin-automod.md#admin-automod-riepilogo) · /admin-automod: Riepilogo delle violazioni AutoMod del server, a pagine.
+- [riepilogo](Gruppo-admin-musica.md#admin-musica-riepilogo) · /admin-musica: Mostra tutte le impostazioni musicali del server.
+- [riepilogo anteprima](Gruppo-admin-ai.md#admin-ai-riepilogo-anteprima) · /admin-ai: Mostra a te il riepilogo di adesso
+- [riepilogo imposta](Gruppo-admin-ai.md#admin-ai-riepilogo-imposta) · /admin-ai: Riepilogo: canale, ora, frequenza, letture
+- [righe](Gruppo-level.md#level-righe) · /level: Scegli quali righe mostrare nel tuo riepilogo e in che ordine.
+- [rilascia](Gruppo-admin-sicurezza-antinuke.md#admin-sicurezza-antinuke-rilascia) · /admin-sicurezza-antinuke: Toglie la quarantena all'autore di un caso e gli rimette i ruoli.
+- [rilascia](Gruppo-admin-sicurezza-antiraid.md#admin-sicurezza-antiraid-rilascia) · /admin-sicurezza-antiraid: Toglie la quarantena a un membro (il modo giusto, col blocco attivo).
+- [rilascia](Gruppo-ticket.md#ticket-rilascia) · /ticket: Lascia la presa in carico di questo ticket.
+- [rimuovi](Gruppo-admin-ticket-pannelli.md#admin-ticket-pannelli-rimuovi) · /admin-ticket-pannelli: Elimina un pannello e il suo modulo.
+- [rinomina](Gruppo-music-playlist.md#music-playlist-rinomina) · /music-playlist: Cambia il nome di una tua playlist.
+- [ripara](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-ripara) · /admin-ruoli-menu: Rimetti le reazioni del bot su un menu a reazioni se qualcuno le ha tolte.
+- [ripristino modo](Gruppo-admin-backup.md#admin-backup-ripristino-modo) · /admin-backup: Scegli come questo server gestisce il restore utenti via OAuth2.
+- [ripristino utenti](Gruppo-admin-backup.md#admin-backup-ripristino-utenti) · /admin-backup: Ripristina in QUESTO server gli utenti dell'ultimo snapshot di un altro server.
+- [rischio](Gruppo-mod-casi.md#mod-casi-rischio) · /mod-casi: Punteggio di rischio di un membro, con i motivi. Solo un aiuto per decidere.
+- [rischio avventura](Gruppo-monete.md#monete-rischio-avventura) · /monete: Un'uscita a rischio più prudente: paga meno, riesce più spesso.
+- [rischio bersaglio](Gruppo-monete.md#monete-rischio-bersaglio) · /monete: Un bersaglio compare dopo qualche secondo: clicca in tempo.
+- [rischio cerca](Gruppo-monete.md#monete-rischio-cerca) · /monete: Cerca monete in un luogo a scelta.
+- [rischio coccole](Gruppo-monete.md#monete-rischio-coccole) · /monete: Coccola il bot: ti lascia qualche moneta.
+- [rischio colpo](Gruppo-monete.md#monete-rischio-colpo) · /monete: Un colpo rischioso: paga alta se va bene, multa se va male.
+- [rischio elemosina](Gruppo-monete.md#monete-rischio-elemosina) · /monete: Chiedi l'elemosina: una piccola cifra, a volte niente.
+- [rischio furto](Gruppo-monete.md#monete-rischio-furto) · /monete: Prova a rubare dei contanti a un membro (solo se il server lo permette).
+- [rischio gratta](Gruppo-monete.md#monete-rischio-gratta) · /monete: Gratta e vinci: un biglietto da 20 monete, scegli una casella.
+- [rischio guadagna](Gruppo-monete.md#monete-rischio-guadagna) · /monete: Usa un comando di guadagno creato dal server (senza nome: l'elenco).
+- [rischio meme](Gruppo-monete.md#monete-rischio-meme) · /monete: Pubblica un meme: il tipo che scegli cambia rischio e premio.
+- [rischio scava](Gruppo-monete.md#monete-rischio-scava) · /monete: Scava in cerca di monete (a volte un tesoro).
+- [rischio scrigno](Gruppo-monete.md#monete-rischio-scrigno) · /monete: Apri uno scrigno a sorpresa per 100 monete.
+- [riscuoti](Gruppo-monete.md#monete-riscuoti) · /monete: Riscuoti lo stipendio dei tuoi ruoli (e paga le tasse).
+- [rispondi](Gruppo-ticket.md#ticket-rispondi) · /ticket: Rispondi all'utente di questa conversazione ModMail.
+- [risposta elenco](Gruppo-app-app.md#risposta-elenco) · iYokai App: Le tue risposte pronte.
+- [risposta rimuovi](Gruppo-app-app.md#risposta-rimuovi) · iYokai App: Toglie una risposta pronta.
+- [risposta salva](Gruppo-app-app.md#risposta-salva) · iYokai App: Salva una risposta pronta (testo, o embed con titolo, colore e immagine).
+- [risposta usa](Gruppo-app-app.md#risposta-usa) · iYokai App: Scrive una tua risposta pronta come risposta dell'app.
+- [risposte](Gruppo-admin-bot-config.md#admin-bot-config-risposte) · /admin-bot-config: Risposte del bot: private, cancellate dopo un po', colori.
+- [risposte](Gruppo-admin-messaggi-tag.md#admin-messaggi-tag-risposte) · /admin-messaggi-tag: Dai a un tag fino a 5 risposte, ognuna con il suo peso.
+- [risposte articolo](Gruppo-admin-ticket.md#admin-ticket-risposte-articolo) · /admin-ticket: Base di conoscenza: nuovo articolo, correggilo o eliminalo.
+- [risposte crea](Gruppo-admin-automazioni.md#admin-automazioni-risposte-crea) · /admin-automazioni: Crea una risposta automatica.
+- [risposte elenco](Gruppo-admin-automazioni.md#admin-automazioni-risposte-elenco) · /admin-automazioni: Mostra le risposte automatiche del server.
+- [risposte elenco](Gruppo-admin-ticket.md#admin-ticket-risposte-elenco) · /admin-ticket: Elenca le risposte standard del server.
+- [risposte elimina](Gruppo-admin-automazioni.md#admin-automazioni-risposte-elimina) · /admin-automazioni: Elimina una risposta automatica.
+- [risposte elimina](Gruppo-admin-ticket.md#admin-ticket-risposte-elimina) · /admin-ticket: Elimina una risposta standard.
+- [risposte escludi](Gruppo-admin-automazioni.md#admin-automazioni-risposte-escludi) · /admin-automazioni: Utenti, canali e ruoli che non fanno scattare una risposta (10 per elenco).
+- [risposte globali](Gruppo-admin-automazioni.md#admin-automazioni-risposte-globali) · /admin-automazioni: Accendi o spegni le risposte automatiche dell'owner in questo server.
+- [risposte modifica](Gruppo-admin-automazioni.md#admin-automazioni-risposte-modifica) · /admin-automazioni: Cambia risposta, modo o limiti di una risposta automatica.
+- [risposte modifica](Gruppo-admin-ticket.md#admin-ticket-risposte-modifica) · /admin-ticket: Correggi una risposta standard.
+- [risposte mostra](Gruppo-admin-automazioni.md#admin-automazioni-risposte-mostra) · /admin-automazioni: Dettaglio di una risposta automatica, anche il testo grezzo.
+- [risposte standard](Gruppo-admin-ticket.md#admin-ticket-risposte-standard) · /admin-ticket: Risposte standard imparate dallo staff.
+- [risposte svuota](Gruppo-admin-automazioni.md#admin-automazioni-risposte-svuota) · /admin-automazioni: Elimina tutte le risposte automatiche del server.
+- [risultato](Gruppo-torneo.md#torneo-risultato) · /torneo: Dichiari il risultato del tuo match con uno screenshot.
+- [ritirati](Gruppo-torneo.md#torneo-ritirati) · /torneo: Ti ritiri da un torneo.
+- [rollback](Gruppo-admin-bot-config.md#admin-bot-config-rollback) · /admin-bot-config: Ripristina il valore precedente di una modifica.
+- [rotazione oggetto](Gruppo-admin-economia-negozio.md#admin-economia-negozio-rotazione-oggetto) · /admin-economia-negozio: Mette un oggetto tra quelli che ruotano (o lo toglie).
+- [rotazione quanti](Gruppo-admin-economia-negozio.md#admin-economia-negozio-rotazione-quanti) · /admin-economia-negozio: Quanti oggetti a rotazione sono in vetrina ogni giorno (0 = spenta).
+- [rotta](Gruppo-admin-log.md#admin-log-rotta) · /admin-log: Manda un solo tipo di evento in un canale tutto suo. Senza canale, torna al canale del gruppo.
+- [roulette](Gruppo-giochi.md#giochi-roulette) · /giochi: Roulette: colore, pari, dozzina, colonna o numero.
+- [roulette](Gruppo-giochi-sala.md#giochi-sala-roulette) · /giochi-sala: Roulette a più giocatori: una puntata uguale per tutti, un solo giro.
+- [rps](Gruppo-giochi.md#giochi-rps) · /giochi: Carta, forbici, sasso contro il bot.
+- [ruoli-extra](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-ruoli-extra) · /admin-ruoli-menu: Una opzione di un menu dà anche altri ruoli (al massimo 5 in tutto).
+- [ruolo](Gruppo-admin-economia.md#admin-economia-ruolo) · /admin-economia: Aggiungi o togli monete a tutti i membri di un ruolo.
+- [ruolo](Gruppo-utility.md#utility-ruolo) · /utility: Prendi o lascia i ruoli a scelta del server.
+- [ruolo aggiungi](Gruppo-admin-ticket.md#admin-ticket-ruolo-aggiungi) · /admin-ticket: Aggiungi un ruolo di supporto.
+- [ruolo elenco](Gruppo-admin-ticket.md#admin-ticket-ruolo-elenco) · /admin-ticket: Elenca i ruoli di supporto configurati.
+- [ruolo togli](Gruppo-admin-ticket.md#admin-ticket-ruolo-togli) · /admin-ticket: Rimuovi un ruolo di supporto.
+- [ruolo-live aggiungi](Gruppo-admin-alert.md#admin-alert-ruolo-live-aggiungi) · /admin-alert: Nuova regola: dà un ruolo a chi va in diretta.
+- [ruolo-live annuncio](Gruppo-admin-alert.md#admin-alert-ruolo-live-annuncio) · /admin-alert: Annuncia in un canale chi va in diretta.
+- [ruolo-live eccezioni](Gruppo-admin-alert.md#admin-alert-ruolo-live-eccezioni) · /admin-alert: Membri che ricevono il ruolo anche senza le parole o il gioco.
+- [ruolo-live elenco](Gruppo-admin-alert.md#admin-alert-ruolo-live-elenco) · /admin-alert: Le regole del ruolo «in diretta» del server.
+- [ruolo-live esclusi](Gruppo-admin-alert.md#admin-alert-ruolo-live-esclusi) · /admin-alert: Membri o ruoli che non ricevono mai il ruolo di una regola.
+- [ruolo-live filtri](Gruppo-admin-alert.md#admin-alert-ruolo-live-filtri) · /admin-alert: Parole del titolo, giochi e ruolo richiesto di una regola.
+- [ruolo-live rimuovi](Gruppo-admin-alert.md#admin-alert-ruolo-live-rimuovi) · /admin-alert: Toglie una regola del ruolo «in diretta».
+
+## S
+
+- [salva](Gruppo-admin-backup.md#admin-backup-salva) · /admin-backup: Salva una copia datata della struttura di questo server.
+- [salva](Gruppo-music-playlist.md#music-playlist-salva) · /music-playlist: Salva la coda del tuo canale come playlist.
+- [scala](Gruppo-giochi.md#giochi-scala) · /giochi: Scala fortunata: più sali, più rende.
+- [scegli](Gruppo-fun.md#fun-scegli) · /fun: Scelgo a caso tra le opzioni che scrivi.
+- [scelta](Gruppo-admin-ruoli.md#admin-ruoli-scelta) · /admin-ruoli: Ruoli che i membri si prendono da soli con /utility ruolo.
+- [scheda](Gruppo-mod-casi.md#mod-casi-scheda) · /mod-casi: La scheda di un utente: date, casi, note e rischio (anche fuori dal server).
+- [scheda](Gruppo-utility-web.md#utility-web-scheda) · /utility-web: La scheda di un Pokémon, anime, carta o giocatore.
+- [scheda anzianita](Gruppo-utility.md#utility-scheda-anzianita) · /utility: Account più vecchi o nuovi, primi o ultimi entrati.
+- [scheda canale](Gruppo-utility.md#utility-scheda-canale) · /utility: Scheda di un canale.
+- [scheda emoji](Gruppo-utility.md#utility-scheda-emoji) · /utility: Scheda di un'emoji: ID, data, animata, immagine.
+- [scheda invito](Gruppo-utility.md#utility-scheda-invito) · /utility: Scheda di un invito: server, canale, membri, scadenza.
+- [scheda membri](Gruppo-utility.md#utility-scheda-membri) · /utility: I membri che hanno un ruolo, o tutti in un file.
+- [scheda permessi](Gruppo-utility.md#utility-scheda-permessi) · /utility: Permessi di un membro o del bot in un canale.
+- [scheda ruoli](Gruppo-utility.md#utility-scheda-ruoli) · /utility: Tutti i ruoli con ID, membri e colore.
+- [scheda ruolo](Gruppo-utility.md#utility-scheda-ruolo) · /utility: Scheda di un ruolo: membri, colore, data, permessi.
+- [scheda server](Gruppo-utility.md#utility-scheda-server) · /utility: Scheda del server: proprietario, data, numeri, boost.
+- [scheda utente](Gruppo-utility.md#utility-scheda-utente) · /utility: Scheda di un membro: ID, date e ruoli.
+- [scherzo](Gruppo-fun.md#fun-scherzo) · /fun: Uno scherzo innocuo verso un utente.
+- [sciogli](Gruppo-monete-clan.md#monete-clan-sciogli) · /monete-clan: Sciogli la tua gilda.
+- [score](Gruppo-admin-sicurezza.md#admin-sicurezza-score) · /admin-sicurezza: Calcola il punteggio di sicurezza del server con consigli.
+- [script errori](Gruppo-admin-automazioni.md#admin-automazioni-script-errori) · /admin-automazioni: Gli ultimi 10 errori dello script di un tag.
+- [scrivi](Gruppo-admin-messaggi.md#admin-messaggi-scrivi) · /admin-messaggi: Fai scrivere un messaggio al bot in un canale.
+- [scrivi](Gruppo-ai.md#ai-scrivi) · /ai: Scrive un testo che chiedi: una poesia, una spiegazione, una risposta.
+- [search-image](Gruppo-immagini.md#immagini-search-image) · /immagini: Cerca un'immagine SFW su Pixabay.
+- [segnala](Gruppo-admin-sicurezza-antiraid.md#admin-sicurezza-antiraid-segnala) · /admin-sicurezza-antiraid: Segnala a chi gestisce il bot un raid che non è stato riconosciuto.
+- [segnali](Gruppo-admin-sicurezza-antiraid.md#admin-sicurezza-antiraid-segnali) · /admin-sicurezza-antiraid: Segnali di raid sugli ultimi ingressi e azione su chi è entrato prima.
+- [segnalibri elenco](Gruppo-app-app.md#segnalibri-elenco) · iYokai App: Mostra i tuoi segnalibri, i più recenti prima.
+- [segnalibri rimuovi](Gruppo-app-app.md#segnalibri-rimuovi) · iYokai App: Toglie un segnalibro.
+- [server-carica](Gruppo-music-playlist.md#music-playlist-server-carica) · /music-playlist: Mette in coda una playlist del server.
+- [server-elenco](Gruppo-music-playlist.md#music-playlist-server-elenco) · /music-playlist: Le playlist del server.
+- [server-elimina](Gruppo-music-playlist.md#music-playlist-server-elimina) · /music-playlist: Cancella una playlist del server.
+- [server-salva](Gruppo-music-playlist.md#music-playlist-server-salva) · /music-playlist: Salva la coda come playlist del server.
+- [serverstats](Gruppo-utility.md#utility-serverstats) · /utility: Statistiche del server: crescita, attività dei canali e dei membri.
+- [servizi](Gruppo-admin-giochi.md#admin-giochi-servizi) · /admin-giochi: Accende o spegne i servizi esterni: immagini Lemmy e ricerca di GIF.
+- [settimanale](Gruppo-monete.md#monete-settimanale) · /monete: Riscuoti il premio della settimana.
+- [setup](Gruppo-admin-sicurezza-verifica.md#admin-sicurezza-verifica-setup) · /admin-sicurezza-verifica: Configura il Verify.
+- [setup](Gruppo-admin-ticket.md#admin-ticket-setup) · /admin-ticket: Configura la categoria (e opzionalmente il ruolo di supporto) per i ticket.
+- [setup](Gruppo-admin-vocali.md#admin-vocali-setup) · /admin-vocali: Configura il canale generatore e la categoria dei vocali temporanei.
+- [setup attiva](Gruppo-admin-bot.md#admin-bot-setup-attiva) · /admin-bot: Attiva o disattiva i moduli del bot, per categoria.
+- [setup guidato](Gruppo-admin-bot.md#admin-bot-setup-guidato) · /admin-bot: Primo setup o modifica del setup, passo per passo e con riepilogo.
+- [setup identita-bot](Gruppo-admin-bot.md#admin-bot-setup-identita-bot) · /admin-bot: Nome e logo degli altri bot di iYokai in questo server.
+- [setup wizard](Gruppo-admin-bot.md#admin-bot-setup-wizard) · /admin-bot: Configura passo-passo ruoli e moduli del bot, una categoria alla volta.
+- [sfide alto-basso](Gruppo-giochi.md#giochi-sfide-alto-basso) · /giochi: Più alta o più bassa? Il premio cresce a ogni risposta giusta.
+- [sfide battaglia](Gruppo-giochi.md#giochi-sfide-battaglia) · /giochi: Battaglia a turni contro un membro: attacco, difesa e abilità, anche con una puntata.
+- [sfide battaglie](Gruppo-giochi.md#giochi-sfide-battaglie) · /giochi: Le battaglie vinte e perse di un membro e i migliori del server.
+- [sfide blackjack](Gruppo-giochi.md#giochi-sfide-blackjack) · /giochi: Blackjack contro il banco: carta, stai, raddoppia, arrenditi.
+- [sfide creature](Gruppo-giochi.md#giochi-sfide-creature) · /giochi: Le tue creature di fantasia: forza e vittorie.
+- [sfide duelli](Gruppo-giochi.md#giochi-sfide-duelli) · /giochi: Classifica dei duelli e i tuoi ultimi.
+- [sfide duello](Gruppo-giochi.md#giochi-sfide-duello) · /giochi: Sfida un membro a duello: chi vince prende la posta.
+- [sfide forza4](Gruppo-giochi.md#giochi-sfide-forza4) · /giochi: Forza 4 contro un membro, anche con una puntata.
+- [sfide scontro](Gruppo-giochi.md#giochi-sfide-scontro) · /giochi: Fai combattere la tua creatura contro quella di un membro, con una posta.
+- [sfide torre](Gruppo-giochi.md#giochi-sfide-torre) · /giochi: Sali la torre: ogni piano rende di più, ma può crollare.
+- [sfide tris](Gruppo-giochi.md#giochi-sfide-tris) · /giochi: Tris contro un membro, anche con una puntata.
+- [shadowban canali](Gruppo-mod-sanzioni.md#mod-sanzioni-shadowban-canali) · /mod-sanzioni: Sceglie o crea i due canali dedicati dello shadowban.
+- [shadowban dai](Gruppo-mod-sanzioni.md#mod-sanzioni-shadowban-dai) · /mod-sanzioni: Toglie ai membri ogni canale tranne due dedicati (anche a tempo).
+- [shadowban togli](Gruppo-mod-sanzioni.md#mod-sanzioni-shadowban-togli) · /mod-sanzioni: Toglie lo shadowban e ridà i ruoli di prima.
+- [ship](Gruppo-fun.md#fun-ship) · /fun: Calcola la compatibilità tra due utenti.
+- [shop buy](Gruppo-monete.md#monete-shop-buy) · /monete: Acquista un oggetto dello shop.
+- [shop crea](Gruppo-monete.md#monete-shop-crea) · /monete: Crea un oggetto da altri oggetti con una ricetta.
+- [shop list](Gruppo-monete.md#monete-shop-list) · /monete: Mostra gli oggetti disponibili nello shop.
+- [shop ricette](Gruppo-monete.md#monete-shop-ricette) · /monete: Le ricette del server: cosa si crea con cosa.
+- [shop-add](Gruppo-admin-economia.md#admin-economia-shop-add) · /admin-economia: Aggiunge un oggetto allo shop.
+- [shop-edit](Gruppo-admin-economia.md#admin-economia-shop-edit) · /admin-economia: Cambia un oggetto dello shop (prezzo, scorte, ruolo richiesto...).
+- [shop-remove](Gruppo-admin-economia.md#admin-economia-shop-remove) · /admin-economia: Rimuove un oggetto dallo shop.
+- [shuffle](Gruppo-music.md#music-shuffle) · /music: Mescola l'ordine delle tracce in coda.
+- [sincronizza](Gruppo-admin-bot-config.md#admin-bot-config-sincronizza) · /admin-bot-config: Riscrive i permessi dei comandi di questo server.
+- [sitter](Gruppo-giochi-animali.md#giochi-animali-sitter) · /giochi-animali: Paga un pet sitter: i bisogni dell'animale restano pieni per i giorni scelti.
+- [skip](Gruppo-music.md#music-skip) · /music: Salta la traccia in riproduzione.
+- [slash elenco](Gruppo-admin-automazioni.md#admin-automazioni-slash-elenco) · /admin-automazioni: I comandi e i menu del server.
+- [slash menu](Gruppo-admin-automazioni.md#admin-automazioni-slash-menu) · /admin-automazioni: Voci del menu col tasto destro (su un utente o un messaggio) che rispondono con un tag.
+- [slash pubblica](Gruppo-admin-automazioni.md#admin-automazioni-slash-pubblica) · /admin-automazioni: Crea un comando del server che risponde con un tag.
+- [slash togli](Gruppo-admin-automazioni.md#admin-automazioni-slash-togli) · /admin-automazioni: Toglie un comando del server.
+- [slowmode](Gruppo-mod-canali.md#mod-canali-slowmode) · /mod-canali: Slowmode di un canale o di una categoria. Senza valori: mostra i canali con slowmode.
+- [smash](Gruppo-giochi.md#giochi-smash) · /giochi: Smash or pass: un personaggio adulto di AniList (solo canali con limite d'età).
+- [snipe messaggio](Gruppo-utility.md#utility-snipe-messaggio) · /utility: Mostra l'ultimo messaggio cancellato in questo canale.
+- [snipe modifica](Gruppo-utility.md#utility-snipe-modifica) · /utility: Mostra l'ultimo messaggio modificato in questo canale.
+- [snipe reazione](Gruppo-utility.md#utility-snipe-reazione) · /utility: Mostra l'ultima reazione rimossa in questo canale.
+- [sociale amici](Gruppo-level.md#level-sociale-amici) · /level: I tuoi amici, e togline uno.
+- [sociale amico](Gruppo-level.md#level-sociale-amico) · /level: Chiedi a un membro di diventare tuo amico (tra amici i pagamenti non hanno tassa).
+- [sociale azzera-dati](Gruppo-level.md#level-sociale-azzera-dati) · /level: Cancella i tuoi dati di gioco in questo server (monete, animali, pesci...).
+- [sociale blocca](Gruppo-level.md#level-sociale-blocca) · /level: Blocca un utente: niente richieste, regali, pagamenti o sfide da lui.
+- [sociale divorzia](Gruppo-level.md#level-sociale-divorzia) · /level: Chiudi il tuo matrimonio.
+- [sociale mantieni](Gruppo-level.md#level-sociale-mantieni) · /level: Mantieni vivo il tuo matrimonio (vale 14 giorni).
+- [sociale sblocca](Gruppo-level.md#level-sociale-sblocca) · /level: Togli un utente dai bloccati (senza nome: l'elenco dei bloccati).
+- [sociale sposa](Gruppo-level.md#level-sociale-sposa) · /level: Proponi il matrimonio (200 monete a testa alla cassa); va mantenuto.
+- [softban](Gruppo-mod-ban.md#mod-ban-softban) · /mod-ban: Banna e sbanna subito un membro, per cancellarne i messaggi recenti.
+- [sollecito](Gruppo-admin-ticket.md#admin-ticket-sollecito) · /admin-ticket: Sollecito dopo N minuti senza staff (0 = spento).
+- [sondaggi bottoni](Gruppo-utility-server.md#utility-server-sondaggi-bottoni) · /utility-server: Crea un sondaggio a bottoni (fino a 20 opzioni).
+- [sondaggi crea](Gruppo-utility-server.md#utility-server-sondaggi-crea) · /utility-server: Crea un sondaggio (fino a 10 opzioni).
+- [sondaggi gestisci](Gruppo-utility-server.md#utility-server-sondaggi-gestisci) · /utility-server: Elenco, riepilogo o chiusura dei sondaggi a bottoni.
+- [sondaggi modifica](Gruppo-utility-server.md#utility-server-sondaggi-modifica) · /utility-server: Cambia domanda, opzioni o durata di un sondaggio a bottoni aperto.
+- [sondaggi pesi](Gruppo-admin-moduli.md#admin-moduli-sondaggi-pesi) · /admin-moduli: Dai un peso al voto di un ruolo nei sondaggi (max 25 ruoli).
+- [sorgente](Gruppo-owner-radio.md#owner-radio-sorgente) · /owner-radio: Accende o spegne una fonte musicale a bot acceso.
+- [sospendi](Gruppo-admin-ticket.md#admin-ticket-sospendi) · /admin-ticket: Sospendi l'apertura dei ticket (senza motivo: riprendi).
+- [sospensione](Gruppo-admin-giochi.md#admin-giochi-sospensione) · /admin-giochi: Sospendi una persona dal gioco, riabilitala o decidi sulla sua richiesta di revisione.
+- [sostituisci](Gruppo-admin-messaggi-tag.md#admin-messaggi-tag-sostituisci) · /admin-messaggi-tag: Cambia un testo in tutti i tag, dopo l'anteprima.
+- [spamtrap](Gruppo-admin-sicurezza.md#admin-sicurezza-spamtrap) · /admin-sicurezza: Configura i canali trappola e log dello Spam Trap.
+- [spazio](Gruppo-admin-torneo.md#admin-torneo-spazio) · /admin-torneo: Lo spazio S3 del server per le registrazioni: imposta, stato o togli.
+- [spiega](Gruppo-ai.md#ai-spiega) · /ai: Spiega in parole semplici un messaggio (dal suo link).
+- [spinner](Gruppo-giochi.md#giochi-spinner) · /giochi: Fai girare lo spinner: vince chi lo fa girare più a lungo.
+- [spirito](Gruppo-ai.md#ai-spirito) · /ai: Il tuo spirito Yokai: cresce con la tua attività.
+- [sposta](Gruppo-admin-alert.md#admin-alert-sposta) · /admin-alert: Sposta un avviso in un altro canale.
+- [sposta](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-sposta) · /admin-ruoli-menu: Aggancia o sposta un menu a reazioni su un messaggio già scritto.
+- [staff](Gruppo-admin-bot-config.md#admin-bot-config-staff) · /admin-bot-config: Ruoli admin, mod e ban del bot: elenco e scelta.
+- [staff](Gruppo-admin-torneo.md#admin-torneo-staff) · /admin-torneo: Imposta il canale dello staff del torneo per gli avvisi anti-cheat.
+- [staff cerca-log](Gruppo-admin-ai.md#admin-ai-staff-cerca-log) · /admin-ai: Cerca nei log con una domanda
+- [staff incidente](Gruppo-admin-ai.md#admin-ai-staff-incidente) · /admin-ai: Riassume gli ultimi eventi di sicurezza
+- [staff prima-risposta](Gruppo-admin-ai.md#admin-ai-staff-prima-risposta) · /admin-ai: Prima risposta AI in un pannello ticket
+- [staff regola](Gruppo-admin-ai.md#admin-ai-staff-regola) · /admin-ai: Chiedi una regola AutoMod: la attivi tu
+- [staff riassunto-ticket](Gruppo-admin-ai.md#admin-ai-staff-riassunto-ticket) · /admin-ai: Riassunto AI nel log a ticket chiuso
+- [starboard disattiva](Gruppo-admin-moduli.md#admin-moduli-starboard-disattiva) · /admin-moduli: Spegni la bacheca.
+- [starboard esclusi](Gruppo-admin-moduli.md#admin-moduli-starboard-esclusi) · /admin-moduli: Canali che non finiscono mai in bacheca (al massimo 25).
+- [starboard imposta](Gruppo-admin-moduli.md#admin-moduli-starboard-imposta) · /admin-moduli: Scegli il canale della bacheca e la soglia di stelle.
+- [starboard soglia](Gruppo-admin-moduli.md#admin-moduli-starboard-soglia) · /admin-moduli: Cambia quante stelle servono per finire in bacheca.
+- [starboard stato](Gruppo-admin-moduli.md#admin-moduli-starboard-stato) · /admin-moduli: Come è impostata la bacheca.
+- [start](Gruppo-owner-radio.md#owner-radio-start) · /owner-radio: Entra nella radio condivisa, nel punto in cui si trova ora.
+- [statistiche](Gruppo-admin-economia.md#admin-economia-statistiche) · /admin-economia: Monete in giro nel server e come sono distribuite.
+- [statistiche](Gruppo-admin-inviti.md#admin-inviti-statistiche) · /admin-inviti: Quanti membri portati dagli inviti restano e sono attivi.
+- [statistiche](Gruppo-admin-sicurezza-verifica.md#admin-sicurezza-verifica-statistiche) · /admin-sicurezza-verifica: Ingressi, uscite, captcha e verifiche.
+- [statistiche](Gruppo-giochi.md#giochi-statistiche) · /giochi: Le tue partite, vincite e perdite per gioco.
+- [statistiche diagnosi](Gruppo-admin-moduli.md#admin-moduli-statistiche-diagnosi) · /admin-moduli: Perché le statistiche non si contano?
+- [statistiche elenco](Gruppo-admin-moduli.md#admin-moduli-statistiche-elenco) · /admin-moduli: Mostra regole ed esclusioni delle statistiche.
+- [statistiche esporta](Gruppo-admin-moduli.md#admin-moduli-statistiche-esporta) · /admin-moduli: Esporta in un file ZIP le statistiche, i contatori e le regole del server.
+- [statistiche impostazioni](Gruppo-admin-moduli.md#admin-moduli-statistiche-impostazioni) · /admin-moduli: Filtri delle statistiche: canali, membri, ruoli, chi le vede.
+- [statistiche ruolo-aggiungi](Gruppo-admin-moduli.md#admin-moduli-statistiche-ruolo-aggiungi) · /admin-moduli: Dai un ruolo a chi è attivo e toglilo a chi smette.
+- [statistiche ruolo-elimina](Gruppo-admin-moduli.md#admin-moduli-statistiche-ruolo-elimina) · /admin-moduli: Elimina una regola dei ruoli per attività.
+- [stato](Gruppo-admin-ai.md#admin-ai-stato) · /admin-ai: Stato dell'AI: fornitori e uso del mese
+- [stato](Gruppo-admin-backup.md#admin-backup-stato) · /admin-backup: Avanzamento dell'ultimo caricamento in questo server.
+- [stato](Gruppo-admin-economia.md#admin-economia-stato) · /admin-economia: Tutte le regole dell'economia in un colpo.
+- [stato](Gruppo-admin-log.md#admin-log-stato) · /admin-log: Mostra dove vanno i log del server.
+- [stato](Gruppo-owner-radio.md#owner-radio-stato) · /owner-radio: Quanti player musicali stanno suonando ora.
+- [stato](Gruppo-vocali.md#vocali-stato) · /vocali: Scrivi cosa state facendo nel canale (vuoto: toglie).
+- [stats](Gruppo-admin-ticket.md#admin-ticket-stats) · /admin-ticket: Statistiche del sistema di ticket.
+- [status](Gruppo-admin-automod.md#admin-automod-status) · /admin-automod: Mostra la configurazione attuale dei filtri AutoMod avanzati.
+- [status](Gruppo-admin-sicurezza-antinuke.md#admin-sicurezza-antinuke-status) · /admin-sicurezza-antinuke: Mostra la configurazione attuale dell'Anti-Nuke.
+- [status](Gruppo-admin-sicurezza-antiraid.md#admin-sicurezza-antiraid-status) · /admin-sicurezza-antiraid: Mostra la configurazione attuale dell'Anti-Raid.
+- [stelle caso](Gruppo-utility-server.md#utility-server-stelle-caso) · /utility-server: Un messaggio a caso dalla bacheca.
+- [stelle classifica](Gruppo-utility-server.md#utility-server-stelle-classifica) · /utility-server: Chi ha ricevuto più stelle in bacheca.
+- [stile](Gruppo-ai.md#ai-stile) · /ai: Un messaggio nuovo scritto come scrivi tu (o come chi lo permette).
+- [stipendi auto](Gruppo-admin-economia-negozio.md#admin-economia-negozio-stipendi-auto) · /admin-economia-negozio: Paga gli stipendi da solo a un'ora (UTC) e scegli le monete per messaggio.
+- [stipendi elenco](Gruppo-admin-economia-negozio.md#admin-economia-negozio-stipendi-elenco) · /admin-economia-negozio: Gli stipendi e le tasse per ruolo, e le regole dei messaggi.
+- [stipendi imposta](Gruppo-admin-economia-negozio.md#admin-economia-negozio-stipendi-imposta) · /admin-economia-negozio: Stipendio (positivo) o tassa (negativo) per un ruolo.
+- [stipendi lotteria](Gruppo-admin-economia-negozio.md#admin-economia-negozio-stipendi-lotteria) · /admin-economia-negozio: Prezzo della lotteria e quota di perdite rimborsata.
+- [stipendi toglie](Gruppo-admin-economia-negozio.md#admin-economia-negozio-stipendi-toglie) · /admin-economia-negozio: Toglie lo stipendio o la tassa di un ruolo.
+- [stop](Gruppo-music.md#music-stop) · /music: Ferma la riproduzione e svuota la coda.
+- [stop](Gruppo-owner-radio.md#owner-radio-stop) · /owner-radio: Esce dalla radio su questo server.
+- [storico azzera](Gruppo-app-app.md#storico-azzera) · iYokai App: Cancella il tuo storico dei comandi.
+- [storico elenco](Gruppo-app-app.md#storico-elenco) · iYokai App: I tuoi ultimi comandi.
+- [strumenti avatar](Gruppo-utility.md#utility-strumenti-avatar) · /utility: L'avatar di un membro in grande, del server o globale.
+- [strumenti calcola](Gruppo-app-app.md#strumenti-calcola) · iYokai App: Calcola un'espressione, es. (2+3)*4 o sqrt(16).
+- [strumenti caratteri](Gruppo-utility.md#utility-strumenti-caratteri) · /utility: Nome, codice e categoria Unicode dei caratteri di un testo.
+- [strumenti colore](Gruppo-app-app.md#strumenti-colore) · iYokai App: Mostra un colore in HEX, RGB e HSL.
+- [strumenti converti](Gruppo-app-app.md#strumenti-converti) · iYokai App: Converte lunghezze, pesi, volumi, velocità, dati e temperature.
+- [strumenti cronometro](Gruppo-utility.md#utility-strumenti-cronometro) · /utility: Un cronometro con i bottoni Giro e Ferma.
+- [strumenti fuso](Gruppo-app-app.md#strumenti-fuso) · iYokai App: Che ora è in un altro fuso orario.
+- [strumenti qr](Gruppo-app-app.md#strumenti-qr) · iYokai App: Crea un codice QR da un testo o un link.
+- [subreddit](Gruppo-admin-alert.md#admin-alert-subreddit) · /admin-alert: Avvisa dei nuovi post di un subreddit, come testo o embed.
+- [suggest](Gruppo-utility.md#utility-suggest) · /utility: Proponi un'idea per questo server.
+- [suono](Gruppo-music.md#music-suono) · /music: Fa partire un effetto sonoro nel tuo canale vocale.
+- [suono-altri](Gruppo-music.md#music-suono-altri) · /music: Scegli un suono dalle soundboard di altri server e mandalo in vocale.
+- [suono-condividi](Gruppo-admin-musica.md#admin-musica-suono-condividi) · /admin-musica: Scegli se i suoni del server si usano in altri server e viceversa.
+- [suono-ferma](Gruppo-music.md#music-suono-ferma) · /music: Ferma il suono appena partito nel tuo canale vocale.
+- [suono-ruoli](Gruppo-admin-musica.md#admin-musica-suono-ruoli) · /admin-musica: Chi può usare un suono: ruoli consentiti o vietati.
+- [supporto apri](Gruppo-app-app.md#supporto-apri) · iYokai App: Apri una richiesta di assistenza con lo staff di iYokai.
+- [supporto elenco](Gruppo-app-app.md#supporto-elenco) · iYokai App: Le tue ultime richieste di assistenza.
+- [supporto rispondi](Gruppo-app-app.md#supporto-rispondi) · iYokai App: Scrivi allo staff nella tua richiesta aperta.
+- [svuota](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-svuota) · /admin-ruoli-menu: Elimina tutti i menu di ruoli del server, o di un canale.
+- [sync](Gruppo-admin-automod.md#admin-automod-sync) · /admin-automod: Forza una sincronizzazione manuale delle regole AutoMod.
+- [system announce](Gruppo-owner.md#owner-system-announce) · /owner: Annuncio a tutti i server.
+- [system ban-ac](Gruppo-owner.md#owner-system-ban-ac) · /owner: Ban dai tornei con l'anticheat
+- [system ban-rete](Gruppo-owner.md#owner-system-ban-rete) · /owner: Ban di rete (con conferma)
+- [system chiave-soccorso](Gruppo-owner.md#owner-system-chiave-soccorso) · /owner: Chiave di soccorso
+- [system codice-caso](Gruppo-owner.md#owner-system-codice-caso) · /owner: Di chi è un codice di caso
+- [system eval](Gruppo-owner.md#owner-system-eval) · /owner: Esegue codice Python.
+- [system leave-guild](Gruppo-owner.md#owner-system-leave-guild) · /owner: Il bot lascia un server.
+- [system memory-status](Gruppo-owner.md#owner-system-memory-status) · /owner: Consumo di RAM del processo.
+- [system richieste-canale](Gruppo-owner.md#owner-system-richieste-canale) · /owner: Imposta canale richieste
+- [system risposte-globali](Gruppo-owner.md#owner-system-risposte-globali) · /owner: Risposte globali (max 20)
+- [system segnali-account](Gruppo-owner.md#owner-system-segnali-account) · /owner: IP e impronta di una persona
+- [system shell](Gruppo-owner.md#owner-system-shell) · /owner: Esegue un comando shell.
+- [system stats](Gruppo-owner.md#owner-system-stats) · /owner: Statistiche globali del bot.
+- [system storico-vpn](Gruppo-owner.md#owner-system-storico-vpn) · /owner: Storico dei server e IP (VPN).
+
+## T
+
+- [tag crea](Gruppo-utility-server.md#utility-server-tag-crea) · /utility-server: Crea un tag tuo (serve il ruolo scelto dal server).
+- [tag elimina](Gruppo-utility-server.md#utility-server-tag-elimina) · /utility-server: Elimina un tag che hai creato tu.
+- [tag modifica](Gruppo-utility-server.md#utility-server-tag-modifica) · /utility-server: Cambia il testo di un tag che hai creato tu.
+- [tag prendi](Gruppo-utility-server.md#utility-server-tag-prendi) · /utility-server: Prendi un tag il cui autore ha lasciato il server.
+- [tag prova](Gruppo-utility-server.md#utility-server-tag-prova) · /utility-server: Prova uno script di tag: non salva niente e non scrive i dati veri.
+- [tag usa](Gruppo-utility-server.md#utility-server-tag-usa) · /utility-server: Usa un comando personalizzato di questo server.
+- [tamburo](Gruppo-giochi-sala.md#giochi-sala-tamburo) · /giochi-sala: Un tamburo con una sfera rossa: chi la trova esce, l'ultimo prende il piatto.
+- [tela azzera](Gruppo-admin-giochi.md#admin-giochi-tela-azzera) · /admin-giochi: Svuota tutta la tela di pixel del server.
+- [tela blocca](Gruppo-admin-giochi.md#admin-giochi-tela-blocca) · /admin-giochi: Blocca una persona dalla tela di pixel.
+- [tela colora](Gruppo-giochi.md#giochi-tela-colora) · /giochi: Colora un pixel della tela (c'è una pausa tra un pixel e l'altro).
+- [tela impostazioni](Gruppo-admin-giochi.md#admin-giochi-tela-impostazioni) · /admin-giochi: Pausa, costo per saltarla e pagina pubblica della tela.
+- [tela pixel](Gruppo-giochi.md#giochi-tela-pixel) · /giochi: Chi ha colorato un pixel e quando.
+- [tela sblocca](Gruppo-admin-giochi.md#admin-giochi-tela-sblocca) · /admin-giochi: Toglie il blocco dalla tela di pixel a una persona.
+- [tela stato](Gruppo-giochi.md#giochi-tela-stato) · /giochi: La tua pausa, i tuoi pixel e quanto costa saltarla.
+- [tela togli-utente](Gruppo-admin-giochi.md#admin-giochi-tela-togli-utente) · /admin-giochi: Toglie dalla tela tutti i pixel messi da una persona.
+- [tela vedi](Gruppo-giochi.md#giochi-tela-vedi) · /giochi: Guarda la tela di pixel del server, o una zona ingrandita.
+- [telefono blocca](Gruppo-admin-giochi.md#admin-giochi-telefono-blocca) · /admin-giochi: Blocca o sblocca una persona o un altro server dal telefono.
+- [telefono canale](Gruppo-admin-giochi.md#admin-giochi-telefono-canale) · /admin-giochi: Il canale del telefono del server.
+- [telefono chiama](Gruppo-fun.md#fun-telefono-chiama) · /fun: Chiama un altro server a caso (spento di base).
+- [telefono consenso](Gruppo-admin-giochi.md#admin-giochi-telefono-consenso) · /admin-giochi: Accende o spegne il telefono: spento di base.
+- [telefono registro](Gruppo-admin-giochi.md#admin-giochi-telefono-registro) · /admin-giochi: Le ultime chiamate del server: solo server, ora e durata.
+- [telefono riaggancia](Gruppo-fun.md#fun-telefono-riaggancia) · /fun: Chiudi la chiamata in corso.
+- [telefono segnala](Gruppo-fun.md#fun-telefono-segnala) · /fun: Segnala la chiamata, blocca l'altro server e riaggancia.
+- [tempban](Gruppo-mod-ban.md#mod-ban-tempban) · /mod-ban: Banna un membro per una durata definita.
+- [tempi](Gruppo-admin-sicurezza-verifica.md#admin-sicurezza-verifica-tempi) · /admin-sicurezza-verifica: Promemoria, tempo massimo, azione su chi fallisce, verifica solo ai sospetti.
+- [tentativi](Gruppo-admin-sicurezza-verifica.md#admin-sicurezza-verifica-tentativi) · /admin-sicurezza-verifica: Tentativi di verifica di un utente.
+- [tesoreria dona](Gruppo-monete-clan.md#monete-clan-tesoreria-dona) · /monete-clan: Dona coin personali alla tesoreria della tua gilda.
+- [tesoreria trasferisci](Gruppo-monete-clan.md#monete-clan-tesoreria-trasferisci) · /monete-clan: Trasferisci coin dalla tesoreria a un'altra TUA gilda (anche su un altro server).
+- [testo](Gruppo-fun.md#fun-testo) · /fun: Scrivi un testo in uno stile speciale.
+- [thread](Gruppo-mod-canali.md#mod-canali-thread) · /mod-canali: Crea, archivia o elimina un thread.
+- [tieni-aperto](Gruppo-ticket.md#ticket-tieni-aperto) · /ticket: Escludi questo ticket dalla chiusura automatica (o rimettilo).
+- [timeout](Gruppo-mod-sanzioni.md#mod-sanzioni-timeout) · /mod-sanzioni: Mette in timeout un membro (max 28 giorni).
+- [togli](Gruppo-admin-ruoli.md#admin-ruoli-togli) · /admin-ruoli: Togli uno o più ruoli a un membro, anche per un tempo.
+- [togli](Gruppo-admin-ruoli-menu.md#admin-ruoli-menu-togli) · /admin-ruoli-menu: Rimuovi un'opzione da un role menu.
+- [togli](Gruppo-music-playlist.md#music-playlist-togli) · /music-playlist: Toglie un brano da una tua playlist.
+- [traduci](Gruppo-ai.md#ai-traduci) · /ai: Traduce un testo nella lingua che scegli.
+- [traduzione](Gruppo-admin-ai.md#admin-ai-traduzione) · /admin-ai: Traduce ogni messaggio di un canale
+- [transcript](Gruppo-ticket.md#ticket-transcript) · /ticket: Ricevi il transcript senza chiudere il ticket.
+- [transfer](Gruppo-vocali.md#vocali-transfer) · /vocali: Trasferisci la proprietà del canale.
+- [trova](Gruppo-app-app.md#trova) · iYokai App: Cerca una funzione di iYokai App: comandi e menu sul messaggio.
+- [trusted-add](Gruppo-admin-sicurezza-antinuke.md#admin-sicurezza-antinuke-trusted-add) · /admin-sicurezza-antinuke: Esenta un utente, un bot o un webhook dai controlli Anti-Nuke.
+- [trusted-list](Gruppo-admin-sicurezza-antinuke.md#admin-sicurezza-antinuke-trusted-list) · /admin-sicurezza-antinuke: Elenca chi è esentato dai controlli Anti-Nuke e con quali limiti.
+- [trusted-remove](Gruppo-admin-sicurezza-antinuke.md#admin-sicurezza-antinuke-trusted-remove) · /admin-sicurezza-antinuke: Rimuove un utente, un bot o un webhook dalla lista fidati Anti-Nuke.
+- [turni](Gruppo-utility-web.md#utility-web-turni) · /utility-web: Le rotazioni di Splatoon 3 e il reset settimanale di World of Warcraft.
+
+## U
+
+- [unban](Gruppo-mod-ban.md#mod-ban-unban) · /mod-ban: Rimuove il ban da un utente.
+- [unlock](Gruppo-mod-canali.md#mod-canali-unlock) · /mod-canali: Sblocca la possibilità di scrivere in un canale.
+- [unlock](Gruppo-vocali.md#vocali-unlock) · /vocali: Sblocca il canale.
+- [unmute](Gruppo-mod-sanzioni.md#mod-sanzioni-unmute) · /mod-sanzioni: Rimuove il ruolo mute da un membro.
+- [untimeout](Gruppo-mod-sanzioni.md#mod-sanzioni-untimeout) · /mod-sanzioni: Rimuove il timeout da un membro.
+- [usa](Gruppo-monete.md#monete-usa) · /monete: Usa un oggetto del tuo inventario.
+- [username-check](Gruppo-admin-sicurezza-antiraid.md#admin-sicurezza-antiraid-username-check) · /admin-sicurezza-antiraid: Attiva/disattiva il rilevamento pattern username sospetti.
+
+## V
+
+- [vacanza](Gruppo-giochi-mondo.md#giochi-mondo-vacanza) · /giochi-mondo: Ferma la serie del premio giornaliero mentre sei via.
+- [vai](Gruppo-vocali.md#vocali-vai) · /vocali: Spostati in un vocale dove puoi entrare.
+- [variante aggiungi](Gruppo-admin-torneo.md#admin-torneo-variante-aggiungi) · /admin-torneo: Aggiunge una variante del programma valida per il torneo.
+- [variante elenco](Gruppo-admin-torneo.md#admin-torneo-variante-elenco) · /admin-torneo: Le varianti del programma valide per il torneo.
+- [variante togli](Gruppo-admin-torneo.md#admin-torneo-variante-togli) · /admin-torneo: Toglie una variante del programma dal torneo.
+- [vendi](Gruppo-monete.md#monete-vendi) · /monete: Rivendi un oggetto per metà del suo prezzo.
+- [verifica](Gruppo-utility.md#utility-verifica) · /utility: Verificati in questo server (come il bottone del pannello).
+- [vietate](Gruppo-admin-ai.md#admin-ai-vietate) · /admin-ai: Parole o argomenti che l'AI deve rifiutare.
+- [violazione-togli](Gruppo-admin-automod.md#admin-automod-violazione-togli) · /admin-automod: Toglie una violazione dal registro AutoMod.
+- [violazioni](Gruppo-admin-automod.md#admin-automod-violazioni) · /admin-automod: Mostra le violazioni AutoMod di un utente, a pagine.
+- [vista-forum](Gruppo-admin-log.md#admin-log-vista-forum) · /admin-log: Un forum con un post per canale o per caso. Senza forum, la vista si spegne.
+- [vocale](Gruppo-admin-livelli-guadagno.md#admin-livelli-guadagno-vocale) · /admin-livelli-guadagno: XP in vocale: persone minime nel canale e controllo anti-farm.
+- [vocale](Gruppo-admin-ruoli.md#admin-ruoli-vocale) · /admin-ruoli: Un ruolo per chi è in un canale vocale.
+- [vocale dove](Gruppo-mod-canali.md#mod-canali-vocale-dove) · /mod-canali: Mostra in quale vocale è un membro, e chiedi un avviso quando entra.
+- [vocale muta](Gruppo-mod-canali.md#mod-canali-vocale-muta) · /mod-canali: Silenzia o riattiva il microfono di un membro in vocale.
+- [vocale scollega](Gruppo-mod-canali.md#mod-canali-vocale-scollega) · /mod-canali: Scollega un membro dal vocale.
+- [vocale sordina](Gruppo-mod-canali.md#mod-canali-vocale-sordina) · /mod-canali: Sordina o riattiva l'audio di un membro in vocale.
+- [vocale sposta](Gruppo-mod-canali.md#mod-canali-vocale-sposta) · /mod-canali: Sposta un membro in un altro vocale.
+- [vocale sposta-tutti](Gruppo-mod-canali.md#mod-canali-vocale-sposta-tutti) · /mod-canali: Sposta tutti i membri di un vocale in un altro.
+- [voce imposta](Gruppo-admin-ai.md#admin-ai-voce-imposta) · /admin-ai: Voce: accesa, tono, canali e momenti
+- [voce parla](Gruppo-admin-ai.md#admin-ai-voce-parla) · /admin-ai: Yokai dice un annuncio a voce
+- [volume down](Gruppo-music.md#music-volume-down) · /music: Diminuisce il volume.
+- [volume set](Gruppo-music.md#music-volume-set) · /music: Imposta il volume a un valore specifico (0-200).
+- [volume up](Gruppo-music.md#music-volume-up) · /music: Aumenta il volume.
+- [voto](Gruppo-admin-economia-negozio.md#admin-economia-negozio-voto) · /admin-economia-negozio: Il premio che il server dà a chi vota il bot (senza valori: lo stato).
+- [voto](Gruppo-admin-ticket.md#admin-ticket-voto) · /admin-ticket: Voto a stelle in DM alla chiusura.
+
+## W
+
+- [warn](Gruppo-mod-sanzioni.md#mod-sanzioni-warn) · /mod-sanzioni: Assegna un warn a un membro.
+- [webhook](Gruppo-admin-log.md#admin-log-webhook) · /admin-log: Manda i log da un webhook del canale, raggruppati, con limiti suoi.
+- [whitelist-ac](Gruppo-admin-torneo.md#admin-torneo-whitelist-ac) · /admin-torneo: Chi può giocare qui anche se il suo hardware è bannato.
+- [whitelist-add](Gruppo-admin-sicurezza-verifica.md#admin-sicurezza-verifica-whitelist-add) · /admin-sicurezza-verifica: Aggiungi un utente alla whitelist.
+- [whitelist-remove](Gruppo-admin-sicurezza-verifica.md#admin-sicurezza-verifica-whitelist-remove) · /admin-sicurezza-verifica: Rimuovi un utente dalla whitelist.
+- [wiki](Gruppo-utility-web.md#utility-web-wiki) · /utility-web: Il riassunto di una voce di Wikipedia.
+- [work](Gruppo-monete.md#monete-work) · /monete: Lavora per guadagnare qualche coin.
+
+## X
+
+- [xkcd](Gruppo-immagini.md#immagini-xkcd) · /immagini: Una vignetta di xkcd: l'ultima o quella col numero che scegli.
+- [xp](Gruppo-admin-livelli.md#admin-livelli-xp) · /admin-livelli: Quanti XP e coin si guadagnano, e come si sommano i moltiplicatori.
+
+## Y
+
+- [youtube](Gruppo-admin-alert.md#admin-alert-youtube) · /admin-alert: Aggiungi un canale YouTube da qualsiasi link: video, Short, @nome, playlist.

@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-mod-ban.md)
+
 # /mod-ban
 
 Tutto ciò che **fa uscire** una persona dal server, i ban a tempo e i ricorsi. Prima di ogni sanzione il bot prova ad avvisare in privato; se la persona ha i messaggi chiusi, la sanzione parte lo stesso e la risposta lo dice.

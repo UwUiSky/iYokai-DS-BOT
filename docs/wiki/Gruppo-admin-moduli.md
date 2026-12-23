@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-modules.md)
+
 # /admin-moduli
 
 Le funzioni per la comunità: bacheca dei messaggi migliori, compleanni, contatori, candidature, statistiche, citazioni e pesi dei sondaggi.

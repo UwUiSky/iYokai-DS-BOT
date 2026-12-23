@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Commands-Messages.md)
+
 # Comandi: Messaggi, benvenuti, inviti e automazioni
 
 82 comandi. Come si configura, passo per passo: [Messaggi e automazioni](Messaggi-e-automazioni.md).

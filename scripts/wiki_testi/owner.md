@@ -60,7 +60,7 @@ Limiti, prezzi e sconti dei piani.
 
 ### premium toggle
 Un modulo diventa a pagamento, o torna gratis.
-> /owner premium toggle module_name:musica active:True codice:123456
+> /owner premium toggle module_name:music active:True codice:123456
 
 ### premium list
 Quali moduli sono a pagamento.
@@ -71,7 +71,7 @@ Regala il premium a un server, dà posti a una persona, o crea un codice da rega
 
 ### premium revoke
 Lo toglie.
-> /owner premium revoke guild_id:123456789012345678 module_name:musica codice:123456
+> /owner premium revoke guild_id:123456789012345678 module_name:music codice:123456
 
 ### premium subscriptions
 Gli abbonamenti di un server.

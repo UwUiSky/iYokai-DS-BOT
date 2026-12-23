@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Commands-Adult.md)
+
 # Comandi: iYokai NSFW
 
 8 comandi. Come si configura, passo per passo: [NSFW](NSFW.md).

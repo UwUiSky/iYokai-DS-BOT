@@ -1,41 +1,65 @@
-**[iYokai](Home.md)**
+<!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
-**Inizio**
+🇮🇹 **[Inizio](Home.md)** · [Indice](Indice.md) · [A-Z](Indice-A-Z.md)
+
+🇬🇧 **[Start](Home-EN.md)** · [Index](Index.md) · [A-Z](Index-A-Z.md)
+
+<details><summary><b>🇮🇹 Italiano</b></summary>
+
+**Per cominciare**
+
 - [Primi passi](Primi-passi.md)
 - [Ricette](Ricette.md)
 - [Guida per i membri](Guida-per-i-membri.md)
 - [Come si leggono i comandi](Come-si-leggono-i-comandi.md)
 - [Ruoli e permessi](Ruoli-e-permessi.md)
 - [Canali](Canali.md)
-- [Moduli](Moduli.md)
 - [Pannello web](Pannello-web.md)
-- [Problemi](Problemi.md)
-- [Limiti](Limiti.md)
-- [Glossario](Glossario.md)
 
-**Guide**
+**Proteggere il server**
+
 - [Moderazione](Moderazione.md)
 - [AutoMod](AutoMod.md)
 - [Sicurezza e verifica](Sicurezza.md)
 - [Log](Log.md)
+- [Backup](Backup.md)
+
+**Aiutare e organizzare**
+
 - [Ticket](Ticket.md)
+- [Ruoli](Ruoli.md)
+- [Messaggi e automazioni](Messaggi-e-automazioni.md)
+- [Avvisi](Avvisi.md)
+- [Utilità](Utilita.md)
+
+**Divertirsi**
+
 - [Livelli, monete e clan](Livelli-ed-economia.md)
 - [Giochi](Giochi.md)
 - [Musica](Musica.md)
 - [Vocali temporanei](Vocali-temporanei.md)
-- [Ruoli](Ruoli.md)
-- [Messaggi e automazioni](Messaggi-e-automazioni.md)
-- [Avvisi](Avvisi.md)
 - [Intelligenza artificiale](Intelligenza-artificiale.md)
-- [Utilità](Utilita.md)
-- [Backup](Backup.md)
 - [Tornei e anticheat](Tornei-e-anticheat.md)
+
+**Fuori dal server**
+
 - [App e Desktop](App-e-Desktop.md)
 - [NSFW](NSFW.md)
 
+**Da sapere**
+
+- [Moduli](Moduli.md)
+- [Menu del tasto destro](Menu-tasto-destro.md)
+- [Premium](Premium.md)
+- [Limiti](Limiti.md)
+- [Lingue](Lingue.md)
+- [Privacy](Privacy.md)
+- [Glossario](Glossario.md)
+- [Problemi](Problemi.md)
+- [Proprietario del bot](Proprietario-del-bot.md)
+
 **Comandi**
 
-<!-- indice dei comandi -->
 <details><summary>Configurazione del bot</summary>
 
 - [Tutta la categoria](Comandi-Configurazione.md)
@@ -216,12 +240,244 @@
 - [/owner-radio](Gruppo-owner-radio.md)
 
 </details>
-<!-- fine indice dei comandi -->
 
-- [Tasto destro](Menu-tasto-destro.md)
+</details>
 
-**Altro**
-- [Premium](Premium.md)
-- [Lingue](Lingue.md)
-- [Privacy](Privacy.md)
-- [Proprietario del bot](Proprietario-del-bot.md)
+<details><summary><b>🇬🇧 English</b></summary>
+
+**Getting started**
+
+- [Getting started](Getting-started.md)
+- [Recipes](Recipes.md)
+- [Member guide](Member-guide.md)
+- [How to read the commands](How-to-read-the-commands.md)
+- [Roles and permissions](Roles-and-permissions.md)
+- [Channels](Channels.md)
+- [Web panel](Web-panel.md)
+
+**Protecting the server**
+
+- [Moderation](Moderation.md)
+- [AutoMod](AutoMod-guide.md)
+- [Security and verification](Security-and-verification.md)
+- [Logs](Logs.md)
+- [Backups](Backups.md)
+
+**Helping and organizing**
+
+- [Tickets](Tickets.md)
+- [Roles](Roles.md)
+- [Messages and automations](Messages-and-automations.md)
+- [Alerts](Alerts.md)
+- [Utilities](Utilities.md)
+
+**Having fun**
+
+- [Levels, coins and clans](Levels-and-economy.md)
+- [Games](Games.md)
+- [Music](Music.md)
+- [Temporary voice channels](Temporary-voice-channels.md)
+- [Artificial intelligence](Artificial-intelligence.md)
+- [Tournaments and anticheat](Tournaments-and-anticheat.md)
+
+**Outside the server**
+
+- [App and Desktop](App-and-Desktop.md)
+- [Adult content](Adult-content.md)
+
+**Good to know**
+
+- [Modules](Modules.md)
+- [Right-click menus](Right-click-menus.md)
+- [Premium](Premium-plans.md)
+- [Limits](Limits.md)
+- [Languages](Languages.md)
+- [Privacy](Privacy-and-data.md)
+- [Glossary](Glossary.md)
+- [Troubleshooting](Troubleshooting.md)
+- [Bot owner](Bot-owner.md)
+
+**Commands**
+
+<details><summary>Bot setup</summary>
+
+- [The whole category](Commands-Setup.md)
+- [/admin-bot](Group-admin-bot.md)
+- [/admin-bot-config](Group-admin-bot-config.md)
+- [/admin-modules](Group-admin-modules.md)
+- [/founder](Group-founder.md)
+- [/help](Group-help.md)
+
+</details>
+
+<details><summary>Moderation</summary>
+
+- [The whole category](Commands-Moderation.md)
+- [/mod-sanctions](Group-mod-sanctions.md)
+- [/mod-ban](Group-mod-ban.md)
+- [/mod-cases](Group-mod-cases.md)
+- [/mod-channels](Group-mod-channels.md)
+
+</details>
+
+<details><summary>AutoMod</summary>
+
+- [The whole category](Commands-AutoMod.md)
+- [/admin-automod](Group-admin-automod.md)
+- [/admin-automod-filters](Group-admin-automod-filters.md)
+
+</details>
+
+<details><summary>Security and verification</summary>
+
+- [The whole category](Commands-Security.md)
+- [/admin-security](Group-admin-security.md)
+- [/admin-security-antiraid](Group-admin-security-antiraid.md)
+- [/admin-security-antinuke](Group-admin-security-antinuke.md)
+- [/admin-security-verification](Group-admin-security-verification.md)
+
+</details>
+
+<details><summary>Logs</summary>
+
+- [The whole category](Commands-Logs.md)
+- [/admin-log](Group-admin-log.md)
+
+</details>
+
+<details><summary>Tickets</summary>
+
+- [The whole category](Commands-Tickets.md)
+- [/ticket](Group-ticket.md)
+- [/admin-tickets](Group-admin-tickets.md)
+- [/admin-ticket-panels](Group-admin-ticket-panels.md)
+- [/admin-ticket-options](Group-admin-ticket-options.md)
+
+</details>
+
+<details><summary>Levels, coins and clans</summary>
+
+- [The whole category](Commands-Levels-and-economy.md)
+- [/level](Group-level.md)
+- [/coins](Group-coins.md)
+- [/coins-clan](Group-coins-clan.md)
+- [/admin-levels](Group-admin-levels.md)
+- [/admin-levels-earnings](Group-admin-levels-earnings.md)
+- [/admin-levels-rep](Group-admin-levels-rep.md)
+- [/admin-economy](Group-admin-economy.md)
+- [/admin-economy-shop](Group-admin-economy-shop.md)
+
+</details>
+
+<details><summary>Games and fun</summary>
+
+- [The whole category](Commands-Games.md)
+- [/fun](Group-fun.md)
+- [/games](Group-games.md)
+- [/games-room](Group-games-room.md)
+- [/games-world](Group-games-world.md)
+- [/games-pets](Group-games-pets.md)
+- [/images](Group-images.md)
+- [/admin-games](Group-admin-games.md)
+
+</details>
+
+<details><summary>Music and radio</summary>
+
+- [The whole category](Commands-Music.md)
+- [/music](Group-music.md)
+- [/music-playlist](Group-music-playlist.md)
+- [/admin-music](Group-admin-music.md)
+
+</details>
+
+<details><summary>Temporary voice channels</summary>
+
+- [The whole category](Commands-Voice.md)
+- [/voice](Group-voice.md)
+- [/admin-voice](Group-admin-voice.md)
+
+</details>
+
+<details><summary>Roles</summary>
+
+- [The whole category](Commands-Roles.md)
+- [/admin-roles](Group-admin-roles.md)
+- [/admin-role-menus](Group-admin-role-menus.md)
+
+</details>
+
+<details><summary>Messages, welcomes, invites and automations</summary>
+
+- [The whole category](Commands-Messages.md)
+- [/admin-messages](Group-admin-messages.md)
+- [/admin-messages-tag](Group-admin-messages-tag.md)
+- [/admin-welcome](Group-admin-welcome.md)
+- [/admin-automations](Group-admin-automations.md)
+- [/admin-invites](Group-admin-invites.md)
+- [/admin-giveaway](Group-admin-giveaway.md)
+
+</details>
+
+<details><summary>Alerts from Twitch, YouTube, Kick and others</summary>
+
+- [The whole category](Commands-Alerts.md)
+- [/admin-alerts](Group-admin-alerts.md)
+
+</details>
+
+<details><summary>Artificial intelligence</summary>
+
+- [The whole category](Commands-AI.md)
+- [/ai](Group-ai.md)
+- [/admin-ai](Group-admin-ai.md)
+
+</details>
+
+<details><summary>Utilities</summary>
+
+- [The whole category](Commands-Utilities.md)
+- [/utility](Group-utility.md)
+- [/utility-server](Group-utility-server.md)
+- [/utility-web](Group-utility-web.md)
+
+</details>
+
+<details><summary>Server backups</summary>
+
+- [The whole category](Commands-Backups.md)
+- [/admin-backup](Group-admin-backup.md)
+
+</details>
+
+<details><summary>Tournaments</summary>
+
+- [The whole category](Commands-Tournaments.md)
+- [/tournament](Group-tournament.md)
+- [/admin-tournament](Group-admin-tournament.md)
+
+</details>
+
+<details><summary>iYokai App and iYokai Desktop</summary>
+
+- [The whole category](Commands-User-app.md)
+- [iYokai App](Group-iYokai-App.md)
+
+</details>
+
+<details><summary>iYokai NSFW</summary>
+
+- [The whole category](Commands-Adult.md)
+- [iYokai NSFW](Group-iYokai-NSFW.md)
+
+</details>
+
+<details><summary>Bot owner</summary>
+
+- [The whole category](Commands-Owner.md)
+- [/owner](Group-owner.md)
+- [/owner-radio](Group-owner-radio.md)
+
+</details>
+
+</details>

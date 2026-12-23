@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Glossary.md)
+
 # Glossario
 
 Le parole che tornano in questa wiki, spiegate in una riga.
@@ -8,6 +10,7 @@ Le parole che tornano in questa wiki, spiegate in una riga.
 | **Anti-nuke** | ferma chi, **da dentro**, cancella canali e ruoli o banna in massa |
 | **Anti-raid** | ferma tanti account che entrano **insieme** da fuori |
 | **AutoMod** | i filtri che controllano i messaggi da soli |
+| **Backup** | una copia del server, da rimettere se qualcosa va storto |
 | **Calore** | punti che salgono a ogni infrazione e calano col tempo; troppi, e scatta la sanzione |
 | **Captcha** | una prova facile per le persone e difficile per i programmi |
 | **Caso** | la scheda numerata di una sanzione: chi, a chi, quando, perché |

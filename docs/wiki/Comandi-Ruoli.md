@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Commands-Roles.md)
+
 # Comandi: Ruoli
 
 36 comandi. Come si configura, passo per passo: [Ruoli](Ruoli.md).

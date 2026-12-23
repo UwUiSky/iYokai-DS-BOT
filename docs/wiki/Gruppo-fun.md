@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-fun.md)
+
 # /fun
 
 Passatempi veloci, senza monete in palio: dadi, barzellette, citazioni, il telefono tra server.

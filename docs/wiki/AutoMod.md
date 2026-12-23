@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](AutoMod-guide.md)
+
 # AutoMod
 
 Controlla i messaggi da solo e agisce. Sono tre strati, che si possono usare insieme.

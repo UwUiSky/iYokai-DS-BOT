@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Artificial-intelligence.md)
+
 # Intelligenza artificiale
 
 L'AI è **spenta** in ogni server finché un admin non la accende e accetta le condizioni.

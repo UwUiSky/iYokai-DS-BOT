@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-welcome.md)
+
 # /admin-benvenuto
 
 Il primo e l'ultimo messaggio: chi entra, chi esce, chi potenzia il server.

@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-ticket.md)
+
 # /ticket
 
 I comandi che si usano **dentro** un ticket: chi ha chiesto aiuto e lo staff. Come si prepara il sistema è in [`/admin-ticket`](Gruppo-admin-ticket.md) e [`/admin-ticket-pannelli`](Gruppo-admin-ticket-pannelli.md).

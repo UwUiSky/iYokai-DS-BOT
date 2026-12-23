@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-tournament.md)
+
 # /torneo
 
 Per chi **gioca** un torneo: iscriversi, mandare i risultati, decidere sull'anticheat. Il numero del torneo si vede in `elenco`.

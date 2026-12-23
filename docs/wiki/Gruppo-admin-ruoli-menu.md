@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-admin-role-menus.md)
+
 # /admin-ruoli-menu
 
 Messaggi con cui i membri scelgono i propri ruoli: reazioni, bottoni o tendina. Ogni menu ha un numero (ID), che si vede con `elenco` e serve agli altri comandi.

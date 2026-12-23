@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Limits.md)
+
 # Limiti
 
 Quanto si può creare e quanto dura. Alcuni limiti sono di Discord e non li può cambiare nessuno; altri li ha scelti iYokai per restare veloce per tutti.

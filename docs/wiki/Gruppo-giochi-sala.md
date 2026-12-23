@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-games-room.md)
+
 # /giochi-sala
 
 Giochi di gruppo con un **piatto**: tutti mettono la stessa puntata, chi vince prende tutto. Si gioca da 2 a 10 persone (fino a 6 per carte, lotta e combattimento). Uno apre la sala, gli altri entrano con il bottone, poi si comincia. Se non si gioca, le monete tornano a ognuno.

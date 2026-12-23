@@ -1,3 +1,5 @@
+🇬🇧 [Read this page in English](Security-and-verification.md)
+
 # Sicurezza e verifica
 
 Difende il server da ondate di account falsi, da chi prova a distruggerlo e da chi si finge un altro.

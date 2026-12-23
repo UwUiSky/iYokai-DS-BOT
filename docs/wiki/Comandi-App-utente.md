@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Commands-User-app.md)
+
 # Comandi: iYokai App e iYokai Desktop
 
 66 comandi. Come si configura, passo per passo: [App e Desktop](App-e-Desktop.md).

@@ -1,5 +1,7 @@
 <!-- Pagina generata da scripts/genera_wiki_github.py: non si modifica a mano. -->
 
+🇬🇧 [Read this page in English](Group-games-pets.md)
+
 # /giochi-animali
 
 Compra un animale, tienilo in salute, fallo giocare e lottare. E la pesca, con specie da scoprire. Ogni animale ha un numero (ID): si vede con `lista`.
