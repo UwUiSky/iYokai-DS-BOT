@@ -2,7 +2,7 @@
 
 Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehlsbaum. Namen und Beschreibungen sind die, die Discord im Client in dieser Sprache zeigt. Nicht von Hand ändern: nach jeder Änderung an den Befehlen neu erzeugen.
 
-**Gesamt: 1245 Befehle in 63 Gruppen.**
+**Gesamt: 1246 Befehle in 63 Gruppen.**
 
 ## admin-ki
 
@@ -648,6 +648,7 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 
 ## admin-turnier
 
+- **`/admin-turnier ac-whitelist`** — Wer hier trotz gesperrter Hardware spielen darf.
 - **`/admin-turnier code`** — Erzeugt den Turniercode für die Spieler beim Briefing.
 - **`/admin-turnier dokument`** — Legt EULA, Verträge, Datenschutz oder Regeln dieses Turniers fest.
 - **`/admin-turnier einstellungen`** — Mikrofonregel und Prüftage der Aufzeichnungen.

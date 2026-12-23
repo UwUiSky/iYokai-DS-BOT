@@ -161,7 +161,7 @@ async def iscrivi(torneo_id: int, guild_id: int, user_id: int, ora=None, piattaf
         raise ErroreAC("ac_escluso")
     if await repo.conta_iscritti(torneo_id) >= logica.MAX_ISCRITTI:
         raise ErroreAC("ac_torneo_pieno")
-    if riga["ac_richiesto"] and not piattaforme_logica.usa_anticheat(scelta) and await ac_ban.e_bannato(user_id, repo._pool):
+    if riga["ac_richiesto"] and not piattaforme_logica.usa_anticheat(scelta) and await ac_ban.e_bannato(user_id, repo._pool, guild_id):
         raise ErroreAC("ac_hardware_bannato")   # D232: chi gioca da PC lo ferma il controllo del PC, che vede anche l'hardware nuovo
     await _controlla_iscrizione_ac(riga, user_id, ora, scelta)
     return await repo.iscrivi(torneo_id, user_id, scelta)

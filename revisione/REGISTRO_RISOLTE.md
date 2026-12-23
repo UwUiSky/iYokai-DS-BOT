@@ -271,3 +271,5 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
   **Pezzi:** il servizio legge RAM, processore, monitor e contaore dei dischi NVMe; il bot riconosce il giro «TPM nuovo, Windows nuovo, seriali falsi».
   **Ban:** `/owner system ban-ac`; ogni PC nuovo di un bannato entra subito nel ban, gli account sullo stesso PC pure. Migrazione 1305.
   **Testi:** corretta la frase che diceva ai giocatori che non c'è un driver.
+- Anticheat: whitelist e persone di fiducia (23/12, Refs #179; D233): `/admin-torneo whitelist-ac` vale nel server dell'admin, `ovunque` solo per
+  il proprietario e chi sceglie lui. Corretto: un account sbloccato sul PC di un bannato si ribannava da solo. Migrazione 1306.

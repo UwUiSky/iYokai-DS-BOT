@@ -4,7 +4,7 @@ tests/test_ac_ban.py
 Prove d'attacco sul ban dell'hardware e sui pezzi di iYokai AC: il giro completo del modder (TPM nuovo, Windows nuovo, seriali
 spoofati), l'account nuovo sul PC vecchio, il pezzo dimenticato, il Desktop che salta il controllo. E i casi onesti che non
 devono pagare: disco usato, sala LAN, stessa rete di casa, PC nuovo davvero. PostgreSQL vero, rapporti firmati davvero.
-Funzioni coperte: SPEC D.19 (#179, D231, D232)
+Funzioni coperte: SPEC D.19 (#179, D231, D232, D233)
 """
 
 from __future__ import annotations
@@ -389,6 +389,8 @@ async def test_il_comando_e_solo_del_proprietario(db, monkeypatch):
     assert "acban_non_bannato" in await lancia(OWNER)
     assert "ac_ban_pezzo_scheda" in await lancia(OWNER, motivo="cheat vero") and await ac_ban.e_bannato(BARO, db)
     assert "cheat vero" in (stato := await lancia(OWNER)) and "acban_evento_ban" in stato
+    assert "acban_fidati" in await lancia(OWNER, fiducia=True) and await db.fetchval("SELECT count(*) FROM ac_ban_fidati") == 1
+    assert "acban_fidati" in await lancia(OWNER, fiducia=False) and await db.fetchval("SELECT count(*) FROM ac_ban_fidati") == 0
     assert "acban_tolto" in await lancia(OWNER, togli=True) and not await ac_ban.e_bannato(BARO, db)
 
 
@@ -436,3 +438,139 @@ async def test_la_rotta_salva_l_ip_cifrato_e_avvisa_senza_mostrarlo(ac, ganci, m
     await ac_ban.banna(ME, "cheat", OWNER, pool=pool)
     r = await _post(ac, "/api/ac/pc", _corpo(t["id"], pc("pc1"), (await S.emetti_nonce(ME))["nonce"]))
     assert r.status == 409 and await r.json() == {"errore": "ac_hardware_bannato"}        # nessun dettaglio in più a chi è bannato
+
+
+# ------------------------------------------------------------------ D233: chi può togliere il ban, e dove
+SERVER_A, SERVER_B = 700, 701
+
+
+@pytest.mark.asyncio
+async def test_in_whitelist_in_un_server_resta_bannato_in_tutti_gli_altri(db):
+    await _gioca(db, BARO, pc("pc0"))
+    await ac_ban.banna(BARO, "cheat", OWNER, pool=db)
+    assert await ac_ban.aggiungi_whitelist(SERVER_A, BARO, 50, db)
+    qui = await ac_ban.controlla(BARO, pc("pc1"), db, SERVER_A)
+    assert not qui.bloccato and qui.riammesso and qui.avviso == "hardware_nuovo"          # gioca, ma il PC nuovo è bannato e registrato
+    assert (await ac_ban.controlla(BARO, pc("pc1"), db, SERVER_B)).bloccato
+    assert (await ac_ban.controlla(ALTRO, pc("pc1"), db, SERVER_B)).avviso == "collegato"
+    assert not await ac_ban.e_bannato(BARO, db, SERVER_A) and await ac_ban.e_bannato(BARO, db, SERVER_B) and await ac_ban.e_bannato(BARO, db)
+    r = AcBanRepository(lambda: db)
+    assert await r.bannati_tra([BARO], SERVER_A) == set() and await r.bannati_tra([BARO], SERVER_B) == {BARO}
+    assert await ac_ban.togli_whitelist(SERVER_A, BARO, 50, db) and not await ac_ban.togli_whitelist(SERVER_A, BARO, 50, db)
+    assert (await ac_ban.controlla(BARO, pc("pc1"), db, SERVER_A)).bloccato
+    assert await ac_ban.aggiungi_whitelist(SERVER_A, BARO, 50, db) and not await ac_ban.aggiungi_whitelist(SERVER_A, BARO, 50, db)
+
+
+@pytest.mark.asyncio
+async def test_un_ban_nuovo_azzera_la_whitelist(db):
+    await ac_ban.banna(BARO, "cheat", OWNER, pool=db)
+    await ac_ban.aggiungi_whitelist(SERVER_A, BARO, 50, db)
+    await ac_ban.sblocca(BARO, OWNER, db)
+    await ac_ban.banna(BARO, "ha rifatto", OWNER, pool=db)
+    assert (await ac_ban.controlla(BARO, pc("pc0"), db, SERVER_A)).bloccato
+
+
+@pytest.mark.asyncio
+async def test_il_fratello_sbloccato_non_si_ribanna_da_solo(db):
+    await _gioca(db, BARO, pc("casa"))
+    await ac_ban.banna(BARO, "cheat", OWNER, pool=db)
+    assert (await ac_ban.controlla(ALTRO, pc("casa"), db)).avviso == "collegato"
+    assert await ac_ban.sblocca(ALTRO, OWNER, db) == [ALTRO]
+    dopo = await ac_ban.controlla(ALTRO, pc("casa"), db)                                  # lo stesso PC del bannato, di nuovo
+    assert not dopo.bloccato and dopo.avviso == "sospetto" and not await ac_ban.e_bannato(ALTRO, db)
+    assert (await ac_ban.controlla(BARO, pc("casa"), db)).bloccato                        # il bannato resta bannato
+
+
+@pytest.mark.asyncio
+async def test_chi_e_fermato_per_un_pezzo_usato_entra_in_whitelist(db):
+    await _gioca(db, BARO, pc("pc0"))
+    await ac_ban.banna(BARO, "cheat", OWNER, pool=db)
+    usata = pc("nuovo", marca="MSI", scheda="pc0")
+    assert (await ac_ban.controlla(ALTRO, usata, db, SERVER_A)).avviso == "blocco"
+    assert await ac_ban.aggiungi_whitelist(SERVER_A, ALTRO, 50, db)
+    assert not (await ac_ban.controlla(ALTRO, usata, db, SERVER_A)).bloccato and (await ac_ban.controlla(ALTRO, usata, db, SERVER_B)).bloccato
+    assert await ac_ban.aggiungi_whitelist(ac_ban.OVUNQUE, ALTRO, OWNER, db)
+    assert not (await ac_ban.controlla(ALTRO, usata, db, SERVER_B)).bloccato
+
+
+@pytest.mark.asyncio
+async def test_in_whitelist_passa_il_controllo_del_pc_e_puo_rientrare(repo, ganci, escluse):  # noqa: F811
+    t, _ = await _torneo_ac(repo)
+    await prepara_sessione(t["id"], BARO)
+    await ac_ban.banna(BARO, "cheat", OWNER, pool=repo._pool)
+    await repo.escludi(t["id"], BARO, "ban_ac", None)
+    await ac_ban.aggiungi_whitelist(t["guild_id"] + 1, BARO, 50, repo._pool)
+    assert await repo.e_escluso(t["id"], BARO)                                           # l'admin di un altro server non conta qui
+    await ac_ban.aggiungi_whitelist(t["guild_id"], BARO, 50, repo._pool)
+    assert not await repo.e_escluso(t["id"], BARO)
+    await ac_ban.ferma_se_bannato(t["id"], BARO, pc("pc0"), repo._pool)
+    assert ganci == [(t["id"], BARO, "hardware_nuovo")]
+
+
+@pytest.mark.asyncio
+async def test_la_whitelist_vale_anche_prima_di_essere_fermati(db):
+    await _gioca(db, BARO, pc("sala"))
+    await ac_ban.banna(BARO, "cheat", OWNER, pool=db)
+    await ac_ban.aggiungi_whitelist(ac_ban.OVUNQUE, ALTRO, OWNER, db)                     # mai visto prima
+    esito = await ac_ban.controlla(ALTRO, pc("sala"), db)
+    assert not esito.bloccato and esito.avviso == "sospetto" and not await ac_ban.e_bannato(ALTRO, db)
+    assert await ac_ban.togli_whitelist(ac_ban.OVUNQUE, ALTRO, OWNER, db)
+    assert (await ac_ban.controlla(ALTRO, pc("sala"), db)).avviso == "collegato"          # fuori dalla whitelist i controlli tornano
+    await ac_ban.aggiungi_whitelist(ac_ban.OVUNQUE, ALTRO, OWNER, db)
+    assert not await ac_ban.e_bannato(ALTRO, db)                                          # e da bannato, entrarci ovunque toglie il ban
+
+
+@pytest.mark.asyncio
+async def test_solo_l_owner_e_i_fidati_sbloccano_ovunque(db, monkeypatch):
+    monkeypatch.setattr(ac_ban, "config", MagicMock(OWNER_ID=OWNER))
+    r = AcBanRepository(lambda: db)
+    assert await ac_ban.puo_decidere_ovunque(OWNER, db) and not await ac_ban.puo_decidere_ovunque(50, db)
+    await r.aggiungi_fidato(50, OWNER)
+    await r.aggiungi_fidato(50, OWNER)
+    assert await r.fidati() == [50] and await ac_ban.puo_decidere_ovunque(50, db)
+    await ac_ban.banna(50, "cheat", OWNER, pool=db)                                      # un fidato bannato perde il potere
+    assert not await ac_ban.puo_decidere_ovunque(50, db)
+    await ac_ban.sblocca(50, OWNER, db)
+    await r.togli_fidato(50)
+    assert not await ac_ban.puo_decidere_ovunque(50, db)
+
+
+@pytest.mark.asyncio
+async def test_il_comando_degli_admin(db, monkeypatch):
+    import discord
+
+    import core.database as database_module
+    from cogs.tornei import tornei as T
+
+    monkeypatch.setattr(database_module.db, "_pool", db)
+    monkeypatch.setattr(T, "t", lambda chiave, lingua, **v: chiave)
+    monkeypatch.setattr(T, "lingua_interazione", AsyncMock(return_value="it"))
+    monkeypatch.setattr(T, "lingua_risposta", AsyncMock(return_value="it"))
+    monkeypatch.setattr(T.servizio, "avvisa_sospetto", avviso := AsyncMock())
+    comando = T.TorneiCog.whitelist_ac
+
+    async def lancia(chi, azione, di_chi=BARO, **kw):
+        inter = MagicMock()
+        inter.user.id, inter.guild.id, inter.guild.name = chi, SERVER_A, "Server"
+        inter.response.defer, inter.followup.send = AsyncMock(), AsyncMock()
+        utente = MagicMock(spec=discord.User, bot=False) if di_chi else None
+        if utente:
+            utente.id = di_chi
+        await comando.callback(MagicMock(), inter, azione, utente, **kw)
+        assert inter.followup.send.await_args.kwargs["ephemeral"]
+        return inter.followup.send.await_args.args[0]
+
+    await ac_ban.banna(BARO, "cheat", OWNER, pool=db)
+    assert await lancia(BARO, "aggiungi") == "acwl_non_te" and await lancia(50, "aggiungi", None) == "acwl_manca_utente"
+    for azione in ("elenco", "aggiungi", "togli"):
+        assert await lancia(50, azione, ovunque=True) == "acwl_solo_fidati"
+    assert await ac_ban.e_bannato(BARO, db, SERVER_A) and avviso.await_count == 0
+    assert await lancia(50, "aggiungi") == "acwl_aggiungi_server" and avviso.await_args.args[1] == "acwl_avviso_server"
+    assert not await ac_ban.e_bannato(BARO, db, SERVER_A) and await ac_ban.e_bannato(BARO, db, SERVER_B)
+    assert await lancia(50, "aggiungi") == "acwl_aggiungi_niente" and f"`{BARO}`" in await lancia(50, "elenco", None)
+    assert await lancia(50, "togli") == "acwl_togli_server" and await ac_ban.e_bannato(BARO, db, SERVER_A)
+    assert await lancia(50, "togli") == "acwl_togli_niente" and (await lancia(50, "elenco", None)).endswith("\n-")
+    assert await lancia(50, "aggiungi", 77) == "acwl_aggiungi_server" and avviso.await_count == 1      # non bannato: al proprietario non interessa
+    await AcBanRepository(lambda: db).aggiungi_fidato(50, OWNER)
+    assert await lancia(50, "aggiungi", ovunque=True) == "acwl_aggiungi_ovunque" and avviso.await_args.args[1] == "acwl_avviso_ovunque"
+    assert not await ac_ban.e_bannato(BARO, db) and f"`{BARO}`" in await lancia(50, "elenco", None, ovunque=True)

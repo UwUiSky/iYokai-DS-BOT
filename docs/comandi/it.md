@@ -2,7 +2,7 @@
 
 File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero dei comandi. Nomi e descrizioni sono quelli che Discord mostra con il client in questa lingua. Non si modifica a mano: si rigenera dopo ogni modifica ai comandi.
 
-**Totale: 1245 comandi in 63 gruppi.**
+**Totale: 1246 comandi in 63 gruppi.**
 
 ## admin-ai
 
@@ -673,6 +673,7 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 - **`/admin-torneo variante aggiungi`** — Aggiunge una variante del programma valida per il torneo.
 - **`/admin-torneo variante elenco`** — Le varianti del programma valide per il torneo.
 - **`/admin-torneo variante togli`** — Toglie una variante del programma dal torneo.
+- **`/admin-torneo whitelist-ac`** — Chi può giocare qui anche se il suo hardware è bannato.
 
 ## admin-vocali
 

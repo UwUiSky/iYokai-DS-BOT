@@ -2286,3 +2286,6 @@ conservazione) e impostare nella console la conservazione più corta.
   (2) `/owner system ban-ac` con il motivo e il secondo codice: chi è bannato esce dal torneo e legge solo «hardware bannato».
   (3) Lo stesso account dal secondo PC: fermato, e arriva l'avviso «PC nuovo». (4) Un altro account dal primo PC: fermato e bannato.
   (5) Un terzo account da un PC suo, sulla stessa rete: gioca, e arriva solo l'avviso, senza l'indirizzo IP. (6) `togli`: tutti rientrano.
+- [ ] `AC-WHITELIST` — in due server con un torneo ciascuno (D233, #179). (1) Un admin aggiunge un bannato con `/admin-torneo whitelist-ac`: gioca
+  lì, nell'altro server resta fuori, e al proprietario arriva l'avviso. (2) Lo stesso admin con `ovunque`: rifiutato. (3) Il proprietario gli
+  dà `fiducia` con `/owner system ban-ac`: ora `ovunque` funziona. (4) Aggiungere sé stessi: rifiutato. (5) `togli`: il ban torna a valere lì.

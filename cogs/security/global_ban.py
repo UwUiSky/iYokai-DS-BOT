@@ -498,12 +498,13 @@ class GlobalBanCog(CogConGruppi, commands.Cog):
         descrizione="Ban dai tornei con l'anticheat",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(utente="Chi", motivo="Motivo (vuoto = stato)", togli="Togli il ban", codice="2FA")
+    @app_commands.describe(utente="Chi", motivo="Motivo (vuoto = stato)", togli="Togli il ban", fiducia="Può sbannare", codice="2FA")
     async def ban_ac_cmd(
         self, interaction: discord.Interaction, utente: discord.User, motivo: app_commands.Range[str, 5, 200] | None = None,
-        togli: bool = False, codice: CodiceTotp | None = None,
+        togli: bool = False, fiducia: bool | None = None, codice: CodiceTotp | None = None,
     ) -> None:
-        """D232: con `motivo` banna la persona e i suoi PC da tutti i tornei con l'anticheat, con `togli` la sblocca, se no mostra lo storico."""
+        """D232: con `motivo` banna la persona e i suoi PC da tutti i tornei con l'anticheat, con `togli` la sblocca, se no mostra lo storico.
+        D233: con `fiducia` le dà o le toglie il permesso di togliere i ban in tutti i server."""
         if interaction.user.id != config_bot.OWNER_ID:
             await interaction.response.send_message(await testo_per(interaction, "owner_solo_proprietario"), ephemeral=True)
             return
@@ -512,7 +513,10 @@ class GlobalBanCog(CogConGruppi, commands.Cog):
         if utente.bot or utente.id == config_bot.OWNER_ID:
             await interaction.response.send_message(await testo_per(interaction, "banrete_non_possibile"), ephemeral=True)
             return
-        if togli:
+        if fiducia is not None:
+            await (ac_ban_repo.aggiungi_fidato(utente.id, interaction.user.id) if fiducia else ac_ban_repo.togli_fidato(utente.id))
+            testo = await self._fidati_ac(interaction)
+        elif togli:
             tolti = await ac_ban.sblocca(utente.id, interaction.user.id)
             testo = await testo_per(interaction, "acban_tolto", id=", ".join(f"`{u}`" for u in tolti)) if tolti else \
                 await testo_per(interaction, "acban_non_bannato", id=utente.id)
@@ -527,6 +531,11 @@ class GlobalBanCog(CogConGruppi, commands.Cog):
     async def _pezzi_ac(interaction: discord.Interaction, utente_id: int) -> str:
         return ", ".join([await testo_per(interaction, f"ac_ban_pezzo_{p}") for p in await ac_ban_repo.tipi_di_pezzi(utente_id)]) or "-"
 
+    @staticmethod
+    async def _fidati_ac(interaction: discord.Interaction) -> str:
+        fidati = [f"<@{u}> (`{u}`)" for u in await ac_ban_repo.fidati()]
+        return await testo_per(interaction, "acban_fidati", elenco=", ".join(fidati) or "-")
+
     async def _stato_ac(self, interaction: discord.Interaction, utente_id: int) -> str:
         """Il ban di adesso e gli ultimi eventi, con l'account collegato se c'è. Mai l'indirizzo IP."""
         ban = await ac_ban_repo.attivo(utente_id)
@@ -536,11 +545,12 @@ class GlobalBanCog(CogConGruppi, commands.Cog):
             righe = [await testo_per(interaction, "acban_stato", id=utente_id, data=discord.utils.format_dt(ban["creato_il"], "d"),
                                      motivo=discord.utils.escape_markdown(ban["motivo"])), await self._pezzi_ac(interaction, utente_id)]
         for e in await ac_ban_repo.eventi(utente_id):
-            altro = e["dettaglio"].get("con") or e["dettaglio"].get("collegato_a")
+            altro = e["dettaglio"].get("con") or e["dettaglio"].get("collegato_a") or e["dettaglio"].get("da")
+            server = e["dettaglio"].get("server")
             pezzi = ", ".join([await testo_per(interaction, f"ac_ban_pezzo_{p}") for p in e["dettaglio"].get("pezzi", [])])
             righe.append(" · ".join(x for x in (discord.utils.format_dt(e["creato"], "f"), await testo_per(interaction, f"acban_evento_{e['azione']}"),
-                                                f"<@{altro}> (`{altro}`)" if altro else "", pezzi) if x))
-        return "\n".join(righe)
+                                                f"`{server}`" if server else "", f"<@{altro}> (`{altro}`)" if altro else "", pezzi) if x))
+        return "\n".join([*righe, await self._fidati_ac(interaction)])
 
 
 async def setup(bot: commands.Bot) -> None:

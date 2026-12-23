@@ -117,7 +117,9 @@ async def _al_ban(torneo_id: int, user_id: int, esito: ac_ban.Esito) -> None:
         lingua = await lingua_risposta(None, None)
         pezzi = ", ".join(t(f"ac_ban_pezzo_{p}", lingua) for p in esito.pezzi) or "-"
         testo = t(f"ac_ban_avviso_{esito.avviso}", lingua, utente=user_id, altro=esito.altri[0] if esito.altri else 0, pezzi=pezzi)
-        await servizio.avvisa_sospetto(_bot_tornei, testo + ("\n" + t("ac_ban_stessa_rete", lingua) if esito.rete else ""))
+        testo += "\n" + t("ac_ban_stessa_rete", lingua) if esito.rete else ""
+        testo += "\n" + t("ac_ban_riammesso", lingua, torneo=torneo_id) if esito.riammesso else ""
+        await servizio.avvisa_sospetto(_bot_tornei, testo)
     if esito.bloccato and (fuori := await flusso.escludi_per_ban(torneo_id, user_id)) is not None:
         await flusso.notifica_esclusioni(_bot_tornei, [fuori])
 

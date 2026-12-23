@@ -2817,5 +2817,16 @@ animate si rifiutano.
   scritto nell'informativa dell'AC e nella pagina della privacy; il punto preciso che l'ha fatto riconoscere non si dice.
 - **IP.** Cifrato, lo legge solo il proprietario del bot: mai gli admin dei server, mai in avvisi, storico o log. Dietro una VPN si vede
   solo l'indirizzo della VPN; restano gli indirizzi già visti.
-- **Sblocco.** Solo il proprietario: un admin potrebbe sbloccare sé stesso da un server suo. Lo sblocco libera anche gli account presi solo
+- **Sblocco.** Cambiato da D233. All'inizio solo il proprietario: un admin potrebbe sbloccare sé stesso da un server suo. Lo sblocco libera anche gli account presi solo
   per il collegamento. La richiesta di cancellazione dei dati non toglie il ban.
+
+## D233 — Whitelist dell'anticheat, per server e ovunque, e persone di fiducia (owner), 23/12/2026
+- **Decisione.** Un admin può far giocare una persona bannata, ma vale solo nei tornei del suo server: altrove resta bannata finché non
+  la sblocca il proprietario del bot o una persona di fiducia scelta da lui.
+- **Un sistema solo.** `/admin-torneo whitelist-ac` elenca, aggiunge e toglie. Senza `ovunque` cambia solo quel server; con `ovunque`
+  serve essere il proprietario o una persona di fiducia, e un eventuale ban si toglie. Si può aggiungere anche chi non è mai stato fermato.
+- **Persone di fiducia.** Le aggiunge e le toglie il proprietario con `/owner system ban-ac` e `fiducia`. Chi è bannato perde il potere.
+- **Il ban non si indebolisce.** Chi è in whitelist in un solo server gioca lì, ma i suoi PC nuovi si bannano e si registrano lo stesso. Un ban
+  nuovo del proprietario svuota la whitelist di quella persona. Nessuno può aggiungere sé stesso, tranne il proprietario.
+- **Trasparenza.** Il proprietario riceve un avviso quando un admin fa giocare un bannato e a ogni scelta di una persona di fiducia.
+- **Difetto corretto.** Un fratello sbloccato veniva bannato di nuovo al rapporto dopo, perché il PC era lo stesso: ora entra in whitelist.

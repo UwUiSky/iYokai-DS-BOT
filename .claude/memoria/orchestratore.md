@@ -18,7 +18,7 @@ Il diario completo fino al 22/12/2026 è in `archivio/orchestratore_fino_al_22-1
 ## Fatto il 23/12
 - Copie automatiche protette dopo un attacco (D228), secondo codice nelle pagine `/proprietario` (D229).
 - Android: Kotlin 2.5.0, plugin 9.5.3, Gradle 9.9.4, Android 37.1.
-- AC: tutti i pezzi del PC (D231) e ban dell'hardware che segue la persona (D232), `core/anticheat/ac_ban*.py`. Manca la prova su Windows.
+- AC: tutti i pezzi del PC (D231), ban dell'hardware che segue la persona (D232), whitelist e persone di fiducia (D233), `core/anticheat/ac_ban*.py`. Manca la prova su Windows.
   Prossimo passo proposto: requisiti del PC per torneo (TPM attestato, Secure Boot, IOMMU).
 - App web per iPhone (D230): `/app` del pannello, notifiche Web Push. Manca la prova su un iPhone vero.
 

@@ -88,7 +88,7 @@ async def giro_consenso(ora: datetime | None = None) -> list[dict]:
 
 async def _escludi_bannati(torneo) -> list[dict]:
     """I bannati dall'anticheat tra gli iscritti escono, da qualunque piattaforma. I compagni restano: non c'entrano."""
-    bannati = await AcBanRepository(pool_provider=lambda: repo._pool).bannati_tra(await repo.iscritti(torneo["id"], logica.MAX_ISCRITTI))
+    bannati = await AcBanRepository(pool_provider=lambda: repo._pool).bannati_tra(await repo.iscritti(torneo["id"], logica.MAX_ISCRITTI), torneo["guild_id"])
     esclusi = await _escludi_tutti(torneo, dict.fromkeys(sorted(bannati)), flusso.MOTIVO_BAN)
     return [{"torneo": torneo, "esclusi": esclusi, "motivo": flusso.MOTIVO_BAN}] if esclusi else []
 

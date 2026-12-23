@@ -1,14 +1,16 @@
 """
 core/repositories/ac_ban_repo.py
 ================================
-Ban dell'hardware di iYokai AC (migrazione 1305): chi è bannato, i pezzi dei suoi PC (solo HMAC) e lo storico degli eventi.
-Funzioni coperte: SPEC D.19 (#179, D232)
+Ban dell'hardware di iYokai AC (migrazioni 1305 e 1306): chi è bannato, i pezzi dei suoi PC (solo HMAC), la whitelist, le persone
+di fiducia e lo storico degli eventi.
+Funzioni coperte: SPEC D.19 (#179, D232, D233)
 """
 
 from __future__ import annotations
 
 import json
 
+OVUNQUE = 0                   # `ac_whitelist.guild_id`: vale in tutti i server
 MIN_PC_VALORE_COMUNE = 5      # chi è fermato dal ban non entra in ac_hwid: un bannato non può rendere «comune» un suo pezzo
 
 
@@ -24,8 +26,11 @@ class AcBanRepository:
         riga = await self._pool.fetchrow("SELECT * FROM ac_ban WHERE user_id = $1 AND tolto_il IS NULL", user_id)
         return dict(riga) if riga else None
 
-    async def bannati_tra(self, utenti: list[int]) -> set[int]:
-        righe = await self._pool.fetch("SELECT user_id FROM ac_ban WHERE tolto_il IS NULL AND user_id = ANY($1::bigint[])", utenti)
+    async def bannati_tra(self, utenti: list[int], guild_id: int) -> set[int]:
+        """I bannati che in questo server non possono giocare: chi è nella whitelist del server non c'è."""
+        righe = await self._pool.fetch(
+            "SELECT user_id FROM ac_ban b WHERE tolto_il IS NULL AND user_id = ANY($1::bigint[]) "
+            "AND NOT EXISTS (SELECT 1 FROM ac_whitelist s WHERE s.user_id = b.user_id AND s.guild_id = $2)", utenti, guild_id)
         return {r["user_id"] for r in righe}
 
     async def banna(self, user_id: int, motivo: str, creato_da: int | None, collegato_a: int | None = None) -> bool:
@@ -45,8 +50,46 @@ class AcBanRepository:
                 "UPDATE ac_ban SET tolto_il = now() WHERE user_id IN (SELECT user_id FROM catena) RETURNING user_id", user_id)
             tolti = sorted(r["user_id"] for r in righe)
             await conn.execute("DELETE FROM ac_ban_pezzi WHERE user_id = ANY($1::bigint[])", tolti)
+            await conn.execute("DELETE FROM ac_whitelist WHERE user_id = ANY($1::bigint[])", tolti)
             await conn.execute("DELETE FROM tornei_esclusi WHERE motivo = 'ban_ac' AND user_id = ANY($1::bigint[])", tolti)
         return tolti
+
+    # ------------------------------------------------------------ whitelist e persone di fiducia (D233)
+    async def whitelist_di(self, user_id: int) -> set[int]:
+        """I server in cui la persona può giocare lo stesso; `OVUNQUE` = tutti."""
+        return {r["guild_id"] for r in await self._pool.fetch("SELECT guild_id FROM ac_whitelist WHERE user_id = $1", user_id)}
+
+    async def in_whitelist(self, guild_id: int, user_id: int, da: int) -> None:
+        """Mette la persona nella whitelist di un server (o `OVUNQUE`): lì può rientrare nei tornei da cui il ban l'ha fatta uscire."""
+        async with self._pool.acquire() as conn, conn.transaction():
+            await conn.execute("INSERT INTO ac_whitelist (guild_id, user_id, deciso_da) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING", guild_id, user_id, da)
+            await conn.execute("DELETE FROM tornei_esclusi e USING tornei t WHERE t.id = e.torneo_id AND e.motivo = 'ban_ac' AND e.user_id = $1 "
+                               "AND ($2 = 0 OR t.guild_id = $2)", user_id, guild_id)
+
+    async def fuori_whitelist(self, guild_id: int, user_id: int) -> bool:
+        return bool(await self._pool.fetchval("DELETE FROM ac_whitelist WHERE guild_id = $1 AND user_id = $2 RETURNING TRUE", guild_id, user_id))
+
+    async def svuota_whitelist(self, user_id: int) -> None:
+        await self._pool.execute("DELETE FROM ac_whitelist WHERE user_id = $1", user_id)
+
+    async def elenco_whitelist(self, guild_id: int, limite: int) -> list[dict]:
+        return [dict(r) for r in await self._pool.fetch(
+            "SELECT user_id, deciso_da, deciso_il FROM ac_whitelist WHERE guild_id = $1 ORDER BY deciso_il DESC, user_id LIMIT $2", guild_id, limite)]
+
+    async def fidati(self) -> list[int]:
+        """Le persone di fiducia. Una persona bannata non conta, finché lo è."""
+        return [r["user_id"] for r in await self._pool.fetch(
+            "SELECT user_id FROM ac_ban_fidati f WHERE NOT EXISTS (SELECT 1 FROM ac_ban b WHERE b.user_id = f.user_id AND b.tolto_il IS NULL) "
+            "ORDER BY aggiunto_il, user_id")]
+
+    async def aggiungi_fidato(self, user_id: int, da: int) -> None:
+        await self._pool.execute("INSERT INTO ac_ban_fidati (user_id, aggiunto_da) VALUES ($1, $2) ON CONFLICT DO NOTHING", user_id, da)
+
+    async def togli_fidato(self, user_id: int) -> None:
+        await self._pool.execute("DELETE FROM ac_ban_fidati WHERE user_id = $1", user_id)
+
+    async def server_del_torneo(self, torneo_id: int) -> int | None:
+        return await self._pool.fetchval("SELECT guild_id FROM tornei WHERE id = $1", torneo_id)
 
     async def aggiungi_pezzi(self, user_id: int, pezzi: set[tuple[str, str]]) -> list[str]:
         """I tipi dei pezzi che non aveva ancora."""

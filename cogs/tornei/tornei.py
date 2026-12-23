@@ -18,6 +18,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core import ac_ban
 from core import iyokai_ac_logic as logica
 from core import ac_registrazioni_servizio as registrazioni
 from core import ac_spazio_servizio as spazio_servizio
@@ -31,7 +32,7 @@ from core.bot_ready import attendi_bot_pronto
 from core.config import config
 from core.command_groups import SOTTOGRUPPI, CogConGruppi, comando_di_gruppo
 from core.giro_periodico import giro_periodico
-from core.i18n import lingua_interazione, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.iyokai_ac_logic import ErroreAC
 from core.repositories.tornei_repo import tornei_repo as repo
 from core.ui_base import BaseModal, BaseView
@@ -41,6 +42,7 @@ logger = logging.getLogger("iyokai.ac")
 TEMPO_VISTA = 300.0
 NESSUNA_MENZIONE = discord.AllowedMentions.none()
 MAX_RIGHE = 20  # righe di un elenco: sempre sotto il tetto di 25 e dei 4.000 caratteri della descrizione
+MAX_WHITELIST_MOSTRATI = 20  # le ultime aggiunte: 20 righe stanno in un messaggio
 
 
 def testo_dichiarazione(dichiarazione: dict, lingua: str) -> str:
@@ -462,6 +464,37 @@ class TorneiCog(CogConGruppi, commands.Cog):
         await interaction.followup.send(
             t("ac_ammesso_ok", lingua, utente=f"<@{utente.id}>", torneo=esito["torneo"]["nome"][:80], dm=t("ac_ammesso_dm_si" if consegnato else "ac_ammesso_dm_no", lingua))[:1900],
             ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
+
+    @comando_di_gruppo("admin-torneo", nome="whitelist-ac", descrizione="Chi può giocare qui anche se il suo hardware è bannato.")
+    @app_commands.describe(azione="Cosa fare", utente="La persona (per aggiungere o togliere)", ovunque="In tutti i server: solo per le persone di fiducia di iYokai")
+    async def whitelist_ac(self, interaction: discord.Interaction, azione: Literal["elenco", "aggiungi", "togli"], utente: discord.User | None = None,
+                           ovunque: bool = False) -> None:
+        """D233: l'admin decide per il suo server; ovunque decidono il proprietario del bot e le persone scelte da lui. Il proprietario riceve l'avviso."""
+        await interaction.response.defer(ephemeral=True)
+        io, server, lingua = interaction.user, interaction.guild, await lingua_interazione(interaction)
+
+        async def rispondi(testo: str) -> None:
+            await interaction.followup.send(testo[:2000], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
+
+        if ovunque and not await ac_ban.puo_decidere_ovunque(io.id):
+            return await rispondi(t("acwl_solo_fidati", lingua))
+        dove = ac_ban.OVUNQUE if ovunque else server.id
+        if azione == "elenco":
+            righe = [f"<@{r['user_id']}> (`{r['user_id']}`) · <@{r['deciso_da']}> · {discord.utils.format_dt(r['deciso_il'], 'd')}"
+                     for r in await ac_ban.ac_ban_repo.elenco_whitelist(dove, MAX_WHITELIST_MOSTRATI)]
+            return await rispondi("\n".join([t("acwl_titolo_ovunque" if ovunque else "acwl_titolo", lingua), *(righe or ["-"])]))
+        if utente is None or utente.bot:
+            return await rispondi(t("acwl_manca_utente", lingua))
+        if utente.id == io.id and azione == "aggiungi" and io.id != config.OWNER_ID:
+            return await rispondi(t("acwl_non_te", lingua))
+        era_bannato = await ac_ban.e_bannato(utente.id)
+        cambiato = await (ac_ban.aggiungi_whitelist if azione == "aggiungi" else ac_ban.togli_whitelist)(dove, utente.id, io.id)
+        esito = ("ovunque" if ovunque else "server") if cambiato else "niente"
+        await rispondi(t(f"acwl_{azione}_{esito}", lingua, utente=f"<@{utente.id}>"))
+        if cambiato and azione == "aggiungi" and (era_bannato or ovunque) and io.id != config.OWNER_ID:
+            await servizio.avvisa_sospetto(interaction.client, t(
+                "acwl_avviso_ovunque" if ovunque else "acwl_avviso_server", await lingua_risposta(None, None), da=io.id, utente=utente.id,
+                server=discord.utils.escape_markdown(server.name[:80]), server_id=server.id))
 
     @comando_di_gruppo("admin-torneo", nome="iscritti", descrizione="Chi è iscritto al torneo e se l'anticheat è pronto.")
     @app_commands.describe(torneo="Il numero del torneo")
