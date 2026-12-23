@@ -498,7 +498,7 @@ class GlobalBanCog(CogConGruppi, commands.Cog):
         descrizione="Ban dai tornei con l'anticheat",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(utente="Chi", motivo="Per bannare: il motivo. Vuoto = stato", togli="Togli il ban", codice="2FA")
+    @app_commands.describe(utente="Chi", motivo="Motivo (vuoto = stato)", togli="Togli il ban", codice="2FA")
     async def ban_ac_cmd(
         self, interaction: discord.Interaction, utente: discord.User, motivo: app_commands.Range[str, 5, 200] | None = None,
         togli: bool = False, codice: CodiceTotp | None = None,

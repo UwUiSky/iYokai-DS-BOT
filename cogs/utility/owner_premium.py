@@ -890,7 +890,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Esegue codice Python.",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(code="Il codice Python da eseguire", codice="Codice a 6 cifre dell'app")
+    @app_commands.describe(code="Il codice Python da eseguire", codice="2FA")
     async def eval_code(
         self, interaction: discord.Interaction, code: app_commands.Range[str, 1, 4000],
         codice: app_commands.Range[str, 6, 6] | None = None,
@@ -919,7 +919,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Esegue un comando shell.",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(command="Il comando shell da eseguire", codice="Codice a 6 cifre dell'app")
+    @app_commands.describe(command="Il comando shell da eseguire", codice="2FA")
     async def shell_command(
         self, interaction: discord.Interaction, command: app_commands.Range[str, 1, 4000],
         codice: app_commands.Range[str, 6, 6] | None = None,
@@ -1250,7 +1250,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Carica un'estensione.",
         sottogruppo=("cog", "Estensioni del bot"),
     )
-    @app_commands.describe(extension="Percorso del modulo", codice="Codice a 6 cifre dell'app")
+    @app_commands.describe(extension="Percorso del modulo", codice="2FA")
     async def owner_cog_load(
         self, interaction: discord.Interaction, extension: app_commands.Range[str, 1, 100],
         codice: app_commands.Range[str, 6, 6] | None = None,
@@ -1321,7 +1321,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         commit="GitHub: «main» o SHA di un commit",
         file="Un .py o uno .zip",
         registro="Sì: ultimi aggiornamenti",
-        codice="Codice a 6 cifre dell'app",
+        codice="2FA",
     )
     async def owner_cog_reload(
         self,

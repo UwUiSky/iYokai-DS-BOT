@@ -132,7 +132,7 @@ async def test_account_nuovo_con_pezzi_di_un_bannato(db, comuni, atteso):
 
 async def _rete(db, *utenti):
     for u in utenti:
-        await db.execute("INSERT INTO account_segnali (user_id, tipo, impronta, cifrato, fonte) VALUES ($1, 'ip', $2, 'x', 'desktop')", u, "a" * 64)
+        await db.execute("INSERT INTO account_segnali (user_id, tipo, impronta, cifrato, fonte) VALUES ($1, 'ip', $2, 'x', 'desktop') ON CONFLICT DO NOTHING", u, "a" * 64)
 
 
 @pytest.mark.asyncio

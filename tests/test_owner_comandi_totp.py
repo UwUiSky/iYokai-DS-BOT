@@ -35,6 +35,7 @@ CON_CODICE: dict[str, dict] = {
     "owner immagini-trappola": {"azione": _scelta("aggiungi")},
     "owner parole-odio": {"azione": _scelta("aggiungi")},
     "owner system ban-rete": {"utente": _VOCE, "motivo": "motivo"},
+    "owner system ban-ac": {"utente": _VOCE, "motivo": "motivo"},
     "owner system storico-vpn": {"utente": _VOCE},
     "owner system segnali-account": {"utente": _VOCE},
     "owner system codice-caso": {"codice": "abc"},

@@ -856,7 +856,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
         descrizione="IP e impronta di una persona",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(utente="Di chi vedere IP e impronta", codice="2FA")
+    @app_commands.describe(utente="Chi", codice="2FA")
     async def segnali_account(self, interaction: discord.Interaction, utente: discord.User, codice: CodiceTotp | None = None) -> None:
         """Solo il proprietario del bot (D183): mai gli admin, mai i log. Il messaggio è privato."""
         if interaction.user.id != config_bot.OWNER_ID:

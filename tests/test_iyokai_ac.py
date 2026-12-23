@@ -238,7 +238,7 @@ async def test_il_modulo_anticheat_non_si_accende_finche_non_e_disponibile(repo)
 def test_la_dichiarazione_elenca_i_dati_del_modulo():
     assert L.DATI_PER_MODULO["tornei"] == ("iscrizione", "punteggi", "screenshot_punteggio")
     assert L.DATI_PER_MODULO["registrazione"] == ("video_pc", "impronte_pezzi", "video_su_richiesta")
-    assert L.DATI_PER_MODULO["anticheat"] == L.DATI_RACCOLTI and set(L.DATI_PER_MODULO) == set(L.MODULI)
+    assert L.DATI_PER_MODULO["anticheat"] == L.DATI_RACCOLTI + ("hardware", "ban") and set(L.DATI_PER_MODULO) == set(L.MODULI)
 
 
 # ------------------------------------------------------------------ verdetto
@@ -457,5 +457,5 @@ async def test_la_dichiarazione_porta_i_dati_del_modulo_e_i_moduli_disponibili(r
     d = S.dichiarazione(t, AMB)
     assert d["raccolta"] == list(L.DATI_PER_MODULO["tornei"]) and "processi" not in d["raccolta"]
     assert set(d["raccolta_moduli"]) == set(L.MODULI) and d["moduli_disponibili"] == list(L.MODULI)
-    assert S.dichiarazione(t, {}, "anticheat")["raccolta"] == list(L.DATI_RACCOLTI)
+    assert S.dichiarazione(t, {}, "anticheat")["raccolta"] == [*L.DATI_RACCOLTI, "hardware", "ban"]
     assert "anticheat" not in S.dichiarazione(t, {})["moduli_disponibili"]

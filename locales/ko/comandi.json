@@ -4540,7 +4540,7 @@
   "owner rete:server_id": "서버 ID",
   "owner rete:motivo": "이유(blocca용)",
   "owner system storico-vpn:utente": "이력을 볼 사람(D65)",
-  "owner system segnali-account:utente": "IP와 지문을 볼 대상",
+  "owner system segnali-account:utente": "대상",
   "owner system codice-caso:codice": "코드(예: ban_12.abc234)",
   "owner system ban-rete:utente": "네트워크에서 차단할 대상",
   "owner system ban-rete:motivo": "사유(최대 200자)",

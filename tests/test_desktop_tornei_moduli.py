@@ -322,6 +322,7 @@ def test_il_match_attivo_viene_dall_elenco_dei_tornei(amb):
 
 def test_la_classifica_non_si_chiede_piu_di_ogni_trenta_secondi(amb):
     _dentro(amb)
+    amb.tornei._avvia_diretta = lambda: None      # qui si prova il giro a tempo: con la diretta viva la classifica arriva da lì
     primo = amb.tornei.classifica()
     assert primo["righe"][0]["punti"] == 6 and amb.tornei.classifica() is primo
     amb.ora.t += 30
