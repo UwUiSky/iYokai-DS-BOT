@@ -23,6 +23,10 @@ async def _massimo(guild_id: int) -> int:
 # Un caricamento senza notizie da tanto è morto con il bot: non blocca il prossimo.
 MINUTI_CARICAMENTO_MORTO = 30
 GIORNI_CESTINO = 7  # una copia cancellata si può ancora recuperare per questi giorni
+GIORNI_PROTETTE = 14  # dopo un attacco le copie di prima non si sovrascrivono per questi giorni
+GIORNI_STESSO_ATTACCO = 3  # un attacco che continua non protegge le copie già rovinate
+COPIE_PROTETTE = 2  # le ultime due: la più recente può essere stata fatta ad attacco già iniziato
+MINIMO_PER_DANNO = 6  # sotto questi canali e ruoli una differenza grande è normale
 MASSIMO_CESTINO = 50  # per server: creare e cancellare a ripetizione non deve riempire il database
 
 
@@ -46,6 +50,16 @@ class StatoCaricamento:
     totale: int
     annulla: bool
     creato_il: datetime
+
+
+def _quante_parti(dati: dict) -> int:
+    return sum(len(dati.get(parte) or ()) for parte in ("ruoli", "categorie", "canali"))
+
+
+def ha_perso_molto(prima: dict, adesso: dict) -> bool:
+    """Il server ha perso più di metà di ruoli e canali tra una copia e l'altra: può essere un attacco non riconosciuto."""
+    quante = _quante_parti(prima)
+    return quante >= MINIMO_PER_DANNO and _quante_parti(adesso) * 2 < quante
 
 
 class BackupStrutturaRepository:
@@ -73,24 +87,55 @@ class BackupStrutturaRepository:
     async def salva_automatica(self, guild_id: int, nome: str, dati: dict, tieni: int) -> int | None:
         """
         BKP-008: una copia automatica; le automatiche più vecchie oltre `tieni` si sovrascrivono.
-        Mai una copia fatta a mano si tocca: se il server è pieno di quelle, None.
+        Mai una copia fatta a mano si tocca: se il server è pieno di quelle, None. Se dall'ultima copia c'è stato un
+        attacco, le copie di prima si proteggono: quelle nuove, del server devastato, non le cancellano.
         """
         dati = {**dati, "automatica": True}
         massimo = await _massimo(guild_id)
         async with self._pool.acquire() as conn, conn.transaction():
             await conn.execute("SELECT pg_advisory_xact_lock(hashtext('backup_strutture'), $1::int)", guild_id % (1 << 31))
+            await self._proteggi_se_attaccato(conn, guild_id, dati)
+            fisse = await conn.fetchval(  # quelle che la rotazione non tocca: fatte a mano o protette
+                "SELECT count(*) FROM backup_strutture WHERE guild_id = $1 AND eliminata_il IS NULL "
+                "AND ((dati->>'automatica' = 'true') IS NOT TRUE OR protetta_fino > now())", guild_id,
+            )
+            if fisse >= massimo:
+                return None
             await conn.execute(
                 "DELETE FROM backup_strutture WHERE id IN (SELECT id FROM backup_strutture "
-                "WHERE guild_id = $1 AND eliminata_il IS NULL AND dati->>'automatica' = 'true' ORDER BY creato_il DESC OFFSET $2)",
-                guild_id, max(0, tieni - 1),
+                "WHERE guild_id = $1 AND eliminata_il IS NULL AND dati->>'automatica' = 'true' "
+                "AND (protetta_fino > now()) IS NOT TRUE ORDER BY creato_il DESC, id DESC OFFSET $2)",
+                guild_id, max(0, min(tieni, massimo - fisse) - 1),
             )
-            quante = await conn.fetchval("SELECT count(*) FROM backup_strutture WHERE guild_id = $1 AND eliminata_il IS NULL", guild_id)
-            if quante >= massimo:
-                return None
             return await conn.fetchval(
                 "INSERT INTO backup_strutture (guild_id, nome, created_by, dati) VALUES ($1, $2, 0, $3::jsonb) RETURNING id",
                 guild_id, nome[:50], json.dumps(dati, ensure_ascii=False),
             )
+
+    async def _proteggi_se_attaccato(self, conn, guild_id: int, adesso: dict) -> None:
+        """Dopo un caso dell'anti-nuke, o una perdita improvvisa di ruoli e canali, blocca le ultime copie automatiche."""
+        ultima = await conn.fetchrow(
+            "SELECT creato_il, dati FROM backup_strutture WHERE guild_id = $1 AND eliminata_il IS NULL "
+            "AND dati->>'automatica' = 'true' ORDER BY creato_il DESC, id DESC LIMIT 1",
+            guild_id,
+        )
+        gia_protette = await conn.fetchval(
+            "SELECT EXISTS (SELECT 1 FROM backup_strutture WHERE guild_id = $1 AND eliminata_il IS NULL "
+            "AND protetta_fino > now() + make_interval(days => $2))", guild_id, GIORNI_PROTETTE - GIORNI_STESSO_ATTACCO,
+        )
+        if ultima is None or gia_protette:
+            return
+        attaccato = await conn.fetchval(
+            "SELECT EXISTS (SELECT 1 FROM nuke_cases WHERE guild_id = $1 AND created_at >= $2)", guild_id, ultima["creato_il"]
+        )
+        if not attaccato and not ha_perso_molto(json.loads(ultima["dati"]), adesso):
+            return
+        await conn.execute(
+            "UPDATE backup_strutture SET protetta_fino = now() + make_interval(days => $2) WHERE (protetta_fino > now()) IS NOT TRUE AND id IN ("
+            "SELECT id FROM backup_strutture WHERE guild_id = $1 AND eliminata_il IS NULL AND dati->>'automatica' = 'true' "
+            "ORDER BY creato_il DESC, id DESC LIMIT $3)",
+            guild_id, GIORNI_PROTETTE, COPIE_PROTETTE,
+        )
 
     async def lista_strutture(self, guild_id: int) -> list[CopiaStruttura]:
         righe = await self._pool.fetch(
@@ -101,10 +146,13 @@ class BackupStrutturaRepository:
         return [CopiaStruttura(**dict(r)) for r in righe]
 
     async def ultima_automatica(self, guild_id: int) -> tuple[int, datetime, dict] | None:
-        """SIC-016: la copia automatica più recente (mai una fatta a mano): (id, data, dati) o None."""
+        """
+        SIC-016: la copia automatica da riprendere dopo un attacco (mai una fatta a mano): (id, data, dati) o None.
+        Se ce ne sono di protette è la più recente di quelle: le copie dopo sono del server già devastato.
+        """
         riga = await self._pool.fetchrow(
             "SELECT id, creato_il, dati FROM backup_strutture WHERE guild_id = $1 AND eliminata_il IS NULL "
-            "AND dati->>'automatica' = 'true' ORDER BY creato_il DESC, id DESC LIMIT 1",
+            "AND dati->>'automatica' = 'true' ORDER BY (protetta_fino > now()) IS TRUE DESC, creato_il DESC, id DESC LIMIT 1",
             guild_id,
         )
         return None if riga is None else (riga["id"], riga["creato_il"], json.loads(riga["dati"]))
