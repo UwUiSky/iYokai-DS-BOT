@@ -104,7 +104,7 @@ async def crea(pool, guild_id: int, chiave: str, adesso: dt.datetime, gia_mandat
                     if t.nome not in esistenti:
                         continue
                     # Nomi e filtri vengono dal registro, mai dall'utente.
-                    sql = f"SELECT to_jsonb({t.nome})::text FROM {t.nome} WHERE {_filtro(t)} ORDER BY 1"  # noqa: S608
+                    sql = f"SELECT to_jsonb({t.nome})::text FROM {t.nome} WHERE {_filtro(t)} ORDER BY 1"  # nosec B608
                     async for r in conn.cursor(sql, guild_id, prefetch=LOTTO):
                         riga = json.dumps(t.nome).encode() + b"\t" + r[0].encode() + b"\n"
                         f.write(riga)
@@ -144,10 +144,11 @@ def _senza_cancellati(t: TabellaDati, righe: list[dict], cancellati: set[int]) -
     return buone
 
 
+# Nelle query composte (nosec B608) i nomi di tabella, le colonne e i filtri vengono dal registro e dallo schema, mai da chi usa il bot.
 async def _inserisci(conn, nome: str, colonne: list[str], righe: list[dict]) -> int:
     """Un lotto; se una riga non può entrare (per esempio un nome preso da un altro server) si salta solo quella."""
     elenco = ", ".join(f'"{c}"' for c in colonne)
-    sql = (f"INSERT INTO {nome} ({elenco}) OVERRIDING SYSTEM VALUE SELECT {elenco} "  # noqa: S608 - nomi dal registro e dallo schema
+    sql = (f"INSERT INTO {nome} ({elenco}) OVERRIDING SYSTEM VALUE SELECT {elenco} "  # nosec B608
            f"FROM jsonb_populate_recordset(NULL::{nome}, $1::text::jsonb) ON CONFLICT DO NOTHING")
     try:
         async with conn.transaction():
@@ -170,7 +171,7 @@ async def _madri_prima(conn, nomi: set[str]) -> list[str]:
 
 async def _righe(conn, nome: str, guild_id: int) -> list[dict]:
     return [json.loads(r[0]) for r in await conn.fetch(
-        f"SELECT to_jsonb({nome})::text FROM {nome} WHERE {_filtro(tabella(nome))}", guild_id)]  # noqa: S608 - nomi e filtri dal registro
+        f"SELECT to_jsonb({nome})::text FROM {nome} WHERE {_filtro(tabella(nome))}", guild_id)]  # nosec B608
 
 
 async def ripristina(pool, guild_id: int, dati: bytes, chiave: str) -> tuple[dt.datetime, int, int]:
@@ -200,7 +201,7 @@ async def ripristina(pool, guild_id: int, dati: bytes, chiave: str) -> tuple[dt.
         da_parte = {n: await _righe(conn, n, guild_id) for n in DA_PARTE}
         for nome in reversed(ordine):
             if nome not in SOLO_AGGIUNTA:
-                await conn.execute(f"DELETE FROM {nome} WHERE {_filtro(incluse[nome])}", guild_id)  # noqa: S608 - nomi dal registro
+                await conn.execute(f"DELETE FROM {nome} WHERE {_filtro(incluse[nome])}", guild_id)  # nosec B608
         rimesse = 0
         for nome in ordine:
             rimesse += await rimetti(nome, _senza_cancellati(incluse[nome], righe.get(nome, []), cancellati))
