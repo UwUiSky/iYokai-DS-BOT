@@ -17,7 +17,7 @@
 {% endfor %}
 </table>
 <p>Quando il bot esce da un server, i dati di quel server si cancellano dopo {{ giorni_dopo_uscita }} giorni.</p>
-<p>Ogni notte il bot fa una copia di sicurezza del database, <strong>cifrata</strong> (AES-256-GCM). La tiene per 30 giorni sul suo server e in un canale Discord privato del proprietario; la chiave non passa mai da Discord. Per questo un dato cancellato può restare nelle copie cifrate fino a 30 giorni, poi sparisce anche da lì.</p>
+<p>Ogni notte il bot fa una copia di sicurezza del database, <strong>cifrata</strong> (AES-256-GCM), che tiene per 30 giorni sul suo server. Nel canale privato <code>database-server</code> di ogni server, visibile solo a fondatore e amministratori, manda anche una copia cifrata dei dati di quel server (impostazioni, livelli, economia, casi; mai indirizzi IP, chiavi o dati dell'anticheat): resta lì finché gli amministratori non la cancellano. Solo il bot può aprirla. Un dato cancellato può quindi restare nelle copie cifrate; se una copia viene ripristinata, le cancellazioni chieste dopo si applicano di nuovo.</p>
 
 <h2>Intelligenza artificiale</h2>
 <p>Le funzioni con l'AI sono spente finché un amministratore del server non dà il consenso, e si possono spegnere in ogni momento. Il testo di una richiesta (e, solo se il server lo permette, i messaggi usati per riassunti, ticket e moderazione) va a un servizio esterno. Prima dell'invio si tolgono menzioni, ID, e-mail e inviti. Si usano solo servizi che dichiarano di non usare ciò che ricevono per addestrare modelli. L'AI propone, una persona decide.</p>

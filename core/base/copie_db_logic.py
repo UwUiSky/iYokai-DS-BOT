@@ -1,8 +1,8 @@
 """
 core/base/copie_db_logic.py
 ===========================
-Copie del database del bot: cifratura a blocchi (AES-256-GCM), `pg_dump` e `pg_restore`, prova di ripristino, pezzi per
-Discord e pulizia delle copie vecchie. La copia non tocca mai il disco in chiaro. Codice sincrono, senza Discord e senza
+Copie del database del bot: cifratura a blocchi (AES-256-GCM), `pg_dump` e `pg_restore`, prova di ripristino e pulizia
+delle copie vecchie. La copia non tocca mai il disco in chiaro. Codice sincrono, senza Discord e senza
 `core.config`: serve anche a `scripts/copia_db.py`, quando il bot non c'è più.
 Funzioni coperte: SPEC D.22 (D234)
 """
@@ -12,7 +12,6 @@ from __future__ import annotations
 import asyncio
 import datetime as dt
 import glob
-import hashlib
 import os
 import re
 import shutil
@@ -38,7 +37,6 @@ GIORNI_TENUTI = 30
 TEMPO_MASSIMO_SECONDI = 2 * 3600
 SUFFISSO_PROVA = "_prova_copia"
 NOME = re.compile(r"^iyokai_db_(\d{4}-\d{2}-\d{2})\.iydb$")
-NOME_PEZZO = re.compile(r"^(iyokai_db_\d{4}-\d{2}-\d{2}\.iydb)\.p(\d{3})$")
 
 _vivi: set[subprocess.Popen] = set()
 
@@ -53,9 +51,8 @@ def nome_del(giorno: dt.date) -> str:
 
 
 def giorno_di(nome: str) -> dt.date | None:
-    """La data scritta nel nome di una copia o di un suo pezzo; None se il file non è nostro."""
-    pezzo = NOME_PEZZO.match(nome)
-    m = NOME.match(pezzo.group(1) if pezzo else nome)
+    """La data scritta nel nome di una copia; None se il file non è nostro."""
+    m = NOME.match(nome)
     try:
         return dt.date.fromisoformat(m.group(1)) if m else None
     except ValueError:
@@ -72,7 +69,7 @@ def pulisci_cartella(cartella: Path, oggi: dt.date) -> list[str]:
     tolte = [f for f in cartella.iterdir() if scaduta(f.name, oggi)]
     for f in tolte:
         f.unlink(missing_ok=True)
-        f.with_name(f.name + ".json").unlink(missing_ok=True)
+        f.with_name(f.name + ".provata").unlink(missing_ok=True)
     return sorted(f.name for f in tolte)
 
 
@@ -116,34 +113,6 @@ def decifra(ingresso: BinaryIO, segreto: str) -> Iterator[bytes]:
         if not dopo:
             return
         n, blocco = n + 1, dopo
-
-
-def impronta(file: Path) -> str:
-    with file.open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
-
-
-# ------------------------------------------------------------ pezzi per Discord
-def pezzi(file: Path, misura: int) -> Iterator[tuple[str, bytes]]:
-    """I pezzi della copia, uno alla volta: (nome, contenuto)."""
-    with file.open("rb") as f:
-        n = 0
-        while blocco := f.read(misura):
-            n += 1
-            yield f"{file.name}.p{n:03d}", blocco
-
-
-def unisci(cartella: Path, nome: str) -> Path:
-    """Rimette insieme i pezzi scaricati. Se ne manca uno in mezzo si ferma; se manca l'ultimo se ne accorge `decifra`."""
-    trovati = sorted((int(m.group(2)), f) for f in cartella.iterdir() if (m := NOME_PEZZO.match(f.name)) and m.group(1) == nome)
-    if not trovati or [n for n, _ in trovati] != list(range(1, len(trovati) + 1)):
-        raise CopiaRotta(f"mancano dei pezzi di {nome}")
-    intero = cartella / nome
-    with _apri_nuovo(intero) as uscita:
-        for _, f in trovati:
-            with f.open("rb") as ingresso:
-                shutil.copyfileobj(ingresso, uscita, BLOCCO)
-    return intero
 
 
 def _apri_nuovo(file: Path) -> BinaryIO:

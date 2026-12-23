@@ -18,7 +18,7 @@
 {% endfor %}
 </table>
 <p>When the bot leaves a server, the data of that server is deleted after {{ giorni_dopo_uscita }} days.</p>
-<p>Every night the bot makes a backup of the database, <strong>encrypted</strong> (AES-256-GCM). It is kept for 30 days on its server and in a private Discord channel of the owner; the key never goes through Discord. This means deleted data can remain in the encrypted backups for up to 30 days, then it disappears from there too.</p>
+<p>Every night the bot makes a backup of the database, <strong>encrypted</strong> (AES-256-GCM), kept for 30 days on its server. In the private <code>database-server</code> channel of each server, visible only to the founder and administrators, it also sends an encrypted copy of that server's data (settings, levels, economy, cases; never IP addresses, keys or anticheat data): it stays there until the administrators delete it. Only the bot can open it. Deleted data can therefore remain in the encrypted copies; if a copy is restored, deletions requested afterwards are applied again.</p>
 
 <h2>Artificial intelligence</h2>
 <p>AI features are off until a server administrator gives consent, and they can be turned off at any time. The text of a request (and, only if the server allows it, the messages used for summaries, tickets and moderation) goes to an external service. Before sending, mentions, IDs, e-mail addresses and invites are removed. Only services that declare they do not use what they receive to train models are used. The AI proposes, a person decides.</p>

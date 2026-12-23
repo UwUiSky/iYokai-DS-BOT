@@ -46,41 +46,50 @@ Poi crea utente e database con pgAdmin o con `psql` come sopra.
 
 ## Copie di sicurezza
 
-Le fa il bot da solo, ogni notte (tra le 3 e le 4 in Italia), e le tiene **30 giorni** (D234):
+Le fa il bot da solo, ogni notte (tra le 3 e le 4 in Italia). Sono di due tipi (D234).
 
-- cifrate (AES-256-GCM) in `data/copie_db/`, e a pezzi nel canale Discord scritto in `COPIE_DB_CANALE_ID`;
-- rilette per intero appena fatte; la domenica anche **ripristinate davvero** nel database `iyokai_bot_prova_copia`, che poi si svuota;
-- se una copia non riesce, l'owner riceve un messaggio privato e si riprova ogni ora. Le copie vecchie si tolgono solo quando
-  quella nuova è riuscita.
+**La copia intera**, con tutti i server e i dati del bot. Resta solo sul tuo server:
+
+- cifrata (AES-256-GCM) in `data/copie_db/`, un file per notte; dopo **30 giorni** si cancella;
+- riletta per intero appena fatta; la domenica anche **ripristinata davvero** nel database `iyokai_bot_prova_copia`, che poi si svuota;
+- se non riesce, ricevi un messaggio privato e il bot riprova ogni ora. Le vecchie si tolgono solo quando quella nuova è riuscita.
+
+**La copia di ogni server Discord**, con i soli dati di quel server, nel suo canale `database-server`:
+
+- il canale lo crea il setup, privato: lo vedono solo il fondatore, chi ha il permesso Amministratore e il bot. Non c'è nessun ID da
+  scrivere. Nei server già configurati nasce da solo la prima notte;
+- una copia ogni notte in cui è cambiato qualcosa. Il bot **non cancella mai niente** lì;
+- il file è cifrato e vale solo per quel server. Non contiene indirizzi IP, chiavi, dati dell'anticheat, premium e log che scadono;
+- sotto ogni copia: «Ripristina» (solo il fondatore, con conferma) e «Copia adesso» (amministratori, una volta all'ora);
+- se gli amministratori cancellano il canale, il bot non lo rifà da solo: lo rifà il prossimo setup.
 
 Da preparare una volta:
 
-1. Un canale di testo privato: `@everyone` senza «Vedere il canale»; il bot con «Vedere il canale», «Inviare messaggi»,
-   «Allegare file» e «Leggere la cronologia». Il suo ID va in `COPIE_DB_CANALE_ID`. Gli amministratori del server lo vedono
-   comunque: il file è cifrato, ma lo potrebbero cancellare. Il bot ti avvisa se lo vede qualcun altro.
-2. `COPIE_DB_CHIAVE` nel `.env` (la crea `scripts/installa.sh`).
-3. Il database di prova, se non c'è: `sudo -u postgres createdb -O iyokai iyokai_bot_prova_copia`.
-4. **Una copia del file `.env` fuori dal server** (gestore di password): senza la chiave le copie non si aprono, e senza le altre
-   chiavi i dati cifrati dentro il database restano illeggibili. Il bot non la manda su Discord apposta.
+1. `COPIE_DB_CHIAVE` nel `.env` (la crea `scripts/installa.sh`). **Non cambiarla mai**: le copie fatte prima non si aprirebbero più.
+2. Il database di prova, se non c'è: `sudo -u postgres createdb -O iyokai iyokai_bot_prova_copia`.
+3. **Una copia del file `.env` fuori dal server** (gestore di password): senza la chiave le copie non si aprono, e senza le altre
+   chiavi i dati cifrati dentro il database restano illeggibili.
+4. Ogni tanto porta l'ultima copia intera sul tuo PC: se si rompe il disco del server, quelle in `data/copie_db` si perdono con lui.
+   Dal PC: `scp utente@server:/opt/iyokai/data/copie_db/iyokai_db_2026-12-24.iydb .`
 
 `pg_dump` deve essere almeno della versione del server: con PostgreSQL in Docker installa anche `postgresql-client-19`.
 
 ### Riportare su il bot
 
 Su un server nuovo, con il codice, `scripts/installa.sh` eseguito e il **vecchio** `.env` al suo posto (cambia solo la password in
-`DATABASE_URL`, se è diversa):
+`DATABASE_URL`, se è diversa). Metti la copia in `/opt/iyokai/data/copie_db/`, poi:
 
 ```bash
 sudo systemctl stop iyokai-bot
 sudo -u postgres dropdb iyokai_bot && sudo -u postgres createdb -O iyokai iyokai_bot   # SOLO sul server nuovo: qui è vuoto
 cd /opt/iyokai
-sudo -u iyokai .venv/bin/python scripts/copia_db.py scarica                 # l'ultima dal canale (o: scarica 2026-12-24)
+sudo -u iyokai .venv/bin/python scripts/copia_db.py controlla data/copie_db/iyokai_db_2026-12-24.iydb
 sudo -u iyokai .venv/bin/python scripts/copia_db.py ripristina data/copie_db/iyokai_db_2026-12-24.iydb
 sudo systemctl start iyokai-bot
 ```
 
-`ripristina` si rifiuta se il database non è vuoto: non può cancellare niente. Dopo un ripristino vanno rifatte le cancellazioni
-di dati chieste dagli utenti dopo la data della copia.
+`ripristina` si rifiuta se il database non è vuoto: non può cancellare niente. Dopo un ripristino intero vanno rifatte le
+cancellazioni di dati chieste dagli utenti dopo la data della copia (nel ripristino di un singolo server ci pensa il bot).
 
 ### Passare a una versione nuova di PostgreSQL
 

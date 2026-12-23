@@ -2289,6 +2289,7 @@ conservazione) e impostare nella console la conservazione più corta.
 - [ ] `AC-WHITELIST` — in due server con un torneo ciascuno (D233, #179). (1) Un admin aggiunge un bannato con `/admin-torneo whitelist-ac`: gioca
   lì, nell'altro server resta fuori, e al proprietario arriva l'avviso. (2) Lo stesso admin con `ovunque`: rifiutato. (3) Il proprietario gli
   dà `fiducia` con `/owner system ban-ac`: ora `ovunque` funziona. (4) Aggiungere sé stessi: rifiutato. (5) `togli`: il ban torna a valere lì.
-- [ ] `COPIE-DB` — copia del database (D234). (1) Con `COPIE_DB_CHIAVE` e `COPIE_DB_CANALE_ID` nel `.env`, riavvia: entro un'ora i pezzi della
-  copia arrivano nel canale. (2) Rendi il canale visibile a un altro account: arriva l'avviso. (3) Su un'altra macchina, con lo stesso `.env` e
-  un database vuoto: `scripts/copia_db.py scarica`, poi `ripristina`; il bot riparte con livelli, casi e ticket al loro posto.
+- [ ] `COPIE-DB` — copie dei dati (D234). (1) Con `COPIE_DB_CHIAVE` nel `.env`, riavvia: entro un'ora c'è il file in `data/copie_db`.
+  (2) Finisci un setup: nasce `database-server` con la prima copia, e un membro normale non lo vede. (3) Cambia un'impostazione e premi
+  «Ripristina» da fondatore: torna com'era; un amministratore non può. (4) Su un'altra macchina, con lo stesso `.env` e un database
+  vuoto: `scripts/copia_db.py ripristina FILE`; il bot riparte con livelli, casi e ticket al loro posto.

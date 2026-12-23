@@ -44,6 +44,7 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.bot_inviti import altri_bot
 from core.config_schema import imposta_modulo
 from core.i18n import lingua_interazione, t, testo_per
+from core.copia_server import dopo_il_setup
 from core.database import db
 from core.premium import registry, PremiumModule
 from core.command_access import TipoRuolo, leggi_ruolo
@@ -163,6 +164,7 @@ class SetupView(BaseView):
             ),
             view=None,
         )
+        dopo_il_setup(interaction.guild)
 
     @discord.ui.button(style=discord.ButtonStyle.danger, row=1)
     async def cancel(
