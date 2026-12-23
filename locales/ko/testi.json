@@ -4507,6 +4507,7 @@
   "crt_specie_7": "가라카사",
   "crt_specie_8": "바케네코",
   "err_sandbox_non_disponibile": "파일 안전 검사를 지금은 사용할 수 없어서 이미지를 처리하지 못했어요. 잠시 후 다시 시도해 주세요.",
+  "copia_db_pezzo": "{giorno} 데이터베이스 암호화 사본, {totale}개 중 {n}번째. 전체 사본의 SHA-256: `{impronta}`",
   "owner_servizi_caduti": "주의: 서비스 {n}개에 문제가 있습니다. 스스로 계속 다시 시도합니다.\n{elenco}",
   "owner_servizi_tornati": "복구되었습니다: 서비스 {n}개가 다시 작동합니다.\n{elenco}",
   "owner_avvio_incompleto": "시작이 불완전합니다. 서버에서 명령어가 사라지지 않도록 Discord와 동기화하지 않았습니다. 스스로 다시 시도합니다.\n불러오지 못한 모듈: {moduli}\n확인할 수 없는 동기화: {sync}",

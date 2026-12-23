@@ -2830,3 +2830,14 @@ animate si rifiutano.
   nuovo del proprietario svuota la whitelist di quella persona. Nessuno può aggiungere sé stesso, tranne il proprietario.
 - **Trasparenza.** Il proprietario riceve un avviso quando un admin fa giocare un bannato e a ogni scelta di una persona di fiducia.
 - **Difetto corretto.** Un fratello sbloccato veniva bannato di nuovo al rapporto dopo, perché il PC era lo stesso: ora entra in whitelist.
+
+## D234 — Copia cifrata del database ogni notte, sul server e in un canale dell'owner (owner), 23/12/2026
+- **Problema.** Il database del bot aveva solo una riga di istruzioni per farsi la copia a mano: un disco rotto e si perdeva tutto.
+- **Decisione.** Una copia a notte, tenuta 30 giorni, in `data/copie_db` e a pezzi in un canale Discord che vedono solo l'owner e il bot.
+- **Cifrata.** AES-256-GCM con `COPIE_DB_CHIAVE`; non tocca mai il disco in chiaro. La chiave e il `.env` non vanno su Discord: l'owner ne
+  tiene una copia fuori dal server, se no le copie non si aprono.
+- **Provata.** Ogni copia si rilegge per intero con `pg_restore`; la domenica si ripristina davvero in un database a parte (`_prova_copia`),
+  si confronta con quello vero e si svuota. Il nome si chiede al server prima di cancellare: quello vero non si può toccare.
+- **Le vecchie si tolgono solo dopo una copia riuscita.** Se le copie si fermano, quelle che ci sono restano e l'owner riceve un avviso.
+- **Canale.** Se lo vedono tutti, il bot non carica; se lo vede qualcun altro (per esempio un amministratore) carica e avvisa.
+- **Ritorno.** `scripts/copia_db.py scarica` e `ripristina`: si rifiuta se il database non è vuoto. Guida in `deploy/postgres/README.md`.

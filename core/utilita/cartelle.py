@@ -16,7 +16,7 @@ from pathlib import Path
 logger = logging.getLogger("iyokai.cartelle")
 
 # Relative alla radice del bot.
-CARTELLE_FISSE = ("logs", "data", "data/automod", "data/voce_cache", "data/rilasci")
+CARTELLE_FISSE = ("logs", "data", "data/automod", "data/voce_cache", "data/rilasci", "data/copie_db")
 # Variabili del .env che indicano una cartella di lavoro da creare (se scritte).
 VARIABILI_CARTELLA = ("VOCE_CACHE_DIR", "MAIN_RADIO_LOCAL_FOLDER", "MUSICA_CARTELLA_OWNER", "LINK_LISTE_CARTELLA", "VPN_DATI_CARTELLA")
 

@@ -172,6 +172,10 @@ SQL
     if [[ "$(sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='$NOME_DB'")" != 1 ]]; then
         sudo -u postgres createdb -O "$UTENTE_DB" "$NOME_DB"
     fi
+    # Vuoto: la domenica il bot ci ripristina la copia della notte per provarla, poi lo svuota (D234).
+    if [[ "$(sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='${NOME_DB}_prova_copia'")" != 1 ]]; then
+        sudo -u postgres createdb -O "$UTENTE_DB" "${NOME_DB}_prova_copia"
+    fi
     password=""
     fatto "utente e database PostgreSQL ($UTENTE_DB / $NOME_DB), password solo nel .env"
 }

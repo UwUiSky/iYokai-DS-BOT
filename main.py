@@ -60,6 +60,7 @@ from core.salute import build_app as salute_build_app
 from core.salute import start_server as salute_start_server
 from core.pool_db import CORSIA_EVENTI, corsia_db
 from core.avvio_sicuro import avvia_ripresa_avvio, avvio_incompleto, avvisa_avvio_incompleto
+from core import copie_db
 from core.avvisi_owner import collega_ai_giri
 from core.cog_manager import load_all_cogs
 from core.automod_eventi import chiede_intent_presenze
@@ -353,6 +354,8 @@ class iYokaiBot(commands.AutoShardedBot):
         collega_ai_giri(self)
         # Ritardo del ciclo asyncio e metriche di salute nei log ogni 5 minuti.
         salute_avvia_misure(self, lambda: db._pool)
+        # Copia cifrata del database ogni notte, qui e nel canale dell'owner (D234).
+        copie_db.avvia(self)
 
         # Se un cog non si è caricato, o la sync non si può verificare, NON si sincronizza
         # (toglierebbe comandi a tutti i server): DM all'owner e si riprova da soli.

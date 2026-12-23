@@ -4507,6 +4507,7 @@
   "crt_specie_7": "Karakasa",
   "crt_specie_8": "Bakeneko",
   "err_sandbox_non_disponibile": "Il controllo sicuro dei file non è disponibile in questo momento: l'immagine non è stata elaborata. Riprova più tardi.",
+  "copia_db_pezzo": "Copia cifrata del database del {giorno}, pezzo {n} di {totale}. SHA-256 della copia intera: `{impronta}`",
   "owner_servizi_caduti": "Attenzione: {n} servizi in difficoltà. Riprovo da solo.\n{elenco}",
   "owner_servizi_tornati": "Tutto a posto: {n} servizi sono tornati a funzionare.\n{elenco}",
   "owner_avvio_incompleto": "Avvio incompleto. Non ho sincronizzato i comandi con Discord, così i server non li perdono. Riprovo da solo.\nModuli non caricati: {moduli}\nSincronizzazione non verificabile: {sync}",

@@ -9,7 +9,8 @@ problema nuovo e si chiude quando il codice è unito. Le prove, passo per passo,
 - [ ] `ENVIRONMENT=production`; `ENABLE_EVAL` vuoto; `ENABLE_HOT_PATCH=0`; `PREMIUM_ALPHA_UNLOCK_ALL` spento.
 - [ ] `WEB_BIND_HOST=127.0.0.1`, davanti nginx in https che **riscrive** `X-Forwarded-For`; `WEB_PANEL_TRUSTED_PROXY=127.0.0.1`.
 - [ ] `OWNER_TOTP_SECRET` impostato: senza, i comandi owner delicati si rifiutano.
-- [ ] Segreti lunghi e diversi tra loro (li crea `scripts/installa.sh`); copie del database leggibili solo dall'owner.
+- [ ] Segreti lunghi e diversi tra loro (li crea `scripts/installa.sh`); `COPIE_DB_CHIAVE` e `COPIE_DB_CANALE_ID` impostati (D234).
+- [ ] **Una copia di tutto il `.env` fuori dal server**: senza, le copie del database non si aprono.
 - [ ] Portale di Discord: indirizzi di ritorno esatti, solo gli intent usati (`docs/INTENT_PRIVILEGIATI.md`), app NSFW fuori da App Discovery.
 - [ ] Bot iYokai Mod sempre acceso: log e sicurezza non devono dipendere dal bot principale.
 - [ ] GitHub: avvisi Dependabot e blocco dei segreti nei push.
