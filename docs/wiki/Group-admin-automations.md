@@ -271,7 +271,7 @@ An action in a while: give or remove a role, a message, reopen a channel. 5 wait
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
 | `operation` | yes | Add, list or remove (text) | choose from: add, list, remove |
-| `type` | no | Which action (for «aggiungi») (text) | choose from: give role, remove role, message, unlock channel |
+| `type` | no | Which action (for «add») (text) | choose from: give role, remove role, message, unlock channel |
 | `in` | no | In how long: 30m, 12h, 7d (from 1 minute to 30 days) (text) | from 2 to 6 characters |
 | `role` | no | The role to give or remove (role) |  |
 | `user` | no | Who to give or remove the role to (member) |  |

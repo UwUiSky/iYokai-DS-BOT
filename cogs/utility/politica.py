@@ -20,6 +20,7 @@ from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.command_search_logic import raccogli_comandi
 from core.i18n import testo_per
 from core.livelli_funzione import server_puo_usare
+from core.percorsi_comandi import percorso_italiano
 
 SOTTOGRUPPO = ("politica", "Politica dei comandi: spegni, limita, ignora, diagnosi")
 MAX_SUGGERIMENTI = 25
@@ -96,7 +97,7 @@ class PoliticaCog(CogConGruppi, commands.Cog):
     async def comando(
         self, interaction: discord.Interaction, comando: app_commands.Range[str, 1, 100], acceso: bool = False
     ) -> None:
-        percorso = comando.strip().lstrip("/")
+        percorso = percorso_italiano(comando)
         if pol.sempre_aperto(percorso):
             await interaction.response.send_message(await testo_per(interaction, "pol_sempre_aperto"), ephemeral=True)
             return
@@ -172,7 +173,7 @@ class PoliticaCog(CogConGruppi, commands.Cog):
         ruolo: discord.Role,
         togli: bool = False,
     ) -> None:
-        percorso = comando.strip().lstrip("/")
+        percorso = percorso_italiano(comando)
         if pol.sempre_aperto(percorso):
             await interaction.response.send_message(await testo_per(interaction, "pol_sempre_aperto"), ephemeral=True)
             return
@@ -243,7 +244,7 @@ class PoliticaCog(CogConGruppi, commands.Cog):
     @app_commands.describe(comando="Il comando da controllare, es. «immagini meme»")
     @app_commands.autocomplete(comando=_suggerisci)
     async def diagnosi(self, interaction: discord.Interaction, comando: app_commands.Range[str, 1, 100]) -> None:
-        percorso = comando.strip().lstrip("/")
+        percorso = percorso_italiano(comando)
         info = next((c for c in raccogli_comandi(self.bot.tree.get_commands()) if c.percorso == percorso), None)
         if info is None:
             await interaction.response.send_message(

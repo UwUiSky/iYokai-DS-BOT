@@ -18,7 +18,8 @@ from discord.ext import commands
 from cogs.leveling._comune import _comando_rifiutato
 from cogs.leveling.rischio import _SG_RISCHIO
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog, SOTTOGRUPPI
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
+from core.parole_scritte import italiana, nella_lingua, pulisci
 from core.repositories.animali_repo import animali_repo
 from core.repositories.contenuti_repo import MAX_COMANDI_GUADAGNO, RIGHE_PROFILO, contenuti_repo
 from core.repositories.leveling_settings_repo import leveling_settings_repo
@@ -35,8 +36,8 @@ NOME = app_commands.Range[str, 1, 20]
 
 def leggi_righe(testo: str) -> list[str] | None:
     """«monete, banca» -> ['monete', 'banca'] (senza doppioni, solo righe note). None se non valido."""
-    righe = [p.strip().lower() for p in testo.split(",") if p.strip()]
-    if not righe or len(set(righe)) != len(righe) or any(r not in RIGHE_PROFILO for r in righe):
+    righe = [italiana("riga", p) for p in pulisci(testo).split(",") if p.strip()]
+    if not righe or len(set(righe)) != len(righe) or None in righe:
         return None
     return righe
 
@@ -111,7 +112,9 @@ class ContenutiCog(CogConGruppi, commands.Cog):
         if scelta is not None:
             nuove = leggi_righe(scelta)
             if nuove is None:
-                await interaction.response.send_message(await testo_per(interaction, "con_righe_no", elenco=", ".join(RIGHE_PROFILO)), ephemeral=True)
+                lingua = await lingua_interazione(interaction)
+                note = ", ".join(nella_lingua("riga", r, lingua) for r in RIGHE_PROFILO)
+                await interaction.response.send_message(t("con_righe_no", lingua, elenco=note), ephemeral=True)
                 return
             await contenuti_repo.imposta_righe(g, u, nuove)
         moneta = (await leveling_settings_repo.get_config(g)).impostazioni.currency_name

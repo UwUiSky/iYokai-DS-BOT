@@ -251,7 +251,7 @@ Chiude tutti i canali e ferma gli inviti. In più, se vuoi: nasconde i canali e 
 **Quando dice di no, o avvisa:**
 
 - Per questa scelta serve il permesso «…» a te e a me.
-- Errore imprevisto: il blocco potrebbe essere rimasto a meta'. Usa «togli» per riaprire tutto com'era.
+- Errore imprevisto: il blocco potrebbe essere rimasto a meta'. Usa `/mod-canali blocco togli` per riaprire tutto com'era.
 
 ### /mod-canali blocco canali
 
@@ -273,7 +273,7 @@ Chiude solo i canali che scegli da un menu, fino a 25. Puoi salvarli come gruppo
 **Quando dice di no, o avvisa:**
 
 - Non c'è un gruppo salvato (o i suoi canali non esistono più): scegli i canali dal menu e premi «Salva come gruppo».
-- Errore imprevisto: il blocco potrebbe essere rimasto a meta'. Usa «togli» per riaprire tutto com'era.
+- Errore imprevisto: il blocco potrebbe essere rimasto a meta'. Usa `/mod-canali blocco togli` per riaprire tutto com'era.
 
 ### /mod-canali blocco stato
 
@@ -297,7 +297,7 @@ Riapre com'era prima. Se è stato acceso il **panico** con i comandi riservati, 
 
 **Quando dice di no, o avvisa:**
 
-- Errore imprevisto durante la riapertura. Rilancia «togli»: riprende da dove si e' fermato.
+- Errore imprevisto durante la riapertura. Rilancia `/mod-canali blocco togli`: riprende da dove si e' fermato.
 
 ## Canali vocali
 

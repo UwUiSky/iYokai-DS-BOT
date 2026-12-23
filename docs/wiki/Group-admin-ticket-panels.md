@@ -99,7 +99,7 @@ Copies a whole panel with a new name, or only one of its ready answers to anothe
 | `from` | yes | The panel to copy (text) | from 1 to 50 characters |
 | `name` | no | Name of the new panel (to duplicate the whole panel) (text) | from 1 to 50 characters |
 | `category` | no | Channel category of the new panel (default the original's) (channel) | type: category |
-| `answer` | no | A saved reply of «da» to copy (to «a»), instead of duplicating the panel (text) | from 1 to 100 characters |
+| `answer` | no | A saved reply of «from» to copy (to «to»), instead of duplicating the panel (text) | from 1 to 100 characters |
 | `to` | no | The panel that receives the saved reply (text) | from 1 to 50 characters |
 
 **When it says no, or warns you:**
@@ -287,7 +287,7 @@ Button color, menu text and opening message, including a saved embed.
 | `panel` | yes | The panel (text) | from 1 to 50 characters |
 | `button_color` | no | Button color: blue, gray, green or red (text) | choose from: blue, gray, green, red |
 | `menu_placeholder` | no | Text of the reasons menu before choosing (max 150) (text) | from 1 to 150 characters |
-| `opening_embed` | no | Name of a saved embed to use as the opening message («nessuno» removes it) (text) | from 1 to 32 characters |
+| `opening_embed` | no | Name of a saved embed to use as the opening message («none» removes it) (text) | from 1 to 32 characters |
 
 ### /admin-ticket-panels publish
 

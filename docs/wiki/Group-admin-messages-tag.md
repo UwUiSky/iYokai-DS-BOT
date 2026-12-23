@@ -81,7 +81,7 @@ Changes text, role or wait.
 | `text` | no | New reply (text) | from 1 to 4000 characters |
 | `as_embed` | no | Send the reply as an embed? (yes or no) |  |
 | `role` | no | New role (the action is needed too) (role) |  |
-| `action_type` | no | What to do with the role ("nessuna" removes the role from the command) (text) | choose from: none, give the role, remove the role, alternate |
+| `action_type` | no | What to do with the role ("none" removes the role from the command) (text) | choose from: none, give the role, remove the role, alternate |
 | `pause_seconds` | no | New pause between uses (whole number) | from 0 to 3600 |
 | `at_end` | no | Text to add at the end of the reply, without rewriting it (text) | from 1 to 4000 characters |
 
@@ -171,12 +171,12 @@ Up to 3 actions: give or remove a role, send a message, add a reaction. **Never*
 |---|---|---|---|
 | `name` | yes | The tag (text) | from 1 to 32 characters |
 | `operation` | yes | What to do (text) | choose from: list, add, remove |
-| `type` | no | The action type (for «aggiungi») (text) | choose from: give role, remove role, reaction, message |
+| `type` | no | The action type (for «add») (text) | choose from: give role, remove role, reaction, message |
 | `role` | no | The role (give or remove: whoever uses the tag gets it) (role) |  |
-| `channel` | no | The channel (for «messaggio») (channel) | type: text, announcements |
+| `channel` | no | The channel (for «message») (channel) | type: text, announcements |
 | `text` | no | The message text (max 200, no mentions) (text) | from 1 to 200 characters |
-| `emoji` | no | The emoji (for «reazione»: on the message that uses the tag) (text) | from 1 to 64 characters |
-| `number` | no | The number of the action to remove (see it with «elenco») (whole number) | from 1 to 3 |
+| `emoji` | no | The emoji (for «reaction»: on the message that uses the tag) (text) | from 1 to 64 characters |
+| `number` | no | The number of the action to remove (see it with «list») (whole number) | from 1 to 3 |
 
 **When it says no, or warns you:**
 

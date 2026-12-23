@@ -867,7 +867,7 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 - **`/nivel filas`** — Elige qué filas mostrar en tu resumen y en qué orden.
 - **`/nivel movimientos`** — Los últimos movimientos de tus monedas (se guardan 30 días).
 - **`/nivel niveles-recientes`** — Las últimas 25 subidas de nivel del servidor.
-- **`/nivel perfil`** — Muestra el perfil de un miembro; con «presentazione» cambias el tuyo.
+- **`/nivel perfil`** — Muestra el perfil de un miembro; con «presentación» cambias el tuyo.
 - **`/nivel premios`** — Muestra los roles de premio de los niveles y los multiplicadores de XP activos.
 - **`/nivel progresos`** — Misiones, rachas, hitos y pases de 90 días, en un menú.
 - **`/nivel rango`** — Muestra la tarjeta de rango: nivel, XP, posición y monedas.

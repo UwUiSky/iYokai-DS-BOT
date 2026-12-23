@@ -31,6 +31,7 @@ from core import tornei_punteggi_servizio as punteggi
 from core.bot_ready import attendi_bot_pronto
 from core.config import config
 from core.command_groups import SOTTOGRUPPI, CogConGruppi, comando_di_gruppo
+from core.command_translator import scelta_tradotta
 from core.giro_periodico import giro_periodico
 from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.iyokai_ac_logic import ErroreAC
@@ -396,9 +397,9 @@ class TorneiCog(CogConGruppi, commands.Cog):
         await interaction.response.send_message(await testo_per(interaction, "ac_codice_creato", codice=codice, ore=ore), ephemeral=True)
 
     @comando_di_gruppo("admin-torneo", nome="documento", descrizione="Imposta EULA, contratti, privacy o regolamento di questo torneo.")
-    @app_commands.describe(torneo="Il numero del torneo", tipo="eula, contratti, privacy o regolamento", testo="Il testo del documento (massimo 1000 caratteri qui)")
+    @app_commands.describe(torneo="Il numero del torneo", tipo="Quale documento", testo="Il testo del documento (massimo 1000 caratteri qui)")
     async def documento(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9],
-                        tipo: app_commands.Range[str, 1, 20], testo: app_commands.Range[str, 1, 1000]) -> None:
+                        tipo: Literal["eula", "contratti", "privacy", "regolamento"], testo: app_commands.Range[str, 1, 1000]) -> None:
         try:
             riga = await servizio.imposta_documento(torneo, interaction.guild.id, tipo, testo)
         except ErroreAC as e:
@@ -407,32 +408,31 @@ class TorneiCog(CogConGruppi, commands.Cog):
                                                 ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
     @comando_di_gruppo("admin-torneo", nome="spazio", descrizione="Lo spazio S3 del server per le registrazioni: imposta, stato o togli.")
-    @app_commands.describe(azione="imposta (di base: si apre il modulo), stato o togli")
-    async def spazio(self, interaction: discord.Interaction, azione: app_commands.Range[str, 0, 10] = "imposta") -> None:
+    @app_commands.describe(azione="Cosa fare (di base si apre il modulo)")
+    async def spazio(self, interaction: discord.Interaction, azione: Literal["imposta", "stato", "togli"] = "imposta") -> None:
         lingua = await lingua_interazione(interaction)
-        azione = azione.strip().lower() or "imposta"
         if azione == "imposta":
             return await interaction.response.send_modal(_ModuloSpazio(lingua))
         if azione == "stato":
             return await interaction.response.send_message(testo_spazio(await spazio_servizio.stato_spazio(interaction.guild.id), lingua), ephemeral=True)
-        if azione == "togli":
-            try:
-                fatto = await spazio_servizio.togli_spazio(interaction.guild.id)
-            except ErroreAC as e:
-                return await self._errore(interaction, e)
-            return await interaction.response.send_message(t("ac_spazio_tolto" if fatto else "ac_spazio_nessuno", lingua), ephemeral=True)
-        await self._errore(interaction, ErroreAC("ac_regola_non_valida"))
+        if azione != "togli":
+            return await self._errore(interaction, ErroreAC("ac_regola_non_valida"))
+        try:
+            fatto = await spazio_servizio.togli_spazio(interaction.guild.id)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        await interaction.response.send_message(t("ac_spazio_tolto" if fatto else "ac_spazio_nessuno", lingua), ephemeral=True)
 
     @comando_di_gruppo("admin-torneo", nome="impostazioni", descrizione="Regola del microfono e giorni di revisione delle registrazioni.")
-    @app_commands.describe(torneo="Il numero del torneo", microfono="richiesto, vietato o facoltativo (vuoto = invariato)",
+    @app_commands.describe(torneo="Il numero del torneo", microfono="Il microfono dei giocatori (vuoto = invariato)",
                            revisione_giorni="Giorni in cui si tengono le registrazioni dopo la chiusura (1-365, di base 30)",
                            inizio="Inizio previsto in UTC, per esempio 2026-12-07 18:30 (- = toglie, vuoto = invariato)",
                            fine="Fine prevista in UTC (- = toglie, vuoto = invariata)", anticheat="Sì o no: il torneo richiede iYokai AC (vuoto = invariato)")
     async def impostazioni(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9],
-                           microfono: app_commands.Range[str, 0, 12] = "", revisione_giorni: app_commands.Range[int, 1, 365] | None = None,
+                           microfono: Literal["richiesto", "vietato", "facoltativo"] | None = None, revisione_giorni: app_commands.Range[int, 1, 365] | None = None,
                            inizio: app_commands.Range[str, 0, 40] = "", fine: app_commands.Range[str, 0, 40] = "", anticheat: bool | None = None) -> None:
         try:
-            riga = await servizio.imposta_regole(torneo, interaction.guild.id, microfono.strip().lower() or None, revisione_giorni)
+            riga = await servizio.imposta_regole(torneo, interaction.guild.id, microfono, revisione_giorni)
             if inizio.strip() or fine.strip() or anticheat is not None:
                 riga = await servizio.imposta_orari(torneo, interaction.guild.id, inizio.strip() or None, fine.strip() or None, anticheat)
         except ErroreAC as e:
@@ -735,14 +735,15 @@ class TorneiCog(CogConGruppi, commands.Cog):
         await interaction.response.send_message(t("ac_classifica_pubblicata", lingua), ephemeral=True)
 
     @comando_di_gruppo("admin-torneo", nome="genera", descrizione="Crea i match dagli iscritti: girone o eliminazione.", sottogruppo=SOTTOGRUPPI["admin-torneo match"])
-    @app_commands.describe(torneo="Il numero del torneo", formato="girone o eliminazione")
+    @app_commands.describe(torneo="Il numero del torneo", formato="Come si affrontano i giocatori")
     async def match_genera(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9],
-                           formato: app_commands.Range[str, 1, 20]) -> None:
+                           formato: Literal["girone", "eliminazione"]) -> None:
         try:
-            n = await punteggi.genera_calendario(torneo, interaction.guild.id, formato.strip().lower())
+            n = await punteggi.genera_calendario(torneo, interaction.guild.id, formato)
         except ErroreAC as e:
             return await self._errore(interaction, e)
-        await interaction.response.send_message(await testo_per(interaction, "ac_calendario_creato", n=n, formato=formato.strip().lower()[:20]), ephemeral=True)
+        nome = scelta_tradotta(formato, await lingua_interazione(interaction)) or formato
+        await interaction.response.send_message(await testo_per(interaction, "ac_calendario_creato", n=n, formato=nome), ephemeral=True)
 
     @comando_di_gruppo("admin-torneo", nome="decidi", descrizione="Decidi un risultato (con il motivo scritto).", sottogruppo=SOTTOGRUPPI["admin-torneo match"])
     @app_commands.describe(match="Il numero del match", giocatore="Uno dei due giocatori", punti_giocatore="I suoi punti",

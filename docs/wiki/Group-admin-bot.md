@@ -228,7 +228,7 @@ Turns off **a single** command and leaves the rest of the module on. With `lit:T
 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
-| `command` | yes | The command, e.g. «immagini meme» (text) | from 1 to 100 characters |
+| `command` | yes | The command, e.g. «images meme» (text) | from 1 to 100 characters |
 | `lit` | no | Yes = turn back on, No = turn off (yes or no) |  |
 
 **When it says no, or warns you:**
@@ -269,7 +269,7 @@ To use a command, or a whole group, people need a role. If you add more than one
 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
-| `command` | yes | The command or group, e.g. «fun» or «immagini meme» (text) | from 1 to 100 characters |
+| `command` | yes | The command or group, e.g. «fun» or «images meme» (text) | from 1 to 100 characters |
 | `role` | yes | Whoever has this role can use it (with several roles, having one is enough) (role) |  |
 | `remove` | no | Yes = remove the role from the required ones (yes or no) |  |
 
@@ -326,7 +326,7 @@ All the active rules. With `reset_all` you clear one type in one go.
 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
-| `command` | yes | The command to check, e.g. «immagini meme» (text) | from 1 to 100 characters |
+| `command` | yes | The command to check, e.g. «images meme» (text) | from 1 to 100 characters |
 
 **When it says no, or warns you:**
 
@@ -434,7 +434,7 @@ Lets a bot **of yours**, with your name and your avatar, answer instead of iYoka
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
 | `action_type` | yes | What to do (text) | choose from: status, resync the commands, latest errors, link bot (token), status text, turn on, turn off, unlink |
-| `text` | no | Only for «testo di stato»: the phrase to show (empty = none) (text) | from 1 to 100 characters |
+| `text` | no | Only for «status text»: the phrase to show (empty = none) (text) | from 1 to 100 characters |
 
 **When it says no, or warns you:**
 
@@ -459,4 +459,4 @@ Uses your own AI service key, for the server or only for you: it gives the AI's 
 |---|---|---|---|
 | `action_type` | yes | Set, remove or list the keys (text) | choose from: Set a key, Remove, List |
 | `scope` | yes | For this server or only for you (text) | choose from: This server, Only me |
-| `service` | no | The service (e.g. gemini); empty = all, only for «togli» (text) | from 1 to 40 characters |
+| `service` | no | The service (e.g. gemini); empty = all, only for «Remove» (text) | from 1 to 40 characters |

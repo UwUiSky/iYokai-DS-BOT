@@ -46,7 +46,7 @@ A **panel** is a type of ticket with its own button, questions and category: "He
 
 ## [/admin-ticket-options](Group-admin-ticket-options.md)
 
-The fine settings of **each panel**. None is required: change them when you need to. Where you can write "nessuno" (none), that word removes the choice.
+The fine settings of **each panel**. None is required: change them when you need to. Where you can write "none", that word removes the choice.
 
 | Subcategory | Commands |
 |---|---|

@@ -4,7 +4,7 @@
 
 # /admin-ticket-options
 
-The fine settings of **each panel**. None is required: change them when you need to. Where you can write "nessuno" (none), that word removes the choice.
+The fine settings of **each panel**. None is required: change them when you need to. Where you can write "none", that word removes the choice.
 
 12 commands · Category: [Tickets](Commands-Tickets.md) · Guide: [Tickets](Tickets.md) · [How to read the cards](How-to-read-the-commands.md)
 
@@ -83,15 +83,15 @@ When it is open, in which time zone, and what people read outside those hours. Y
 
 - **Who:** people with the "Manage Server" permission or the bot's admin role
 - **Where:** in the server
-- **Example:** `/admin-ticket-options hours panel:Help schedule:lun-ven 09:00-18:00; sab 10:00-12:00 timezone:Europe/Rome`
+- **Example:** `/admin-ticket-options hours panel:Help schedule:mon-fri 09:00-18:00; sat 10:00-12:00 timezone:Europe/Rome`
 - **Module to turn on:** Ticket System (`/admin-bot setup enable`)
 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
 | `panel` | yes | The panel (text) | from 1 to 50 characters |
-| `schedule` | no | E.g. «mon-fri 09:00-18:00; sat 10:00-12:00» (or «nessuno») (text) | from 1 to 300 characters |
+| `schedule` | no | E.g. «mon-fri 09:00-18:00; sat 10:00-12:00» (or «none») (text) | from 1 to 300 characters |
 | `timezone` | no | Time zone, e.g. Europe/Rome (text) | from 1 to 50 characters |
-| `message` | no | What to read out of hours (or «nessuno») (text) | from 1 to 1500 characters |
+| `message` | no | What to read out of hours (or «none») (text) | from 1 to 1500 characters |
 | `open_anyway` | no | Out of hours the ticket opens with a notice (yes or no) |  |
 
 ### /admin-ticket-options limits
@@ -110,7 +110,7 @@ How many open tickets in the whole panel, how long to wait between two, who skip
 | `panel` | yes | The panel (text) | from 1 to 50 characters |
 | `maximum` | no | Open tickets in the panel (0 = no cap) (whole number) | from 0 to 500 |
 | `pause_minutes` | no | Minutes between two openings by the same user (0 = none) (whole number) | from 0 to 10080 |
-| `exempt` | no | Roles that skip limits, hours and suspension (or «nessuno») (text) | from 1 to 500 characters |
+| `exempt` | no | Roles that skip limits, hours and suspension (or «none») (text) | from 1 to 500 characters |
 | `reserve` | no | Ready empty channels to open tickets right away (0-5, 0 = none) (whole number) | from 0 to 5 |
 
 **When it says no, or warns you:**
@@ -133,8 +133,8 @@ The channel names (`{numero}`, `{utente}`), the spare categories when the first 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
 | `panel` | yes | The panel (text) | from 1 to 50 characters |
-| `name` | no | Template: {numero} {num} {utente} {nickname} (or «nessuno») (text) | from 1 to 100 characters |
-| `reserve` | no | Up to 5 categories if the main one is full (or «nessuno») (text) | from 1 to 300 characters |
+| `name` | no | Template: {numero} {num} {utente} {nickname} (or «none») (text) | from 1 to 100 characters |
+| `reserve` | no | Up to 5 categories if the main one is full (or «none») (text) | from 1 to 300 characters |
 | `thread` | no | Open tickets as private threads (needs the threads channel) (yes or no) |  |
 | `thread_channel` | no | Channel where the private ticket threads are created (channel) | type: text, announcements |
 | `alerts_channel` | no | Alerts channel with the «Join» button for staff (channel) | type: text, announcements |
@@ -151,16 +151,16 @@ What the person **can't** do in the ticket, who can only watch, which role they 
 
 - **Who:** people with the "Manage Server" permission or the bot's admin role
 - **Where:** in the server
-- **Example:** `/admin-ticket-options permissions panel:Help remove:link, vocali observers:@Trial mod`
+- **Example:** `/admin-ticket-options permissions panel:Help remove:links, voice observers:@Trial mod`
 - **Module to turn on:** Ticket System (`/admin-bot setup enable`)
 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
 | `panel` | yes | The panel (text) | from 1 to 50 characters |
-| `remove` | no | Taken from the user: attachments, links, reactions, emoji, voice (or «nessuno») (text) | from 1 to 100 characters |
-| `observers` | no | Roles that see but do not write (or «nessuno») (text) | from 1 to 500 characters |
-| `during` | no | Roles given to the user while the ticket is open (or «nessuno») (text) | from 1 to 500 characters |
-| `team` | no | Staff of this panel instead of support (or «nessuno») (text) | from 1 to 500 characters |
+| `remove` | no | Taken from the user: attachments, links, reactions, emoji, voice (or «none») (text) | from 1 to 100 characters |
+| `observers` | no | Roles that see but do not write (or «none») (text) | from 1 to 500 characters |
+| `during` | no | Roles given to the user while the ticket is open (or «none») (text) | from 1 to 500 characters |
+| `team` | no | Staff of this panel instead of support (or «none») (text) | from 1 to 500 characters |
 
 **When it says no, or warns you:**
 
@@ -182,7 +182,7 @@ Who to mention when it opens, whether to delete the ping right away and whether 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
 | `panel` | yes | The panel (text) | from 1 to 50 characters |
-| `roles` | no | Roles to call (or «nessuno») (text) | from 1 to 500 characters |
+| `roles` | no | Roles to call (or «none») (text) | from 1 to 500 characters |
 | `here` | no | Also ping @here (yes or no) |  |
 | `delete` | no | Delete the ping right after (yes or no) |  |
 | `pin` | no | Pin the first message of the ticket (yes or no) |  |
@@ -205,10 +205,10 @@ The private texts on opening and closing, and those for when the staff takes or 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
 | `panel` | yes | The panel (text) | from 1 to 50 characters |
-| `opening_dm` | no | DM on opening: {utente} {server} {numero} (or «nessuno») (text) | from 1 to 1500 characters |
-| `closing_dm` | no | DM on closing (or «nessuno») (text) | from 1 to 1500 characters |
-| `taken` | no | Text on claiming, also {staff} (or «nessuno») (text) | from 1 to 1500 characters |
-| `release` | no | Text on release (or «nessuno») (text) | from 1 to 1500 characters |
+| `opening_dm` | no | DM on opening: {utente} {server} {numero} (or «none») (text) | from 1 to 1500 characters |
+| `closing_dm` | no | DM on closing (or «none») (text) | from 1 to 1500 characters |
+| `taken` | no | Text on claiming, also {staff} (or «none») (text) | from 1 to 1500 characters |
+| `release` | no | Text on release (or «none») (text) | from 1 to 1500 characters |
 | `transcript_dm` | no | Send the transcript by DM to the user (yes or no) |  |
 
 ## Taking a ticket
@@ -271,8 +271,8 @@ Confirmation, who can close, the format of the saved conversation. With `two_ste
 | `remove_after_hours` | no | With the two steps: delete the closed channel after N hours (0 = never) (whole number) | from 0 to 720 |
 | `closed_category` | no | With the two steps: move closed tickets here (channel) | type: category |
 | `closed_without_category` | no | Stop moving closed tickets (yes or no) |  |
-| `closed_name` | no | Channel name prefix on closing (or «nessuno») (text) | from 1 to 20 characters |
-| `taken_name` | no | Channel name prefix when staff claim it (or «nessuno») (text) | from 1 to 20 characters |
+| `closed_name` | no | Channel name prefix on closing (or «none») (text) | from 1 to 20 characters |
+| `taken_name` | no | Channel name prefix when staff claim it (or «none») (text) | from 1 to 20 characters |
 | `format` | no | Transcript format: text, html or both (text) | choose from: text, html, both |
 | `zip_attachments` | no | Add a ZIP with the checked images (never the originals) (yes or no) |  |
 

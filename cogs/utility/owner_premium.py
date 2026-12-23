@@ -35,6 +35,7 @@ from core.piani_comandi import AZIONI_OWNER, esegui_owner
 from core.premium_posti_service import MAX_POSTI, concedi_posti
 from core.config import config
 from core.i18n import testo_per
+from core.parole_scritte import e_parola
 from core.database import db
 from core.eval_shell_logic import truncate_output
 from core.premium_flags import applica_cambio_premium
@@ -662,7 +663,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
                 await interaction.response.send_message("ID server non valido.", ephemeral=True)
                 return
 
-        tutti = module_name.strip().lower() == TUTTI_I_MODULI
+        tutti = e_parola(module_name, TUTTI_I_MODULI)
         if not tutti:
             module = registry.get(module_name)
             if module is None:

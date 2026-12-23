@@ -578,7 +578,7 @@ Cambia colore e icona con cui un tipo di caso appare nel log. È solo estetica.
 | Opzione | Serve? | Cosa ci va | Limiti |
 |---|---|---|---|
 | `tipo` | sì | Il tipo di caso (testo) | scegli tra: warn, timeout, mute, kick, ban, tempban, softban, isolamento, quarantena |
-| `colore` | no | Colore, per esempio #c24a3a; «nessuno» toglie la scelta (testo) | da 4 a 7 caratteri |
+| `colore` | no | Colore, per esempio #c24a3a; «nessuno» toglie la scelta (testo) | da 1 a 7 caratteri |
 | `icona` | no | Emoji davanti al titolo; «nessuno» toglie la scelta (testo) | da 1 a 60 caratteri |
 
 **Quando dice di no, o avvisa:**

@@ -52,7 +52,7 @@ Under the name there is a line in bold, the same one you see on Discord, then th
 - **Yes or no**: Discord shows `True` (yes) and `False` (no).
 - **IDs**: turn on Developer Mode on Discord (User settings → Advanced), then right click → "Copy ID".
 - **Colors**: a hex code, for example `#C24A3A`.
-- **Fixed words**: a few options want a fixed word, for example `lun-ven` (Monday to Friday) for the ticket hours or `cuori` (hearts) in the card game. For now the bot only understands these words in Italian, even where Discord shows them in English: copy them from the examples in this wiki.
+- **Fixed words**: a few options want a fixed word, for example `mon-fri` (Monday to Friday) for the ticket hours or `hearts` in the card game. You can write them in any of the 10 languages of the bot: `mon-fri` and `lun-ven` are the same thing.
 
 ## Replies common to all commands
 

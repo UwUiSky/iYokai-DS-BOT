@@ -830,7 +830,7 @@ The 1213 commands in alphabetical order, without the group name in front: `/mod-
 - [privacy export](Group-utility.md#utility-privacy-export) · /utility: Get a copy of the data the bot keeps about you.
 - [privacy requests](Group-owner.md#owner-privacy-requests) · /owner: Pending deletion requests.
 - [privacy statistics](Group-utility.md#utility-privacy-statistics) · /utility: Show your name in the statistics leaderboards, or stay anonymous.
-- [profile](Group-level.md#level-profile) · /level: Shows a member's profile; with "presentazione" you change yours.
+- [profile](Group-level.md#level-profile) · /level: Shows a member's profile; with "introduction" you change yours.
 - [profile](Group-iYokai-App.md#profile) · iYokai App: A user's card: name, ID, account age, level, clan, avatar.
 - [progress](Group-admin-levels.md#admin-levels-progress) · /admin-levels: Turns missions, streaks, achievements and pass on or off; sets the server goal.
 - [progress](Group-level.md#level-progress) · /level: Missions, streaks, achievements and the 90-day pass, in a menu.

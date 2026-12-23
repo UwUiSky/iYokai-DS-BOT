@@ -124,7 +124,7 @@ The name of new channels, whether they start locked, where to record actions, wh
 | `panel_title` | no | Panel title (text) | from 1 to 256 characters |
 | `panel_text` | no | Panel text (text) | from 1 to 1000 characters |
 | `panel_color` | no | Hex color (5865F2) (text) | from 3 to 7 characters |
-| `action_type` | no | An owner action to remove from or give back to a role (with «ruolo») (text) | from 1 to 20 characters |
+| `action_type` | no | An owner action to remove from or give back to a role (with «role») (text) | from 1 to 20 characters |
 | `role` | no | The role to remove the action from or give it back to (role) |  |
 | `allow` | no | Yes = the role can do the action again; No = it cannot (default) (yes or no) |  |
 | `stock` | no | Yes = always keeps an empty room ready in the category (within the cap) (yes or no) |  |

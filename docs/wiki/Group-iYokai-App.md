@@ -1015,7 +1015,7 @@ The language of the replies only you see.
 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
-| `lang` | yes | The language; «server» goes back to the server's (text) | choose from: Italian, English, Server |
+| `lang` | yes | The language; «Server» goes back to the server's (text) | choose from: Italian, English, Server |
 
 ### /settings replies
 

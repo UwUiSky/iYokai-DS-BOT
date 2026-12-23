@@ -130,6 +130,25 @@ def percorsi_dell_albero(radici: Iterable[Any]) -> set[str]:
     return trovati
 
 
+def percorso_italiano(scritto: str) -> str:
+    """
+    Il percorso italiano di un comando (o di un gruppo) scritto a mano con i nomi di una lingua qualunque: «images meme» -> «immagini meme».
+    Se è già italiano, o non è un comando noto, torna com'è: chi chiama controlla comunque che esista.
+    """
+    from core.i18n import LINGUE
+
+    pulito = " ".join((scritto or "").strip().lstrip("/").lower().split())
+    parti = pulito.split(" ")
+    noti = {" ".join(p[: len(parti)]) for p in (f.split(" ") for f in _FOGLIE) if len(p) >= len(parti)}
+    if pulito in noti:
+        return pulito
+    for lingua in LINGUE:
+        for percorso in sorted(noti):
+            if percorso_localizzato(percorso, lingua).lower() == pulito:
+                return percorso
+    return pulito
+
+
 async def carica_id_comandi(bot: Any, *guild_ids: int | None) -> int:
     """
     Legge da Discord gli ID dei comandi (globali e, se dati, dei server) e li registra per le menzioni.

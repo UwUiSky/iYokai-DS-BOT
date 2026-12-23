@@ -324,8 +324,8 @@ Un modello è una copia **senza** persone, ban e messaggi, da riusare o condivid
 | Opzione | Serve? | Cosa ci va | Limiti |
 |---|---|---|---|
 | `azione` | sì | Cosa fare (testo) | scegli tra: Elenco dei modelli, Scheda di un modello, Pubblica una copia come modello, Usa un modello in questo server, Ritira il codice di un modello |
-| `copia` | no | Per «pubblica» e «ritira»: numero della copia (da /admin-backup lista) (numero intero) | almeno 1 |
-| `codice` | no | Per «usa» e «scheda»: nome di un modello pronto, codice o link discord.new (testo) | da 2 a 100 caratteri |
+| `copia` | no | Numero della copia da pubblicare o ritirare (da /admin-backup lista) (numero intero) | almeno 1 |
+| `codice` | no | Per usare o vedere un modello: nome di uno pronto, codice o link discord.new (testo) | da 2 a 100 caratteri |
 
 **Quando dice di no, o avvisa:**
 

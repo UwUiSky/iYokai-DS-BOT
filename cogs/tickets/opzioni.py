@@ -32,6 +32,7 @@ from core.command_access import Livello, richiedi
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
 from core.i18n import ErroreTesto, lingua_interazione, t, testo_errore, testo_per
+from core.parole_scritte import e_parola
 from core.repositories.ticket_automazioni_repo import TroppeRegole as TroppeRegoleInattivita
 from core.repositories.ticket_automazioni_repo import ticket_automazioni_repo
 from core.repositories.ticket_form_repo import PannelloTicket, ticket_form_repo
@@ -245,10 +246,7 @@ class TicketOpzioniCog(CogConGruppi, commands.Cog):
         def prepara(guild):
             valori = {}
             if orari is not None:
-                spento = orari.strip().lower() == "nessuno"
-                if not spento:
-                    logica.leggi_orari(orari)
-                valori["orari"] = None if spento else orari.strip()
+                valori["orari"] = None if e_parola(orari, "nessuno") else logica.orari_da_salvare(orari)
             if fuso is not None:
                 logica.fuso_valido(fuso.strip())
                 valori["fuso"] = fuso.strip()
@@ -342,7 +340,7 @@ class TicketOpzioniCog(CogConGruppi, commands.Cog):
             if canale_avvisi is not None:
                 valori["canale_avvisi_id"] = canale_avvisi.id
             if nome is not None:
-                spento = nome.strip().lower() == "nessuno"
+                spento = e_parola(nome, "nessuno")
                 valori["nome_modello"] = None if spento else logica.controlla_modello_nome(nome)
             if riserva is not None:
                 valori["categorie_riserva"] = _categorie_del_server(guild, riserva)
@@ -546,7 +544,7 @@ class TicketOpzioniCog(CogConGruppi, commands.Cog):
             for chiave, scelto in (("prefisso_chiuso", nome_chiuso), ("prefisso_preso", nome_preso)):
                 if scelto is not None:
                     pulito = scelto.strip()
-                    if pulito.lower() == "nessuno":
+                    if e_parola(pulito, "nessuno"):
                         valori[chiave] = None
                     elif logica.prefisso_valido(pulito):
                         valori[chiave] = pulito

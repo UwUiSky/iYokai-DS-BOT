@@ -12,6 +12,7 @@ Dipende da: core/base/database.py (impostazioni), core/abbonamenti/premium.py (c
 from __future__ import annotations
 
 from core.comandi_diretti import percorso_vero
+from core.percorsi_comandi import percorso_italiano
 
 import asyncio
 import logging
@@ -123,6 +124,7 @@ def comandi_da_testo(testo: str) -> list[str]:
             continue
         if not re.fullmatch(r"[\w-]+( [\w-]+){0,2}", nome):
             raise RispostaNonValida("risp_comando_non_valido")
+        nome = percorso_italiano(nome)  # «games» vale «giochi»: si salva sempre il nome italiano
         if nome not in nomi:
             nomi.append(nome)
     if len(nomi) > MAX_COMANDI_CANALE_BOT:

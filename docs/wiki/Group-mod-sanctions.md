@@ -223,7 +223,7 @@ Gives the mute role. Without a duration it stays until you remove it. With `hard
 | `duration` | no | For how long (e.g. 2h, 3d). Empty: until you remove it (max 1 year) (text) | from 1 to 20 characters |
 | `hardmute` | no | Also removes all other roles and gives them back at the end of the mute (yes or no) |  |
 | `voice` | no | If in voice: leave them, disconnect them or move them (default: nothing) (text) | choose from: nothing, unlink, move |
-| `voice_channel` | no | The voice channel to move them to (needed with «sposta») (channel) | type: voice, stage |
+| `voice_channel` | no | The voice channel to move them to (needed with «move») (channel) | type: voice, stage |
 | `dm` | no | Send the DM to the user? Empty: as set for the server (yes or no) |  |
 
 **When it says no, or warns you:**
@@ -507,7 +507,7 @@ Gives a role **one single** action, for example only timeouts to trial moderator
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
 | `role` | no | The role. Empty: shows who already has permissions (role) |  |
-| `action_type` | no | The action. Empty with «togli»: removes them all from that role (text) | choose from: warn, timeout, mute, quarantine, shadowban, kick, ban, temp ban, softban, unban, verification |
+| `action_type` | no | The action. Empty with «remove»: removes them all from that role (text) | choose from: warn, timeout, mute, quarantine, shadowban, kick, ban, temp ban, softban, unban, verification |
 | `remove` | no | Yes: removes the permission instead of giving it (yes or no) |  |
 
 **When it says no, or warns you:**
@@ -578,8 +578,8 @@ Changes the color and icon a case type has in the log. It is only cosmetic.
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
 | `type` | yes | The case type (text) | choose from: warn, timeout, mute, kick, ban, temp ban, softban, isolation, quarantine |
-| `color` | no | Color, for example #c24a3a; «nessuno» removes the choice (text) | from 4 to 7 characters |
-| `icon` | no | Emoji before the title; «nessuno» removes the choice (text) | from 1 to 60 characters |
+| `color` | no | Color, for example #c24a3a; «none» removes the choice (text) | from 1 to 7 characters |
+| `icon` | no | Emoji before the title; «none» removes the choice (text) | from 1 to 60 characters |
 
 **When it says no, or warns you:**
 

@@ -22,6 +22,7 @@ from core.coin_games_logic import Esito, gioca_carta, gioca_roulette, gioca_scal
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.database import db
 from core.i18n import lingua_interazione, t, testo_per
+from core.parole_scritte import italiana, nella_lingua
 from core.leveling_logic import controlla_puntata
 from core.moneta_server import aggiungi_moneta
 from core.repositories.economia_repo import economia_repo
@@ -153,12 +154,12 @@ class GiochiMoneteCog(CogConGruppi, commands.Cog):
         tipo: app_commands.Choice[str],
         scelta: app_commands.Range[str, 1, 10],
     ) -> None:
-        scelta = scelta.strip().lower() if tipo.value != "valore" else scelta.strip().upper()
+        scelta = italiana("carta", scelta) if tipo.value != "valore" else scelta.strip().upper()
         ammessi = {"colore": ("rosso", "nero"), "seme": SEMI, "valore": VALORI}[tipo.value]
         if scelta not in ammessi:
-            await interaction.response.send_message(
-                await testo_per(interaction, "gm_scelta_non_valida", ammessi=", ".join(ammessi)), ephemeral=True
-            )
+            lingua = await lingua_interazione(interaction)
+            parole = ammessi if tipo.value == "valore" else [nella_lingua("carta", a, lingua) for a in ammessi]
+            await interaction.response.send_message(t("gm_scelta_non_valida", lingua, ammessi=", ".join(parole)), ephemeral=True)
             return
         await esegui_partita(
             interaction, "carta", "Carta", puntata, lambda p: gioca_carta(tipo.value, scelta, p, RNG)

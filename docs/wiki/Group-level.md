@@ -19,7 +19,7 @@ What **you** see and do: your card, the leaderboard, the profile, friends. Level
 
 **[Profile](#profile)**
 
-- [`/level profile`](#level-profile): Shows a member's profile; with "presentazione" you change yours.
+- [`/level profile`](#level-profile): Shows a member's profile; with "introduction" you change yours.
 - [`/level rows`](#level-rows): Choose which rows to show in your summary and in which order.
 - [`/level collection shop`](#level-collection-shop): Shows badges and backgrounds on sale and the ones you own.
 - [`/level collection buy`](#level-collection-buy): Buys a badge or background with your coins.
@@ -158,7 +158,7 @@ Missions, streaks, achievements and the 90-day pass in one menu. With `card:True
 
 ### /level profile
 
-**Shows a member's profile; with "presentazione" you change yours.**
+**Shows a member's profile; with "introduction" you change yours.**
 
 A person's public card. With `introduction` you write yours, up to 140 characters.
 
@@ -185,11 +185,11 @@ Which lines to show in your summary and in what order.
 
 - **Who:** everyone
 - **Where:** in the server
-- **Example:** `/level rows choice:monete,banca,partner`
+- **Example:** `/level rows choice:cash,bank,partner`
 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
-| `choice` | no | Rows, comma separated: coins,bank,pets,partner,prestige,friends (text) | from 1 to 100 characters |
+| `choice` | no | Rows, comma separated: cash,bank,pets,partner,prestige,friends (text) | from 1 to 100 characters |
 
 **When it says no, or warns you:**
 

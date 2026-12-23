@@ -865,7 +865,7 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/stufe buchungen`** — Die letzten Bewegungen deiner Münzen (30 Tage gespeichert).
 - **`/stufe fortschritt`** — Missionen, Serien, Meilensteine und 90-Tage-Pässe in einem Menü.
 - **`/stufe neue-stufen`** — Die letzten 25 Level-ups des Servers.
-- **`/stufe profil`** — Zeigt das Profil eines Mitglieds; mit «presentazione» änderst du dein eigenes.
+- **`/stufe profil`** — Zeigt das Profil eines Mitglieds; mit «vorstellung» änderst du dein eigenes.
 - **`/stufe rang`** — Zeigt die Rangkarte: Stufe, XP, Platz und Coins.
 - **`/stufe ruf anzeigen`** — Ruf und Platz eines Mitglieds (ohne Namen: deiner).
 - **`/stufe ruf entfernen`** — Nimm einem Mitglied Rufpunkte (nur mit der vom Server gewählten Rolle).

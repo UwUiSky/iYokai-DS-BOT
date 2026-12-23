@@ -416,8 +416,8 @@ Which channels, roles and people to count or exclude, and who can see the number
 | `channel` | no | Channel or category to exclude (or to restore if already in the list) (channel) | type: stage, voice, text, announcements, category, forum, thread |
 | `role` | no | Role to exclude (or to restore if already in the list) (role) |  |
 | `person` | no | Member to exclude from the statistics (or to restore) (member) |  |
-| `channel_mode` | no | Channel list: «escludi» removes them, «solo» counts only those (text) | choose from: Exclude these, Count only these |
-| `role_mode` | no | Role list: «escludi» removes them, «solo» counts only those who have them (text) | choose from: Exclude these, Count only these |
+| `channel_mode` | no | Channel list: «Exclude these» removes them, «Count only these» counts only those (text) | choose from: Exclude these, Count only these |
+| `role_mode` | no | Role list: «Exclude these» removes them, «Count only these» counts only those who have them (text) | choose from: Exclude these, Count only these |
 | `view_role` | no | Role that can view the statistics (or to remove); empty = everyone (role) |  |
 | `online` | no | Saves every hour how many members are online (estimate, for the chart) (yes or no) |  |
 
@@ -538,7 +538,7 @@ Downloads the saved quotes, loads them back from a file, or deletes them all (af
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
 | `action_type` | yes | What to do (text) | choose from: export, import, delete all |
-| `file` | no | The JSON file to import (only for «importa») (file) |  |
+| `file` | no | The JSON file to import (only for «import») (file) |  |
 
 **When it says no, or warns you:**
 

@@ -24,8 +24,9 @@ from core.command_access import Livello, autocomplete_protetto
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.custom_command_logic import MAX_ARGOMENTI, MAX_NOME
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_per
 from core.nome_logic import normalizza_nome
+from core.parole_scritte import traduci_giorni
 from core.repositories.custom_command_repo import custom_command_repo
 from core.repositories.embed_bottoni_repo import embed_bottoni_repo
 from core.repositories.tag_inneschi_repo import tag_inneschi_repo
@@ -233,8 +234,9 @@ class InneschiCog(CogConGruppi, commands.Cog):
         if not righe:
             await self._dire(interaction, "inn_elenco_vuoto")
             return
+        lingua = await lingua_interazione(interaction)
         voci = [f"`{r['id']}` · {r['tipo']} `{r['valore']}` → **{r['tag']}**"
-                + (f" · <#{r['canale_id']}>" if r["canale_id"] else "") + (await testo_per(interaction, "inn_elenco_salta", escludi=r["escludi"]) if r["escludi"] else "") for r in righe]
+                + (f" · <#{r['canale_id']}>" if r["canale_id"] else "") + (await testo_per(interaction, "inn_elenco_salta", escludi=traduci_giorni(r["escludi"], lingua)) if r["escludi"] else "") for r in righe]
         testo = (await testo_per(interaction, "inn_elenco_titolo", n=len(righe), massimo=L.MAX_INNESCHI)) + "\n" + "\n".join(voci)
         await interaction.response.send_message(testo[:2000], ephemeral=True, allowed_mentions=_NESSUNA)
 

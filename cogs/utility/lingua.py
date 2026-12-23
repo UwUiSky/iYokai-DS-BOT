@@ -19,6 +19,7 @@ from core import lingua_richieste as richieste
 from core.orari_logic import MAX_FUSO, cerca_fusi, fuso_esiste
 from core.repositories.utente_fuso_repo import utente_fuso_repo
 from core.i18n import imposta_lingua_utente, lingua_interazione, lingua_server, lingua_utente, lingue_da_scegliere, t
+from core.parole_scritte import e_parola
 from core.ui_base import BaseModal, BaseView
 
 _TESTO_ESITO = {
@@ -126,7 +127,7 @@ class LinguaCog(CogConGruppi, commands.Cog):
         if lingua is not None:
             await imposta_lingua_utente(interaction.user.id, lingua.value)
         lg = await lingua_interazione(interaction)
-        if fuso.strip().casefold() in ("nessuno", "none"):
+        if e_parola(fuso, "nessuno"):
             await utente_fuso_repo.remove(interaction.user.id)
             testo = t("fuso_tolto", lg)
         elif not fuso_esiste(fuso.strip()):

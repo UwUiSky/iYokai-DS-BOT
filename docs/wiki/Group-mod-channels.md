@@ -199,7 +199,7 @@ The minimum time between two messages from the same person, in one channel or in
 
 **When it says no, or warns you:**
 
-- Choose either "seconds" or "lunga", not both.
+- Choose either "seconds" or "long", not both.
 - Choose a channel or a category, not both.
 - This category has no text channels.
 - I don't have permission to edit this channel.
@@ -222,7 +222,7 @@ Creates, archives or deletes a thread. Deleting it removes all its messages, so 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
 | `action_type` | yes | What to do (text) | choose from: create, archive, delete |
-| `name` | no | The name of the new thread (only «crea») (text) | from 1 to 100 characters |
+| `name` | no | The name of the new thread (only «create») (text) | from 1 to 100 characters |
 | `channel` | no | The channel to create it in (default the current one) (channel) | type: text, announcements |
 | `thread` | no | The thread to archive or delete (default the current one) (channel) | type: thread |
 
@@ -251,7 +251,7 @@ Locks every channel and stops invites. If you want, it also hides the channels a
 **When it says no, or warns you:**
 
 - This choice needs the "…" permission for you and for me.
-- Unexpected error: the lockdown may have been left half done. Use "togli" to reopen everything as it was.
+- Unexpected error: the lockdown may have been left half done. Use `/mod-channels lockdown remove` to reopen everything as it was.
 
 ### /mod-channels lockdown channels
 
@@ -273,7 +273,7 @@ Locks only the channels you pick from a menu, up to 25. You can save them as a g
 **When it says no, or warns you:**
 
 - There is no saved group (or its channels are gone): pick channels from the menu and press "Save as group".
-- Unexpected error: the lockdown may have been left half done. Use "togli" to reopen everything as it was.
+- Unexpected error: the lockdown may have been left half done. Use `/mod-channels lockdown remove` to reopen everything as it was.
 
 ### /mod-channels lockdown status
 
@@ -297,7 +297,7 @@ Reopens everything as it was. If **panic** was turned on with reserved commands,
 
 **When it says no, or warns you:**
 
-- Unexpected error while reopening. Run "togli" again: it picks up where it stopped.
+- Unexpected error while reopening. Run `/mod-channels lockdown remove` again: it picks up where it stopped.
 
 ## Voice channels
 

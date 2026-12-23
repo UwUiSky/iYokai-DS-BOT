@@ -276,18 +276,18 @@ A file with the structure, the channels, the roles, the bans or the reactions to
 |---|---|---|---|
 | `what` | yes | What to export (text) | choose from: Server structure, All channels, All roles, A channel with the permissions, A role with the permissions, Bans with reasons, Reactions to a message |
 | `format` | no | JSON or CSV (the whole structure is always JSON) (text) | choose from: JSON, CSV |
-| `channel` | no | For «un canale»: the channel (channel) | type: stage, voice, text, announcements, category, forum, thread |
-| `role` | no | For «un ruolo»: the role (role) |  |
-| `message` | no | For «reazioni»: message link or ID (text) | from 1 to 120 characters |
+| `channel` | no | For «A channel with the permissions»: the channel (channel) | type: stage, voice, text, announcements, category, forum, thread |
+| `role` | no | For «A role with the permissions»: the role (role) |  |
+| `message` | no | For «Reactions to a message»: message link or ID (text) | from 1 to 120 characters |
 
 **When it says no, or warns you:**
 
 - The file is over 10 MiB.
 - Discord refused the read: check my permissions.
-- Write the message link or ID in the «messaggio» option.
+- Write the message link or ID in the «message» option.
 - The message's channel wasn't found on this server.
-- Choose a text, voice, announcement, stage or forum channel in the «canale» option.
-- Choose the role in the «ruolo» option.
+- Choose a text, voice, announcement, stage or forum channel in the «channel» option.
+- Choose the role in the «role» option.
 - Message not found.
 
 ### /admin-backup import
@@ -323,13 +323,13 @@ A template is a copy **without** people, bans and messages, to reuse or share. S
 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
-| `action_type` | yes | What to do (text) | choose from: List of templates, Template card, Publish a copy as a template, Use a template in this server, Retrieve a template's code |
-| `copy` | no | For «pubblica» and «ritira»: backup number (from /admin-backup list) (whole number) | at least 1 |
-| `code` | no | For «usa» and «scheda»: name of a ready template, code or discord.new link (text) | from 2 to 100 characters |
+| `action_type` | yes | What to do (text) | choose from: List of templates, Template card, Publish a copy as a template, Use a template in this server, Withdraw a template's code |
+| `copy` | no | Number of the backup to publish or withdraw (from /admin-backup list) (whole number) | at least 1 |
+| `code` | no | To use or view a template: name of a ready one, code or discord.new link (text) | from 2 to 100 characters |
 
 **When it says no, or warns you:**
 
-- Write the copy number in the "copia" option.
+- Write the copy number in the "copy" option.
 - Template not found: check the code.
 
 ### /admin-backup collection
@@ -346,10 +346,10 @@ The public collection: search, vote, use, submit your own. Submissions are check
 |---|---|---|---|
 | `action_type` | yes | What to do (text) | choose from: List of approved templates, Vote for a template, Use a template, Propose your own copy, My proposals |
 | `template` | no | Template number in the collection (whole number) | from 1 to 2147483647 |
-| `copy` | no | For «proponi»: your backup number (whole number) | at least 1 |
-| `name` | no | For «proponi»: template name (text) | from 3 to 60 characters |
-| `details_text` | no | For «proponi»: what it is for (text) | from 0 to 300 characters |
-| `search` | no | For «elenco»: text to search (text) | from 0 to 40 characters |
+| `copy` | no | For «Propose your own copy»: your backup number (whole number) | at least 1 |
+| `name` | no | For «Propose your own copy»: template name (text) | from 3 to 60 characters |
+| `details_text` | no | For «Propose your own copy»: what it is for (text) | from 0 to 300 characters |
+| `search` | no | For «List of approved templates»: text to search (text) | from 0 to 40 characters |
 
 **When it says no, or warns you:**
 

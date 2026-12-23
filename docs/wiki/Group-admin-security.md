@@ -225,7 +225,7 @@ Locks the channels and alerts the chosen roles. If you have set up reserved comm
 
 **When it says no, or warns you:**
 
-- Unexpected error: the lockdown may have been left half done. Use "togli" to reopen everything as it was.
+- Unexpected error: the lockdown may have been left half done. Use `/mod-channels lockdown remove` to reopen everything as it was.
 
 ### /admin-security panic remove
 
@@ -239,7 +239,7 @@ Reopens everything as it was. With reserved commands, only the owner or a truste
 
 **When it says no, or warns you:**
 
-- Unexpected error while reopening. Run "togli" again: it picks up where it stopped.
+- Unexpected error while reopening. Run `/mod-channels lockdown remove` again: it picks up where it stopped.
 
 ### /admin-security panic status
 

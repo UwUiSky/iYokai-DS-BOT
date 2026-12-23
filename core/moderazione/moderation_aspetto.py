@@ -17,6 +17,7 @@ import discord
 
 from core.config_schema import ImpostazioneNonValida
 from core.database import db
+from core.parole_scritte import e_parola
 
 SETTING_ASPETTO = "mod_aspetto_casi"
 TIPI = ("warn", "timeout", "mute", "kick", "ban", "tempban", "softban", "isolamento", "quarantena")
@@ -82,7 +83,7 @@ async def imposta_aspetto(guild_id: int, tipo: str, colore: str | None, icona: s
     scelte = pulita(await db.get_guild_setting(guild_id, SETTING_ASPETTO))
     voce = dict(scelte.get(tipo, {}))
     if colore is not None:
-        if colore.strip().lower() == NESSUNO:
+        if e_parola(colore, NESSUNO):
             voce.pop("colore", None)
         else:
             grezzo = colore.strip().lstrip("#")
@@ -90,7 +91,7 @@ async def imposta_aspetto(guild_id: int, tipo: str, colore: str | None, icona: s
                 raise ImpostazioneNonValida("opzioni_aspetto_colore_no")
             voce["colore"] = int(grezzo, 16)
     if icona is not None:
-        if icona.strip().lower() == NESSUNO:
+        if e_parola(icona, NESSUNO):
             voce.pop("icona", None)
         elif not icona_valida(icona):
             raise ImpostazioneNonValida("opzioni_aspetto_icona_no")

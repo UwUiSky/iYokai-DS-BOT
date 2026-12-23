@@ -10,6 +10,7 @@ Dipende da: core/utilita/welcome_image.py, core/repositories/greetings_repo.py
 from __future__ import annotations
 
 from core.i18n import ErroreTesto
+from core.parole_scritte import e_parola
 from core.leveling_logic import colore_valido
 from core.repositories.greetings_repo import GreetingsConfig, greetings_repo
 from core.safe_image import ImmagineTroppoGrande, SandboxNonDisponibile, run_image_task
@@ -42,7 +43,7 @@ def scelta(attuale: GreetingsConfig, *, modello=None, forma=None, colore=None, t
            allineamento=None, colore_nome=None, trasparente=None, larghezza=None, altezza=None) -> tuple[DatiBenvenuto, str]:
     """I valori nuovi sopra quelli attuali, controllati: (dati del disegno senza nome e numero, ordine)."""
     if colore_nome is not None:
-        colore_nome = "" if colore_nome.lower() in ("", PREDEFINITO) else _colore(colore_nome)
+        colore_nome = "" if not colore_nome or e_parola(colore_nome, PREDEFINITO) else _colore(colore_nome)
     dati = DatiBenvenuto(
         nome="", numero=0,
         titolo=(titolo or attuale.welcome_image_title)[:MAX_TITOLO],
@@ -50,7 +51,7 @@ def scelta(attuale: GreetingsConfig, *, modello=None, forma=None, colore=None, t
         forma=_tra(forma, FORME, attuale.welcome_image_shape),
         colore_testo=_colore(colore) if colore is not None else attuale.welcome_image_color,
         opacita=_tra(opacita, range(0, 101), attuale.welcome_image_opacity),
-        testo=attuale.welcome_image_text if testo is None else ("" if testo.lower() == TOGLI else testo[:MAX_TESTO]),
+        testo=attuale.welcome_image_text if testo is None else ("" if e_parola(testo, TOGLI) else testo[:MAX_TESTO]),
         allineamento=_tra(allineamento, ALLINEAMENTI, attuale.welcome_image_align),
         colore_nome=attuale.welcome_image_name_color if colore_nome is None else colore_nome,
         larghezza=_tra(larghezza, range(MISURA_MIN, MISURA_MAX + 1), attuale.welcome_image_width),

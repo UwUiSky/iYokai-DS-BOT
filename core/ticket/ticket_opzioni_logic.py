@@ -15,6 +15,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from core.i18n import ErroreTesto, t
+from core.parole_scritte import GIORNI, e_parola, elenco, italiana, nella_lingua, pulisci, traduci_giorni
 
 MAX_RUOLI_LISTA = 10
 MAX_REGOLE_ACCESSO = 25
@@ -96,7 +97,7 @@ _ID = re.compile(r"\d{15,20}")
 
 def leggi_ids(testo: str | None, massimo: int = MAX_RUOLI_LISTA) -> tuple[int, ...]:
     """Gli ID (o le menzioni) in un testo, senza doppioni. Testo vuoto o "nessuno" = lista vuota."""
-    if not testo or testo.strip().lower() in {"nessuno", "-", "0"}:
+    if not testo or testo.strip() in {"-", "0"} or e_parola(testo, "nessuno"):
         return ()
     trovati: dict[int, None] = {}
     for pezzo in _ID.findall(testo):
@@ -120,13 +121,12 @@ def accesso_consentito(regole: list[tuple[int, bool]], ruoli_utente: set[int]) -
 # ----------------------------------------------------------------------
 # TKT-022 — orari di apertura: "lun-ven 09:00-18:00; sab 10:00-12:30"
 # ----------------------------------------------------------------------
-GIORNI = ("lun", "mar", "mer", "gio", "ven", "sab", "dom")
 _FASCIA = re.compile(r"^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$")
 
 
 def _giorni(pezzo: str) -> list[int]:
     if "-" in pezzo:
-        inizio, fine = pezzo.split("-", 1)
+        inizio, fine = (italiana("giorno", g) for g in pezzo.split("-", 1))
         if inizio not in GIORNI or fine not in GIORNI:
             raise ErroreTesto("ticket_opz_giorno_intervallo", pezzo=pezzo)
         a, b = GIORNI.index(inizio), GIORNI.index(fine)
@@ -134,9 +134,10 @@ def _giorni(pezzo: str) -> list[int]:
             raise ErroreTesto("ticket_opz_giorni_ordine", pezzo=pezzo)
         return list(range(a, b + 1))
     giorni = []
-    for g in pezzo.split(","):
+    for scritto in pezzo.split(","):
+        g = italiana("giorno", scritto)
         if g not in GIORNI:
-            raise ErroreTesto("ticket_opz_giorno_sconosciuto", giorno=g)
+            raise ErroreTesto("ticket_opz_giorno_sconosciuto", giorno=scritto)
         giorni.append(GIORNI.index(g))
     return giorni
 
@@ -147,7 +148,7 @@ def leggi_orari(testo: str) -> dict[int, list[tuple[int, int]]]:
     "giorni fascia[, fascia]" e le parti si separano con ";". 24:00 vale come fine giornata.
     """
     orari: dict[int, list[tuple[int, int]]] = {}
-    parti = [p.strip().lower() for p in testo.split(";") if p.strip()]
+    parti = [p.strip() for p in pulisci(testo).split(";") if p.strip()]
     if not parti:
         raise ErroreTesto("ticket_opz_orari_vuoti")
     for parte in parti:
@@ -166,6 +167,16 @@ def leggi_orari(testo: str) -> dict[int, list[tuple[int, int]]]:
             for g in giorni:
                 orari.setdefault(g, []).append((inizio, fine))
     return orari
+
+
+def orari_da_salvare(testo: str) -> str:
+    """Gli orari controllati e scritti con i giorni in italiano: nel database c'è una forma sola, qualunque lingua usi l'admin."""
+    leggi_orari(testo)
+    parti = []
+    for parte in (p.split() for p in pulisci(testo).split(";") if p.strip()):
+        giorni = re.sub(r"[^-,]+", lambda m: italiana("giorno", m.group()) or m.group(), parte[0])
+        parti.append(" ".join([giorni, *parte[1:]]))
+    return "; ".join(parti)
 
 
 def fuso_valido(nome: str) -> ZoneInfo:
@@ -189,7 +200,7 @@ def in_orario(testo_orari: str | None, fuso: str, adesso_utc: datetime) -> bool:
 
 
 def orari_come_testo(testo_orari: str | None, fuso: str, lingua: str = "it") -> str:
-    return f"{testo_orari} ({fuso})" if testo_orari else t("ticket_opz_sempre", lingua)
+    return f"{traduci_giorni(testo_orari, lingua)} ({fuso})" if testo_orari else t("ticket_opz_sempre", lingua)
 
 
 # ----------------------------------------------------------------------
@@ -295,7 +306,7 @@ def riempi(testo: str, *, utente: str = "", server: str = "", numero: int = 0, s
 
 def controlla_testo(testo: str | None) -> str | None:
     """Un testo dell'admin, controllato al salvataggio: entro 2000 caratteri anche con i segnaposto pieni."""
-    if testo is None or not testo.strip() or testo.strip().lower() == "nessuno":
+    if testo is None or not testo.strip() or e_parola(testo, "nessuno"):
         return None
     testo = testo.strip()
     pieno = riempi(testo, utente="<@" + "9" * 20 + ">", server="s" * 100, numero=9999, staff="<@" + "9" * 20 + ">")
@@ -308,15 +319,11 @@ def controlla_testo(testo: str | None) -> str | None:
 # TKT-041 — permessi dell'utente
 # ----------------------------------------------------------------------
 def leggi_permessi_negati(testo: str | None) -> tuple[str, ...]:
-    if not testo or testo.strip().lower() in {"nessuno", "-"}:
+    if not testo or testo.strip() == "-" or e_parola(testo, "nessuno"):
         return ()
-    scelti: dict[str, None] = {}
-    for pezzo in re.split(r"[,\s]+", testo.strip().lower()):
-        if not pezzo:
-            continue
-        if pezzo not in PERMESSI_UTENTE:
-            raise ErroreTesto("ticket_opz_permesso", permesso=pezzo[:30], elenco=", ".join(PERMESSI_UTENTE))
-        scelti.setdefault(pezzo, None)
+    scelti, sconosciuto = elenco("permesso", testo)
+    if sconosciuto is not None:
+        raise ErroreTesto("ticket_opz_permesso", permesso=sconosciuto[:30])
     return tuple(scelti)
 
 
@@ -490,7 +497,7 @@ def riassunto(o: Opzioni, lingua: str = "it") -> list[tuple[str, str]]:
         )),
         (tr("ticket_opz_campo_permessi"), tr(
             "ticket_opz_valore_permessi",
-            solo_admin=si(o.solo_admin), tolti=", ".join(o.permessi_negati) or tr("ticket_opz_nessuno"),
+            solo_admin=si(o.solo_admin), tolti=", ".join(nella_lingua("permesso", p, lingua) for p in o.permessi_negati) or tr("ticket_opz_nessuno"),
             osservatori=ruoli(o.ruoli_osservatori), durante=ruoli(o.ruoli_durante),
             squadra=ruoli(o.ruoli_staff) if o.ruoli_staff else tr("ticket_opz_ruoli_supporto"),
         )),

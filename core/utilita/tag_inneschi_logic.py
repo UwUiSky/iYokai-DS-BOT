@@ -14,6 +14,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from core.custom_command_logic import leggi_reazioni
+from core.parole_scritte import GIORNI, elenco, italiana, pulisci
 
 TIPI = ("reazione", "intervallo", "orario", "bottone", "ruolo_dato", "ruolo_tolto", "canale_testo")
 TIPI_A_TEMPO = ("intervallo", "orario")
@@ -26,7 +27,6 @@ ROMA = ZoneInfo("Europe/Rome")
 AZIONE_INNESCO = "tag_innesco"
 
 _UNITA = {"m": 60, "min": 60, "h": 3600, "ore": 3600, "g": 86400, "d": 86400}
-_GIORNI = ("lun", "mar", "mer", "gio", "ven", "sab", "dom")
 _CAMPI = ((0, 59), (0, 23), (1, 31), (1, 12), (0, 7))
 
 
@@ -82,24 +82,24 @@ def leggi_cron(testo: str) -> str | None:
     return " ".join(letto[0]) if letto else None
 
 
-_GUIDATO = re.compile(
-    r"(?:ogni giorno|tutti i giorni|(?P<giorni>(?:lun|mar|mer|gio|ven|sab|dom)(?:[ ,]+(?:lun|mar|mer|gio|ven|sab|dom))*))"
-    r"\s+(?:alle\s+)?(?P<ore>\d{1,2})[:.](?P<minuti>\d{2})")
+_GUIDATO = re.compile(r"(?P<giorni>[^\d*/]+?)\s*(?:\balle\s*|\bat\s*)?(?P<ore>\d{1,2})[:.](?P<minuti>\d{2})")
 
 
 def orario_guidato(testo: str) -> str | None:
-    """UTL-049: «ogni giorno 09:30» o «lun, gio 18:00» diventano il cron a 5 campi; niente cron scritto a mano. None se non è
-    una forma guidata (allora si prova il cron)."""
-    trovato = _GUIDATO.fullmatch((testo or "").strip().lower())
+    """UTL-049: «ogni giorno 09:30» o «lun, gio 18:00» (in ogni lingua del bot) diventano il cron a 5 campi; niente cron scritto a
+    mano. None se non è una forma guidata (allora si prova il cron)."""
+    trovato = _GUIDATO.fullmatch(pulisci(testo))
     if trovato is None:
         return None
     ore, minuti = int(trovato["ore"]), int(trovato["minuti"])
     if ore > 23 or minuti > 59:
         return None
-    giorni = "*"
-    if trovato["giorni"]:
-        numeri = {"dom": 0, "lun": 1, "mar": 2, "mer": 3, "gio": 4, "ven": 5, "sab": 6}
-        giorni = ",".join(str(n) for n in sorted({numeri[g] for g in re.split(r"[ ,]+", trovato["giorni"])}))
+    if italiana("giorno", trovato["giorni"]) == "ogni_giorno":
+        return f"{minuti} {ore} * * *"
+    scelti, sconosciuto = elenco("giorno", trovato["giorni"])
+    if sconosciuto is not None or not scelti or "ogni_giorno" in scelti:
+        return None
+    giorni = ",".join(str(n) for n in sorted((GIORNI.index(g) + 1) % 7 for g in scelti))  # nel cron domenica = 0
     return f"{minuti} {ore} * * {giorni}"
 
 
@@ -153,8 +153,9 @@ def cron_troppo_fitto(cron: str) -> bool:
 
 
 def leggi_escludi(testo: str) -> str | None:
-    """Ore e giorni in cui l'innesco salta: `23-7 sab dom`. Vuoto = niente da saltare. None se non si capisce."""
-    pezzi = (testo or "").replace(",", " ").split()
+    """Ore e giorni (in ogni lingua del bot) in cui l'innesco salta: `23-7 sab dom`. Vuoto = niente da saltare. None se non si capisce."""
+    pezzi = pulisci(testo).replace(",", " ").split()
+    fuori = []
     if len(testo or "") > MAX_ESCLUDI:
         return None
     for p in pezzi:
@@ -162,9 +163,10 @@ def leggi_escludi(testo: str) -> str | None:
         if m:
             if not (0 <= int(m.group(1)) <= 23 and 0 <= int(m.group(2)) <= 24) or m.group(1) == m.group(2):
                 return None
-        elif p.casefold() not in _GIORNI:
+        elif (p := italiana("giorno", p)) not in GIORNI:
             return None
-    return " ".join(p.casefold() for p in pezzi)
+        fuori.append(p)
+    return " ".join(fuori)
 
 
 def escluso(escludi: str, quando: datetime) -> bool:
@@ -176,7 +178,7 @@ def escluso(escludi: str, quando: datetime) -> bool:
             a, b = int(m.group(1)), int(m.group(2))
             if (a <= quando.hour < b) if a < b else (quando.hour >= a or quando.hour < b):
                 return True
-        elif p == _GIORNI[quando.weekday()]:
+        elif p == GIORNI[quando.weekday()]:
             return True
     return False
 

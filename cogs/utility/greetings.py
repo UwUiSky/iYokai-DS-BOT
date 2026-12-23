@@ -47,6 +47,7 @@ from core import greetings_uscite_logic as uscite
 from core import invite_service
 from core import benvenuto_immagine
 from core.i18n import ErroreTesto, lingua_interazione, lingua_risposta, t, testo_per
+from core.parole_scritte import e_parola
 from core.testo_con_chiave import TestoConChiave, in_lingua
 from core.greetings_embed_logic import DOVE, TOGLI, embed_con_segnaposto
 from core.testo_pubblicato import nome_inerte
@@ -256,7 +257,7 @@ class UsciteModal(BaseModal):
         link = link.strip()
         if not link:
             return None, None
-        if link.lower() == uscite.TOGLI:
+        if e_parola(link, uscite.TOGLI):
             return ("togli",), None
         errore = await uscite.valida_link(link, lingua)
         return (("link", link), None) if errore is None else (None, t("greetings_grafica_errore", lingua, tipo=tipo, errore=errore))
@@ -897,7 +898,7 @@ class GreetingsCog(CogConGruppi, commands.Cog):
         testo: app_commands.Range[str, 1, MAX_TESTO] | None = None,
         ordine: str | None = None,
         allineamento: str | None = None,
-        colore_nome: app_commands.Range[str, 4, 11] | None = None,
+        colore_nome: app_commands.Range[str, 1, 11] | None = None,
         trasparente: bool | None = None,
         larghezza: app_commands.Range[int, MISURA_MIN, MISURA_MAX] | None = None,
         altezza: app_commands.Range[int, MISURA_MIN, MISURA_MAX] | None = None,
@@ -958,7 +959,7 @@ class GreetingsCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(await testo_per(interaction, "modmail_scelta_non_valida"), ephemeral=True)
             return
         nome = nome.strip().lower()
-        if nome == TOGLI:
+        if e_parola(nome, TOGLI):
             await greetings_repo.set_embed(guild.id, dove, "")
             await interaction.response.send_message(await testo_per(interaction, "greetings_fatto_da_ora_quel_messaggio_esce"), ephemeral=True)
             return

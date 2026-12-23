@@ -97,7 +97,7 @@ async def test_il_modulo_dice_perche_la_prova_e_fallita(repo, monkeypatch):
 async def test_impostazioni_del_torneo(repo):
     t = await S.crea_torneo(G, 1, "Coppa", "CS2")
     i = _i()
-    await _cog().impostazioni.callback(_cog(), i, t["id"], "Vietato ", 12)
+    await _cog().impostazioni.callback(_cog(), i, t["id"], "vietato", 12)
     assert "vietato" in i.response.send_message.call_args.args[0] and "12" in i.response.send_message.call_args.args[0]
     riga = await repo.torneo(t["id"])
     assert (riga["microfono"], riga["revisione_giorni"]) == ("vietato", 12)

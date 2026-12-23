@@ -17,6 +17,7 @@ from discord.ext import commands
 from core import risposte_server as rs
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.i18n import testo_per
+from core.parole_scritte import e_parola
 from core.premium import guild_has_premium_access
 
 SOTTOGRUPPO_CONFIG = ("config", "Configurazione: canali, storico, ripristino ed esportazione")
@@ -27,7 +28,7 @@ def _colore_o_manca(testo: str | None):
     """None dall'utente = non si tocca; «base» = si toglie il colore scelto."""
     if testo is None:
         return rs.MANCA
-    return None if testo.strip().lower() == PAROLA_BASE else testo
+    return None if e_parola(testo, PAROLA_BASE) else testo
 
 
 def _scrivi_colore(valore: int | None) -> str:
@@ -69,7 +70,7 @@ class ConfigRisposteCog(CogConGruppi, commands.Cog):
             return
         try:
             elenco = rs.MANCA if comandi_canale_bot is None else (
-                [] if comandi_canale_bot.strip().lower() == "tutti" else rs.comandi_da_testo(comandi_canale_bot)
+                [] if e_parola(comandi_canale_bot, "tutti") else rs.comandi_da_testo(comandi_canale_bot)
             )
         except rs.RispostaNonValida as exc:
             await interaction.response.send_message(await testo_per(interaction, str(exc)), ephemeral=True)

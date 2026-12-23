@@ -129,7 +129,7 @@ Cancels one, or all of them.
 **When it says no, or warns you:**
 
 - Cancelled … reminders.
-- Give the reminder ID or choose "tutti".
+- Give the reminder ID or choose "everyone".
 - No reminder found with this ID.
 - You can only cancel your own reminders.
 
@@ -321,7 +321,7 @@ The language of the replies only you see, and your time zone.
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
 | `lang` | no | Language for replies only you see; empty = show the current one (text) | choose from: Italian, English, Deutsch, Español, Français, 日本語, 한국어, Русский, Українська, 简体中文, Server language |
-| `timezone` | no | Your time zone (type to search, e.g. Europe/Rome); «nessuno» removes it (text) | from 1 to 60 characters |
+| `timezone` | no | Your time zone (type to search, e.g. Europe/Rome); «none» removes it (text) | from 1 to 60 characters |
 
 ## Info cards
 

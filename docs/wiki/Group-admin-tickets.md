@@ -434,7 +434,7 @@ When the ticket closes, asks privately for a rating from 1 to 5 stars, plus a qu
 |---|---|---|---|
 | `panel` | yes | The panel (text) | from 1 to 50 characters |
 | `enabled` | yes | Ask for a rating (yes or no) |  |
-| `questionnaire` | no | Question after the rating (max 45 characters; «nessuno» removes it) (text) | from 1 to 45 characters |
+| `questionnaire` | no | Question after the rating (max 45 characters; «none» removes it) (text) | from 1 to 45 characters |
 
 ### /admin-tickets stats
 

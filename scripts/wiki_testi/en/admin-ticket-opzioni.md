@@ -1,4 +1,4 @@
-The fine settings of **each panel**. None is required: change them when you need to. Where you can write "nessuno" (none), that word removes the choice.
+The fine settings of **each panel**. None is required: change them when you need to. Where you can write "none", that word removes the choice.
 
 ## Seeing everything
 

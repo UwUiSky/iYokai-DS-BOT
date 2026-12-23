@@ -259,9 +259,9 @@ What happens when an item is **used**: coins, a role given or removed, a creatur
 |---|---|---|---|
 | `item_id` | yes | Item ID (whole number) | from 1 to 2147483647 |
 | `action_type` | yes | What happens (text) | choose from: Nothing, Gives coins, Gives a role, Removes a role, Summon a creature |
-| `coins` | no | Coins (only for «Dà monete») (whole number) | from 1 to 100000 |
-| `role` | no | The role (for «Dà un ruolo» or «Toglie un ruolo») (role) |  |
-| `species` | no | Species 1-8 (for «Evoca una creatura») (whole number) | from 1 to 8 |
+| `coins` | no | Coins (only for «Gives coins») (whole number) | from 1 to 100000 |
+| `role` | no | The role (for «Gives a role» or «Removes a role») (role) |  |
+| `species` | no | Species 1-8 (for «Summon a creature») (whole number) | from 1 to 8 |
 
 ### /admin-economy-shop recipe create
 

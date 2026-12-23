@@ -21,6 +21,8 @@
 - Wiki inglese: `scripts/wiki_testi/en/` (gruppi), `en/pagine/` (guide), `en/esempi.json` (parole degli esempi). I comandi e le pagine si citano con il
   nome italiano: il generatore li traduce. Una guida cambiata in `docs/wiki/` va cambiata anche in `en/pagine/`: i test confrontano comandi citati e
   tabelle. L'indice delle due lingue è in `scripts/wiki_testi/indice.json`.
+- Una parola fissa che un'opzione di testo capisce («nessuno», «lun», «cuori») passa da `core/comandi/parole_scritte.py` (chiavi `parola_*` in
+  `testi.json`, 10 lingue); se i valori sono pochi e fissi si usa un `Literal`. `tests/test_parole_scritte.py` prova gli esempi delle descrizioni.
 - Dopo un comando nuovo: `scripts/elenco_comandi_per_lingua.py`, `scripts/genera_wiki_github.py`, traduzioni in 10 lingue. `tests/test_wiki_github.py`
   controlla che wiki, guide e README citino solo comandi e file veri.
 - Peso dei gruppi vicino al limite di 8.000: `mod-sanzioni`, `admin-alert`, `giochi`. Le descrizioni nuove si scrivono corte.

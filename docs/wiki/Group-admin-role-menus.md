@@ -299,7 +299,7 @@ Title, text, behavior, minimum and maximum roles, reply to whoever chooses, expi
 | `duration_minutes` | no | Role duration (temp behavior) (whole number) | from 1 to 43200 |
 | `maximum` | no | How many of the menu's roles can be held together (0 = no cap) (whole number) | from 0 to 25 |
 | `minimum` | no | How many of the menu's roles always stay (0 = no minimum) (whole number) | from 0 to 25 |
-| `color` | no | Message color, for example #C24A3A (or «predefinito») (text) | from 4 to 11 characters |
+| `color` | no | Message color, for example #C24A3A (or «default») (text) | from 1 to 11 characters |
 | `guide_text` | no | Dropdown placeholder text (empty = the default) (text) | from 0 to 150 characters |
 | `answer` | no | Reply to whoever takes a role; {ruolo} becomes the role (empty = the default) (text) | from 0 to 200 characters |
 | `notify` | no | Private confirmation to whoever uses the menu (buttons and dropdown) (yes or no) |  |
@@ -343,7 +343,7 @@ An image in the message, from a file or an address.
 **When it says no, or warns you:**
 
 - This menu is on someone else's message: I cannot add an image to it.
-- Pick one source only: an attachment or a link (or "togli").
+- Pick one source only: an attachment or a link (or "remove").
 - I cannot use that image: format not allowed, too large or link not reachable.
 - No menu with that ID in this server.
 

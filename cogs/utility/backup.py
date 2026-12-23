@@ -1017,8 +1017,8 @@ class BackupCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo("admin-backup", nome="modello", descrizione="Modelli: pronti, tuoi o di Discord. Elenco, scheda, uso e condivisione.")
     @app_commands.describe(
         azione="Cosa fare",
-        copia="Per «pubblica» e «ritira»: numero della copia (da /admin-backup lista)",
-        codice="Per «usa» e «scheda»: nome di un modello pronto, codice o link discord.new",
+        copia="Numero della copia da pubblicare o ritirare (da /admin-backup lista)",
+        codice="Per usare o vedere un modello: nome di uno pronto, codice o link discord.new",
     )
     @app_commands.choices(
         azione=[

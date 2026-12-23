@@ -82,7 +82,7 @@ Regola del microfono, orari, per quanti giorni tenere le registrazioni.
 | Opzione | Serve? | Cosa ci va | Limiti |
 |---|---|---|---|
 | `torneo` | sì | Il numero del torneo (numero intero) | da 1 a 1000000000 |
-| `microfono` | no | richiesto, vietato o facoltativo (vuoto = invariato) (testo) | da 0 a 12 caratteri |
+| `microfono` | no | Il microfono dei giocatori (vuoto = invariato) (testo) | scegli tra: richiesto, vietato, facoltativo |
 | `revisione_giorni` | no | Giorni in cui si tengono le registrazioni dopo la chiusura (1-365, di base 30) (numero intero) | da 1 a 365 |
 | `inizio` | no | Inizio previsto in UTC, per esempio 2026-12-07 18:30 (- = toglie, vuoto = invariato) (testo) | da 0 a 40 caratteri |
 | `fine` | no | Fine prevista in UTC (- = toglie, vuoto = invariata) (testo) | da 0 a 40 caratteri |
@@ -120,7 +120,7 @@ Regolamento, privacy, contratti. Se lo cambi, chi aveva accettato deve accettare
 | Opzione | Serve? | Cosa ci va | Limiti |
 |---|---|---|---|
 | `torneo` | sì | Il numero del torneo (numero intero) | da 1 a 1000000000 |
-| `tipo` | sì | eula, contratti, privacy o regolamento (testo) | da 1 a 20 caratteri |
+| `tipo` | sì | Quale documento (testo) | scegli tra: eula, contratti, privacy, regolamento |
 | `testo` | sì | Il testo del documento (massimo 1000 caratteri qui) (testo) | da 1 a 1000 caratteri |
 
 ### /admin-torneo staff
@@ -255,7 +255,7 @@ Crea tutte le partite dagli iscritti: tutti contro tutti, o a eliminazione.
 | Opzione | Serve? | Cosa ci va | Limiti |
 |---|---|---|---|
 | `torneo` | sì | Il numero del torneo (numero intero) | da 1 a 1000000000 |
-| `formato` | sì | girone o eliminazione (testo) | da 1 a 20 caratteri |
+| `formato` | sì | Come si affrontano i giocatori (testo) | scegli tra: girone, eliminazione |
 
 ### /admin-torneo match crea
 
@@ -416,7 +416,7 @@ Lo spazio (S3) dove salvare le registrazioni. Le chiavi si scrivono in una fines
 
 | Opzione | Serve? | Cosa ci va | Limiti |
 |---|---|---|---|
-| `azione` | no | imposta (di base: si apre il modulo), stato o togli (testo) | da 0 a 10 caratteri |
+| `azione` | no | Cosa fare (di base si apre il modulo) (testo) | scegli tra: imposta, stato, togli |
 
 **Quando dice di no, o avvisa:**
 

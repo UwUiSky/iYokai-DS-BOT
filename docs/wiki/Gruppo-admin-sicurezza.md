@@ -225,7 +225,7 @@ Blocca i canali e avvisa i ruoli scelti. Se hai impostato i comandi riservati, s
 
 **Quando dice di no, o avvisa:**
 
-- Errore imprevisto: il blocco potrebbe essere rimasto a meta'. Usa «togli» per riaprire tutto com'era.
+- Errore imprevisto: il blocco potrebbe essere rimasto a meta'. Usa `/mod-canali blocco togli` per riaprire tutto com'era.
 
 ### /admin-sicurezza panico togli
 
@@ -239,7 +239,7 @@ Riapre com'era. Con i comandi riservati lo fa solo il proprietario o un fidato d
 
 **Quando dice di no, o avvisa:**
 
-- Errore imprevisto durante la riapertura. Rilancia «togli»: riprende da dove si e' fermato.
+- Errore imprevisto durante la riapertura. Rilancia `/mod-canali blocco togli`: riprende da dove si e' fermato.
 
 ### /admin-sicurezza panico stato
 

@@ -74,7 +74,7 @@ A copy of the structure every so many hours. It keeps the latest `copies` and ov
 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
-| `hours` | no | Every how many hours (3-168); empty with «spegni» to stop them (whole number) | from 3 to 168 |
+| `hours` | no | Every how many hours (3-168); empty with «turn_off» to stop them (whole number) | from 3 to 168 |
 | `copies` | no | How many automatic copies to keep (1-8): the oldest is overwritten (whole number) | from 1 to 8 |
 | `turn_off` | no | Stops the automatic copies (yes or no) |  |
 
@@ -96,7 +96,7 @@ Keeps bans and roles the same between two servers **of yours**. It works both wa
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
 | `action_type` | yes | What to do (text) | choose from: Enable or update, Disable, List |
-| `server` | no | ID of the other server (for «attiva» and «disattiva») (text) | from 15 to 21 characters |
+| `server` | no | ID of the other server (for «Enable» and «Disable») (text) | from 15 to 21 characters |
 | `ban` | no | Copy bans and unbans (yes or no) |  |
 | `roles` | no | Copy roles given and removed (by name) (yes or no) |  |
 
@@ -122,7 +122,7 @@ Copies messages between two of your channels, even in different servers, with th
 | `action_type` | yes | What to do (text) | choose from: Enable, Disable, List |
 | `channel` | no | The channel of THIS server (channel) | type: text, announcements |
 | `other_channel` | no | ID of the other channel (also on another server of yours) (text) | from 15 to 21 characters |
-| `direction` | no | Where messages go (for «attiva») (text) | choose from: From this channel to the other, From the other channel to this, In both directions |
+| `direction` | no | Where messages go (for «Enable») (text) | choose from: From this channel to the other, From the other channel to this, In both directions |
 
 **When it says no, or warns you:**
 

@@ -70,10 +70,10 @@ Adds an image with the photo and name of whoever joins: four ready-made designs 
 | `heading` | no | The top caption (max 40 characters) (text) | from 1 to 40 characters |
 | `remove_background` | no | Back to the ready template, deleting the uploaded background (yes or no) |  |
 | `opacity` | no | How visible the uploaded background is, from 0 to 100 (default 65) (whole number) | from 0 to 100 |
-| `text` | no | Line of text on the image, with placeholders (max 100; «togli» removes it) (text) | from 1 to 100 characters |
+| `text` | no | Line of text on the image, with placeholders (max 100; «remove» removes it) (text) | from 1 to 100 characters |
 | `order` | no | Whether the image goes with the text, before the text or alone (text) | choose from: together with the text, image before the text, image only |
 | `alignment` | no | Where the texts sit next to the avatar (text) | choose from: left, center, right |
-| `name_color` | no | Name color, for example #FFD700 (or «predefinito») (text) | from 4 to 11 characters |
+| `name_color` | no | Name color, for example #FFD700 (or «default») (text) | from 1 to 11 characters |
 | `transparent` | no | Yes = no background: only avatar and texts (the PNG stays transparent) (yes or no) |  |
 | `width` | no | Width in pixels, from 64 to 2048 (default 1024) (whole number) | from 64 to 2048 |
 | `height` | no | Height in pixels, from 64 to 2048 (default 400) (whole number) | from 64 to 2048 |
@@ -111,7 +111,7 @@ Up to 10 images of yours: a random one comes out at each join.
 
 **Use a saved embed for the welcome, the DM or the goodbye message.**
 
-Uses a saved embed instead of plain text. `togli` goes back to text.
+Uses a saved embed instead of plain text. `remove` goes back to text.
 
 - **Who:** people with the "Manage Server" permission or the bot's admin role
 - **Where:** in the server
@@ -121,7 +121,7 @@ Uses a saved embed instead of plain text. `togli` goes back to text.
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
 | `where` | yes | Which message goes out with the embed (text) | choose from: welcome, dm, farewell |
-| `name` | yes | The name of the saved embed (or «togli» to stop using one) (text) | from 1 to 32 characters |
+| `name` | yes | The name of the saved embed (or «remove» to stop using one) (text) | from 1 to 32 characters |
 
 **When it says no, or warns you:**
 

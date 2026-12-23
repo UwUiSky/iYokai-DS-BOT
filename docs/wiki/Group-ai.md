@@ -134,7 +134,7 @@ Writes a message **the way you would**, or the way another person would if they 
 **When it says no, or warns you:**
 
 - I can't find recent messages from this person in this channel to use as an example.
-- This person hasn't allowed their style: it is turned on with `/ai preference`, option “stile” set to Yes.
+- This person hasn't allowed their style: it is turned on with `/ai preference`, option “style” set to Yes.
 
 ## Images and voice
 

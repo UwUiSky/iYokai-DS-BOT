@@ -77,12 +77,12 @@ Microphone rule, times, for how many days to keep the recordings.
 
 - **Who:** people with the "Manage Server" permission or the bot's admin role
 - **Where:** in the server
-- **Example:** `/admin-tournament settings tournament:3 microphone:facoltativo review_days:30`
+- **Example:** `/admin-tournament settings tournament:3 microphone:optional review_days:30`
 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
 | `tournament` | yes | The tournament number (whole number) | from 1 to 1000000000 |
-| `microphone` | no | required, forbidden or optional (empty = unchanged) (text) | from 0 to 12 characters |
+| `microphone` | no | The players' microphone (empty = unchanged) (text) | choose from: required, forbidden, optional |
 | `review_days` | no | Days recordings are kept after closing (1-365, default 30) (whole number) | from 1 to 365 |
 | `start` | no | Planned start in UTC, e.g. 2026-12-07 18:30 (- = remove, empty = unchanged) (text) | from 0 to 40 characters |
 | `end` | no | Planned end in UTC (- = remove, empty = unchanged) (text) | from 0 to 40 characters |
@@ -115,12 +115,12 @@ Rules, privacy, contracts. If you change it, whoever had accepted must accept ag
 
 - **Who:** people with the "Manage Server" permission or the bot's admin role
 - **Where:** in the server
-- **Example:** `/admin-tournament document tournament:3 type:regolamento text:Matches are best of three.`
+- **Example:** `/admin-tournament document tournament:3 type:rules text:Matches are best of three.`
 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
 | `tournament` | yes | The tournament number (whole number) | from 1 to 1000000000 |
-| `type` | yes | eula, contracts, privacy or rules (text) | from 1 to 20 characters |
+| `type` | yes | Which document (text) | choose from: EULA, contracts, privacy, rules |
 | `text` | yes | The document text (up to 1000 characters here) (text) | from 1 to 1000 characters |
 
 ### /admin-tournament staff
@@ -250,12 +250,12 @@ Creates all the matches from the participants: round robin or knockout.
 
 - **Who:** people with the "Manage Server" permission or the bot's admin role
 - **Where:** in the server
-- **Example:** `/admin-tournament match generate tournament:3 format:girone`
+- **Example:** `/admin-tournament match generate tournament:3 format:round robin`
 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
 | `tournament` | yes | The tournament number (whole number) | from 1 to 1000000000 |
-| `format` | yes | girone (round robin) or eliminazione (knockout) (text) | from 1 to 20 characters |
+| `format` | yes | How the players face each other (text) | choose from: round robin, knockout |
 
 ### /admin-tournament match create
 
@@ -412,11 +412,11 @@ The space (S3) where recordings are saved. You write the keys in a window; they 
 
 - **Who:** people with the "Manage Server" permission or the bot's admin role
 - **Where:** in the server
-- **Example:** `/admin-tournament space action_type:stato`
+- **Example:** `/admin-tournament space action_type:status`
 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
-| `action_type` | no | set (default: opens the form), status or remove (text) | from 0 to 10 characters |
+| `action_type` | no | What to do (default: opens the form) (text) | choose from: set, status, remove |
 
 **When it says no, or warns you:**
 

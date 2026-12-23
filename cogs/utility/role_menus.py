@@ -45,6 +45,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from core.i18n import ErroreTesto, lingua_interazione, lingua_risposta, t, testo_errore, testo_guild, testo_per
+from core.parole_scritte import e_parola
 from core.testo_con_chiave import TestoConChiave, in_lingua
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.moderation_shadowban import ruoli_negati
@@ -167,7 +168,7 @@ class _ModificaRifiutata(Exception):
 
 
 def _colore_del_menu(testo: str) -> int | None:
-    if testo.lower() == "predefinito":
+    if e_parola(testo, "predefinito"):
         return None
     esadecimale = colore_valido(testo)
     if esadecimale is None:
@@ -1287,7 +1288,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
         durata_minuti: app_commands.Range[int, 1, MAX_TEMP_SECONDI // 60] | None = None,
         massimo: app_commands.Range[int, 0, 25] | None = None,
         minimo: app_commands.Range[int, 0, 25] | None = None,
-        colore: app_commands.Range[str, 4, 11] | None = None,
+        colore: app_commands.Range[str, 1, 11] | None = None,
         testo_guida: app_commands.Range[str, 0, 150] | None = None,
         risposta: app_commands.Range[str, 0, MAX_RISPOSTA] | None = None,
         avvisa: bool | None = None,

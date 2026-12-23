@@ -103,7 +103,7 @@ Bet on color, even or odd, dozen, column or a number. The harder it is, the more
 |---|---|---|---|
 | `wager` | yes | How many coins to bet (whole number) | from 1 to 1000000 |
 | `bet` | yes | What you bet on (text) | choose from: Red (x2), Black (x2), Even (x2), Odd (x2), 1-18 (x2), 19-36 (x2), First dozen 1-12 (x3), Second dozen 13-24 (x3), Third dozen 25-36 (x3), Column 1 (x3), Column 2 (x3), Column 3 (x3), A number (x36) |
-| `number` | no | Only for «Un numero»: from 0 to 36 (whole number) | from 0 to 36 |
+| `number` | no | Only for «A number (x36)»: from 0 to 36 (whole number) | from 0 to 36 |
 
 **When it says no, or warns you:**
 
@@ -118,7 +118,7 @@ Guess the card: color, suit or value.
 
 - **Who:** everyone
 - **Where:** in the server
-- **Example:** `/games card wager:50 type:Suit (x3.8) choice:cuori`
+- **Example:** `/games card wager:50 type:Suit (x3.8) choice:hearts`
 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
@@ -606,7 +606,7 @@ Calls you when a number is reached, for example 1000.
 - Alerts removed: ….
 - Give a counting channel and the number to wait for.
 - That number is already behind: pick a later one.
-- You already have 5 alerts in this server: remove them with "togli" first.
+- You already have 5 alerts in this server: remove them with "remove" first.
 
 ## The pixel canvas
 

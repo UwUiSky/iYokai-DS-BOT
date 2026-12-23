@@ -13,7 +13,7 @@ Adds an image with the photo and name of whoever joins: four ready-made designs 
 Up to 10 images of yours: a random one comes out at each join.
 
 ### embed
-Uses a saved embed instead of plain text. `togli` goes back to text.
+Uses a saved embed instead of plain text. `remove` goes back to text.
 
 ### extra
 Opens a menu: private text, several versions of the welcome, reactions, message when someone gets banned.

@@ -491,7 +491,7 @@ The World Boss: an enemy the whole server beats together. Choose channel, days a
 
 - **Who:** people with the "Manage Server" permission or the bot's admin role
 - **Where:** in the server
-- **Example:** `/admin-ai boss set channel:#events days:ven hour:21 lit:True`
+- **Example:** `/admin-ai boss set channel:#events days:fri hour:21 lit:True`
 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|

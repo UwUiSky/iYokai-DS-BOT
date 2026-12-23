@@ -142,8 +142,8 @@ Draws something you choose: "would you rather…", an ice-breaker, a piece of ad
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
 | `type` | yes | What you want (text) | choose from: Would you rather…?, Conversation topic, Tip, Magic item, Random member, Class of a game |
-| `role` | no | Only for «Membro a caso»: draw among those with this role (role) |  |
-| `game` | no | Only for «Classe di un gioco»: which game (text) | from 1 to 100 characters |
+| `role` | no | Only for «Random member»: draw among those with this role (role) |  |
+| `game` | no | Only for «Class of a game»: which game (text) | from 1 to 100 characters |
 
 **When it says no, or warns you:**
 

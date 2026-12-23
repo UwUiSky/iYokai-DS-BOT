@@ -866,7 +866,7 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/niveau lignes`** — Choisis les lignes à afficher dans ton récapitulatif et leur ordre.
 - **`/niveau mouvements`** — Les derniers mouvements de tes pièces (conservés 30 jours).
 - **`/niveau niveaux-récents`** — Les 25 derniers passages de niveau du serveur.
-- **`/niveau profil`** — Affiche le profil d'un membre ; avec «presentazione» tu changes le tien.
+- **`/niveau profil`** — Affiche le profil d'un membre ; avec «présentation» tu changes le tien.
 - **`/niveau progrès`** — Missions, séries, jalons et pass de 90 jours, dans un menu.
 - **`/niveau rang`** — Affiche la carte de rang : niveau, XP, position et pièces.
 - **`/niveau récompenses`** — Affiche les rôles récompense des niveaux et les multiplicateurs d'XP actifs.

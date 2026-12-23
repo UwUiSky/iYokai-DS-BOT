@@ -184,7 +184,7 @@ Sends it to the channel, also together with others (up to 10 in all).
 - There is no embed with that name.
 - In … the bot needs permission to write and embed links.
 - One embed per minute: try again in … seconds.
-- The V2 format publishes a single embed: remove «altri».
+- The V2 format publishes a single embed: remove «others».
 - You can join 9 other embeds at most (10 in all).
 - No saved embed is called «…».
 - Discord did not accept the message.
@@ -284,7 +284,7 @@ A message in a while, once or repeating. `skip_if_last` keeps the bot from talki
 - To schedule a message with @everyone or @here you must be the server owner or have the «Mention @everyone» permission.
 - A server can have at most … repeating messages.
 - A fixed time needs a repetition.
-- «salta_se_ultimo» is only for repeating messages.
+- «skip_if_last» is only for repeating messages.
 - To ping a role you need the «Mention everyone» permission.
 - The bot cannot ping that role: make it mentionable.
 

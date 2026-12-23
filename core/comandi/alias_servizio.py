@@ -31,6 +31,7 @@ from core.alias_comandi import (
 )
 from core.bounded_cache import BoundedCache
 from core.comandi_diretti import percorso_vero
+from core.percorsi_comandi import percorso_italiano
 from core.repositories.alias_repo import alias_repo
 from core.repositories.custom_command_repo import custom_command_repo
 
@@ -118,7 +119,7 @@ def trova_comando(tree: app_commands.CommandTree, percorso: str) -> app_commands
 
 def percorso_valido(tree: app_commands.CommandTree, grezzo: str) -> str:
     """Il percorso vero di un comando esistente (anche scritto col nome diretto). ErroreAlias se non va."""
-    percorso = normalizza_percorso(grezzo)
+    percorso = percorso_italiano(normalizza_percorso(grezzo))
     if not percorso or len(percorso) > MAX_LUNGHEZZA_PERCORSO:
         raise ErroreAlias("alias_percorso_non_valido")
     if e_gruppo_owner(percorso):

@@ -341,11 +341,11 @@ Gives premium to a server, gives seats to a person, or creates a gift code.
 
 - **Who:** only the bot owner
 - **Where:** in the server
-- **Example:** `/owner premium grant module_name:tutti duration:Monthly guild_id:123456789012345678 code:123456`
+- **Example:** `/owner premium grant module_name:all duration:Monthly guild_id:123456789012345678 code:123456`
 
 | Option | Required? | What goes in | Limits |
 |---|---|---|---|
-| `module_name` | yes | Module or «tutti» (text) | from 1 to 100 characters |
+| `module_name` | yes | Module or «all» (text) | from 1 to 100 characters |
 | `duration` | yes | Monthly, yearly or permanent (text) | choose from: Monthly, Yearly, Permanent |
 | `guild_id` | no | Server ID; empty: makes a code (text) | from 1 to 25 characters |
 | `user` | no | Person to give premium seats to (member) |  |

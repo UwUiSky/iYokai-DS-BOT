@@ -161,11 +161,11 @@ To keep channels tidy: all replies private, deleted after a few seconds, or priv
 |---|---|---|---|
 | `private_only` | no | Yes = all the bot's replies in this server are private (yes or no) |  |
 | `delete_after` | no | Delete public replies after these seconds (0 = never, max 600) (whole number) | from 0 to 600 |
-| `success_color` | no | Color of success messages, e.g. #2ECC71 («base» = back to normal; premium) (text) | from 1 to 7 characters |
-| `error_color` | no | Color of error messages, e.g. #E74C3C («base» = back to normal; premium) (text) | from 1 to 7 characters |
+| `success_color` | no | Color of success messages, e.g. #2ECC71 («default» = back to normal; premium) (text) | from 1 to 7 characters |
+| `error_color` | no | Color of error messages, e.g. #E74C3C («default» = back to normal; premium) (text) | from 1 to 7 characters |
 | `bot_channel` | no | Outside this channel, command replies become private (channel) | type: text, announcements |
 | `without_bot_channel` | no | Yes = remove the bots channel (replies go back to how they were) (yes or no) |  |
-| `bot_channel_commands` | no | Only these commands: «fun, giochi» (not written = all, «tutti» = removes the list) (text) | from 1 to 600 characters |
+| `bot_channel_commands` | no | Only these commands: «fun, games» (not written = all, «all» = removes the list) (text) | from 1 to 600 characters |
 
 **When it says no, or warns you:**
 

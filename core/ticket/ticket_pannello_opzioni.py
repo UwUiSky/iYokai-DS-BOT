@@ -13,13 +13,13 @@ from __future__ import annotations
 from core import ticket_form_logic as form
 from core import ticket_standard_logic as logica
 from core.i18n import ErroreTesto
+from core.parole_scritte import e_parola
 from core.repositories.ticket_opzioni_repo import TroppeRegole, ticket_opzioni_repo
 from core.ticket_opzioni_logic import MAX_REGOLE_ACCESSO
 from core.repositories.ai_ticket_repo import ai_ticket_repo
 from core.repositories.saved_embed_repo import saved_embed_repo
 from core.repositories.ticket_form_repo import DomandaModulo, PannelloTicket, TroppeDomande, ticket_form_repo
 
-NESSUNO = "nessuno"
 
 
 async def pannello_del_server(guild_id: int, panel_id: int) -> PannelloTicket:
@@ -34,7 +34,7 @@ async def imposta_aspetto_pannello(
     guild_id: int, panel: PannelloTicket, *, colore: str | None = None, segnaposto: str | None = None, embed: str | None = None,
 ) -> None:
     """Cambia solo i valori dati. `embed` «nessuno» toglie il messaggio di apertura; un embed che non esiste è rifiutato."""
-    togli = embed is not None and embed.strip().lower() == NESSUNO
+    togli = e_parola(embed, "nessuno")
     nome = None if embed is None or togli else embed.strip().lower()
     if nome is not None and await saved_embed_repo.get(guild_id, nome) is None:
         raise ErroreTesto("tickets_embed_non_trovato", v1=nome[:32])
@@ -57,7 +57,7 @@ async def imposta_voto_pannello(panel: PannelloTicket, attivo: bool, questionari
     await ticket_form_repo.imposta_voto(panel.id, attivo)
     if questionario is not None:
         pulita = " ".join(questionario.split())[: form.MAX_ETICHETTA_DOMANDA]
-        await ticket_form_repo.imposta_questionario(panel.id, None if pulita.lower() == NESSUNO else pulita or None)
+        await ticket_form_repo.imposta_questionario(panel.id, None if e_parola(pulita, "nessuno") else pulita or None)
 
 
 async def imposta_standard_pannello(panel: PannelloTicket, attive: bool) -> None:

@@ -340,7 +340,7 @@ Puts a channel's messages on a private web page that expires by itself, after 7 
 | `messages` | no | How many messages, most recent first (default 100, max 200) (whole number) | from 1 to 200 |
 | `days` | no | For how many days it stays open (default 3, max 7) (whole number) | from 1 to 7 |
 | `access` | no | Who can see it (default: only whoever manages the server) (text) | choose from: Only those who manage the server, Who manages the server and who has a role, Server members with the link |
-| `role` | no | The role that can see it (needed with «ruolo») (role) |  |
+| `role` | no | The role that can see it (needed with «role») (role) |  |
 | `code` | no | The snapshot number (to remove it) (whole number) | from 1 to 1000000000000000 |
 
 **When it says no, or warns you:**

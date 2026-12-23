@@ -268,7 +268,7 @@ Blocks fake gifts, fake login pages and dangerous sites. It can check every link
 | `shorteners` | no | Also block link shorteners (bit.ly, tinyurl...); empty: unchanged (yes or no) |  |
 | `adult_invites` | no | Also block invites to adult servers; empty: unchanged (yes or no) |  |
 | `extra_action` | no | Extra penalty besides deletion (never on staff); empty: unchanged (text) | choose from: none, timeout, kick, ban |
-| `sites` | no | Blocks IP-grabbing, adult or malware sites; «nessuno» turns them off (text) | choose from: Nobody, IP grabber, For adults, Malware, Everyone |
+| `sites` | no | Blocks IP-grabbing, adult or malware sites; «Nobody» turns them off (text) | choose from: Nobody, IP grabber, For adults, Malware, Everyone |
 | `dangerous_links` | no | Checks every link with lists and security services; empty: unchanged (text) | choose from: Off, Only the dangerous ones, Suspects too |
 
 ### /admin-automod-filters anti-link-mode

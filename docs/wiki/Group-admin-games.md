@@ -128,7 +128,7 @@ A message or a role when a number is reached, or every so many.
 
 - … · … · role … · …
 - No milestones in this channel.
-- You need the channel, either an exact number or "ogni" (every), and a role or a message.
+- You need the channel, either an exact number or "every" (every), and a role or a message.
 - This channel is not a counting channel.
 - Give the channel.
 - Tell me the milestone's number (see the list).

@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from core.ai_testi_logic import estrai_json
 from core.i18n import t
+from core.parole_scritte import italiana, pulisci
 
 DURATA_MINUTI = 60
 ATTESA_AZIONE_SECONDI = 8
@@ -115,14 +116,14 @@ def descrivi_orario(giorni, ora: int, fuso: str) -> str:
 
 def leggi_giorni(testo: str) -> list[int] | None:
     """«lun,ven» o «venerdì» → [0, 4]. None se una parola non si capisce; «ogni giorno» vale tutti."""
-    pulito = testo.strip().lower()
-    if pulito in ("ogni giorno", "tutti", "ogni"):
+    if italiana("giorno", testo) == "ogni_giorno":
         return list(range(7))
     trovati: set[int] = set()
-    for parola in re.split(r"[,\s;]+", pulito):
+    for parola in re.split(r"[,\s;]+", pulisci(testo)):
         if not parola:
             continue
-        indice = next((i for i, g in enumerate(GIORNI) if g.startswith(parola[:3]) and len(parola) >= 3), None)
+        noto = italiana("giorno", parola)
+        indice = next((i for i, g in enumerate(GIORNI) if g[:3] == noto or (len(parola) >= 3 and g.startswith(parola[:3]))), None)
         if indice is None:
             return None
         trovati.add(indice)

@@ -299,7 +299,7 @@ Titolo, testo, comportamento, minimo e massimo di ruoli, risposta a chi sceglie,
 | `durata_minuti` | no | Durata del ruolo (comportamento temp) (numero intero) | da 1 a 43200 |
 | `massimo` | no | Quanti ruoli del menu si possono avere insieme (0 = nessun tetto) (numero intero) | da 0 a 25 |
 | `minimo` | no | Quanti ruoli del menu restano sempre (0 = nessun minimo) (numero intero) | da 0 a 25 |
-| `colore` | no | Colore del messaggio, per esempio #C24A3A (oppure «predefinito») (testo) | da 4 a 11 caratteri |
+| `colore` | no | Colore del messaggio, per esempio #C24A3A (oppure «predefinito») (testo) | da 1 a 11 caratteri |
 | `testo_guida` | no | Testo-guida della tendina (vuoto = quello di base) (testo) | da 0 a 150 caratteri |
 | `risposta` | no | Risposta a chi prende un ruolo; {ruolo} diventa il ruolo (vuoto = quella di base) (testo) | da 0 a 200 caratteri |
 | `avvisa` | no | Conferma in privato a chi usa il menu (bottoni e tendina) (sì o no) |  |

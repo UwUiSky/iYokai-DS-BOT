@@ -26,6 +26,7 @@ from core import moderation_opzioni as opzioni
 from core.command_groups import SOTTOGRUPPI, CogConGruppi, comando_di_gruppo
 from core.database import db
 from core.i18n import lingua_interazione, t, testo_errore, testo_per
+from core.parole_scritte import e_parola
 from core.role_safety import check_role_assignable
 from core.ui_base import BaseModal
 from core.motivi_salvati import motivo_registro
@@ -203,7 +204,7 @@ class OpzioniModerazioneCog(CogConGruppi, commands.Cog):
             return
         guild = interaction.guild
         if durata_timeout is not None:
-            if durata_timeout.strip().lower() == "no":
+            if durata_timeout.strip().lower() == "no" or e_parola(durata_timeout, "nessuno"):
                 secondi = None
             else:
                 try:
@@ -350,7 +351,7 @@ class OpzioniModerazioneCog(CogConGruppi, commands.Cog):
         self,
         interaction: discord.Interaction,
         tipo: app_commands.Choice[str],
-        colore: app_commands.Range[str, 4, 7] | None = None,
+        colore: app_commands.Range[str, 1, 7] | None = None,
         icona: app_commands.Range[str, 1, 60] | None = None,
     ) -> None:
         """MOD-053: cambia solo il riquadro nel log. Colore e icona si controllano prima di salvare."""

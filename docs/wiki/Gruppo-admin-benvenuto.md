@@ -73,7 +73,7 @@ Aggiunge un'immagine con foto e nome di chi entra: quattro modelli pronti o uno 
 | `testo` | no | Riga di testo sull'immagine, con i segnaposto (massimo 100; «togli» la toglie) (testo) | da 1 a 100 caratteri |
 | `ordine` | no | Se l'immagine va con il testo, prima del testo o da sola (testo) | scegli tra: insieme al testo, immagine prima del testo, solo immagine |
 | `allineamento` | no | Dove stanno i testi accanto all'avatar (testo) | scegli tra: sinistra, centro, destra |
-| `colore_nome` | no | Colore del nome, per esempio #FFD700 (oppure «predefinito») (testo) | da 4 a 11 caratteri |
+| `colore_nome` | no | Colore del nome, per esempio #FFD700 (oppure «predefinito») (testo) | da 1 a 11 caratteri |
 | `trasparente` | no | Sì = nessuno sfondo: solo avatar e testi (il PNG resta trasparente) (sì o no) |  |
 | `larghezza` | no | Larghezza in pixel, da 64 a 2048 (di base 1024) (numero intero) | da 64 a 2048 |
 | `altezza` | no | Altezza in pixel, da 64 a 2048 (di base 400) (numero intero) | da 64 a 2048 |
