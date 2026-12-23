@@ -1241,7 +1241,7 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 - **`/utilidades herramientas cronometro`** — Un cronómetro con los botones Vuelta y Parar.
 - **`/utilidades identidad color`** — Elige el color de tu nombre de la paleta del servidor.
 - **`/utilidades identidad mi-rol`** — Cambia nombre y color de tu rol personal (si el equipo te lo ha concedido).
-- **`/utilidades idioma`** — Muestra o cambia tu idioma personal (italiano o inglés).
+- **`/utilidades idioma`** — Muestra o cambia tu idioma personal.
 - **`/utilidades info`** — Información sobre el bot: versión, invitación y soporte.
 - **`/utilidades mis-sanciones`** — Las sanciones que has recibido en este servidor (solo tú las ves).
 - **`/utilidades novedades`** — Las últimas novedades del bot.

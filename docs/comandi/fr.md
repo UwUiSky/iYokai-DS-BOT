@@ -1242,7 +1242,7 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/utilitaires identité couleur`** — Choisis la couleur de ton nom dans la palette du serveur.
 - **`/utilitaires identité mon-rôle`** — Change nom et couleur de ton rôle personnel (si l'équipe te l'a accordé).
 - **`/utilitaires infos`** — Infos sur le bot : version, invitation et assistance.
-- **`/utilitaires langue`** — Affiche ou change ta langue personnelle (italien ou anglais).
+- **`/utilitaires langue`** — Affiche ou change ta langue personnelle.
 - **`/utilitaires mes-sanctions`** — Les sanctions que tu as reçues sur ce serveur (toi seul les vois).
 - **`/utilitaires nouveautés`** — Les dernières nouveautés du bot.
 - **`/utilitaires outils avatar`** — L'avatar d'un membre en grand, du serveur ou global.

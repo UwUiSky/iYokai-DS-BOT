@@ -18,7 +18,7 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 from core import lingua_richieste as richieste
 from core.orari_logic import MAX_FUSO, cerca_fusi, fuso_esiste
 from core.repositories.utente_fuso_repo import utente_fuso_repo
-from core.i18n import imposta_lingua_utente, lingua_interazione, lingua_server, lingua_utente, t
+from core.i18n import imposta_lingua_utente, lingua_interazione, lingua_server, lingua_utente, lingue_da_scegliere, t
 from core.ui_base import BaseModal, BaseView
 
 _TESTO_ESITO = {
@@ -80,7 +80,7 @@ class LinguaCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "utility",
         nome="lingua",
-        descrizione="Mostra o cambia la tua lingua personale (italiano o inglese).",
+        descrizione="Mostra o cambia la tua lingua personale.",
     )
     @app_commands.describe(
         lingua="Lingua per le risposte che vedi solo tu; vuoto = mostra quella attuale",
@@ -89,8 +89,7 @@ class LinguaCog(CogConGruppi, commands.Cog):
     @app_commands.autocomplete(fuso=_completa_fuso)
     @app_commands.choices(
         lingua=[
-            app_commands.Choice(name="Italiano", value="it"),
-            app_commands.Choice(name="English", value="en"),
+            *(app_commands.Choice(name=nome, value=codice) for codice, nome in lingue_da_scegliere()),
             app_commands.Choice(name="Lingua del server / Server language", value="server"),
         ]
     )

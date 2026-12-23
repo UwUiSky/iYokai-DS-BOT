@@ -1227,7 +1227,7 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 - **`/utility identita colore`** — Scegli il colore del tuo nome dalla tavolozza del server.
 - **`/utility identita ruolo-mio`** — Cambia nome e colore del tuo ruolo personale (se lo staff te l'ha concesso).
 - **`/utility info`** — Informazioni sul bot: versione, invito e supporto.
-- **`/utility lingua`** — Mostra o cambia la tua lingua personale (italiano o inglese).
+- **`/utility lingua`** — Mostra o cambia la tua lingua personale.
 - **`/utility mie-sanzioni`** — Le sanzioni che hai ricevuto in questo server (solo tu le vedi).
 - **`/utility modulo`** — Compila un modulo o una candidatura di questo server.
 - **`/utility novita`** — Le ultime novità del bot.

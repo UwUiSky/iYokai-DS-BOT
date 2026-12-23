@@ -50,7 +50,7 @@ from core.config_history_logic import (
     fine_giornata,
     leggi_data,
 )
-from core.i18n import lingua_interazione, lingue_disponibili, t as tr, testo_per
+from core.i18n import lingua_interazione, lingue_da_scegliere, lingue_disponibili, t as tr, testo_per
 from core.json_sicuro import carica_json
 from core.invio_file import FileTroppoGrande, invia_file_su_interazione
 from core.modules_updated_logic import emetti_modules_updated, stato_moduli
@@ -1052,7 +1052,7 @@ class ConfigHistoryCog(CogConGruppi, commands.Cog):
     )
     @app_commands.describe(language="Codice lingua")
     @app_commands.choices(
-        language=[app_commands.Choice(name=n, value=v) for n, v in (("Italiano", "it"), ("English", "en"))]
+        language=[app_commands.Choice(name=nome, value=codice) for codice, nome in lingue_da_scegliere()]
     )
     async def language_set(
         self, interaction: discord.Interaction, language: app_commands.Choice[str]

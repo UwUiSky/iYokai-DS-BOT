@@ -1245,7 +1245,7 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/werkzeuge snipe bearbeiten`** — Zeigt die letzte in diesem Kanal bearbeitete Nachricht.
 - **`/werkzeuge snipe nachricht`** — Zeigt die letzte in diesem Kanal gelöschte Nachricht.
 - **`/werkzeuge snipe reaktion`** — Zeigt die letzte in diesem Kanal entfernte Reaktion.
-- **`/werkzeuge sprache`** — Zeigt oder ändert deine persönliche Sprache (Italienisch oder Englisch).
+- **`/werkzeuge sprache`** — Zeigt oder ändert deine persönliche Sprache.
 - **`/werkzeuge steckbrief berechtigungen`** — Rechte eines Mitglieds oder des Bots in einem Kanal.
 - **`/werkzeuge steckbrief dienstalter`** — Älteste oder neueste Konten, erste oder letzte Beitretende.
 - **`/werkzeuge steckbrief einladung`** — Steckbrief einer Einladung: Server, Kanal, Mitglieder, Ablauf.

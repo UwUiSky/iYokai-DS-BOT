@@ -48,7 +48,7 @@ from core.command_search_logic import cerca
 from core.config_history_logic import TIPI_MODIFICA
 from core.config_schema import ImpostazioneNonValida
 from core import web_panel_lingua
-from core.i18n import DEFAULT_LANGUAGE, imposta_lingua_utente, t
+from core.i18n import DEFAULT_LANGUAGE, imposta_lingua_utente, lingue_da_scegliere, t
 from core.desktop_licenze import ErroreLicenza
 from core.premium_flags import ModuloNonCambiabile
 from core.livelli_funzione import LivelloNonValido
@@ -482,7 +482,7 @@ def build_app(  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
         ]
         permessi = await ponte.stato_permessi_comandi(guild, request[CHIAVE_UTENTE])
         return _pagina(
-            request, "server.html", guild=guild, stato=stato, categorie=categorie, lingue=web_panel_lingua.lingue_del_server(), permessi=permessi,
+            request, "server.html", guild=guild, stato=stato, categorie=categorie, lingue=lingue_da_scegliere(), permessi=permessi,
             con_impostazioni=ponte.moduli_con_impostazioni(),
         )
 

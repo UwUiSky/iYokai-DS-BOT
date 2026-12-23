@@ -604,7 +604,7 @@ REGISTRO: tuple[TabellaDati, ...] = (
     _t("leveling_copie", "Copie di sicurezza degli XP (30 giorni)",
        colonna_server="guild_id", colonne_attore=("autore_id",), scadenza=Scadenza("scade_il", 0)),
     _t("level_reward_roles", "Ruoli premio per livello", colonna_server="guild_id"),
-    _t("user_language", "Lingua personale (italiano o inglese)",
+    _t("user_language", "Lingua personale",
        colonne_utente=("user_id",), utente="cancella", esporta=True),
     _t("user_app_notes", "Note e liste personali di iYokai App",
        colonne_utente=("user_id",), utente="cancella", esporta=True),

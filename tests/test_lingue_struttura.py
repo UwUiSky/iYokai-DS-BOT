@@ -256,3 +256,19 @@ def test_una_lingua_sconosciuta_non_allarga_la_cache_dei_comandi():
         assert tr.nome_tradotto("ban", codice) is None or codice == "en"
         tr.carica_traduzioni(lingua=codice)
     assert set(tr.carica_tutte()) == prima == set(i18n.LINGUE)
+
+
+def test_i_comandi_fanno_scegliere_tutte_le_lingue_tradotte():
+    """Le lingue erano tutte tradotte, ma i due comandi ne offrivano solo due: l'elenco è uno solo, per comandi e pannello."""
+    from cogs.utility.config_history import ConfigHistoryCog
+    from cogs.utility.lingua import LinguaCog
+    from core.i18n import lingue_da_scegliere, lingue_disponibili
+
+    attese = [codice for codice, _ in lingue_da_scegliere()]
+    assert len(attese) == 10 and set(attese) == set(lingue_disponibili())
+
+    def scelte(metodo, opzione):
+        return [c.value for c in metodo.callback.__discord_app_commands_param_choices__[opzione]]
+
+    assert scelte(ConfigHistoryCog.language_set, "language") == attese
+    assert scelte(LinguaCog.lingua, "lingua") == [*attese, "server"]

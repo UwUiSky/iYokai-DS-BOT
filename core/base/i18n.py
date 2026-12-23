@@ -31,6 +31,19 @@ from typing import Any
 logger = logging.getLogger("iyokai.i18n")
 
 LINGUE: tuple[str, ...] = ("it", "en-US", "de", "es-ES", "fr", "ja", "ko", "ru", "uk", "zh-CN")
+# Ogni lingua con il suo nome, scritto nella lingua stessa: chi la cerca la riconosce anche se non capisce le altre.
+NOMI_LINGUE: tuple[tuple[str, str], ...] = (
+    ("it", "Italiano"),
+    ("en-US", "English"),
+    ("de", "Deutsch"),
+    ("es-ES", "Español"),
+    ("fr", "Français"),
+    ("ja", "日本語"),
+    ("ko", "한국어"),
+    ("ru", "Русский"),
+    ("uk", "Українська"),
+    ("zh-CN", "简体中文"),
+)
 DEFAULT_LANGUAGE = "it"
 LINGUA_RIPIEGO = "en-US"
 CARTELLA_LOCALES = pathlib.Path(__file__).resolve().parent.parent.parent / "locales"
@@ -88,6 +101,12 @@ def lingue_disponibili() -> tuple[str, ...]:
     """I codici (come si salvano nel database) delle lingue che hanno almeno un testo tradotto."""
     catalogo = carica_catalogo()
     return tuple(_SALVATI.get(l, l) for l in LINGUE if catalogo.get(l))
+
+
+def lingue_da_scegliere() -> tuple[tuple[str, str], ...]:
+    """(codice da salvare, nome) di ogni lingua tradotta: l'elenco unico per i comandi e per il pannello."""
+    pronte = set(lingue_disponibili())
+    return tuple((_SALVATI.get(codice, codice), nome) for codice, nome in NOMI_LINGUE if _SALVATI.get(codice, codice) in pronte)
 
 
 class _Sicuro(dict):

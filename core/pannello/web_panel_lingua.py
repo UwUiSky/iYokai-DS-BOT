@@ -17,7 +17,15 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 from aiohttp import web
 from markupsafe import Markup, escape
 
-from core.i18n import DEFAULT_LANGUAGE, LINGUA_RIPIEGO, LINGUE, carica_catalogo, lingua_utente, normalizza_lingua
+from core.i18n import (  # noqa: F401  (NOMI_LINGUE lo usano le pagine)
+    DEFAULT_LANGUAGE,
+    LINGUA_RIPIEGO,
+    LINGUE,
+    NOMI_LINGUE,
+    carica_catalogo,
+    lingua_utente,
+    normalizza_lingua,
+)
 from core.percorsi_comandi import sostituisci_percorsi_semplici
 
 logger = logging.getLogger("iyokai.web_panel_lingua")
@@ -30,20 +38,7 @@ DURATA_COOKIE_SECONDI = 365 * 24 * 3600
 MAX_INTESTAZIONE = 300  # un'intestazione Accept-Language piu' lunga si ignora: nessun browser la manda cosi'
 
 # Il nome di ogni lingua scritto nella lingua stessa, cosi' chi non capisce la pagina trova la sua.
-NOMI_LINGUE: tuple[tuple[str, str], ...] = (
-    ("it", "Italiano"),
-    ("en-US", "English"),
-    ("de", "Deutsch"),
-    ("es-ES", "Español"),
-    ("fr", "Français"),
-    ("ja", "日本語"),
-    ("ko", "한국어"),
-    ("ru", "Русский"),
-    ("uk", "Українська"),
-    ("zh-CN", "简体中文"),
-)
 
-_SALVATA = {"en-US": "en"}  # come `core.i18n._SALVATI`: il codice di en-US nel database
 # Il codice di base di un browser (`de-AT`, `zh`, `en-GB`) e la cartella delle lingue che lo serve.
 _BASE_LINGUA = {"it": "it", "en": "en-US", "de": "de", "es": "es-ES", "fr": "fr", "ja": "ja", "ko": "ko", "ru": "ru", "uk": "uk", "zh": "zh-CN"}
 
@@ -154,14 +149,6 @@ def testo_pagina(chiave: str, lingua: str | None = None, **valori: Any) -> str:
         except (ValueError, IndexError, KeyError, AttributeError):
             return testo
     return testo
-
-
-def lingue_del_server() -> tuple[tuple[str, str], ...]:
-    """Le lingue che si possono scegliere per un server: come si salvano nel database (`en-US` si salva `en`) e il loro nome."""
-    from core.i18n import lingue_disponibili
-
-    disponibili = set(lingue_disponibili())
-    return tuple((_SALVATA.get(codice, codice), nome) for codice, nome in NOMI_LINGUE if _SALVATA.get(codice, codice) in disponibili)
 
 
 def lingua_di(request: web.Request) -> str:
