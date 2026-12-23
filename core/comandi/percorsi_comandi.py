@@ -40,6 +40,7 @@ PERCORSO_A_MANO = re.compile(r"(?<![\w/:<.{)\]-])/(?=[^\W\d_])")
 _ID_RADICI: dict[str, int] = {}
 # Percorsi che si possono eseguire (non gruppi): solo questi diventano menzioni, Discord non rende cliccabile un gruppo.
 _FOGLIE: set[str] = set()
+_NOMI_SCRITTI: dict[str, str] = {}  # si svuota quando cambiano i comandi noti
 
 
 def imposta_id_comandi(ids: Mapping[str, int], foglie: Iterable[str] | None = None) -> None:
@@ -51,6 +52,7 @@ def imposta_id_comandi(ids: Mapping[str, int], foglie: Iterable[str] | None = No
     _ID_RADICI.clear()
     _ID_RADICI.update(nuovi)
     _FOGLIE.clear()
+    _NOMI_SCRITTI.clear()
     _FOGLIE.update(foglie if foglie is not None else nuovi)
 
 
@@ -130,23 +132,26 @@ def percorsi_dell_albero(radici: Iterable[Any]) -> set[str]:
     return trovati
 
 
+def _nomi_scritti() -> dict[str, str]:
+    """{comando o gruppo scritto in una lingua qualunque: percorso italiano}. Si prepara una volta sola; l'italiano vince."""
+    from core.i18n import LINGUE
+
+    if not _NOMI_SCRITTI:
+        noti = sorted({" ".join(p[:n]) for p in (f.split(" ") for f in _FOGLIE) for n in range(1, len(p) + 1)})
+        _NOMI_SCRITTI.update((p, p) for p in noti)
+        for lingua in LINGUE:
+            for percorso in noti:
+                _NOMI_SCRITTI.setdefault(percorso_localizzato(percorso, lingua).lower(), percorso)
+    return _NOMI_SCRITTI
+
+
 def percorso_italiano(scritto: str) -> str:
     """
     Il percorso italiano di un comando (o di un gruppo) scritto a mano con i nomi di una lingua qualunque: «images meme» -> «immagini meme».
     Se è già italiano, o non è un comando noto, torna com'è: chi chiama controlla comunque che esista.
     """
-    from core.i18n import LINGUE
-
     pulito = " ".join((scritto or "").strip().lstrip("/").lower().split())
-    parti = pulito.split(" ")
-    noti = {" ".join(p[: len(parti)]) for p in (f.split(" ") for f in _FOGLIE) if len(p) >= len(parti)}
-    if pulito in noti:
-        return pulito
-    for lingua in LINGUE:
-        for percorso in sorted(noti):
-            if percorso_localizzato(percorso, lingua).lower() == pulito:
-                return percorso
-    return pulito
+    return _nomi_scritti().get(pulito, pulito)
 
 
 async def carica_id_comandi(bot: Any, *guild_ids: int | None) -> int:
