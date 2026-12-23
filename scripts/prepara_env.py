@@ -26,10 +26,13 @@ from urllib.parse import quote, unquote, urlsplit
 RIGA_VARIABILE = re.compile(r"^([A-Z][A-Z0-9_]*)=(.*)$")
 SEGNAPOSTO = "CAMBIAMI"
 # Da compilare a mano: solo l'owner li ha.
-DA_COMPILARE = ("YOKAI_BOT_TOKEN", "OWNER_ID", "MAIN_GUILD_ID")
+# Sono quelli senza cui `core/base/config.py` ferma il bot: un test confronta i due elenchi.
+DA_COMPILARE = (
+    "YOKAI_BOT_TOKEN", "YOKAI_CREATOR_TOKEN", *(f"MUSIC_TOKEN_{i}" for i in range(1, 6)), "OWNER_ID", "MAIN_GUILD_ID",
+)
 # Chiavi a 32 byte in base64 (AES-256-GCM) e password: generate da noi.
 CHIAVI_CIFRATURA = ("OAUTH_ENCRYPTION_KEY", "VERIFY_IP_ENCRYPTION_KEY", "TICKET_TRASCRIZIONI_KEY", "LOG_TESTI_KEY")
-SEGRETI_TESTO = {"LAVALINK_PASSWORD": 24, "WEB_PANEL_SECRET_KEY": 48, "COPIE_DB_CHIAVE": 48}
+SEGRETI_TESTO = {"LAVALINK_PASSWORD": 24, "WEB_PANEL_SECRET_KEY": 48, "COPIE_DB_CHIAVE": 48, "AC_CONFRONTI_CHIAVE": 48}
 NOME_DATABASE = "iyokai_bot"
 UTENTE_DATABASE = "iyokai"
 

@@ -85,9 +85,34 @@ def test_env_esistente_non_si_sovrascrive_e_si_aggiunge_solo_il_nuovo():
 
 
 def test_mancanti_e_password():
-    assert pe.mancanti("YOKAI_BOT_TOKEN=\nOWNER_ID=7\nMAIN_GUILD_ID=0\n") == ["YOKAI_BOT_TOKEN", "MAIN_GUILD_ID"]
+    tutti = "".join(f"{n}=x\n" for n in pe.DA_COMPILARE)
+    assert pe.mancanti(tutti) == []
+    assert pe.mancanti(tutti + "YOKAI_BOT_TOKEN=\nOWNER_ID=7\nMAIN_GUILD_ID=0\n") == ["YOKAI_BOT_TOKEN", "MAIN_GUILD_ID"]
     assert pe.password_database("DATABASE_URL=postgresql://iyokai:CAMBIAMI@h/db\n") is None
     assert pe.password_database("") is None
+
+
+def test_da_compilare_e_cio_che_ferma_il_bot(monkeypatch, capsys):
+    """Senza uno di questi il bot si ferma: se l'installatore non lo dice, accende un servizio che muore a ogni avvio."""
+    from core import config as cfg
+
+    for nome in list(os.environ):
+        if nome.endswith("_TOKEN") or nome.startswith("MUSIC_TOKEN_"):
+            monkeypatch.delenv(nome)
+    base = {n: str(100 + i) for i, n in enumerate(pe.DA_COMPILARE)}
+    base |= {"ENVIRONMENT": "development", "DATABASE_URL": "postgresql://a:b@127.0.0.1/c"}
+    for nome, valore in base.items():
+        monkeypatch.setenv(nome, valore)
+    cfg._load_config()  # con tutti parte
+    for nome in pe.DA_COMPILARE:
+        monkeypatch.setenv(nome, "")
+        with pytest.raises(SystemExit):
+            cfg._load_config()
+        assert nome in "".join(capsys.readouterr())
+        monkeypatch.setenv(nome, base[nome])
+    installa = SCRIPT.read_text(encoding="utf-8")
+    for nome in pe.DA_COMPILARE:
+        assert nome in installa or nome.startswith("MUSIC_TOKEN_") and "MUSIC_TOKEN_{1..5}" in installa
 
 
 def test_cli_permessi_600_e_nessun_segreto_a_video(tmp_path, capfd, monkeypatch):

@@ -131,9 +131,12 @@ passo_env() {
         return
     fi
     if [[ ! -f "$env" && $DOMANDE -eq 1 && -t 0 ]]; then
-        local v
-        read -r -s -p "Token del bot principale (invio per lasciarlo vuoto): " v; echo
-        [[ -n "$v" ]] && export IYOKAI_IN_YOKAI_BOT_TOKEN="$v"
+        local v nome
+        info "Servono 7 token (docs/guide/02-account-e-chiavi.md). Mentre li incolli non si vedono."
+        for nome in YOKAI_BOT_TOKEN YOKAI_CREATOR_TOKEN MUSIC_TOKEN_{1..5}; do
+            read -r -s -p "$nome (invio per lasciarlo vuoto): " v; echo
+            [[ -n "$v" ]] && export "IYOKAI_IN_$nome=$v"
+        done
         read -r -p "ID del tuo account Discord (OWNER_ID, invio per saltare): " v
         [[ "$v" =~ ^[0-9]+$ ]] && export IYOKAI_IN_OWNER_ID="$v"
         read -r -p "ID del server principale (MAIN_GUILD_ID, invio per saltare): " v
@@ -141,7 +144,7 @@ passo_env() {
     fi
     "$py" "$CARTELLA/scripts/prepara_env.py" prepara --env "$env" --esempio "$CARTELLA/.env.example"
     chown "$UTENTE:$UTENTE" "$env"; chmod 600 "$env"
-    unset IYOKAI_IN_YOKAI_BOT_TOKEN IYOKAI_IN_OWNER_ID IYOKAI_IN_MAIN_GUILD_ID
+    unset IYOKAI_IN_YOKAI_BOT_TOKEN IYOKAI_IN_YOKAI_CREATOR_TOKEN IYOKAI_IN_MUSIC_TOKEN_{1..5} IYOKAI_IN_OWNER_ID IYOKAI_IN_MAIN_GUILD_ID
     fatto "file .env (creato o completato, mai sovrascritto, permessi 600)"
     local m
     m=$("$py" "$CARTELLA/scripts/prepara_env.py" mancanti --env "$env" | paste -sd, -)
@@ -215,7 +218,7 @@ passo_servizio() {
     if (( ! SERVIZIO )); then da_fare "installa il servizio di sistema: sudo scripts/installa_servizio.sh"; return 0; fi
     info "Passo 8: servizio di sistema"
     if (( ! PROVA )) && [[ -n "$(python3 "$CARTELLA/scripts/prepara_env.py" mancanti --env "$CARTELLA/.env")" ]]; then
-        avviso "token, OWNER_ID o MAIN_GUILD_ID mancano: il servizio non parte ora. Compila il .env, poi: sudo scripts/installa_servizio.sh"
+        avviso "un token, OWNER_ID o MAIN_GUILD_ID mancano: il servizio non parte ora. Compila il .env, poi: sudo scripts/installa_servizio.sh"
         da_fare "dopo aver compilato il .env: sudo scripts/installa_servizio.sh"
         return 0
     fi
