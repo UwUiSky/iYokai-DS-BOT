@@ -94,3 +94,14 @@ def test_premi_e_monete_non_si_prevedono():
         and any(usa.search(r.split("#")[0]) for r in (RADICE / f).read_text(encoding="utf-8").splitlines())
     }
     assert trovati <= CASO_SEMPLICE | {"core/giochi/drop_logic.py", "core/giochi/fun_logic.py"}  # questi due solo nella docstring
+
+
+def test_le_automazioni_che_scrivono_nel_repository_sono_due_e_mai_da_una_pr():
+    """Un'automazione che scrive è una porta: l'elenco cambia solo con una decisione. La copia della wiki parte solo da main."""
+    scrive = re.compile(r"^\s*[\w-]+:\s*write\b|write-all", re.M)
+    testi = {f: (RADICE / f).read_text("utf-8") for f in WORKFLOW}
+    che_scrivono = {f for f, testo in testi.items() if re.search(scrive, testo)}
+    assert che_scrivono == {".github/workflows/ffmpeg-copia.yml", ".github/workflows/wiki.yml"}
+    assert [f for f in che_scrivono if "pull_request" in testi[f]] == []
+    wiki = testi[".github/workflows/wiki.yml"]
+    assert "if: github.ref == 'refs/heads/main'" in wiki and "persist-credentials: false" in wiki

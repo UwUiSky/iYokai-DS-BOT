@@ -1,0 +1,41 @@
+# Copia le pagine di docs/wiki nella wiki di GitHub ogni volta che cambiano su main.
+# La wiki si modifica solo da docs/wiki: una modifica fatta a mano sul sito si perde alla copia dopo (resta nella cronologia).
+name: wiki
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/wiki/**", "scripts/genera_wiki_github.py", ".github/workflows/wiki.yml"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  copia:
+    # Mai da un altro ramo o da una PR: qui c'è il permesso di scrivere.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Scarica la wiki
+        run: git clone --quiet --depth 1 "https://github.com/${GITHUB_REPOSITORY}.wiki.git" "$RUNNER_TEMP/wiki"
+      - name: Copia le pagine
+        run: python3 scripts/genera_wiki_github.py --copia "$RUNNER_TEMP/wiki"
+      - name: Pubblica
+        working-directory: ${{ runner.temp }}/wiki
+        env:
+          GETTONE: ${{ github.token }}  # nasce per questa esecuzione e scade alla fine; non finisce negli indirizzi né nei log
+        run: |
+          git add --all
+          if git diff --cached --quiet; then echo "Niente di nuovo"; exit 0; fi
+          git -c user.name="Yokai Bot Dev" -c user.email="dev@yokai-bot.local" commit --quiet -m "Pagine aggiornate da ${GITHUB_SHA::8}"
+          git -c credential.helper='!f() { echo username=x-access-token; echo "password=$GETTONE"; }; f' push --quiet origin HEAD
