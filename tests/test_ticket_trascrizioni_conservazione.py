@@ -39,7 +39,7 @@ async def test_il_dato_salvato_non_contiene_il_testo_in_chiaro(conn):
     assert rid
     grezzo = await conn.pool.fetchrow("SELECT * FROM ticket_trascrizioni WHERE id=$1", rid)
     tutto = " ".join(str(v) for v in dict(grezzo).values())
-    assert "4111" not in tutto and "carta" not in tutto and "QUJD" not in tutto and "<html" not in tutto
+    assert "4111 1111" not in tutto and "carta" not in tutto and "QUJD" not in tutto and "<html" not in tutto
     assert logica.apri(grezzo["cifrato"], GUILD, conn.ticket.id, conn.chiave) == [pagina]
     # legato alla riga: copiato su un altro ticket non si apre; con un'altra chiave neppure
     assert logica.apri(grezzo["cifrato"], GUILD, conn.ticket.id + 1, conn.chiave) is None

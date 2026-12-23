@@ -5,6 +5,7 @@ M8 (#115): scheda di moderazione (`/mod-casi scheda`, MOD-106), menu col tasto d
 tasti (MOD-115), «Segnala messaggio» (MOD-105) e `/utility mie-sanzioni` (MOD-114). Database vero.
 """
 
+import re
 from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock
 
@@ -304,7 +305,9 @@ async def test_mie_sanzioni_anonimo_non_nomina_il_moderatore():
     cog = _cog()
     await cog.mie_sanzioni.callback(cog, scena.interazione)
     descr = scena.interazione.response.send_message.call_args.kwargs["embed"].description
-    assert f"Staff di {scena.server.name}" in descr and str(ID_BERSAGLIO) not in descr
+    assert f"Staff di {scena.server.name}" in descr
+    numeri = re.findall(r"\d+", re.sub(r"<t:\d+(:\w)?>", "", descr))  # senza l'ora, che cambia a ogni prova
+    assert str(ID_MODERATORE) not in numeri and str(ID_BERSAGLIO) not in numeri
 
 
 async def test_mie_sanzioni_spente_dal_server():

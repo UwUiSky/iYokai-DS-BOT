@@ -23,8 +23,8 @@ from core.verifica_eta import Esito, Risultato
 from core.verifica_eta_didit import DiditFornitore, risultato_dalla_decisione
 from core.verifica_eta_finta import FornitoreFinto
 
-UTENTE = 111
-ALTRO = 222
+UTENTE = 111222333444555666  # lunghi come quelli veri: uno corto può capitare in un'impronta casuale
+ALTRO = 222333444555666777
 STAFF = 5
 OGGI = datetime(2026, 12, 14, 10, 0, tzinfo=timezone.utc)
 
