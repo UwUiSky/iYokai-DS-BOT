@@ -289,7 +289,7 @@ QT_QPA_PLATFORM=offscreen python3 -m pytest -q tests/test_desktop_gui_*.py
 ```bash
 sudo pacman -S --needed jdk17-openjdk
 # SDK Android fuori dal repository (serve sdkmanager una volta)
-export ANDROID_HOME=/home/$USER/android-sdk     # platforms;android-35, build-tools;35.0.0
+export ANDROID_HOME=/home/$USER/android-sdk     # platforms;android-37.1, build-tools;37.0.0
 
 cd android
 ./gradlew :app:testDebugUnitTest                 # test unitari (senza telefono)

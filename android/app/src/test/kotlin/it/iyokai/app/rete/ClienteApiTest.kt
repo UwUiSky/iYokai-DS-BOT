@@ -49,7 +49,7 @@ class ClienteApiTest {
         assertEquals("android", corpo.getString("piattaforma"))
         assertEquals(impronta, corpo.getString("impronta"))
         assertEquals("Pixel 8", corpo.getString("nome"))
-        assertFalse(String(r.corpo!!).contains(token))
+        assertFalse(String(r.corpo).contains(token))
     }
 
     @Test

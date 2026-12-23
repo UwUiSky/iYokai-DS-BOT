@@ -8,8 +8,8 @@ Decisioni: D155, D179, D180, D193. Issue: #183.
 
 ## Cosa serve per costruirla
 
-- Java 17 o più nuovo e Gradle (il progetto ha già il suo `./gradlew`, versione 8.14).
-- L'SDK di Android **fuori dal repository**, per esempio in `/home/user/android-sdk`: `platforms;android-35` e `build-tools;35.0.0`
+- Java 17 o più nuovo e Gradle (il progetto ha già il suo `./gradlew`, versione 9.9).
+- L'SDK di Android **fuori dal repository**, per esempio in `/home/user/android-sdk`: `platforms;android-37.1` e `build-tools;37.0.0`
   (con `sdkmanager`). Dì a Gradle dov'è: `export ANDROID_HOME=/home/user/android-sdk` (oppure un `local.properties` con `sdk.dir=…`,
   che non va nel repository).
 - Il primo giro scarica da Google e da Maven Central: se risponde «429», basta rilanciare.
