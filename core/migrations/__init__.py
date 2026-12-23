@@ -101,7 +101,7 @@ async def _connessione_con_lock(pool: asyncpg.Pool):
         try:
             yield conn
         finally:
-            await conn.execute("SELECT pg_advisory_unlock($1)", ADVISORY_LOCK_ID)
+            await conn.execute("SELECT pg_advisory_unlock($1)", ADVISORY_LOCK_ID, timeout=TIMEOUT_MIGRAZIONE)
 
 
 async def ensure_schema_migrations_table(pool: asyncpg.Pool) -> None:
@@ -112,7 +112,8 @@ async def ensure_schema_migrations_table(pool: asyncpg.Pool) -> None:
             name        TEXT NOT NULL,
             applied_at  TIMESTAMPTZ NOT NULL DEFAULT now()
         );
-        """
+        """,
+        timeout=TIMEOUT_MIGRAZIONE,
     )
 
 
@@ -130,7 +131,7 @@ async def _applica_una_migrazione(conn: asyncpg.Connection, migrazione: Migratio
 async def _applica_numerate(conn: asyncpg.Connection, migrazioni: list[MigrationFile]) -> list[int]:
     """Da chiamare con il lock già preso su `conn`."""
     await ensure_schema_migrations_table(conn)
-    righe = await conn.fetch("SELECT version FROM schema_migrations")
+    righe = await conn.fetch("SELECT version FROM schema_migrations", timeout=TIMEOUT_MIGRAZIONE)
     gia_applicate = {r["version"] for r in righe}
 
     applicate: list[int] = []
@@ -143,6 +144,7 @@ async def _applica_numerate(conn: asyncpg.Connection, migrazioni: list[Migration
                 "INSERT INTO schema_migrations (version, name) VALUES ($1, $2)",
                 migrazione.version,
                 migrazione.name,
+                timeout=TIMEOUT_MIGRAZIONE,
             )
         applicate.append(migrazione.version)
         logger.info("Migrazione applicata: %s", migrazione.name)

@@ -250,6 +250,31 @@ class TestRunnerSuDatabaseVuoto:
         finally:
             await pool.close()
 
+    async def test_nessuna_query_del_giro_usa_il_limite_del_pool(self, schema_vuoto, tmp_path, monkeypatch):
+        """Su un server lento anche una query piccola del giro può superare il limite del pool: ognuna porta il suo."""
+        _scrivi_migrazione(tmp_path, "0001_veloce.sql", "SELECT 1;")
+        pool = await _pool_su_schema(schema_vuoto)
+        senza = []
+
+        def spia(nome):
+            vera = getattr(asyncpg.Connection, nome)
+
+            async def chiamata(conn, query, *args, timeout=None, **altro):
+                # BEGIN, COMMIT e la pulizia al rilascio le manda asyncpg da solo.
+                if timeout is None and not query.startswith(("BEGIN", "COMMIT")) and "RESET ALL" not in query:
+                    senza.append(query)
+                return await vera(conn, query, *args, timeout=timeout, **altro)
+
+            monkeypatch.setattr(asyncpg.Connection, nome, chiamata)
+
+        spia("execute"), spia("fetch")
+        try:
+            assert await apply_numbered_migrations(pool, tmp_path) == [1]
+            monkeypatch.undo()
+            assert senza == []
+        finally:
+            await pool.close()
+
     async def test_l_attesa_del_lock_non_scade_con_il_command_timeout_del_pool(
         self, schema_vuoto, tmp_path
     ):
