@@ -594,6 +594,18 @@ def e_proprietario(user_id: int | None) -> bool:
     return user_id is not None and user_id == config.OWNER_ID
 
 
+def codice_owner_configurato() -> bool:
+    """C'è `OWNER_TOTP_SECRET`? Senza, le pagine del proprietario restano chiuse, come i comandi delicati di `/owner`."""
+    return bool(config.OWNER_TOTP_SECRET)
+
+
+async def codice_owner_giusto(bot, codice: str) -> bool:
+    """Il secondo codice delle pagine del proprietario: stesso controllo, stesso blocco e stesso avviso dei comandi `/owner`."""
+    from core import owner_totp
+
+    return codice_owner_configurato() and await owner_totp.prova(bot, codice)
+
+
 MAX_SERVER_OWNER = 50
 
 

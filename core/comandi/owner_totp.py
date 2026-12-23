@@ -3,6 +3,7 @@ core/comandi/owner_totp.py
 ==========================
 Il controllo del codice TOTP nei comandi dell'owner: tutto ciò che esegue codice, distrugge, legge dati di persone o
 parla a tutti i server passa da qui, così un account Discord rubato non basta. Al blocco parte un DM all'owner.
+Le pagine owner del pannello web usano lo stesso controllo (`prova`).
 Funzioni coperte: blocco A (voce 12), B2 e B12 (#150)
 """
 
@@ -30,6 +31,20 @@ SECONDI_APERTO = 10 * 60
 _aperto_fino = 0.0
 
 
+async def prova(client: discord.Client, codice: str | None) -> bool:
+    """Il codice è giusto? Un errore di lettura vale come sbagliato. Al blocco avvisa l'owner con un DM."""
+    global _aperto_fino
+    try:
+        esito = await secondo_fattore.verifica(config.OWNER_TOTP_SECRET, codice)
+    except Exception:  # noqa: BLE001 - nel dubbio si chiude
+        logger.exception("Secondo fattore non verificabile.")
+        return False
+    if esito.appena_bloccato:
+        _aperto_fino = 0.0
+        await avvisa_owner_chiave(client, "owner_2fa_bloccato_dm", minuti=secondo_fattore.BLOCCO_SECONDI // 60)
+    return esito.ok
+
+
 async def richiedi(interaction: discord.Interaction, codice: str | None, *, leggero: bool = False) -> bool:
     """
     True se chi scrive è l'owner e il codice è giusto; altrimenti risponde e False: il chiamante si ferma.
@@ -45,18 +60,8 @@ async def richiedi(interaction: discord.Interaction, codice: str | None, *, legg
         return False
     if leggero and codice is None and time.monotonic() < _aperto_fino:
         return True
-    try:
-        esito = await secondo_fattore.verifica(config.OWNER_TOTP_SECRET, codice)
-    except Exception:  # noqa: BLE001 - nel dubbio si chiude
-        logger.exception("Secondo fattore non verificabile.")
-        esito = secondo_fattore.Esito(False)
-    if esito.ok:
+    if await prova(interaction.client, codice):
         _aperto_fino = time.monotonic() + SECONDI_APERTO
         return True
-    if esito.appena_bloccato:
-        _aperto_fino = 0.0
     await interaction.response.send_message(await testo_per(interaction, "owner_2fa_sbagliato"), ephemeral=True)
-    if esito.appena_bloccato:
-        minuti = secondo_fattore.BLOCCO_SECONDI // 60
-        await avvisa_owner_chiave(interaction.client, "owner_2fa_bloccato_dm", minuti=minuti)
     return False

@@ -75,6 +75,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /premium", "POST /premium/patreon/collega", "POST /premium/patreon/scollega", "POST /premium/patreon/sposta",
     ),
     PROPRIETARIO: (
+        "GET /proprietario/codice", "POST /proprietario/codice",
         "GET /proprietario", "POST /proprietario/ai", "POST /proprietario/premium", "POST /proprietario/desktop-licenza", "POST /proprietario/livello", "POST /proprietario/ai-modello", "POST /proprietario/musica", "GET /proprietario/storico-vpn",
         "GET /proprietario/modelli", "GET /proprietario/modelli/{modello}",
         "POST /proprietario/modelli/{modello}/decidi", "POST /proprietario/modelli/{modello}/modifica",

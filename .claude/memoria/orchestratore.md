@@ -15,6 +15,10 @@ Il diario completo fino al 22/12/2026 è in `archivio/orchestratore_fino_al_22-1
 - I cog più grandi rimasti: `role_menus.py`, `actions.py`, `backup.py`; tetto di complessità 26 in `ruff.toml` (può solo scendere).
   Nei test l'area divisa in più file si legge con `tests/support/area.py`.
 
+## Fatto il 23/12
+- Copie automatiche protette dopo un attacco (D228), secondo codice nelle pagine `/proprietario` (D229).
+- Android: Kotlin 2.5.0, plugin 9.5.3, Gradle 9.9.4, Android 37.1. L'iPhone aspetta una scelta dell'owner (`revisione/DA_FARE.md`).
+
 ## Regole imparate
 - Mai impostare `OWNER_ID` o `MAIN_GUILD_ID` per i test: li mette `tests/conftest.py`.
 - Un ramo unito non è verde finché non gira la suite intera: i cricchetti prendono errori lontani dal diff.

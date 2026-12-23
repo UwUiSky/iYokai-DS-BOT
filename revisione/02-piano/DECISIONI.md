@@ -2772,3 +2772,15 @@ animate si rifiutano.
 ## D227 — Ciò che resta sta in `revisione/DA_FARE.md`, non nelle issue (owner), 22/12/2026
 - Le issue aperte solo per una prova o per una cosa già scritta in un documento si chiudono. Si apre una issue per un problema nuovo.
 - La issue #143 resta il registro della sentinella anche da chiusa.
+
+## D228 — Dopo un attacco le copie buone non si sovrascrivono, 23/12/2026
+- **Problema.** Le copie automatiche ruotano: dopo un nuke, in poche ore quelle del server devastato prendevano il posto di quelle buone.
+- **Decisione.** Se dall'ultima copia c'è un caso dell'anti-nuke, o il server ha perso più di metà di ruoli e canali (almeno 6 prima), le
+  ultime due copie automatiche restano per 14 giorni. Due, perché l'ultima può essere stata fatta ad attacco già iniziato.
+  Per i 3 giorni dopo non se ne proteggono altre: un attacco che continua proteggerebbe copie già rovinate.
+  «Ultima automatica» riprende una copia protetta, se c'è. Se il server è pieno si perdono quelle nuove, mai le protette.
+
+## D229 — Il secondo codice anche nelle pagine del proprietario, 23/12/2026
+- Le pagine `/proprietario` cambiano le stesse cose dei comandi `/owner`, ma bastava l'accesso con Discord. Ora chiedono il codice TOTP:
+  apre tutte le pagine del proprietario per 10 minuti, solo in quella sessione del browser. Il controllo sta nella tabella delle rotte, quindi vale da
+  solo anche per una pagina nuova. Stesso blocco dopo 5 errori e stesso DM. Senza `OWNER_TOTP_SECRET` le pagine restano chiuse.

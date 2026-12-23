@@ -162,6 +162,7 @@ async def test_tetto_proposte_in_revisione_per_server(repo):
 
 
 # ---------------------------------------------------------------- pannello
+from tests.test_panel_proprietario import codice_finto, entra_owner
 from tests.test_web_panel_server import ADMIN, _client, _csrf, _entra, ambiente  # noqa: E402,F401
 
 
@@ -193,7 +194,8 @@ async def test_pannello_revisione_solo_owner_e_modifica_validata(web, clean_db, 
     mid = await _proposta(repo, nome="Da rivedere")
     client = await _client(web.app)
     try:
-        await _entra(client)
+        codice_finto(monkeypatch)
+        await entra_owner(client)
         csrf = await _csrf(client, f"/proprietario/modelli/{mid}")
         r = await client.post(f"/proprietario/modelli/{mid}/decidi", data={"csrf": csrf, "scelta": "approva"}, allow_redirects=False)
         assert r.status == 302 and (await repo.leggi_pubblico(mid)) is not None

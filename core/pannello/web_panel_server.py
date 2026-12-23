@@ -26,6 +26,7 @@ from __future__ import annotations
 import logging
 import pathlib
 import asyncio
+import time
 from datetime import datetime, timedelta, timezone
 from itertools import groupby
 from urllib.parse import urlsplit
@@ -57,6 +58,8 @@ logger = logging.getLogger("iyokai.web_panel")
 
 CARTELLA = pathlib.Path(__file__).resolve().parent.parent.parent / "pannello_web"
 DIMENSIONE_MASSIMA_RICHIESTA = 8 * 1024
+PAGINA_CODICE = "/proprietario/codice"  # il secondo codice (TOTP) davanti alle pagine del proprietario
+SECONDI_PROPRIETARIO = 10 * 60  # poi si richiede: una sessione dimenticata aperta non resta padrona del bot
 # Solo i caricamenti di immagini (aspetto del bot, menu dei ruoli): letti a parti, mai con `post()`.
 DIMENSIONE_MASSIMA_CARICAMENTO = immagini.DIMENSIONE_MASSIMA_CARICAMENTO
 MAX_RISULTATI_WIKI = 50
@@ -273,6 +276,11 @@ def build_app(  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
     def _torna(guild_id: int, esito: str) -> web.Response:
         return _vai(f"/server/{guild_id}?esito={esito}")
 
+    proprietario_aperto: dict[str, float] = {}  # impronta della sessione -> fino a quando vale il secondo codice
+
+    def _codice_dato(request: web.Request) -> bool:
+        return proprietario_aperto.get(regole.impronta(request[CHIAVE_TOKEN]), 0.0) > time.monotonic()
+
     # ------------------------------------------------------- middleware
     @web.middleware
     async def sicurezza(request: web.Request, handler):
@@ -327,6 +335,8 @@ def build_app(  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
             return _vai("/accedi")
         if livello == regole_accesso.PROPRIETARIO and not ponte.e_proprietario(request[CHIAVE_UTENTE]):
             return _errore(request, 403, "pw_err_accesso_negato", "pw_err_questa_pagina_e_solo_del_proprietario")
+        if livello == regole_accesso.PROPRIETARIO and risorsa.canonical != PAGINA_CODICE and not _codice_dato(request):
+            return _vai(PAGINA_CODICE)  # un account Discord rubato non deve bastare, come nei comandi /owner
         if request.get(CHIAVE_UTENTE) is not None and regole_accesso.vieta_alla_blacklist(risorsa.canonical) \
                 and await ponte.e_bloccato(request[CHIAVE_UTENTE]):
             return _errore(request, 403, "pw_err_accesso_negato", "pw_err_questa_pagina_non_e_disponibile")
@@ -842,6 +852,25 @@ def build_app(  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
             return _errore(request, 403, "pw_err_accesso_negato", "pw_err_questa_pagina_e_solo_del_proprietario")
         return None
 
+    async def pagina_codice(request: web.Request, sbagliato: bool = False) -> web.StreamResponse:
+        """Il secondo codice (TOTP) prima di ogni pagina del proprietario."""
+        return _pagina(
+            request, "proprietario_codice.html", 403 if sbagliato else 200, sbagliato=sbagliato,
+            configurato=ponte.codice_owner_configurato(), minuti=SECONDI_PROPRIETARIO // 60,
+        )
+
+    async def prova_codice(request: web.Request) -> web.StreamResponse:
+        form, rifiuto = await _modulo_scrittura(request)
+        if rifiuto is not None:
+            return rifiuto
+        if not await ponte.codice_owner_giusto(bot, str(form.get("codice", ""))[:10]):
+            return await pagina_codice(request, sbagliato=True)
+        adesso = time.monotonic()
+        for vecchia in [s for s, fino in proprietario_aperto.items() if fino <= adesso]:
+            del proprietario_aperto[vecchia]
+        proprietario_aperto[regole.impronta(request[CHIAVE_TOKEN])] = adesso + SECONDI_PROPRIETARIO
+        return _vai("/proprietario")
+
     async def pagina_proprietario(request: web.Request) -> web.StreamResponse:
         rifiuto = _solo_proprietario(request)
         if rifiuto is not None:
@@ -1013,6 +1042,8 @@ def build_app(  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
     app.router.add_post(r"/server/{guild_id:\d{1,20}}/ai", salva_ai)
     app.router.add_get("/privacy", privacy)
     app.router.add_get("/termini", termini)
+    app.router.add_get(PAGINA_CODICE, pagina_codice)
+    app.router.add_post(PAGINA_CODICE, prova_codice)
     app.router.add_get("/proprietario", pagina_proprietario)
     app.router.add_get("/proprietario/storico-vpn", storico_vpn_proprietario)
     app.router.add_post("/proprietario/premium", salva_premium_proprietario)

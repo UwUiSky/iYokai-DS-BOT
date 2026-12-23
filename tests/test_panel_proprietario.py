@@ -2,7 +2,7 @@
 tests/test_panel_proprietario.py
 ================================
 Pagine legali pubbliche (privacy e termini, §24.6 e C.5) e pagina del proprietario
-del bot (C.4): moduli premium, server, AI in manutenzione. Stessi punti unici dei comandi.
+del bot (C.4): moduli premium, server, AI in manutenzione. Stessi punti unici dei comandi, dietro il secondo codice.
 """
 
 import pytest
@@ -20,9 +20,28 @@ def _proprietario(monkeypatch, user_id):
     monkeypatch.setattr(panel_bridge, "e_proprietario", lambda uid: uid == user_id)
 
 
+CODICE = "123456"
+
+
 @pytest.fixture
 def owner(monkeypatch):
     _proprietario(monkeypatch, ADMIN)
+    codice_finto(monkeypatch)
+
+
+def codice_finto(monkeypatch):
+    async def giusto(_bot, codice):
+        return codice == CODICE
+
+    monkeypatch.setattr(panel_bridge, "codice_owner_configurato", lambda: True)
+    monkeypatch.setattr(panel_bridge, "codice_owner_giusto", giusto)
+
+
+async def entra_owner(client, codice=CODICE):
+    """Accesso con Discord e poi il secondo codice."""
+    await _entra(client)
+    csrf = await _csrf(client, "/proprietario/codice")
+    return await client.post("/proprietario/codice", data={"csrf": csrf, "codice": codice}, allow_redirects=False)
 
 
 @pytest.mark.asyncio
@@ -81,7 +100,7 @@ async def test_proprietario_solo_per_l_owner(ambiente, owner, monkeypatch):  # n
 async def test_proprietario_cambia_il_premium_come_il_comando(ambiente, owner):  # noqa: F811
     client = await _client(ambiente.app)
     try:
-        await _entra(client)
+        await entra_owner(client)
         pagina = await (await client.get("/proprietario")).text()
         assert "modulo_web" in pagina and "Server di prova" not in pagina and "Nessun server" not in pagina
         csrf = await _csrf(client, "/proprietario")
@@ -113,7 +132,7 @@ async def test_proprietario_mette_l_ai_in_manutenzione(ambiente, owner, monkeypa
     imposta_servizio_ai(servizio)
     client = await _client(ambiente.app)
     try:
-        await _entra(client)
+        await entra_owner(client)
         csrf = await _csrf(client, "/proprietario")
         r = await client.post(
             "/proprietario/ai", data={"csrf": csrf, "attivo": "1", "messaggio": "Torno alle 18"}, allow_redirects=False
@@ -147,7 +166,7 @@ async def test_proprietario_vede_lo_storico_vpn_con_i_nomi_dei_server(ambiente, 
     try:
         r = await client.get("/proprietario/storico-vpn?utente=777", allow_redirects=False)
         assert r.status == 302  # senza accesso
-        await _entra(client)
+        await entra_owner(client)
         pagina = await (await client.get("/proprietario")).text()
         assert pagina.count('action="/proprietario/storico-vpn"') == 1
         assert pagina.index("<title>") < pagina.index("</title>") < pagina.index("Storico VPN/proxy")
@@ -174,7 +193,7 @@ async def test_proprietario_vede_gli_ip_cifrati_nella_pagina_e_nessun_altro(ambi
     assert await verify_ip.salva(GUILD, 779, "8.8.4.4", "bloccato", "k" * 40)
     client = await _client(ambiente.app)
     try:
-        await _entra(client)
+        await entra_owner(client)
         testo = await (await client.get("/proprietario/storico-vpn?utente=779")).text()
         assert "8.8.4.4" in testo and "bloccato" in testo
         _proprietario(monkeypatch, ESTRANEO)
@@ -194,7 +213,7 @@ async def test_proprietario_gestisce_le_licenze_desktop_come_il_comando(ambiente
     await repo.imposta_token(55, "a" * 64)
     client = await _client(ambiente.app)
     try:
-        await _entra(client)
+        await entra_owner(client)
         csrf = await _csrf(client, "/proprietario")
         assert "Licenze di iYokai Desktop" in await (await client.get("/proprietario")).text()
         senza = await client.post("/proprietario/desktop-licenza", data={"utente": "55", "azione": "revoca"})
@@ -235,7 +254,7 @@ async def test_proprietario_cambia_il_livello_di_una_funzione_come_il_comando(am
     monkeypatch.setattr(lf, "_livelli", {})
     client = await _client(ambiente.app)
     try:
-        await _entra(client)
+        await entra_owner(client)
         pagina = await (await client.get("/proprietario")).text()
         assert "ai_immagini" in pagina and 'action="/proprietario/livello"' in pagina and "livfun_" not in pagina
         csrf = await _csrf(client, "/proprietario")
@@ -279,7 +298,7 @@ async def test_proprietario_cambia_tetto_e_modello_dello_stesso_punto_del_comand
     imposta_servizio_ai(servizio)
     client = await _client(ambiente.app)
     try:
-        await _entra(client)
+        await entra_owner(client)
         csrf = await _csrf(client, "/proprietario")
         r = await client.post("/proprietario/ai-modello", data={"csrf": csrf, "tetto_token": "900"}, allow_redirects=False)
         assert r.headers["Location"].endswith("esito=salvato") and (await repo.globali(("tetto_token",))).get("tetto_token") == "900"
@@ -303,7 +322,7 @@ async def test_proprietario_musica_dagli_stessi_punti_dei_comandi(ambiente, owne
 
     client = await _client(ambiente.app)
     try:
-        await _entra(client)
+        await entra_owner(client)
         csrf = await _csrf(client, "/proprietario")
         post = lambda **d: client.post("/proprietario/musica", data={"csrf": csrf, **d}, allow_redirects=False)  # noqa: E731
         r = await post(cosa="parola", valore="Spoiler", extra="aggiungi")
@@ -318,5 +337,77 @@ async def test_proprietario_musica_dagli_stessi_punti_dei_comandi(ambiente, owne
         assert (await post(cosa="fonte", valore="inesistente", extra="acceso")).headers["Location"].endswith("esito=non_valido")
         assert (await post(cosa="altro", valore="x", extra="y")).headers["Location"].endswith("esito=non_valido")
         assert servizio.STATI_FONTE
+    finally:
+        await client.close()
+
+
+# ------------------------------------------------------------ il secondo codice
+@pytest.mark.asyncio
+async def test_senza_il_secondo_codice_ogni_pagina_e_ogni_azione_e_chiusa(ambiente, owner):  # noqa: F811
+    from core import web_panel_accesso as regole
+
+    client = await _client(ambiente.app)
+    try:
+        await _entra(client)
+        csrf = await _csrf(client, "/")
+        rotte = [v.split(" ", 1) for v in regole._VOCI[regole.PROPRIETARIO] if not v.endswith("/codice")]
+        assert len(rotte) >= 12
+        for metodo, percorso in rotte:
+            url = percorso.replace("{modello}", "1") + "?utente=777"
+            r = await client.request(metodo, url, data={"csrf": csrf, "nome": "modulo_web", "attivo": "1"} if metodo == "POST" else None, allow_redirects=False)
+            assert (r.status, r.headers.get("Location")) == (302, "/proprietario/codice"), percorso
+        assert not registry.is_module_premium("modulo_web")
+    finally:
+        await client.close()
+
+
+@pytest.mark.asyncio
+async def test_il_codice_sbagliato_non_apre_e_quello_giusto_vale_solo_in_quella_sessione(ambiente, owner):  # noqa: F811
+    client = await _client(ambiente.app)
+    try:
+        r = await entra_owner(client, "000000")
+        assert r.status == 403 and "Codice sbagliato" in await r.text()
+        assert (await client.get("/proprietario", allow_redirects=False)).status == 302
+        senza = await client.post("/proprietario/codice", data={"codice": CODICE}, allow_redirects=False)
+        assert senza.status == 403  # senza il codice del modulo (CSRF) non si prova nemmeno
+        r = await entra_owner(client)
+        assert r.headers["Location"] == "/proprietario" and (await client.get("/proprietario")).status == 200
+        await _entra(client)  # un accesso nuovo è una sessione nuova: si richiede
+        assert (await client.get("/proprietario", allow_redirects=False)).headers["Location"] == "/proprietario/codice"
+    finally:
+        await client.close()
+
+
+@pytest.mark.asyncio
+async def test_dopo_dieci_minuti_il_codice_si_richiede(ambiente, owner, monkeypatch):  # noqa: F811
+    from types import SimpleNamespace
+
+    from core import web_panel_server as server
+
+    ora = {"adesso": 1000.0}
+    monkeypatch.setattr(server, "time", SimpleNamespace(monotonic=lambda: ora["adesso"]))
+    client = await _client(ambiente.app)
+    try:
+        await entra_owner(client)
+        ora["adesso"] += server.SECONDI_PROPRIETARIO - 1
+        assert (await client.get("/proprietario", allow_redirects=False)).status == 200
+        ora["adesso"] += 2
+        assert (await client.get("/proprietario", allow_redirects=False)).status == 302
+    finally:
+        await client.close()
+
+
+@pytest.mark.asyncio
+async def test_senza_il_segreto_le_pagine_restano_chiuse(ambiente, monkeypatch):  # noqa: F811
+    _proprietario(monkeypatch, ADMIN)
+    monkeypatch.setattr(panel_bridge, "codice_owner_configurato", lambda: False)
+    client = await _client(ambiente.app)
+    try:
+        await _entra(client)
+        testo = await (await client.get("/proprietario")).text()
+        assert "OWNER_TOTP_SECRET" in testo and 'name="codice"' not in testo
+        csrf = await _csrf(client, "/")
+        r = await client.post("/proprietario/codice", data={"csrf": csrf, "codice": CODICE}, allow_redirects=False)
+        assert r.status == 403 and (await client.get("/proprietario", allow_redirects=False)).status == 302
     finally:
         await client.close()

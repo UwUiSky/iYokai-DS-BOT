@@ -2019,6 +2019,8 @@ Serve: log avanzato acceso con l'evento «messaggi cancellati».
 - [ ] `ECO-093` — `/giochi-sala tamburo puntata:10` con due account: entrambi entrano nella sala; si preme a turno; chi trova la sfera rossa è fuori; l'ultimo prende il piatto (moneta) e lo storico lo mostra. Chi non preme entro 30 secondi esce.
 - [ ] `ECO-080` — `/admin-economia limiti negozio_web:sì`, poi apri `<indirizzo del pannello>/n/<id del server>` da fuori Discord: l'elenco del negozio senza accesso; con `negozio_web:no` la pagina dà 404. Un oggetto con `<b>` nel nome si vede come testo.
 - [ ] `SIC-016` — `/founder backup automatico ore:3 copie:2`; dopo 3 ore compare «auto …» in `/admin-backup lista`. Dopo una prova di danno (canale cancellato), il proprietario: `/admin-backup carica ultima_automatica:sì` mostra il menu con solo Ruoli e Canali; «Carica» ricrea ciò che manca. Un amministratore che non è il proprietario è rifiutato.
+- [ ] `SIC-COPIE` — con le copie automatiche accese, in un server di prova cancella più di metà dei canali e aspetta la copia dopo: in `/admin-backup lista` quella di prima c'è ancora e `/admin-backup carica ultima_automatica:sì` riprende lei, non quella rovinata.
+- [ ] `SIC-PANNELLO-CODICE` — come owner apri `/proprietario`: chiede il codice dell'app di autenticazione; con quello giusto si apre, dopo 10 minuti lo richiede. Con un altro browser lo chiede di nuovo.
 
 ## Backup — BKP-004 cancella prima (D133, #121)
 

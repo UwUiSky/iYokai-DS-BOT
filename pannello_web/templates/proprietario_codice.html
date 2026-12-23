@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_prop_codice_titolo') }}{% endblock %}
+{% block corpo %}
+<h1>{{ t('pw_prop_codice_titolo') }}</h1>
+{% if configurato %}
+{% if sbagliato %}<p class="avviso">{{ t('pw_prop_codice_sbagliato') }}</p>{% endif %}
+<p class="tenue">{{ t('pw_prop_codice_testo', minuti=minuti) }}</p>
+<form class="carta" method="post" action="/proprietario/codice" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>{{ t('pw_prop_codice_campo') }} <input type="text" name="codice" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus></label>
+  <button type="submit">{{ t('pw_prop_codice_apri') }}</button>
+</form>
+{% else %}
+<p class="avviso">{{ t('pw_prop_codice_manca') }}</p>
+{% endif %}
+{% endblock %}

@@ -185,3 +185,20 @@ async def test_un_codice_apre_per_dieci_minuti_solo_i_comandi_leggeri(monkeypatc
     assert await chiede("222222", leggero=True) is False  # un codice scritto si controlla sempre
     ora[0] += owner_totp.SECONDI_APERTO + 1
     assert await chiede(None, leggero=True) is False
+
+
+async def test_il_pannello_usa_lo_stesso_codice_dei_comandi(monkeypatch):
+    """Un codice usato sul pannello non vale più nei comandi, e senza segreto il pannello non apre mai."""
+    import time
+
+    from core import panel_bridge
+
+    finto = SimpleNamespace(OWNER_TOTP_SECRET=SEGRETO, OWNER_ID=5)
+    monkeypatch.setattr(owner_totp, "config", finto)
+    monkeypatch.setattr(panel_bridge, "config", finto)
+    giusto = sf.codice_al_passo(SEGRETO, int(time.time() // 30))
+    assert not await panel_bridge.codice_owner_giusto(None, "")
+    assert await panel_bridge.codice_owner_giusto(None, giusto)
+    assert not await owner_totp.richiedi(_dall_owner(), giusto)
+    finto.OWNER_TOTP_SECRET = ""
+    assert not panel_bridge.codice_owner_configurato() and not await panel_bridge.codice_owner_giusto(None, giusto)

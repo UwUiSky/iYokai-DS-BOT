@@ -39,11 +39,12 @@ problema nuovo e si chiude quando il codice è unito. Le prove, passo per passo,
 ## 4. Codice ancora da scrivere
 
 - [ ] **Riepilogo del giorno in un vocale di un minuto** (#142, passo 4): il riepilogo scritto c'è, manca a voce.
-- [ ] **Android:** notifiche push, APK scaricabile dal sito; aggiornare Kotlin (2.0.21), plugin Android (8.7.3) e librerie.
-      La falla nota di Kotlin (GHSA-r937-wjx7-w2jp) è nella cache di compilazione, che non usiamo.
+- [ ] **Android:** notifiche push e APK scaricabile dal sito. Dal 2027 Google chiede agli autori di registrarsi anche per le
+      app fuori dal Play Store: conto completo 25 dollari, oppure gratuito fino a 50 dispositivi. Senza, chi installa deve
+      attivare a mano la «procedura avanzata» (un giorno di attesa).
+- [ ] **iPhone:** l'app non si può far scaricare dal sito (servono l'account Apple a pagamento e requisiti da grande azienda, solo
+      in UE). Strada senza account: app web che si aggiunge alla schermata Home. Decide l'owner.
 - [ ] **AC:** varianti del driver attestate da Microsoft per ogni torneo; servono prima certificato e account (parte 2).
-- [ ] **Copie dopo un attacco:** le copie automatiche nuove possono sostituire quelle buone. Serve fermare la rotazione dopo un nuke.
-- [ ] **Pannello:** chiedere il secondo codice (TOTP) anche nelle pagine owner.
 - [ ] **Chiavi nell'indirizzo** (Pixabay, GIPHY, Tenor, proxycheck): lo vogliono quei servizi; non devono mai finire nei log.
 - [ ] **File ancora grandi:** `role_menus`, `actions`, `backup`.
 
