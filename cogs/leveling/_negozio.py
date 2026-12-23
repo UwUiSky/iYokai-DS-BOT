@@ -177,7 +177,7 @@ class ComandiNegozio:
             await shop_repo.close_role_purchase(acquisto["id"])
 
     # ================================================================
-    # Shop (SPEC.md §15.4)
+    # Shop (SPEC §15.4)
     # ================================================================
 
     @comando_di_gruppo(

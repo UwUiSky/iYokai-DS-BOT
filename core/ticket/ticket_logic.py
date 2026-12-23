@@ -7,7 +7,7 @@ dentro, niente oggetti discord.py. Il cog (cogs/tickets/tickets.py)
 converte gli oggetti Discord veri in questi valori semplici prima di
 chiamare queste funzioni.
 
-Nota su SPEC.md §13.10/§13.11 (transcript automatico): i messaggi si
+Nota su SPEC §13.10/§13.11 (transcript automatico): i messaggi si
 leggono con channel.history(). Senza l'intent Message Content Discord
 consegna testo e allegati vuoti, anche da lì (BUG-5): in quel caso il
 transcript lo dice in testa (MESSAGE_CONTENT_WARNING).
@@ -133,7 +133,7 @@ def build_transcript_text(
 
 def is_first_response(author_id: int, ticket_owner_id: int, author_is_bot: bool) -> bool:
     """
-    SPEC.md §13.12: un messaggio conta come "prima risposta" se non è
+    SPEC §13.12: un messaggio conta come "prima risposta" se non è
     né dell'utente che ha aperto il ticket né di un bot (es. il
     messaggio di benvenuto automatico del bot stesso non deve mai
     contare come risposta di un operatore).
@@ -147,7 +147,7 @@ def merge_support_role_ids(
     legacy_role_id: int | None, extra_role_ids: list[int]
 ) -> list[int]:
     """
-    SPEC.md §13.13: combina il vecchio ruolo di supporto singolo
+    SPEC §13.13: combina il vecchio ruolo di supporto singolo
     (retrocompatibilità — server già configurati prima di questa
     funzionalità) con la nuova lista configurabile, senza duplicati e
     preservando l'ordine di inserimento.

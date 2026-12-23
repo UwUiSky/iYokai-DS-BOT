@@ -1,19 +1,7 @@
 # Memoria di ottimizzatore
 
-## Aggiornata
-20/12/2026 · ramo `fix/async-robustezza` (copia `/home/user/wt-r10a`, db `iyokai_wr10a`) · scheda R10a
+Le trappole dell'area che valgono anche domani. Il lavoro fatto sta nella storia di git.
 
-## In corso
-- Niente a metà. Giro R10a chiuso (4 voci su 4), ramo pubblicato, smoke da fare (orchestratore).
-
-## Fatto
-- R10a voce 4: `raise … from` in voice_audio e web_panel_immagini; `# noqa: F811` con motivo in automod e autoresponder.
-- R10a voce 3: avanzi tolti; 2 erano bug (risultato torneo chiuso in gara, playlist da link sovrascritta detta «salvata»).
-- R10a voce 2: mirror dorme il tempo calcolato (`MirrorRateLimiter.attesa`); `attendi_bot_pronto` aspetta l'evento READY dopo il login.
-- R10a voce 1: I/O bloccante in thread (clip, ripiego AC, sessioni tornei, sandbox, add-local radio) + `tests/support/spia_thread.py`.
-- Punto di partenza: PERF-1…7 di `REVIEW.md` nel quaderno come "da misurare".
-
-## Cose imparate
 - Esistono già `core/base/bounded_cache.py` (cache con tetto) e
   `core/base/memory_guard.py`: si usano quelli, non se ne scrivono altri.
 - Immagini: tetto di 16 MP in `core/immagini/safe_image.py`.
@@ -25,9 +13,3 @@
 - `attendi_bot_pronto`: con un finto il cui `wait_until_ready` torna subito serve la pausa, se no il ciclo gira senza cedere.
 - Una variabile morta che riceve il ritorno di un UPSERT con WHERE o di un `save` → bool spesso nasconde un bug: controllare.
 - ruff ASYNC non vede `unlink` su un valore ritornato (es. `percorso(...).unlink()`): cercarli a mano.
-
-## Aperto
-- `core/voce/voice_audio.py:47`: dopo `proc.kill()` manca `await proc.wait()`.
-- `core/tornei/tornei_sessione_servizio.py:264`: unlink dei pezzi scaduti nel ciclo (fuori scheda R10a).
-- Misurare PERF-1…7 e trasformare in issue quelli confermati.
-- La configurazione della verifica viene letta a ogni ingresso (#133).

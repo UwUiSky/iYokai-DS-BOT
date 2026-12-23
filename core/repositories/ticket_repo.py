@@ -63,7 +63,7 @@ class TicketCategory:
 
 @dataclass(frozen=True)
 class OperatorStats:
-    """SPEC.md §13.12 — statistiche per singolo operatore."""
+    """SPEC §13.12 — statistiche per singolo operatore."""
 
     claimed_count: int
     closed_count: int
@@ -72,7 +72,7 @@ class OperatorStats:
 
 @dataclass(frozen=True)
 class GuildTicketStats:
-    """SPEC.md §13.12 — statistiche complessive del server."""
+    """SPEC §13.12 — statistiche complessive del server."""
 
     total_count: int
     open_count: int
@@ -121,7 +121,7 @@ async def run_migrations(pool: asyncpg.Pool) -> None:
             ON tickets (guild_id, user_id, status);
 
         -- ADD COLUMN IF NOT EXISTS (idempotente): tickets esisteva
-        -- già senza queste colonne — SPEC.md §13.2 (categoria
+        -- già senza queste colonne — SPEC §13.2 (categoria
         -- scelta dal select menu, se configurato), §13.9 (force
         -- close distinto da close normale) e §13.12 (tempo di prima
         -- risposta, per le statistiche per operatore).
@@ -129,7 +129,7 @@ async def run_migrations(pool: asyncpg.Pool) -> None:
         ALTER TABLE tickets ADD COLUMN IF NOT EXISTS first_response_at TIMESTAMPTZ;
         ALTER TABLE tickets ADD COLUMN IF NOT EXISTS force_closed BOOLEAN NOT NULL DEFAULT FALSE;
 
-        -- SPEC.md §13.2: categorie di ticket configurabili, mostrate
+        -- SPEC §13.2: categorie di ticket configurabili, mostrate
         -- come select menu nel pannello quando ne esiste almeno una
         -- per il server (altrimenti resta il bottone unico storico).
         CREATE TABLE IF NOT EXISTS ticket_categories (
@@ -334,7 +334,7 @@ class TicketRepository:
         self, channel_id: int, closed_by: int, force: bool = False, reason: str | None = None
     ) -> bool:
         """
-        SPEC.md §13.9: `force` distingue una force-close (staff, che
+        SPEC §13.9: `force` distingue una force-close (staff, che
         bypassa i controlli di appartenenza fatti nel cog) da una
         close normale, solo per le statistiche — il comportamento di
         chiusura sul DB è identico, cambia solo il flag registrato.
@@ -446,7 +446,7 @@ class TicketRepository:
 
     async def record_first_response(self, channel_id: int, at: datetime) -> bool:
         """
-        SPEC.md §13.12: registra SOLO la prima risposta (il
+        SPEC §13.12: registra SOLO la prima risposta (il
         WHERE ... IS NULL impedisce che un messaggio successivo la
         sovrascriva) — è quello che rende la metrica "tempo di prima
         risposta" e non "tempo dell'ultimo messaggio".
@@ -549,7 +549,7 @@ class TicketRepository:
         return result.endswith(" 1")
 
     # ================================================================
-    # Categorie ticket (SPEC.md §13.2)
+    # Categorie ticket (SPEC §13.2)
     # ================================================================
     async def add_category(
         self, guild_id: int, label: str, category_id: int, emoji: str | None = None, descrizione: str | None = None
@@ -594,7 +594,7 @@ class TicketRepository:
         ]
 
     # ================================================================
-    # Statistiche (SPEC.md §13.12)
+    # Statistiche (SPEC §13.12)
     # ================================================================
     async def get_operator_stats(self, guild_id: int, operator_id: int) -> OperatorStats:
         claimed_count = await self._pool.fetchval(

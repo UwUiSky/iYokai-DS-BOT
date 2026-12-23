@@ -109,7 +109,7 @@ async def run_migrations(pool: asyncpg.Pool) -> None:
         );
 
         -- Aggiunta dopo la creazione iniziale della tabella (decadimento
-        -- settimanale dei coin personali, SPEC.md §15.15) — idempotente,
+        -- settimanale dei coin personali, SPEC §15.15) — idempotente,
         -- sicura da rilanciare su un database già esistente.
         ALTER TABLE leveling_totals
             ADD COLUMN IF NOT EXISTS last_weekly_decay_period TEXT;
@@ -960,7 +960,7 @@ class LevelingRepository:
         coperto, riga nata prima di `created_before` — il primo
         decadimento arriva dopo una settimana intera, non entro un'ora
         dal primo guadagno). Vale per QUALUNQUE membro con coin, in un
-        clan o no (SPEC.md §15.15).
+        clan o no (SPEC §15.15).
         """
         rows = await self._pool.fetch(
             "SELECT DISTINCT guild_id FROM leveling_totals WHERE " + CONDIZIONE_DA_DECADERE,

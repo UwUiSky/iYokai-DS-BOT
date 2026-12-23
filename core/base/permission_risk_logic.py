@@ -1,8 +1,8 @@
 """
 core/base/permission_risk_logic.py
 ==================================
-Logica pura della Permission Risk Heatmap (SPEC.md §7.4, estensione
-del Permission Auditor già previsto — BACKLOG.md §11). Nessuna
+Logica pura della Permission Risk Heatmap (SPEC §7.4, estensione
+del Permission Auditor già previsto). Nessuna
 dipendenza da discord.py: il chiamante (cogs/security/permission_
 heatmap.py) converte i permessi reali di un ruolo in un dizionario
 {nome_permesso: bool} prima di passarlo qui.

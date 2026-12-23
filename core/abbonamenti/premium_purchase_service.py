@@ -2,7 +2,7 @@
 core/abbonamenti/premium_purchase_service.py
 ============================================
 Orchestrazione dell'acquisto di un tier premium via cassa di server
-(SPEC.md §15.15) — l'unico punto che combina insieme:
+(SPEC §15.15) — l'unico punto che combina insieme:
 
 - la data di join del bot nel server (core.database.db, doppio
   cancello temporale)

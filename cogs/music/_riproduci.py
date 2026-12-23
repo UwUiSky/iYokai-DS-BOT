@@ -126,7 +126,7 @@ class Riproduzione:
     ) -> str:
         """
         Messaggio quando NESSUN worker è assegnabile a questo server
-        (SPEC.md §9, cap istanze concorrenti) — due scenari distinti,
+        (SPEC §9, cap istanze concorrenti) — due scenari distinti,
         entrambi confermati esplicitamente dall'utente:
 
         1. Questo server non ha ancora invitato tutte le 5 istanze —
@@ -176,7 +176,7 @@ class Riproduzione:
         suonerà), mai su "il meno carico di tutto il Pool". I link di
         Spotify (`spotify:`) non diventano una ricerca su YouTube Music.
         Se una query Spotify non dà nulla sui nodi pubblici, si ritenta
-        UNA volta sul nodo locale del plugin LavaSrc (SPEC.md §9.5).
+        UNA volta sul nodo locale del plugin LavaSrc (SPEC §9.5).
         Restituisce anche il nodo che ha risposto: il player deve nascere
         lì, perché le tracce dei plugin si suonano solo dove il plugin c'è.
         """
@@ -191,7 +191,7 @@ class Riproduzione:
     async def cerca_stazione(url: str, nodo: wavelink.Node) -> wavelink.Search | None:
         """D168: l'indirizzo di una stazione del catalogo radio (mai scritto dall'utente) va a Lavalink
         se è http/https su porta standard e il nome risolve solo a IP pubblici (`url_e_sicuro`).
-        Fuori dall'elenco chiuso dei link diretti: la rete di Lavalink è isolata (docs/music-lavalink.md)."""
+        Fuori dall'elenco chiuso dei link diretti: la rete di Lavalink è isolata (docs/sviluppo/music-lavalink.md)."""
         if urlparse(url).scheme not in ("http", "https") or not await url_e_sicuro(url):
             logger.info("Stazione radio rifiutata (non pubblica): %s", url[:80])
             return None

@@ -2,7 +2,7 @@
 core/backup/restore_orchestrator.py
 ===================================
 Le due sole chiamate di rete REALI del restore utenti via OAuth2
-(SPEC.md §11.11) — scambio del `code` per un token, e l'aggiunta
+(SPEC §11.11) — scambio del `code` per un token, e l'aggiunta
 effettiva dell'utente al server tramite l'endpoint "Add Guild
 Member" di Discord (questo È il meccanismo `guilds.join`: un bot con
 il proprio token PUT-a un utente in un server usando l'access_token
@@ -15,7 +15,7 @@ Funzioni coperte: SPEC §11.11, M 12.10, M 12.11
 Isolato in una classe con URL base iniettabili (stesso pattern di
 TwitchWatcherService) così i test possono puntare a un server aiohttp
 finto locale invece che a Discord vero — la rete del sandbox di
-sviluppo non raggiunge Discord comunque (vedi PROGRESS.md).
+sviluppo non raggiunge Discord comunque.
 """
 
 from __future__ import annotations

@@ -3,8 +3,7 @@ tests/test_logging_cog_smoke.py
 ==================================
 Smoke test del cog di logging. Il controllo più importante qui non è
 il solito "il cog si carica": è che OGNI listener risulti davvero
-registrato in bot.extra_events — verificato empiricamente (vedi
-PROGRESS.md) che discord.py non registra un metodo on_xxx di un Cog
+registrato in bot.extra_events — verificato empiricamente che discord.py non registra un metodo on_xxx di un Cog
 senza il decorator esplicito @commands.Cog.listener(). Un listener
 scritto ma dimenticato del decorator passerebbe silenziosamente
 inosservato leggendo il codice, ma non qui.

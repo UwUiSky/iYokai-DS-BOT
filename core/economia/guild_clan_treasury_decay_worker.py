@@ -2,18 +2,18 @@
 core/economia/guild_clan_treasury_decay_worker.py
 =================================================
 Servizio periodico che applica il decadimento mensile del 10% sulla
-tesoreria NON SPESA dei clan (SPEC.md §15.14) — stesso pattern di
+tesoreria NON SPESA dei clan (SPEC §15.14) — stesso pattern di
 core/economia/monthly_winners_announcer.py: tick orario, idempotente tramite
 last_decay_period salvato sul clan (un solo decadimento per mese
 anche con riavvii del bot o più tick nello stesso giorno).
 
 Le coin rimosse dal decadimento confluiscono nella cassa del server
-a cui appartiene il clan (SPEC.md §15.15, core.repositories.
+a cui appartiene il clan (SPEC §15.15, core.repositories.
 guild_chest_repo) — stessa destinazione del decadimento settimanale
 sui coin personali (core.weekly_personal_decay_worker), non svaniscono
 mai nel nulla. Il primo decadimento di una gilda arriva solo dopo un
 mese intero dalla sua creazione.
-Funzioni coperte: REVIEW.md LC-8 (errori isolati per server nel giro).
+Funzioni coperte: LC-8 (errori isolati per server nel giro).
 """
 
 from __future__ import annotations

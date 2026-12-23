@@ -1,7 +1,7 @@
 """
 core/alert/youtube_watcher.py
 =============================
-Servizio periodico di YouTube live (SPEC.md §10.4, D5, M 11.1) —
+Servizio periodico di YouTube live (SPEC §10.4, D5, M 11.1) —
 stesso pattern architetturale di core/alert/twitch_watcher.py.
 
 Quota: `search.list` costa 100 unita' a chiamata (BUG-16, LIM-45) e

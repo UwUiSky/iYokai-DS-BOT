@@ -1,14 +1,14 @@
 # Servizio di sistema della sandbox (D62, blocco B): TUTTI i file degli utenti (immagini, PDF, audio, video, testo) si aprono solo qui.
 # Niente ripiego: se il servizio e' fermo il bot rifiuta il lavoro. Il servizio rifiuta ogni lavoro se ha una rete (PrivateNetwork).
 # Servono `ffmpeg` e `ffprobe` di sistema (pacchetto `ffmpeg`) e gli stessi pacchetti Python del bot (pypdf, pillow-heif).
-# Esempio: adatta i percorsi, poi vedi docs/immagini-sandbox.md per l'installazione.
+# Esempio: adatta i percorsi, poi vedi docs/sviluppo/immagini-sandbox.md per l'installazione.
 [Unit]
 Description=iYokai sandbox delle immagini
 After=local-fs.target
 
 [Service]
 Type=simple
-# Utente di sistema senza shell e senza permessi (lo crea lo script nei passi di docs/immagini-sandbox.md).
+# Utente di sistema senza shell e senza permessi (lo crea lo script nei passi di docs/sviluppo/immagini-sandbox.md).
 User=iyokai-sbx
 Group=iyokai-sbx
 # Lo stesso interprete del bot (quello con Pillow e zxing-cpp): senza, il filtro dice «sandbox non disponibile».

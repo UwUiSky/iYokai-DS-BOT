@@ -1,7 +1,7 @@
 """
 core/repositories/blacklist_repo.py
 ======================================
-Blacklist globale (SPEC.md §17.4 utenti, §17.5 server). Cache su
+Blacklist globale (SPEC §17.4 utenti, §17.5 server). Cache su
 entrambi i controlli (BoundedCache, stesso principio già usato per
 is_module_active_for_guild) — is_user_blacklisted()/
 is_guild_blacklisted() girano su OGNI interazione del bot intero

@@ -110,7 +110,7 @@ async def test_server_diversi_non_si_influenzano():
 
 class TestResolveJoinInvite:
     """
-    SPEC.md §8.8 (PROGRESS.md Fase 70): resolve_join_invite() esiste
+    SPEC §8.8: resolve_join_invite() esiste
     apposta perché find_used_invite() MUTA la propria cache ad ogni
     chiamata — chiamarlo due volte per lo stesso join (da due moduli
     diversi, es. Spam Trap e il Logging Avanzato) farebbe sì che la

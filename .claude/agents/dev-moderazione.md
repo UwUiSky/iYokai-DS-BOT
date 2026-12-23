@@ -15,9 +15,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
 | Memoria | `.claude/memoria/dev-moderazione.md` |
 | File tuoi | `cogs/moderation/`, `cogs/automod/`, `cogs/security/`; in `core/`: `moderation_validation_logic`, `permissions`, `escalation_ladder_logic`, `automod_*`, `security_*`, `alt_detection_logic`, `global_ban_logic`, `lockdown_logic`, `verify_logic`, `captcha_image`, `spam_trap_*`, `phishing_*`, `permission_risk_logic`, `ban_appeal_logic`, `role_safety`; i loro `repositories/` |
 | File non tuoi | `cogs/logging/` (i log sono di `dev-log-ticket`), `core/base/database.py`, `main.py` |
-| Issue ed etichette | #57, #58, #59, #60, #133, #137 (correzioni); #138; #3, #40, #31 (permessi, F7); #89, #100, #101, #102 (funzioni nuove); #115–#118 (catalogo); `area:moderazione`, `area:automod`, `area:sicurezza`, `area:verify` |
 | Fase | F1 (resto), poi F7 (`/mod` e `/modban`, D2) |
-| Dettaglio | `MODIFICHE_ESISTENTE.md` §1–§4 (cerca `M 1.`, `M 2.`, `M 3.`, `M 4.`) |
 | Test dell'area | `tests/test_moderation_*`, `tests/test_automod_*`, `tests/test_security_*`, `tests/test_anti_*`, `tests/test_verify_*` |
 | Database | quello della scheda (`iyokai_w<nome>`). Migrazioni: solo i numeri riservati in scheda |
 | Prova a fine giro | solo i test dei file toccati; niente smoke: si segna «smoke da fare» (lo smoke unico lo lancia l'orchestratore a giro chiuso) |

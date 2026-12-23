@@ -1,7 +1,7 @@
 """
 core/repositories/guild_premium_repo.py
 ===========================================
-Persistenza dello sblocco premium via cassa di server (SPEC.md
+Persistenza dello sblocco premium via cassa di server (SPEC
 §15.15). Due responsabilità distinte:
 
 - `guild_premium_purchases`: quali tier (1, 2, 3) sono già stati
@@ -12,7 +12,7 @@ Persistenza dello sblocco premium via cassa di server (SPEC.md
   mese a partire dal massimo tra ora e la scadenza attuale, quindi i
   mesi comprati in momenti diversi si accumulano invece di accavallarsi
 
-La logica di prezzo/tempo minimo (SPEC.md §15.14/§15.15) resta in
+La logica di prezzo/tempo minimo (SPEC §15.14/§15.15) resta in
 core/abbonamenti/premium_pricing_logic.py — questo file si occupa solo della
 persistenza, non decide se un acquisto è ammesso.
 """

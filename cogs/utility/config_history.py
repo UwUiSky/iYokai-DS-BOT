@@ -7,7 +7,7 @@ scrivere) e lingua del server. È solo l'interfaccia comandi: legge e scrive con
 core/base/database.py. Nessun controllo "modulo attivo": deve funzionare
 anche prima che qualunque modulo sia acceso, come /admin-bot setup attiva.
 Funzioni coperte: SPEC §2.1, §2.3 (solo infrastruttura), §2.5, §2.6,
-§2.7; REVIEW.md BUG-6, BUG-31, BUG-32; catalogo #122 (CFG-004, CFG-005), #128 (UTL-228: reset con «anche i dati»).
+§2.7; BUG-6, BUG-31, BUG-32; catalogo #122 (CFG-004, CFG-005), #128 (UTL-228: reset con «anche i dati»).
 """
 
 from __future__ import annotations
@@ -660,7 +660,7 @@ class RollbackConfirmView(BaseView):
 
 class ResetConfirmView(BaseView):
     """
-    SPEC.md §2.1: conferma a due passaggi, stesso schema di
+    SPEC §2.1: conferma a due passaggi, stesso schema di
     RollbackConfirmView — un reset disattiva TUTTI i moduli e
     svuota tutte le settings, non un'azione da eseguire per errore
     con un solo click.
@@ -1029,7 +1029,7 @@ class ConfigHistoryCog(CogConGruppi, commands.Cog):
         )
 
     # ================================================================
-    # SPEC.md §2.3 — Lingua per server
+    # SPEC §2.3 — Lingua per server
     # ================================================================
     @comando_di_gruppo(
         "admin-bot",

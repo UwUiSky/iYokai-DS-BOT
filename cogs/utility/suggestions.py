@@ -1,7 +1,7 @@
 """
 cogs/utility/suggestions.py
 ==============================
-Suggestion System (SPEC.md §14.14 — per i server clienti, distinto
+Suggestion System (SPEC §14.14 — per i server clienti, distinto
 da §14.8 che manda richieste al server dello sviluppatore). Un
 membro propone, il server vota con reazioni native 👍👎, lo staff
 decide con bottoni persistenti (approva/rifiuta) — stesso pattern di

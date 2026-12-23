@@ -15,9 +15,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
 | Memoria | `.claude/memoria/dev-economia.md` |
 | File tuoi | `cogs/leveling/`, `cogs/fun/`; in `core/`: `leveling_logic`, `guild_clan_*`, `clan_*`, `coin_games_logic`, `drop_logic`, `minigames_logic`, `monthly_winners_*`, `weekly_personal_decay_worker`, `rank_card_image`, `fun_logic`, `meme_logic`, `classic_entertainment_logic`, `animal_*`; `repositories/leveling_*`, `guild_clan_repo`, `guild_chest_repo`, `shop_repo`, `profile_repo` |
 | File non tuoi | `core/premium*` (di `dev-core`), `cogs/ai/` (dungeon e boss con AI sono di `dev-ai`; le regole del gioco sono tue) |
-| Issue ed etichette | #65, #71, #135 (correzioni); #83, #86, #99, #111 (funzioni nuove); #124, #125, #131 (catalogo); `area:livelli`, `area:fun` |
 | Fase | F1 (resto), poi F9 e F13 |
-| Dettaglio | `MODIFICHE_ESISTENTE.md` §9 e §15 (cerca `M 9.`, `M 15.`) |
 | Test dell'area | `tests/test_leveling_*`, `tests/test_guild_clan_*`, `tests/test_coin_*`, `tests/test_drop_*`, `tests/test_shop_*` |
 | Database | quello della scheda (`iyokai_w<nome>`). Migrazioni: solo i numeri riservati in scheda |
 | Prova a fine giro | solo i test dei file toccati; niente smoke: si segna «smoke da fare» (lo smoke unico lo lancia l'orchestratore a giro chiuso) |

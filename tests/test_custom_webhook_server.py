@@ -1,7 +1,7 @@
 """
 tests/test_custom_webhook_server.py
 =======================================
-Test dell'endpoint POST /webhook/<token> (SPEC.md §10.8) — repository
+Test dell'endpoint POST /webhook/<token> (SPEC §10.8) — repository
 e canale Discord finti, nessuna vera rete verso Discord: build_app()
 li accetta come parametri per questo esatto motivo (stesso pattern di
 test_restore_web_server.py).

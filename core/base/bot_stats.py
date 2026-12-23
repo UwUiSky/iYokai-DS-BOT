@@ -1,7 +1,7 @@
 """
 core/base/bot_stats.py
 ======================
-Contatori a finestra scorrevole per le statistiche globali (SPEC.md
+Contatori a finestra scorrevole per le statistiche globali (SPEC
 §17.8): comandi/minuto ed errori/minuto. Logica pura — solo
 timestamp e conteggi, nessuna dipendenza da discord.py. Due istanze
 condivise in fondo al file, sul modello di core/abbonamenti/premium.py (registry)

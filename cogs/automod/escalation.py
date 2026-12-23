@@ -1,8 +1,8 @@
 """
 cogs/automod/escalation.py
 =============================
-Smart AutoMod Escalation Ladder (BACKLOG.md §11, estensione di
-SPEC.md §6 AutoMod). Ascolta on_automod_action (l'evento che Discord
+Smart AutoMod Escalation Ladder (estensione di
+SPEC §6 AutoMod). Ascolta on_automod_action (l'evento che Discord
 manda quando una regola AutoMod NATIVA scatta — badword, anti-invite,
 ecc., già configurate da cogs/automod/automod.py) e applica un'azione
 via via più severa in base a quante volte l'utente ha già triggerato

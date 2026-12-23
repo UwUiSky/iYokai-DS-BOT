@@ -1,7 +1,7 @@
 """
 core/moderazione/blacklist_tree.py
 ==================================
-CommandTree personalizzata (SPEC.md §17.4/17.5) — il punto di innesto
+CommandTree personalizzata (SPEC §17.4/17.5) — il punto di innesto
 scelto per bloccare GLOBALMENTE le interazioni di utenti/server in
 blacklist, prima che qualunque comando (di qualunque cog) venga
 eseguito. discord.py chiama interaction_check() su OGNI interazione
@@ -134,6 +134,6 @@ class BlacklistAwareCommandTree(discord.app_commands.CommandTree):
         # CommandTree. Conta i comandi CHE ARRIVANO al dispatch
         # (superano la blacklist), non necessariamente quelli che
         # completano senza errori — proxy ragionevole per "quanto è
-        # attivo il bot", usato da /owner stats (SPEC.md §17.8).
+        # attivo il bot", usato da /owner stats (SPEC §17.8).
         command_counter.record()
         return True

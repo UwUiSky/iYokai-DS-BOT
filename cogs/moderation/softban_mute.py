@@ -1,8 +1,8 @@
 """
 cogs/moderation/softban_mute.py
 ===================================
-Softban e mute via ruolo (SPEC.md §5.1 — due foglie mancanti,
-coincidenti con la proposta indipendente di Gemini in BACKLOG.md §5).
+Softban e mute via ruolo (SPEC §5.1 — due foglie mancanti,
+coincidenti con una proposta indipendente).
 File separato da actions.py solo per non far crescere ulteriormente
 un file già di ~530 righe — stesso modulo MODULE_ACTIONS, stesso
 tier gratuito, stesso pattern a quattro passi.

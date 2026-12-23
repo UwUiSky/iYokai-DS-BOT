@@ -1,7 +1,7 @@
 """
 core/repositories/role_menu_repo.py
 ======================================
-Persistenza dei Role Menu (SPEC.md §14.1-14.3). Due tabelle: il menu
+Persistenza dei Role Menu (SPEC §14.1-14.3). Due tabelle: il menu
 (canale, messaggio, modalità, impostazioni) e le sue opzioni (ruolo,
 emoji, etichetta).
 """

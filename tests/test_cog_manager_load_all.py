@@ -101,7 +101,7 @@ async def test_tutti_i_cog_si_caricano_insieme_senza_collisioni_di_nome():
         assert duplicati == set(), f"Nomi di comando duplicati nell'albero: {duplicati}"
 
         # Guardia di regressione trovata per davvero in questa
-        # sessione (SPEC.md §16.1/§16.8): Discord impone un limite
+        # sessione (SPEC §16.1/§16.8): Discord impone un limite
         # GLOBALE di 100 comandi slash TOP-LEVEL (un gruppo conta
         # come 1, indipendentemente da quanti sotto-comandi contiene
         # — i sotto-comandi NON contano a parte). Sfondarlo fa

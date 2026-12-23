@@ -2,7 +2,7 @@
 tests/test_guild_clan_cog_behavior.py
 =========================================
 Test del comportamento REALE di /clan crea|info|membri|classifica|
-sciogli|tesoreria dona — contro PostgreSQL vero (SPEC.md §15.14,
+sciogli|tesoreria dona — contro PostgreSQL vero (SPEC §15.14,
 primo pezzo di comandi Discord sopra il motore economico già
 esistente).
 """
@@ -417,7 +417,7 @@ async def test_classifica_ordina_per_xp(cog_e_repos):
 
 @pytest.mark.asyncio
 async def test_classifica_mensile_usa_solo_xp_del_mese_corrente(cog_e_repos):
-    """SPEC.md §15.10, variante mensile: /clan classifica period=month
+    """SPEC §15.10, variante mensile: /clan classifica period=month
     deve mostrare la classifica basata su clan_monthly_xp, non su
     clans.total_xp — qui coincidono perché add_xp aggiorna entrambi
     nello stesso periodo, ma il titolo/embed deve riflettere 'questo
@@ -840,7 +840,7 @@ async def test_promuovi_il_capo_non_puo_cambiare_il_proprio_ruolo(cog_e_repos):
 
 # ======================================================================
 # compra-canale — sblocco canali extra (costo in coin + ore vocali
-# accumulate dalla gilda, SPEC.md §15.14)
+# accumulate dalla gilda, SPEC §15.14)
 # ======================================================================
 
 @pytest.mark.asyncio
@@ -967,7 +967,7 @@ async def test_compra_canale_permessi_discord_mancanti_avvisa_e_non_scala(cog_e_
 
 
 # ======================================================================
-# boost individuale / di gilda (SPEC.md §15.14, ×2 per 24h)
+# boost individuale / di gilda (SPEC §15.14, ×2 per 24h)
 # ======================================================================
 
 def _tipo(valore):
@@ -1141,7 +1141,7 @@ async def test_boost_gilda_tesoreria_insufficiente_non_scala_nulla(cog_e_repos):
 
 # ======================================================================
 # tesoreria trasferisci — trasferimento tra gilde dello STESSO owner,
-# ANCHE cross-server (SPEC.md §15.14)
+# ANCHE cross-server (SPEC §15.14)
 # ======================================================================
 
 @pytest.mark.asyncio

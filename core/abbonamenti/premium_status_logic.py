@@ -1,7 +1,7 @@
 """
 core/abbonamenti/premium_status_logic.py
 ========================================
-Logica pura di formattazione per SPEC.md §3.2: "elencare i server in
+Logica pura di formattazione per SPEC §3.2: "elencare i server in
 whitelist" e "visualizzare lo stato premium di tutti i server".
 Nessuna chiamata al database o a Discord qui dentro — solo funzioni
 che prendono dati già letti e restituiscono una riga di testo, così

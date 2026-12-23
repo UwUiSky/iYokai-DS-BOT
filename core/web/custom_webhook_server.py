@@ -2,7 +2,7 @@
 core/web/custom_webhook_server.py
 =================================
 Il piccolo server web che riceve i webhook custom in ingresso da
-servizi terzi (SPEC.md §10.8, la parte "webhook" — la parte RSS/Atom
+servizi terzi (SPEC §10.8, la parte "webhook" — la parte RSS/Atom
 vive già in core/alert/feed_watcher.py, che invece fa polling). Un solo
 endpoint, `POST /webhook/<token>`: il token nell'URL identifica sia
 il server sia il canale di destinazione, e il corpo JSON della
@@ -10,7 +10,7 @@ richiesta diventa il messaggio pubblicato (core.custom_webhook_
 logic.render_webhook_message).
 
 Stesso principio già usato per la callback OAuth2 del restore
-(SPEC.md §11.11, core/backup/restore_web_server.py): `build_app()` accetta
+(SPEC §11.11, core/backup/restore_web_server.py): `build_app()` accetta
 le dipendenze come parametri (repository + bot), niente singleton
 importati direttamente qui dentro, così i test possono passare un
 bot/repository finti senza toccare config.py.
@@ -21,9 +21,6 @@ tentativi con token inesistenti; entrambi controllati prima di
 interrogare il database.
 Dipende da: core/log/redacted_access_log.py (SEC-9), core/sicurezza/webhook_rate_tracker.py (SEC-14)
 """
-
-# DA FARE (issue #67, fase F1): correzioni aperte per questo file in
-#   revisione/02-piano/MODIFICHE_ESISTENTE.md §11 (Feed e alert).
 
 from __future__ import annotations
 

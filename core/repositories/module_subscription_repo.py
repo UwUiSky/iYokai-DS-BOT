@@ -1,7 +1,7 @@
 """
 core/repositories/module_subscription_repo.py
 ==================================================
-Sblocco premium PER MODULO via pagamento mensile o annuale (SPEC.md
+Sblocco premium PER MODULO via pagamento mensile o annuale (SPEC
 §3.1 — richiesto esplicitamente dall'utente: "per ora attivi solo
 sblocco tramite nitro boost, pagamento mensile|annuale"). Nessun
 gateway di pagamento reale integrato qui (Discord non ne fornisce
@@ -17,7 +17,7 @@ Una riga per (guild_id, module_name): uno stesso server può avere
 abbonamenti diversi attivi su moduli diversi, mai un unico switch
 globale come whitelist/nitro boost (quelli sbloccano TUTTI i moduli
 insieme, questo resta scoped al singolo modulo per design, come
-esplicitamente previsto da SPEC.md §3.1 "per modulo").
+esplicitamente previsto da SPEC §3.1 "per modulo").
 """
 
 from __future__ import annotations

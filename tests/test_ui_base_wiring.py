@@ -13,7 +13,7 @@ import: `discord.ui.View`, `from discord import ui`, `import
 discord.ui as x`, `from discord.ui import View [as Y]`.
 
 KNOWN_RAW_VIEWS contiene i punti che oggi violano questa regola
-(REVIEW.md SEC-10). Ogni fix toglie il nome; un nome nuovo fa
+(SEC-10). Ogni fix toglie il nome; un nome nuovo fa
 fallire il test — stesso principio di KNOWN_UNCALLED in
 tests/test_repository_callers.py.
 """

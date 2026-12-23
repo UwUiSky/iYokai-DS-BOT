@@ -6,7 +6,7 @@ Attesa "il bot è pronto" sicura anche prima del login, per i
 del login solleva RuntimeError e discord.ext.tasks chiude il loop per
 sempre; `is_ready()` invece risponde solo False. Dopo il login si aspetta
 l'evento di discord.py, senza controlli periodici.
-Funzioni coperte: REVIEW.md BUG-19.
+Funzioni coperte: BUG-19.
 """
 
 from __future__ import annotations

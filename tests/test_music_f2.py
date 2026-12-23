@@ -4,7 +4,7 @@ tests/test_music_f2.py
 Fase F2 della musica (issue #64, D10): un nodo wavelink per bot, versione
 di Lavalink, scelta esplicita del nodo, radio, brani locali, limiti.
 Nessuna connessione vera a Lavalink o a Discord: la prova sul serio è in
-revisione/03-verifica/VERIFICA_LIVE.md.
+docs/sviluppo/VERIFICA_LIVE.md.
 """
 
 import ast

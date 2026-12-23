@@ -1,7 +1,7 @@
 """
 core/utilita/server_stats_logic.py
 ==================================
-Logica pura di Server Stats (SPEC.md §14.18). Riduce una lista di
+Logica pura di Server Stats (SPEC §14.18). Riduce una lista di
 eventi join/leave (dal log eventi unificato, core/repositories/
 event_log_repo.py) a un conteggio di variazione netta per giorno —
 non tenta di ricostruire la popolazione storica assoluta del server

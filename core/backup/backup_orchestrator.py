@@ -1,7 +1,7 @@
 """
 core/backup/backup_orchestrator.py
 ==================================
-Copia del server principale nel server di backup (SPEC.md §11.1, D8). Un
+Copia del server principale nel server di backup (SPEC §11.1, D8). Un
 admin crea il server di backup e vi invita iYokai Creator; dopo il
 collegamento con il codice (core/backup/backup_link_logic.py) il Creator porta il
 server di backup allo stato corrente: ruoli, canali, emoji, sticker, suoni e

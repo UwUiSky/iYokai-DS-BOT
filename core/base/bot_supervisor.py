@@ -6,7 +6,7 @@ un bot secondario che cade non ferma gli altri, la caduta del principale
 fa uscire il processo con un errore, e su SIGTERM/SIGINT si chiude tutto
 in ordine (servizi periodici, bot, sessioni HTTP, database). Un secondo
 segnale arrivato a chiusura iniziata viene ignorato.
-Funzioni coperte: REVIEW.md BUG-7 (issue #12, #28).
+Funzioni coperte: BUG-7 (issue #12, #28).
 """
 
 from __future__ import annotations

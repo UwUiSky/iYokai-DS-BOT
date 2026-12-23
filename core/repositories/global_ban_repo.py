@@ -1,7 +1,7 @@
 """
 core/repositories/global_ban_repo.py
 ========================================
-Persistenza del "ban globale" (SPEC.md §7.3): il log di propagazione e,
+Persistenza del "ban globale" (SPEC §7.3): il log di propagazione e,
 per SIC-046, le due direzioni per server ("invia" e "ricevi"). L'adesione
 alla rete usa l'infrastruttura già esistente (`db.is_module_active_for_
 guild`/`set_module_active_for_guild` su `guild_config`); la tabella
@@ -9,7 +9,7 @@ guild`/`set_module_active_for_guild` su `guild_config`); la tabella
 (senza riga: in entrambe).
 
 Vedi cogs/security/global_ban.py per il perché questo NON è il ban
-globale via fingerprint/alt-detection descritto in SPEC.md §4.3 (che
+globale via fingerprint/alt-detection descritto in SPEC §4.3 (che
 resta bloccato, correttamente, sulla dipendenza da §4.2 non
 costruita), ma una propagazione cross-server dello STESSO account
 Discord, con opt-in reciproco esplicito.

@@ -3,7 +3,7 @@ tests/test_owner_eval_shell.py
 ==================================
 SEC-13: comportamento REALE di /owner eval, /owner shell e
 /owner cog-load. Copre sia D7 (ENABLE_EVAL spegne i tre comandi) sia
-i bug minori di REVIEW.md §5 (log scritto prima dell'esecuzione,
+i bug minori di §5 (log scritto prima dell'esecuzione,
 defer prima di eseguire, il processo shell viene ucciso al timeout).
 
 BUG-23: il timeout di /owner shell si prova con processi veri — deve

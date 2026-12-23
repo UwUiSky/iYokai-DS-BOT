@@ -2,7 +2,7 @@
 tests/test_tickets_first_response.py
 ========================================
 Test dell'on_message di TicketsCog che registra la prima risposta di
-un operatore (SPEC.md §13.12) contro PostgreSQL reale — stesso
+un operatore (SPEC §13.12) contro PostgreSQL reale — stesso
 pattern di tests/test_moderation_shared_new_helpers.py.
 """
 

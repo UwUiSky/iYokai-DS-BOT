@@ -2,7 +2,7 @@
 core/economia/guild_clan_role_service.py
 ========================================
 Sincronizzazione dei ruoli Discord "Capo Clan"/"Admin Clan" con lo
-stato in database (SPEC.md §15.14). I due ruoli sono CONDIVISI a
+stato in database (SPEC §15.14). I due ruoli sono CONDIVISI a
 livello di server — un solo ruolo "Capo Clan" e un solo ruolo
 "Admin Clan" per TUTTA la gilda Discord, riusati da ogni clan,
 perché Discord non permette a due ruoli di stare alla stessa
@@ -21,7 +21,7 @@ deve mai bloccare un comando già confermato lato dati.
 Il ruolo condiviso viene cercato per nome: prima di assegnarlo passa
 da core.role_safety.check_role_assignable (SEC-4/SEC-17), e se viene
 rifiutato non si assegna (resta solo un avviso nei log).
-Funzioni coperte: SPEC.md §15.14, REVIEW.md SEC-4/SEC-17
+Funzioni coperte: SPEC §15.14, SEC-4/SEC-17
 """
 
 from __future__ import annotations

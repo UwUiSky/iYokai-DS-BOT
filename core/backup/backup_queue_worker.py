@@ -1,12 +1,12 @@
 """
 core/backup/backup_queue_worker.py
 ==================================
-Coda dei job di backup (SPEC.md §11.2) e aggiornamento continuo (§11.17): un loop periodico avviato da main.py.
+Coda dei job di backup (SPEC §11.2) e aggiornamento continuo (§11.17): un loop periodico avviato da main.py.
 Un job alla volta. Il job nasce dal collegamento con il codice (D8) già legato
 al server di backup creato da un admin; il Creator lo porta allo stato
 corrente con il suo client e il proprietario del server principale riceve
 un riepilogo. Il giro parte solo quando il bot principale è pronto.
-Funzioni coperte: SPEC §11.2, §11.17, BKP-008, M 12.1, M 12.2, REVIEW.md BUG-19
+Funzioni coperte: SPEC §11.2, §11.17, BKP-008, M 12.1, M 12.2, BUG-19
 """
 
 from __future__ import annotations
@@ -145,7 +145,7 @@ class BackupQueueWorker:
             return
 
         try:
-            # Mirror in tempo reale (SPEC.md §11.9): sostituisce la mappa precedente.
+            # Mirror in tempo reale (SPEC §11.9): sostituisce la mappa precedente.
             await backup_mirror_repo.save_mapping(
                 main_guild_id=job.main_guild_id,
                 backup_guild_id=backup_guild.id,

@@ -2,7 +2,7 @@
 tests/test_owner_premium_whitelist_list_and_status_all.py
 ==============================================================
 Test del comportamento REALE di /owner whitelist-list e
-/owner premium-status-all (SPEC.md §3.2).
+/owner premium-status-all (SPEC §3.2).
 
 premium-status-all passa da core.premium.get_guild_premium_breakdown,
 che legge dal SINGOLETTO globale core.database.db (import locale

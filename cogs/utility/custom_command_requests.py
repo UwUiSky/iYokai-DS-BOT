@@ -1,7 +1,7 @@
 """
 cogs/utility/custom_command_requests.py
 ===========================================
-Custom Commands — sistema di RICHIESTA (SPEC.md §14.8, "progettato
+Custom Commands — sistema di RICHIESTA (SPEC §14.8, "progettato
 in dettaglio" nello schema originale). Un membro, da QUALUNQUE server
 dove il bot è presente, propone un nuovo comando tramite un modal —
 la richiesta arriva SEMPRE al server principale dello sviluppatore

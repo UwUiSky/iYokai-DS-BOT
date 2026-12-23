@@ -1,7 +1,7 @@
 """
 cogs/security/anti_raid.py
 ==============================
-Anti-Raid (SPEC.md §7.1): rilevamento di un'ondata di join sospetti
+Anti-Raid (SPEC §7.1): rilevamento di un'ondata di join sospetti
 (join rate limit, età account, pattern username/avatar) e risposta
 automatica (quarantena e/o innalzamento del livello di verifica),
 più alert allo staff. Modulo CANDIDATO PREMIUM (come Spam Trap,

@@ -1,7 +1,7 @@
 """
 tests/test_premium_purchase_service.py
 ==========================================
-Test di purchase_premium_tier() contro PostgreSQL reale (SPEC.md
+Test di purchase_premium_tier() contro PostgreSQL reale (SPEC
 §15.15) — verifica l'ORDINE dei controlli (tempo, tier già
 acquistato, saldo) e che la cassa non venga mai toccata se un
 controllo fallisce prima della spesa.

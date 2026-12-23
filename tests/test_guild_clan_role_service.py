@@ -3,7 +3,7 @@ tests/test_guild_clan_role_service.py
 =========================================
 Test di core/economia/guild_clan_role_service.py — sincronizzazione dei ruoli
 Discord condivisi "Capo Clan"/"Admin Clan" e degli overwrite
-per-categoria (SPEC.md §15.14). Nessun database qui: solo oggetti
+per-categoria (SPEC §15.14). Nessun database qui: solo oggetti
 Discord finti fedeli (tests/support/discord_fakes.py).
 
 SEC-4/SEC-17: un ruolo già esistente con quel nome viene assegnato

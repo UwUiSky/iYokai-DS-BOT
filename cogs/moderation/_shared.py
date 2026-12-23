@@ -43,7 +43,7 @@ MODULE_CHANNEL_CONTROL = "moderation_channel_control"
 MODULE_REPORT = "moderation_report"
 
 # Chiave in guild_config.settings per il canale mod-log dedicato
-# (SPEC.md §5.10) — stesso meccanismo generico già usato da
+# (SPEC §5.10) — stesso meccanismo generico già usato da
 # cogs/moderation/report.py per il proprio canale, non una nuova
 # colonna dedicata.
 SETTING_MOD_LOG_CHANNEL = "mod_log_channel_id"
@@ -110,7 +110,7 @@ def join_within_limit(
 
 async def validate_reason(interaction: discord.Interaction, reason: str) -> bool:
     """
-    Controlla che il motivo fornito sia valido (SPEC.md §5.9, "reason
+    Controlla che il motivo fornito sia valido (SPEC §5.9, "reason
     obbligatorio"). Se non lo è, risponde all'utente e restituisce
     False — stesso pattern di ensure_module_enabled: il chiamante fa
     `if not await validate_reason(...): return`.
@@ -159,7 +159,7 @@ async def completa_motivo(interaction: discord.Interaction, current: str) -> lis
 async def post_to_mod_log(guild: discord.Guild, embed: discord.Embed) -> None:
     """
     Pubblica una copia dell'embed di un caso nel canale mod-log
-    dedicato, se configurato (SPEC.md §5.10). Non fa nulla (non
+    dedicato, se configurato (SPEC §5.10). Non fa nulla (non
     solleva, non blocca il comando) se il canale non è configurato o
     non è più raggiungibile — il log dedicato è un'aggiunta, non deve
     mai far fallire l'azione di moderazione vera.

@@ -1,7 +1,7 @@
 """
 tests/test_premium_reload_from_database.py
 ===============================================
-Test di core.premium.reload_premium_flags_from_database (SPEC.md
+Test di core.premium.reload_premium_flags_from_database (SPEC
 §3.3): la ricarica delle flag premium dal DB nel registry in memoria
 all'avvio del bot. Debito reale trovato durante il lavoro su §3
 (nitro boost + abbonamenti): la tabella `premium_module_flags` viene

@@ -123,7 +123,7 @@ async def test_membro_di_clan_ufficializzato_matura_xp_e_coin(repos):
 @pytest.mark.asyncio
 async def test_ore_vocali_accumulate_anche_con_decadimento_a_zero(repos):
     """Un membro fermo da 3+ ore nello stesso canale non guadagna più
-    XP/coin (decadimento a zero, SPEC.md §15.14) ma la sua presenza
+    XP/coin (decadimento a zero, SPEC §15.14) ma la sua presenza
     conta comunque per il requisito di ore vocali accumulate — sono
     due cose diverse per definizione."""
     clan_repo, activity_repo = repos

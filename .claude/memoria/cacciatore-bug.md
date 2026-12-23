@@ -1,18 +1,7 @@
 # Memoria di cacciatore-bug
 
-## Aggiornata
-20/12/2026 · SC5 (main a07fbd74): 5 conf. + 1 plaus. (sincronia ban, clan, tempban dopo sban manuale), prove scratchpad sicurezza/sc5/prove. Prima: campagna sicurezza 10 (#150, main 93f6f1f4): SC1 iniezioni (3 conf., 2 plaus.), SC2 AI/contenuti/permessi (7, 2), SC3 pannello/API/client (5, 3), SC4 driver/servizio AC (main 1bb29e24: 6 falle, 6 debolezze); prove in scratchpad sicurezza/sc1..sc4, righe in `rapporti/bug.md` sezioni SC1-SC4.
-19/12 AC7 (TPM quote, sezione AC7), 14/12 giro6/AC server/AC PC, 06-07/12 `rapporti/caccia_*.md`, giri 16/10–01/11: righe in `rapporti/bug.md`.
+Le trappole dell'area che valgono anche domani. Il lavoro fatto sta nella storia di git.
 
-## In corso
-- Niente a metà.
-
-## Fatto
-- Giri 28/09–16/10 (BUG-19…34, SEC-18…22, F1, giro-core, r3, r4-*, r6*, r7*): dettagli in `rapporti/bug.md`.
-- 21–22/10: r8tkt, r8web, r8uti, r9nsfw, r9mod (fix elencati in `rapporti/bug.md`).
-- 16/11 r3mus-coda e 28/10 r10logt: rilievi in `rapporti/bug.md`.
-
-## Cose imparate
 - AI: cache con chiave «normalizzata» (solo \w) + libreria comune = avvelenamento tra server con caratteri invisibili (tag U+E0000). Filtri «richiesta vietata» non devono valere sui lavori del server (moderazione). guild_id None nelle richieste dell'app = niente regole del server (D55). Testi da libreria comune: niente lore del server che li genera.
 - AC TPM: un'attestazione vale solo con l'AIK legata all'EK (credential activation). Parser DER: `str(int)` oltre 4300 cifre = ValueError generico. SetupDi senza DIGCF_PRESENT = anche i fantasmi.
 - AC (D197): ogni controllo «una volta sola» (giro T-10) lascia scoperto chi entra dopo; ogni check legato alla build va provato attraverso il ricambio (D187) e dopo la chiusura del torneo.
@@ -46,15 +35,3 @@
 - Ruoli premio/self-service (giveaway, conteggio): passare da `check_role_assignable` con l'attore vero. Handler dello scheduler che riprogrammano prima di consegnare: CancelledError = serie doppia. Dati condivisi degli script: chi possiede la chiave.
 - Comandi nuovi: lanciare `tests/test_command_translator.py` (descrizioni en-US). Prove fuori da `tests/`: `PYTHONPATH=. pytest -p tests.conftest -c pytest.ini <file>`.
 - Desktop: Python `/home/user/wt-clip-desktop/.venv/bin/python`, `QT_QPA_PLATFORM=offscreen`; finti in `tests/support/tornei_finto.py`, `tests/test_desktop_gui_aggiornamento.py`. Guardare: osservatori dei moduli chiamati nel filo grafico, consenso legato al torneo (cambio torneo), `_salva` da più fili, stato unico tra canali, `http.client.HTTPException` non è OSError.
-
-## Aperto
-- SC5 20/12: sincronia ban senza gerarchia di B (alta), clan crea/sciogli senza pausa, manage_channels sulla categoria clan, nome gilda grezzo, scadenza tempban dopo sban manuale: aspettano issue e fix.
-- SC1 20/12: ReDoS Traduci (alta), ban dell'import senza gerarchia, CSV backup senza neutralizzare; plaus. re2 senza max_mem, duello doppio: aspettano fix.
-- SC4 20/12 (AC driver/servizio): log in pool paginato sotto spinlock, RIAVVIO forzato da ogni utente (AVVIO apri dalla pipe), BAR scelto dalla FPGA, HasDriver fail-open, squatting della pipe, DesktopExe=python.exe; logica: segreto build estraibile + quote senza corpo, «AVVIO chiudi» spegne i segnali di copertura, IsWindowsPath senza volume, elenco vecchio, relay: aspettano issue e fix.
-- SC3 20/12: staff Desktop senza Livello.MOD, sessione-reg/stato 500, JSON annidato 500, compare_digest/encode non ASCII 500, Kick «mio» senza prova: aspettano fix.
-- SC2 20/12: 7 confermati (cache AI tra server, link mascherati AI, moderazione AI saltata, DM senza tetto, app senza privacy, bottone embed tag, lore in libreria comune) aspettano issue e fix.
-- caccia 19/12 AC7: OID enorme fa cadere il punteggio, AIK non legata all'EK, falsi positivi D205-bis (dischi esterni/fantasma, Discord prima di InstallDate, chiave Cryptography, driver senza file): aspettano fix.
-- caccia 14/12 giro6: CSP senza Google, codice Desktop iscrive «pc», read(n) Drive, ammissione su conflitto, ritiro che tiene l'esenzione: aspettano fix.
-- caccia 14/12 AC server (domanda dopo ricambio, iscrizione dopo T-10, consenso col rinvio, pulizia >5 h) e AC PC: SDDL _DIRITTI, Exec unins000 da setup admin, riavvio dopo PULIZIA, rapporto pulizia perso, IOMMU AMD 0x2010/0x2018; plausibili: rmtree elevato nelle clip, giunzione ProgramData, installatore da %TEMP%.
-- cacce 06/12 (pannello, utilità, economia, backup, musica, ticket/log/vocali, moderazione): rilievi in `rapporti/caccia_*.md`, aspettano issue e fix. Caccia 07/12 Desktop: registrazione al cambio torneo, consenso vecchio mai revocato, spegnimento nel filo grafico, impostazioni azzerate, canale prova→stabile: aspettano issue e fix.
-- r10logt (`/log cerca ruolo`, riapertura letta-poi-scritta), r4-tkt (13/10), giro mod (stato salvato prima dell'azione): senza fix, in `rapporti/bug.md`. r8tkt plausibile: prompt injection su `_ruolo_secondo_ai`. r8web plausibili: limite_accesso condiviso, CGNAT, `token_di_sistema` senza Mod, revoca OAuth solo locale.

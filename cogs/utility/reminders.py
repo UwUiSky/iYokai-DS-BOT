@@ -1,7 +1,7 @@
 """
 cogs/utility/reminders.py
 ============================
-Reminder personali (SPEC.md §14.16). Riusa lo scheduler generico
+Reminder personali (SPEC §14.16). Riusa lo scheduler generico
 (core/base/scheduler.py): nessuna tabella nuova, nessun timer in memoria
 che sparirebbe a un riavvio del bot.
 

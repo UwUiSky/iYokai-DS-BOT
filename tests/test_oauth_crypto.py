@@ -2,7 +2,7 @@
 tests/test_oauth_crypto.py
 ==============================
 Test di core/web/oauth_crypto.py — cifratura AES-256-GCM dei token OAuth
-altrui (SPEC.md §11.11). Nessun I/O, nessun DB: solo cifra/decifra.
+altrui (SPEC §11.11). Nessun I/O, nessun DB: solo cifra/decifra.
 """
 
 import base64

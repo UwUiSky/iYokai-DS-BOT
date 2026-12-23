@@ -243,7 +243,7 @@ async def test_leaderboard_period_filtra_sul_periodo_corrente(repo, clean_db):
 
 
 # ======================================================================
-# Decadimento settimanale coin personali (SPEC.md §15.15)
+# Decadimento settimanale coin personali (SPEC §15.15)
 # ======================================================================
 
 PERIODO = "2026-W39"

@@ -1,7 +1,7 @@
 """
 core/immagini/image_manipulation.py
 ===================================
-Elaborazione VERA dei byte dell'immagine per SPEC.md §16.2 (Image
+Elaborazione VERA dei byte dell'immagine per SPEC §16.2 (Image
 manipulation) — stesso principio di core/immagini/image_thumbnail.py: Pillow
 è sincrono e CPU-bound, il chiamante (il cog) la esegue tramite
 core.safe_image.run_image_task, non qui dentro. Ogni funzione
@@ -11,7 +11,7 @@ Pillow, incluso un file piccolo con dimensioni dichiarate enormi
 far fallire il comando con un errore poco chiaro, solo restituire
 "non è stato possibile elaborare questa immagine". I filtri lavorano
 sempre su un'immagine già ridotta a 2048 px di lato massimo (SEC-20).
-Funzioni coperte: SPEC.md §16.2, REVIEW.md SEC-11, SEC-20
+Funzioni coperte: SPEC §16.2, SEC-11, SEC-20
 """
 
 from __future__ import annotations

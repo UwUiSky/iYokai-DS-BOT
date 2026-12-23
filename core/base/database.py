@@ -68,7 +68,7 @@ class Database:
 
     def __init__(self) -> None:
         self._pool: asyncpg.Pool | None = None
-        # Cache della colonna "modules" per server (BACKLOG.md §1,
+        # Cache della colonna "modules" per server (
         # priorità accettata dopo l'analisi delle proposte esterne):
         # ogni cog che condivide on_message/on_raw_reaction_add
         # (leveling, spam_trap, verify, role_menus, greetings — e in
@@ -208,7 +208,7 @@ class Database:
         la prima volta (`ensure_guild_exists`, chiamato da
         `on_guild_join`, non la sovrascrive più su conflitto — vedi
         quel metodo). Usata dal doppio cancello temporale del
-        premium via cassa (SPEC.md §15.15). None se il server non ha
+        premium via cassa (SPEC §15.15). None se il server non ha
         ancora una riga di configurazione.
         """
         return await self.pool.fetchval(
@@ -257,7 +257,7 @@ class Database:
         changed_by è opzionale (default None) per restare compatibile
         con i chiamanti esistenti che non lo passano ancora — ogni
         scrittura viene comunque registrata nello storico
-        (guild_config_history, BACKLOG.md §11 Config Diff & Rollback),
+        (guild_config_history, Config Diff & Rollback),
         anche con changed_by NULL se l'autore non è noto al chiamante.
         """
         async with self._blocco_server(guild_id):
@@ -364,7 +364,7 @@ class Database:
             )
 
     # ================================================================
-    # Config Diff & Rollback (BACKLOG.md §11, estensione di SPEC.md §2.7)
+    # Config Diff & Rollback (estensione di SPEC §2.7)
     # ================================================================
     async def _record_config_change(
         self,
@@ -530,11 +530,11 @@ class Database:
             await self._record_config_change(guild_id, changed_by, "setting", key, old_value, None)
 
     # ================================================================
-    # Export / Import / Reset configurazione (SPEC.md §2.1/§2.5/§2.6)
+    # Export / Import / Reset configurazione (SPEC §2.1/§2.5/§2.6)
     # ================================================================
     async def get_full_config(self, guild_id: int) -> dict:
         """
-        SPEC.md §2.5 (Esporta configurazione): l'intero stato
+        SPEC §2.5 (Esporta configurazione): l'intero stato
         configurabile di un server in un dict serializzabile in JSON
         — moduli attivi, settings libere, lingua. Usato sia
         dall'export vero e proprio sia da reset/import per registrare
@@ -561,7 +561,7 @@ class Database:
         changed_by: int | None = None,
     ) -> None:
         """
-        SPEC.md §2.6 (Importa configurazione): sovrascrive modules/
+        SPEC §2.6 (Importa configurazione): sovrascrive modules/
         settings/language IN BLOCCO (non un merge) — importare un file
         esportato da un altro server deve riprodurne esattamente lo
         stato, non mescolarlo con quello attuale. Un'unica voce di
@@ -600,7 +600,7 @@ class Database:
         self, guild_id: int, changed_by: int | None = None, *, modules: dict | None = None, settings: dict | None = None
     ) -> None:
         """
-        SPEC.md §2.1 (bottone "Reset configurazione"): torna allo
+        SPEC §2.1 (bottone "Reset configurazione"): torna allo
         stato di un server appena creato — nessun modulo attivo,
         nessuna setting, lingua italiana di default. Registrato come
         un'unica voce di storico (change_type="reset"), ripristinabile
@@ -634,7 +634,7 @@ class Database:
         )
 
     # ================================================================
-    # Lingua per server (SPEC.md §2.3)
+    # Lingua per server (SPEC §2.3)
     # ================================================================
     async def get_guild_language(self, guild_id: int) -> str:
         row = await self.pool.fetchrow(
@@ -691,7 +691,7 @@ class Database:
         invalida_cache_premium(guild_id)  # #145
 
     async def list_premium_whitelist(self) -> list[dict]:
-        """SPEC.md §3.2: esisteva add/remove ma non un modo per
+        """SPEC §3.2: esisteva add/remove ma non un modo per
         ELENCARE la whitelist — l'unico modo per controllarla era
         interrogare il database a mano."""
         righe = await self.pool.fetch(

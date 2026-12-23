@@ -1,7 +1,7 @@
 """
 core/repositories/automod_advanced_repo.py
 ==============================================
-Persistenza dei filtri AutoMod avanzati lato bot (SPEC.md
+Persistenza dei filtri AutoMod avanzati lato bot (SPEC
 §6.3-§6.14): anti-link, anti-spam (messaggi/emoji/sticker/allegati),
 anti-caps, anti-zalgo, anti-mass-mention, le eccezioni per
 canale/ruolo (§6.11/§6.12), le azioni configurabili per violazione
@@ -31,7 +31,7 @@ from core.automod_advanced_logic import (
     ThresholdFilterConfig,
 )
 
-# Azioni valide per una violazione (SPEC.md §6.13). L'ordine qui è
+# Azioni valide per una violazione (SPEC §6.13). L'ordine qui è
 # anche l'ordine di ESECUZIONE quando più azioni sono configurate
 # insieme: "delete" va sempre prima (altrimenti mute/ban su un utente
 # che se ne va per il ban lascerebbe comunque il messaggio incriminato
@@ -239,7 +239,7 @@ async def run_migrations(pool: asyncpg.Pool) -> None:
             updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
         );
 
-        -- Log persistente delle azioni AutoMod avanzate (SPEC.md
+        -- Log persistente delle azioni AutoMod avanzate (SPEC
         -- §6.14) — distinto dal log dei comandi di moderazione
         -- (moderation_cases): qui ogni riga è un evento AUTOMATICO,
         -- non un'azione decisa da un moderatore umano.

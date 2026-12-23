@@ -718,7 +718,9 @@ REGISTRO: tuple[TabellaDati, ...] = (
     _t("ac_ban_eventi", "iYokai AC: storico dei ban dell'hardware: ban, PC nuovi, tentativi, sblocchi (D232)",
        colonne_utente=("user_id",), utente="conserva", server="conserva", esporta=True, escludi_dall_esportazione=("dettaglio",),
        nota="resta per la sicurezza dei tornei; mai l'indirizzo IP"),
-    _t("copie_server", "Copie dei dati di un server: il suo canale database-server e l'ultima copia mandata (D234)", colonna_server="guild_id"),
+    # La riga serve per trovare il post: si segna, e al giro dopo il bot toglie post e riga (core/backup/copia_server.py).
+    _t("copie_server", "Copie di un server: il suo post nel forum dell'owner e l'ultima copia mandata (D234)", colonna_server="guild_id",
+       server="conserva", dopo_purga_server="UPDATE copie_server SET da_togliere = true WHERE guild_id = $1"),
     _t("ac_whitelist", "iYokai AC: whitelist: chi il ban dell'hardware non ferma, in un server o ovunque, e chi l'ha deciso (D233)",
        colonne_utente=("user_id",), colonne_attore=("deciso_da",), utente="conserva", esporta=True,
        nota="senza questa riga il ban tornerebbe a valere; si cancella con un ban nuovo o quando il bot esce dal server"),

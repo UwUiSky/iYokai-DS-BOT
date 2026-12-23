@@ -1,7 +1,7 @@
 """
 core/repositories/youtube_subscription_repo.py
 ===================================================
-Persistenza di YouTube live (SPEC.md §10.4). Una riga per canale
+Persistenza di YouTube live (SPEC §10.4). Una riga per canale
 sottoscritto — stesso schema di twitch_subscription_repo.py: lo
 stato è "era live l'ultima volta che ho controllato", non un ID
 sequenziale come un feed RSS (già usato per "nuovo video", §10.3,

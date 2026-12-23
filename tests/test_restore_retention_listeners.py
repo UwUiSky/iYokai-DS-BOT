@@ -2,7 +2,7 @@
 tests/test_restore_retention_listeners.py
 =============================================
 Test dei listener on_member_ban/on_member_remove/on_member_join di
-RestoreCog (SPEC.md §11.11) — retention dei token OAuth salvati.
+RestoreCog (SPEC §11.11) — retention dei token OAuth salvati.
 """
 
 from datetime import datetime, timedelta, timezone

@@ -7,7 +7,7 @@ Ogni risposta passa da `core/safe_http.safe_richiesta` (timeout, tetto di byte, 
 cache comune `cache_esterna` e diventa una «scheda» neutra rispetto alla lingua (i nomi dei campi sono chiavi
 del catalogo). Le chiavi si leggono da `config/giochi_servizi.env` o dall'ambiente e non finiscono mai nei log.
 Funzioni coperte: SPEC §16 (B9 di #131: FUN-066..070, 073)
-Dipende da: core/web/safe_http.py, core/repositories/cache_esterna_repo.py, docs/servizi_giochi.md
+Dipende da: core/web/safe_http.py, core/repositories/cache_esterna_repo.py, docs/sviluppo/servizi_giochi.md
 """
 
 from __future__ import annotations

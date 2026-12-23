@@ -942,7 +942,7 @@ class ComandiConfigurazione:
         )
 
     # ================================================================
-    # SPEC.md §13.2 — categorie ticket configurabili
+    # SPEC §13.2 — categorie ticket configurabili
     # ================================================================
     @comando_di_gruppo(
         "admin-ticket",
@@ -1057,7 +1057,7 @@ class ComandiConfigurazione:
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
     # ================================================================
-    # SPEC.md §13.13 — ruoli di supporto multipli
+    # SPEC §13.13 — ruoli di supporto multipli
     # ================================================================
     @comando_di_gruppo(
         "admin-ticket",
@@ -1132,7 +1132,7 @@ class ComandiConfigurazione:
         await interaction.response.send_message(", ".join(righe), ephemeral=True)
 
     # ================================================================
-    # SPEC.md §13.12 — statistiche
+    # SPEC §13.12 — statistiche
     # ================================================================
     @comando_di_gruppo(
         "admin-ticket",

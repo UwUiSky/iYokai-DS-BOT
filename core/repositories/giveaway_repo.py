@@ -1,7 +1,7 @@
 """
 core/repositories/giveaway_repo.py
 ======================================
-Persistenza dei giveaway (SPEC.md §15.5, §23.6): giveaway, partecipazioni
+Persistenza dei giveaway (SPEC §15.5, §23.6): giveaway, partecipazioni
 con biglietti, conteggio dei messaggi, giveaway programmati e modelli.
 Funzioni coperte: SPEC §15.5, §23.6 (NF-28)
 Le partecipazioni sono

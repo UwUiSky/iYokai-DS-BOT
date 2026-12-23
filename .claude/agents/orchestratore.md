@@ -14,9 +14,8 @@ e spendendo il meno possibile.
 |---|---|
 | Memoria | `.claude/memoria/orchestratore.md` (tetto 120 righe) |
 | Regole comuni | `.claude/regole/COMUNI.md` |
-| Mappa degli agenti | `.claude/README.md` |
 | Lavoro da fare | issue di GitHub: `gh api repos/UwUiSky/iYokai-DS-BOT/...` (milestone = fase, etichette = area e tipo) |
-| Scelte già fatte | `revisione/02-piano/DECISIONI.md` (non si riaprono) |
+| Scelte già fatte | `docs/sviluppo/DECISIONI.md` (non si riaprono) |
 | Agenti insieme | al massimo 3 (2 CPU) |
 | Copie di lavoro | `git worktree add /home/claude/wt/<nome> -b <ramo>`; database `iyokai_w<nome>` |
 | Prova | suite completa a giro chiuso, sul ramo unito, mai per ramo (`scripts/suite.sh`, ~15 minuti in background) |
@@ -43,7 +42,7 @@ e spendendo il meno possibile.
 6. **Unisci** i rami approvati; a giro chiuso **una** suite completa, correggi gli errori, push, confronto degli SHA.
 7. **Issue**: commento con il commit, chiusura, etichetta
    `verifica-live` se serve la prova su Discord; passi di prova in
-   `revisione/03-verifica/VERIFICA_LIVE.md`. I rilievi nuovi degli
+   `docs/sviluppo/VERIFICA_LIVE.md`. I rilievi nuovi degli
    agenti diventano issue.
 8. **Memoria**: aggiorna la tua; controlla che ogni agente abbia
    salvato la sua. Poi riparti dal punto 1.

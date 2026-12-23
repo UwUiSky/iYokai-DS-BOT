@@ -2,7 +2,7 @@
 main.py
 ========
 Punto di avvio di iYokai Main — include anche le 5 istanze Music
-worker (SPEC.md §9.1), avviate come task concorrenti nello STESSO
+worker (SPEC §9.1), avviate come task concorrenti nello STESSO
 processo (non 6 processi separati — vedi la nota nel corpo di
 main() per il perché). Nello stesso processo girano anche il Creator,
 iYokai Mod e, se ci sono i loro token, l'istanza NSFW (NF-23) e iYokai App
@@ -19,12 +19,9 @@ Ordine di avvio, e perché è in questo ordine:
      cog li usano già nel loro setup()
   5. Connessione a Discord — per ultima, perché tutto il resto deve
      essere pronto PRIMA che arrivino eventi dal gateway
-Funzioni coperte: SPEC §9.1, §11.1, REVIEW.md BUG-7 (avvio isolato dei
+Funzioni coperte: SPEC §9.1, §11.1, BUG-7 (avvio isolato dei
 bot e spegnimento ordinato, vedi core/base/bot_supervisor.py).
 """
-
-# DA FARE (issue #70, fase F1): correzioni aperte per questo file in
-#   revisione/02-piano/MODIFICHE_ESISTENTE.md §14 (Core).
 
 from __future__ import annotations
 
@@ -212,7 +209,7 @@ class iYokaiBot(commands.AutoShardedBot):
         super().__init__(
             command_prefix=commands.when_mentioned,  # niente prefisso testuale
             intents=intents,
-            # CommandTree personalizzata (SPEC.md §17.4/17.5): blocca
+            # CommandTree personalizzata (SPEC §17.4/17.5): blocca
             # globalmente le interazioni di utenti/server in
             # blacklist prima che qualunque comando venga eseguito —
             # vedi core/moderazione/blacklist_tree.py per il perché va passata
@@ -249,7 +246,7 @@ class iYokaiBot(commands.AutoShardedBot):
         # server/utenti.
         self._last_error_alert_at: dict[str, datetime] = {}
 
-        # Riferimento al client Creator (SPEC.md §11.1) — impostato
+        # Riferimento al client Creator (SPEC §11.1) — impostato
         # da main() dopo la costruzione, resta None se il Backup
         # System non è in uso. on_guild_join lo consulta per capire
         # se un server appena raggiunto è il backup atteso di un job
@@ -268,7 +265,7 @@ class iYokaiBot(commands.AutoShardedBot):
         # NF-06: nomi e descrizioni dei comandi in inglese per chi ha Discord in inglese.
         await self.tree.set_translator(TraduttoreYokai())
 
-        # Ricarica lo stato premium per-modulo dal DB (SPEC.md §3.3):
+        # Ricarica lo stato premium per-modulo dal DB (SPEC §3.3):
         # va fatto SOLO dopo load_all_cogs(), perché ogni modulo deve
         # essere già registrato nel registry — vedi il docstring di
         # reload_premium_flags_from_database().
@@ -295,7 +292,7 @@ class iYokaiBot(commands.AutoShardedBot):
         # scheduler — un servizio bot-wide, non legato a un cog.
         memory_guard.start(self)
 
-        # Retention del log eventi unificato (BACKLOG.md §3): pulizia
+        # Retention del log eventi unificato: pulizia
         # una volta al giorno, soglia diversa per server in base allo
         # stato Free/Premium. Stesso pattern di Memory Guard.
         event_log_retention.start(self)
@@ -308,29 +305,29 @@ class iYokaiBot(commands.AutoShardedBot):
         # Canale archivio delle clip: se il .env non lo dà, lo trova o lo crea il bot (AU, D161).
         avvia_archivio_clip(self)
 
-        # Feed watcher (SPEC.md §10.3/10.7/10.8): polling ogni 5
+        # Feed watcher (SPEC §10.3/10.7/10.8): polling ogni 5
         # minuti dei feed RSS/Atom sottoscritti (YouTube, Reddit,
         # RSS qualsiasi) — stesso pattern di Memory Guard/Retention.
         feed_watcher.start(self)
 
-        # Twitch live/offline (SPEC.md §10.1/10.2): resta inattivo
+        # Twitch live/offline (SPEC §10.1/10.2): resta inattivo
         # finché TWITCH_CLIENT_ID/SECRET non sono configurati.
         twitch_watcher.start(self)
 
-        # Kick (SPEC.md §10.13, NF-32): inattivo senza KICK_CLIENT_ID/KICK_CLIENT_SECRET.
+        # Kick (SPEC §10.13, NF-32): inattivo senza KICK_CLIENT_ID/KICK_CLIENT_SECRET.
         kick_watcher.start(self)
 
-        # YouTube live (SPEC.md §10.4): resta inattivo finché
+        # YouTube live (SPEC §10.4): resta inattivo finché
         # YOUTUBE_API_KEY non è configurata (quota a consumo).
         youtube_watcher.start(self)
 
-        # Annuncio automatico dei vincitori a fine mese (SPEC.md
+        # Annuncio automatico dei vincitori a fine mese (SPEC
         # §15.11): tick orario, idempotente tramite database.
         monthly_winners_announcer.start(self)
         economia_autolavoro.start(self)  # ECO-050
         economia_registro.start(self)  # ECO-006: un riepilogo al minuto, solo per i server che lo accendono
 
-        # Giveaway (SPEC.md §15.5): ri-registra le view persistenti
+        # Giveaway (SPEC §15.5): ri-registra le view persistenti
         # per ogni giveaway ancora attivo - altrimenti i pulsanti
         # "Partecipa" dei messaggi già inviati smetterebbero di
         # rispondere dopo un riavvio del bot.
@@ -345,7 +342,7 @@ class iYokaiBot(commands.AutoShardedBot):
         guild_clan_expiry_worker.start(self)
         weekly_personal_decay_worker.start(self)
 
-        # Bacheca clan (SPEC.md §15.10): annuncio automatico della top
+        # Bacheca clan (SPEC §15.10): annuncio automatico della top
         # 3 gilde a fine mese, tick orario, idempotente tramite
         # database — stesso pattern di monthly_winners_announcer sopra.
         clan_leaderboard_announcer.start(self)
@@ -463,12 +460,12 @@ class iYokaiBot(commands.AutoShardedBot):
         fallback decisa in core/utilita/welcome_logic.py: canale di sistema
         → primo canale scrivibile → DM al proprietario.
 
-        Un server in blacklist (SPEC.md §17.5) viene lasciato SUBITO,
+        Un server in blacklist (SPEC §17.5) viene lasciato SUBITO,
         prima di ensure_guild_exists e del messaggio di benvenuto —
         non ha senso configurare o dare il benvenuto a un server che
         il bot deve comunque abbandonare.
 
-        Un server di backup collegato o con una copia in corso (SPEC.md
+        Un server di backup collegato o con una copia in corso (SPEC
         §11.1) passa dagli stessi controlli (blacklist, configurazione,
         presenza) ma non riceve il messaggio di benvenuto.
         """
@@ -530,7 +527,7 @@ class iYokaiBot(commands.AutoShardedBot):
         """
         Catena di fallback GENERICA (estratta da _send_welcome_message
         quando è servita una seconda volta, per /owner system announce —
-        SPEC.md §17.7): system_channel → primo canale scrivibile → DM
+        SPEC §17.7): system_channel → primo canale scrivibile → DM
         al proprietario. `contesto` è solo per i log, non cambia il
         comportamento — permette di distinguere nei log "benvenuto
         fallito" da "annuncio fallito" senza duplicare la logica.
@@ -715,7 +712,7 @@ async def main() -> None:
 
     bot = iYokaiBot()
 
-    # Le 5 istanze Music worker (SPEC.md §9.1) girano nello STESSO
+    # Le 5 istanze Music worker (SPEC §9.1) girano nello STESSO
     # processo del bot principale, come task asyncio concorrenti —
     # non 6 processi separati. Decisione presa per due motivi: (1)
     # il bot principale deve poter instradare /music play verso il worker
@@ -730,7 +727,7 @@ async def main() -> None:
     fleet = MusicFleet(worker_bots)
     bot.music_fleet = fleet
 
-    # Auto-leave su canale vuoto (SPEC.md §9.9): lo stesso gestore su
+    # Auto-leave su canale vuoto (SPEC §9.9): lo stesso gestore su
     # TUTTI e 6 i bot (main + 5 worker) — un player inattivo può
     # appartenere a qualunque dei 6 client, ognuno con la propria
     # connessione voce indipendente. I worker non caricano cog (core/
@@ -742,7 +739,7 @@ async def main() -> None:
     for client in (bot, *worker_bots):
         client.add_listener(_on_wavelink_inactive_player, "on_wavelink_inactive_player")
 
-    # iYokai Creator (SPEC.md §11.1): applicazione Discord separata,
+    # iYokai Creator (SPEC §11.1): applicazione Discord separata,
     # resta SEMPRE sotto il limite di 10 server (crea senza mai
     # restare — core/backup/backup_orchestrator.py la fa uscire subito dopo
     # ogni backup completato). bot.backup_creator_client resta None
@@ -786,11 +783,11 @@ async def main() -> None:
     backup_main_permissions = discord.Permissions(administrator=True)
     backup_queue_worker.start(creator, bot, backup_main_permissions)
 
-    # Snapshot settimanale utenti (SPEC.md §11.10).
+    # Snapshot settimanale utenti (SPEC §11.10).
     backup_snapshot_worker.start(bot)
 
     # Server web che riceve la callback OAuth2 del restore utenti
-    # (SPEC.md §11.11) — attivo solo se l'utente ha configurato le
+    # (SPEC §11.11) — attivo solo se l'utente ha configurato le
     # credenziali OAuth2; altrimenti resta disattivato senza bloccare
     # l'avvio (il modulo restore resta semplicemente inutilizzabile
     # finché non viene configurato).
@@ -826,7 +823,7 @@ async def main() -> None:
             "tutti configurati: server callback restore utenti disattivato."
         )
 
-    # Server web che riceve i webhook custom in ricezione (SPEC.md
+    # Server web che riceve i webhook custom in ricezione (SPEC
     # §10.8) — a differenza del server restore sopra non richiede
     # credenziali esterne, ma parte solo se esiste già almeno un
     # webhook configurato (SEC-14): nessun motivo di tenere una porta

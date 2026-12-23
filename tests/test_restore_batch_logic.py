@@ -1,7 +1,7 @@
 """
 tests/test_restore_batch_logic.py
 =====================================
-Test di plan_restore_action (SPEC.md §11.11) — logica pura.
+Test di plan_restore_action (SPEC §11.11) — logica pura.
 """
 
 from core.repositories.restore_oauth_repo import (

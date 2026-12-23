@@ -1,7 +1,7 @@
 """
 cogs/security/anti_nuke.py
 ==============================
-Anti-Nuke (SPEC.md §7.2): rilevamento di azioni distruttive di massa
+Anti-Nuke (SPEC §7.2): rilevamento di azioni distruttive di massa
 (cancellazione canali/ruoli, webhook, emoji/sticker, mass ban/kick)
 ed intervento automatico sull'autore, più recovery best-effort e
 alert allo staff. Modulo CANDIDATO PREMIUM, come Anti-Raid.

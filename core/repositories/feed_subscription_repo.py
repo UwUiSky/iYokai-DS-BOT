@@ -1,7 +1,7 @@
 """
 core/repositories/feed_subscription_repo.py
 ===============================================
-Persistenza di Custom RSS/Alert (SPEC.md §10.3, §10.7, §10.8, §10.9).
+Persistenza di Custom RSS/Alert (SPEC §10.3, §10.7, §10.8, §10.9).
 Una riga per feed sottoscritto — un server può seguire più feed
 (YouTube, Reddit, RSS qualsiasi) contemporaneamente, ognuno con il
 proprio canale di destinazione e template di messaggio.

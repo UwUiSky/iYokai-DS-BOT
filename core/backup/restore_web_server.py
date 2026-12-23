@@ -2,7 +2,7 @@
 core/backup/restore_web_server.py
 =================================
 Il piccolo server web che riceve la callback OAuth2 di Discord dopo
-che un utente autorizza il restore (SPEC.md §11.11) — un solo
+che un utente autorizza il restore (SPEC §11.11) — un solo
 endpoint, `GET /oauth/callback`, niente di più (nessun pannello,
 nessuna sessione: lo "state" nella query string porta già tutto il
 contesto necessario, vedi core/backup/restore_oauth_logic.py).
@@ -37,7 +37,7 @@ from core.role_safety import motivo_ruolo_automatico_non_assegnabile
 logger = logging.getLogger("iyokai.restore_web_server")
 
 # target_guild_id=0 nello stato significa "solo consenso, nessun
-# restore da fare ora" (SPEC.md §11.11 modalità A — raccolta del
+# restore da fare ora" (SPEC §11.11 modalità A — raccolta del
 # token al momento della verifica in un server nuovo, prima che
 # esista un qualunque server di destinazione verso cui fare
 # guilds.join): l'utente è già dove deve essere, si salva solo il

@@ -108,7 +108,7 @@ class TicketsCog(ComandiConfigurazione, ComandiLavoro, Trascrizioni, ChiusuraTic
             logger.info("Ticket chiuso perché il suo thread %s è stato cancellato.", payload.thread_id)
 
     # ================================================================
-    # SPEC.md §13.12 — traccia la prima risposta nel canale ticket
+    # SPEC §13.12 — traccia la prima risposta nel canale ticket
     # ================================================================
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message) -> None:

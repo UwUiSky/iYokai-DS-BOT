@@ -1,7 +1,7 @@
 """
 core/repositories/sticky_message_repo.py
 ============================================
-Persistenza degli Sticky Messages (SPEC.md §14.13). Una riga per
+Persistenza degli Sticky Messages (SPEC §14.13). Una riga per
 canale (non per server: un server può avere sticky diversi in canali
 diversi).
 """

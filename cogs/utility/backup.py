@@ -682,7 +682,7 @@ class BackupCog(CogConGruppi, commands.Cog):
     )
     async def promuovi_backup(self, interaction: discord.Interaction) -> None:
         """
-        SPEC.md §11.13 — il backup promosso diventa main senza backup:
+        SPEC §11.13 — il backup promosso diventa main senza backup:
         un admin ne crea uno nuovo con /admin-backup crea (un bot non può
         creare server, D8). La coppia storica resta per /admin-backup ripristino utenti.
 

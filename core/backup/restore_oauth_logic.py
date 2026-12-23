@@ -80,7 +80,7 @@ def _derive_signing_key(oauth_encryption_key_b64: str) -> bytes:
     if not oauth_encryption_key_b64:
         raise RestoreStateSigningError(
             "OAUTH_ENCRYPTION_KEY non è impostata: il restore utenti via "
-            "OAuth2 (SPEC.md §11.11) resta disattivato finché non viene "
+            "OAuth2 (SPEC §11.11) resta disattivato finché non viene "
             "configurata."
         )
     prima = next((p.strip() for p in oauth_encryption_key_b64.split(",") if p.strip()), "")

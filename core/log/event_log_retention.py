@@ -1,7 +1,7 @@
 """
 core/log/event_log_retention.py
 ===============================
-Pulizia periodica del log eventi unificato (BACKLOG.md §3): elimina
+Pulizia periodica del log eventi unificato: elimina
 le voci più vecchie della retention di ciascun server (30 giorni
 Free, 180 Premium — core/log/event_log_retention_logic.py), una volta al
 giorno. Stesso pattern architetturale di core/base/memory_guard.py: una
@@ -12,7 +12,7 @@ A differenza di Memory Guard (un solo controllo bot-wide), qui la
 retention è PER SERVER — ogni server può essere Free o Premium
 indipendentemente — quindi il tick itera bot.guilds e controlla lo
 stato premium di ciascuno prima di decidere la soglia da applicare.
-Funzioni coperte: REVIEW.md LC-8 (errori isolati per server nel giro).
+Funzioni coperte: LC-8 (errori isolati per server nel giro).
 """
 
 from __future__ import annotations

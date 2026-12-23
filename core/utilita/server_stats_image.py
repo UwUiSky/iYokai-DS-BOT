@@ -1,14 +1,14 @@
 """
 core/utilita/server_stats_image.py
 ==================================
-Rendering VERO del grafico di crescita giornaliera (SPEC.md §14.18)
+Rendering VERO del grafico di crescita giornaliera (SPEC §14.18)
 — stesso principio di core/immagini/image_thumbnail.py: Pillow è sincrono e
 CPU-bound, il chiamante lo esegue in asyncio.to_thread, non qui
 dentro. Barre disegnate a mano con ImageDraw invece di aggiungere
 matplotlib come nuova dipendenza — un grafico a barre semplice non ha
 bisogno di una libreria di plotting completa, e matplotlib
 trascinerebbe numpy con sé su una macchina già limitata (Oracle Free
-Tier, vedi PROGRESS.md).
+Tier).
 """
 
 from __future__ import annotations

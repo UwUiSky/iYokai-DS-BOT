@@ -271,7 +271,7 @@ async def test_cache_non_mischia_server_diversi():
 
 
 # ====================================================================
-# Config Diff & Rollback (BACKLOG.md §11)
+# Config Diff & Rollback
 # ====================================================================
 @pytest.mark.asyncio
 async def test_set_module_active_registra_una_voce_di_storico():
@@ -549,7 +549,7 @@ async def test_config_history_non_mischia_server_diversi():
 
 
 # ================================================================
-# SPEC.md §2.1/§2.5/§2.6 — reset/export/import configurazione
+# SPEC §2.1/§2.5/§2.6 — reset/export/import configurazione
 # ================================================================
 _CFG_GUILD_ID = 777777909
 
@@ -710,7 +710,7 @@ async def test_guild_language_default_e_scrittura():
 
 @pytest.mark.asyncio
 async def test_list_premium_whitelist_riflette_add_e_remove():
-    # SPEC.md §3.2: esisteva add/remove ma non un modo per elencare.
+    # SPEC §3.2: esisteva add/remove ma non un modo per elencare.
     database = Database()
     await database.connect()
     try:

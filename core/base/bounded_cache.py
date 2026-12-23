@@ -2,7 +2,7 @@
 core/base/bounded_cache.py
 ==========================
 Cache LRU (Least Recently Used) con dimensione massima —
-SPEC.md §1.5, e il pezzo che sblocca "Limitazione dimensione cache"
+SPEC §1.5, e il pezzo che sblocca "Limitazione dimensione cache"
 sotto §1.3 Memory Guard.
 
 Perché serve: alcune strutture del progetto tengono stato in memoria

@@ -1,7 +1,7 @@
 """
 cogs/utility/role_menus.py
 =============================
-Role Menu (SPEC.md §14.1-14.3: Reaction Roles, Button Roles, Select
+Role Menu (SPEC §14.1-14.3: Reaction Roles, Button Roles, Select
 Menu Roles). Modulo gratuito — assunzione dichiarata: lo schema
 originale non specifica esplicitamente Free/Premium per questa voce
 di §14, e una funzionalità così comune e leggera è ragionevolmente

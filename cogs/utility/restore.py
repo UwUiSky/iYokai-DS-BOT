@@ -1,7 +1,7 @@
 """
 cogs/utility/restore.py
 ===========================
-Restore massivo utenti via OAuth2 (SPEC.md §11.11/§11.12) — comandi
+Restore massivo utenti via OAuth2 (SPEC §11.11/§11.12) — comandi
 /admin-backup ripristino modo e /admin-backup ripristino utenti, più i listener che tengono
 aggiornata la retention dei token salvati (uscita spontanea/kick/
 ban, come concordato esplicitamente con l'utente).
@@ -496,7 +496,7 @@ class RestoreCog(CogConGruppi, commands.Cog):
         return ""
 
     # ------------------------------------------------------------
-    # Listener: retention (SPEC.md §11.11)
+    # Listener: retention (SPEC §11.11)
     # ------------------------------------------------------------
     @commands.Cog.listener()
     async def on_member_ban(self, guild: discord.Guild, user: discord.abc.User) -> None:

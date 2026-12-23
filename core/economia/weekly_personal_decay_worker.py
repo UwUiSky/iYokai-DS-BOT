@@ -3,7 +3,7 @@ core/economia/weekly_personal_decay_worker.py
 =============================================
 Servizio periodico che applica il decadimento SETTIMANALE del 10%
 sui coin PERSONALI di QUALUNQUE membro con un saldo in
-`leveling_totals` — in un clan o no (SPEC.md §15.15, richiesta
+`leveling_totals` — in un clan o no (SPEC §15.15, richiesta
 esplicita dell'utente, distinto dal decadimento MENSILE sulla
 tesoreria di clan gestito da core.guild_clan_treasury_decay_worker).
 Stesso pattern di quel worker e di core.monthly_winners_announcer:
@@ -15,7 +15,7 @@ Le coin rimosse dal decadimento confluiscono nella cassa del server
 di appartenenza (core.repositories.guild_chest_repo) — non svaniscono
 mai nel nulla. Il primo decadimento di un utente arriva solo dopo una
 settimana intera dalla sua prima riga.
-Funzioni coperte: REVIEW.md LC-8 (errori isolati per server nel giro).
+Funzioni coperte: LC-8 (errori isolati per server nel giro).
 """
 
 from __future__ import annotations

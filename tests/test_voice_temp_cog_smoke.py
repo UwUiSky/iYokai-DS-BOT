@@ -6,7 +6,7 @@ verifica esplicitamente che CreateVoiceView sia persistente (non si
 accontenta che setup() non sollevi eccezioni), e come per il logging
 verifica esplicitamente che on_voice_state_update compaia in
 bot.extra_events (non basta il nome del metodo, serve il decorator
-@commands.Cog.listener() — vedi le due lezioni già in PROGRESS.md).
+@commands.Cog.listener() — due lezioni già imparate).
 """
 
 import discord

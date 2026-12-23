@@ -1,7 +1,7 @@
 """
 core/musica/music_fleet.py
 ==========================
-Gestore della flotta Music (SPEC.md §9.1/9.2). Il bot principale non
+Gestore della flotta Music (SPEC §9.1/9.2). Il bot principale non
 entra MAI in vocale per /music play — instrada verso una delle 5 istanze
 worker (client Discord separati con il proprio token, connessi allo
 stesso Pool Lavalink condiviso — verificato prima di scrivere questo
@@ -33,7 +33,7 @@ from core.repositories.music_session_repo import music_session_repo
 
 # Permessi minimi richiesti a un'istanza worker per unirsi e parlare
 # in un canale vocale — usati per generare il link d'invito quando
-# manca a un server (SPEC.md §9, cap istanze concorrenti).
+# manca a un server (SPEC §9, cap istanze concorrenti).
 # use_soundboard: gli effetti sonori (NF-35) partono dal bot musicale del canale.
 WORKER_INVITE_PERMISSIONS = discord.Permissions(
     view_channel=True, connect=True, speak=True, use_soundboard=True
@@ -127,7 +127,7 @@ class MusicFleet:
         Gli indici (1-based) delle istanze worker NON invitate in
         questo server — usato sia per escluderle dall'assegnazione
         sopra sia per decidere il messaggio giusto quando nessun
-        worker è disponibile (SPEC.md §9, cap istanze concorrenti):
+        worker è disponibile (SPEC §9, cap istanze concorrenti):
         se qui manca almeno un'istanza delle 5, la soluzione è
         invitarla; se sono già tutte presenti ma tutte occupate
         altrove, la soluzione è un'estensione del limite globale.
@@ -224,7 +224,7 @@ class MusicFleet:
 
 async def handle_inactive_player(player, fleet: MusicFleet) -> None:
     """
-    Gestore condiviso di "wavelink_inactive_player" (SPEC.md §9.9,
+    Gestore condiviso di "wavelink_inactive_player" (SPEC §9.9,
     auto-leave su canale vuoto — il timeout stesso, 300s di default,
     è già gestito internamente da wavelink/Lavalink tramite Node.
     inactive_player_timeout; qui serve solo REAGIRE all'evento:

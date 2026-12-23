@@ -1,7 +1,7 @@
 """
 core/backup/backup_creator_bot.py
 =================================
-Bot minimale iYokai Creator (SPEC.md §11.1, D8). Nessun comando proprio:
+Bot minimale iYokai Creator (SPEC §11.1, D8). Nessun comando proprio:
 entra nel server di backup creato da un admin, lo porta allo stato corrente
 del server principale e lo tiene aggiornato (core/backup/backup_orchestrator.py).
 Ha un'applicazione separata perché i limiti di frequenza di Discord valgono

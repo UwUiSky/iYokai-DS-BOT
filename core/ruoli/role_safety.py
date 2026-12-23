@@ -6,7 +6,7 @@ che un ruolo venga assegnato a qualcuno — sia in fase di
 configurazione (un admin sceglie il ruolo per shop/level-roles/role
 menu/verify/vocali temporanei) sia in fase di assegnazione vera e
 propria (il ruolo può aver cambiato permessi nel frattempo).
-Funzioni coperte: REVIEW.md SEC-4/SEC-17 (issue #10, #14, #29, #32).
+Funzioni coperte: SEC-4/SEC-17 (issue #10, #14, #29, #32).
 """
 
 from __future__ import annotations

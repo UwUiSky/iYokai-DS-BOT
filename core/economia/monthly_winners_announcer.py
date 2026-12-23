@@ -1,7 +1,7 @@
 """
 core/economia/monthly_winners_announcer.py
 ==========================================
-Servizio periodico dell'annuncio vincitori a fine mese (SPEC.md
+Servizio periodico dell'annuncio vincitori a fine mese (SPEC
 §15.11) e della top 10 della settimana (LIV-061) — stesso pattern di core/alert/feed_watcher.py: tasks.loop avviato
 una volta da main.py, non un Cog.
 

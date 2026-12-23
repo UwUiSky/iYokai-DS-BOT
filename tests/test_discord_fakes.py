@@ -4,7 +4,7 @@ tests/test_discord_fakes.py
 Dimostra che ogni finto di tests/support/discord_fakes.py rifiuta una
 chiamata con una firma sbagliata (autospec), a differenza di un finto
 scritto a mano che accetterebbe qualunque argomento.
-Funzioni coperte: metodo RT-1 di PIANO_FIX.md.
+Funzioni coperte: metodo RT-1.
 """
 
 from __future__ import annotations

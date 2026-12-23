@@ -2,7 +2,7 @@
 core/repositories/backup_mirror_repo.py
 ==========================================
 Persistenza della mappa "canale del server main -> webhook del server
-backup" usata dal mirroring in tempo reale (SPEC.md §11.9). Una riga
+backup" usata dal mirroring in tempo reale (SPEC §11.9). Una riga
 per canale del main: quando arriva un messaggio in quel canale, il
 mirror worker guarda qui l'URL del webhook a cui inoltrarlo.
 

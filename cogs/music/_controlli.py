@@ -584,7 +584,7 @@ class ComandiControllo:
         await interaction.response.send_message(embed=embed)
 
     # ================================================================
-    # /music nonstop — loop 24/7 sul worker attivo (SPEC.md §9.10, parte)
+    # /music nonstop — loop 24/7 sul worker attivo (SPEC §9.10, parte)
     # ================================================================
     @comando_di_gruppo(
         "music",

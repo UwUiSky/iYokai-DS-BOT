@@ -281,7 +281,7 @@ class ComandiMonete:
         await interaction.response.send_message(testo)
 
     # ================================================================
-    # Cassa di server (SPEC.md §15.15) — alimentata dal decadimento
+    # Cassa di server (SPEC §15.15) — alimentata dal decadimento
     # settimanale sui coin personali e da quello mensile della
     # tesoreria di clan, usabile per premi evento e per lo sblocco
     # del bot premium (doppio cancello: tempo dal join del bot +

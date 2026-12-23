@@ -1,7 +1,7 @@
 """
 core/repositories/security_repo.py
 ======================================
-Persistenza della Security Suite (SPEC.md §7.1 Anti-Raid, §7.2
+Persistenza della Security Suite (SPEC §7.1 Anti-Raid, §7.2
 Anti-Nuke): un'unica riga JSONB per server, stesso pattern di
 core/repositories/automod_advanced_repo.py — troppi campi annidati
 per giustificare una colonna dedicata per ciascuno.

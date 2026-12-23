@@ -175,7 +175,7 @@ class BackupRepository:
         """Trova la coppia partendo dal server BACKUP (l'inverso di
         get_pair, che parte dal main) — serve a /admin-backup promuovi per
         capire "di quale main ero il backup" quando il comando viene
-        lanciato dentro al server backup stesso (SPEC.md §11.13)."""
+        lanciato dentro al server backup stesso (SPEC §11.13)."""
         row = await self._pool.fetchrow(
             "SELECT * FROM backup_pairs WHERE backup_guild_id = $1", backup_guild_id
         )
@@ -196,7 +196,7 @@ class BackupRepository:
 
     async def promote_backup_to_main(self, old_main_guild_id: int, new_main_guild_id: int) -> None:
         """
-        Promuove un server backup a nuovo main (SPEC.md §11.13) —
+        Promuove un server backup a nuovo main (SPEC §11.13) —
         usata quando il main originale è perso/inutilizzabile e il
         backup deve prendere il suo posto:
 
@@ -441,7 +441,7 @@ class BackupRepository:
         """
         Tutti i main_guild_id che hanno GIÀ un backup attivo
         (backup_guild_id NOT NULL) — usata dallo snapshot settimanale
-        utenti (SPEC.md §11.10): non ha senso fotografare gli utenti
+        utenti (SPEC §11.10): non ha senso fotografare gli utenti
         di un server che non ha ancora nemmeno un backup dove
         eventualmente restaurarli.
         """

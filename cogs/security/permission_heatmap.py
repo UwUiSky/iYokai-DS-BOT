@@ -1,8 +1,8 @@
 """
 cogs/security/permission_heatmap.py
 ======================================
-Permission Risk Heatmap (SPEC.md §7.4, estensione del Permission
-Auditor — BACKLOG.md §11). Modulo CANDIDATO PREMIUM, coerente con
+Permission Risk Heatmap (SPEC §7.4, estensione del Permission
+Auditor). Modulo CANDIDATO PREMIUM, coerente con
 gli altri moduli avanzati di Security Suite (Spam Trap è
 premium_capable=True).
 

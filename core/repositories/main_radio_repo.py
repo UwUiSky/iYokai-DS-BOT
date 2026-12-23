@@ -1,7 +1,7 @@
 """
 core/repositories/main_radio_repo.py
 ========================================
-Persistenza della radio condivisa (SPEC.md §9.11). Due tabelle:
+Persistenza della radio condivisa (SPEC §9.11). Due tabelle:
 `main_radio_tracks` (la playlist ordinata, curata dall'utente —
 canzoni pubblicate più inediti interlacciati, come richiesto) e
 `main_radio_state` (una riga sola, il "riferimento" dell'orologio

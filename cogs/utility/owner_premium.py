@@ -48,7 +48,7 @@ from core.ui_base import BaseView
 from core import owner_totp
 from core.owner_totp import CodiceTotp
 
-# SPEC.md §3.1: "pagamento mensile|annuale per modulo" — durata in
+# SPEC §3.1: "pagamento mensile|annuale per modulo" — durata in
 # giorni per ciascuna scelta. Nessun gateway di pagamento reale
 # integrato (vedi module_subscription_repo.py): il pagamento avviene
 # fuori dal bot, l'owner concede l'abbonamento a mano dopo averlo
@@ -150,7 +150,7 @@ def _build_premium_panel_embed(
 
 class _PremiumConfirmView(BaseView):
     """
-    Secondo step della conferma (SPEC.md §17.10: "conferma a due
+    Secondo step della conferma (SPEC §17.10: "conferma a due
     step"). Il primo step è la selezione del modulo nel menu
     (_PremiumPanelView); questo è il vero e proprio "sei sicuro?"
     prima di applicare un cambio che vale per TUTTI i server insieme
@@ -271,7 +271,7 @@ class _AnnuncioConfirmView(BaseView):
         await interaction.response.edit_message(content="Invio in corso…", view=None)
         raggiunti = 0
         for guild in list(self.bot.guilds):
-            # La stessa catena di ripiego del messaggio di benvenuto (SPEC.md §17.7).
+            # La stessa catena di ripiego del messaggio di benvenuto (SPEC §17.7).
             raggiunti += bool(await self.bot._send_embed_with_fallback(guild, self.embed, contesto="annuncio globale"))
         await interaction.followup.send(
             f"Annuncio inviato a {raggiunti} server ({len(self.bot.guilds) - raggiunti} non raggiunti).",
@@ -289,7 +289,7 @@ class _AnnuncioConfirmView(BaseView):
 class _EvalConfirmView(BaseView):
     """
     Secondo fattore di conferma richiesto esplicitamente dallo schema
-    per Eval/Exec/Shell (SPEC.md §17.3, l'unica voce genuinamente
+    per Eval/Exec/Shell (SPEC §17.3, l'unica voce genuinamente
     delicata dell'intera sezione Owner, lasciata per ultima di
     proposito). Il codice va mostrato per intero PRIMA di eseguirlo —
     un /owner system eval scritto male, o un typo, non deve poter girare
@@ -466,7 +466,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         deve avere: stato in memoria (registry, letto da requires_
         module su ogni comando gated), stato persistente più recente
         (premium_module_flags, riletto all'avvio), e log persistente
-        dell'intero storico (premium_toggle_history, SPEC.md §17.10
+        dell'intero storico (premium_toggle_history, SPEC §17.10
         — distinta da premium_module_flags apposta: quella tiene
         solo l'ULTIMO stato, questa ogni cambiamento mai fatto).
         Condivisa da /owner premium toggle e dal pannello interattivo
@@ -583,7 +583,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         sottogruppo=("premium", "Moduli e abbonamenti premium"),
     )
     async def whitelist_list(self, interaction: discord.Interaction) -> None:
-        # SPEC.md §3.2: esistevano add/remove ma non un modo per
+        # SPEC §3.2: esistevano add/remove ma non un modo per
         # ELENCARE la whitelist — l'unico modo per controllarla era
         # interrogare il database a mano.
         voci = await db.list_premium_whitelist()
@@ -600,7 +600,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         await invia_a_pagine(interaction, "Whitelist premium", righe)
 
     # ================================================================
-    # Abbonamento mensile/annuale per modulo (SPEC.md §3.1 — pagamento
+    # Abbonamento mensile/annuale per modulo (SPEC §3.1 — pagamento
     # gestito FUORI dal bot, l'owner concede a mano dopo averlo
     # incassato: vedi core/repositories/module_subscription_repo.py)
     # ================================================================
@@ -766,7 +766,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         sottogruppo=("premium", "Moduli e abbonamenti premium"),
     )
     async def premium_status_all(self, interaction: discord.Interaction) -> None:
-        # SPEC.md §3.2: esisteva solo l'attiva/disattiva per un
+        # SPEC §3.2: esisteva solo l'attiva/disattiva per un
         # singolo modulo — nessuna vista d'insieme su tutti i server.
         await interaction.response.defer(ephemeral=True)
 
@@ -979,7 +979,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         await interaction.response.send_message(embed=view.embed(), view=view, ephemeral=True)
 
     # ================================================================
-    # Blacklist globale (SPEC.md §17.4 utenti, §17.5 server)
+    # Blacklist globale (SPEC §17.4 utenti, §17.5 server)
     # ================================================================
     @comando_di_gruppo(
         "owner",
@@ -1144,7 +1144,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         await invia_a_pagine(interaction, "Server in blacklist", righe)
 
     # ================================================================
-    # Leave guild forzato (SPEC.md §17.9)
+    # Leave guild forzato (SPEC §17.9)
     # ================================================================
     @comando_di_gruppo(
         "owner",
@@ -1242,7 +1242,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
     # ================================================================
-    # Forced cog load/unload/reload (SPEC.md §17.6)
+    # Forced cog load/unload/reload (SPEC §17.6)
     # ================================================================
     @comando_di_gruppo(
         "owner",

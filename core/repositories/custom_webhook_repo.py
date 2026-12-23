@@ -1,7 +1,7 @@
 """
 core/repositories/custom_webhook_repo.py
 ============================================
-Persistenza dei webhook custom in RICEZIONE (SPEC.md §10.8, la parte
+Persistenza dei webhook custom in RICEZIONE (SPEC §10.8, la parte
 "webhook" — la parte RSS/Atom vive già in feed_subscription_repo.py).
 Una riga per webhook creato: l'impronta del token segreto (il token
 in chiaro si mostra una volta sola, alla creazione), il canale Discord

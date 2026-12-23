@@ -2,7 +2,7 @@
 core/immagini/image_search_logic.py
 ===================================
 Interpretazione della risposta JSON di Pixabay per la ricerca di
-immagini SFW (SPEC.md §16.9) — logica pura, testabile senza rete.
+immagini SFW (SPEC §16.9) — logica pura, testabile senza rete.
 
 Pixabay applica il proprio filtro SFW lato server tramite il
 parametro `safesearch=true` sulla richiesta (core/image_search_

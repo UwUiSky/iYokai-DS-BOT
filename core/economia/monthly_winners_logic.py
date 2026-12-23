@@ -2,7 +2,7 @@
 core/economia/monthly_winners_logic.py
 ======================================
 Logica pura dell'annuncio automatico dei vincitori a fine mese
-(SPEC.md §15.11). La classifica mensile esiste già (period_key in
+(SPEC §15.11). La classifica mensile esiste già (period_key in
 core/economia/leveling_logic.py, top_xp_period/top_coins_period nel
 repository accettano già un periodo arbitrario) — qui solo: calcolare
 QUALE mese annunciare, e costruire il testo.

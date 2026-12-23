@@ -2,7 +2,7 @@
 tests/test_entertainment_image_commands.py
 ================================================
 Comandi immagine di /fun (grayscale, invert, blur, pixelate, meme —
-SPEC.md §16.2/§16.3): priorità allegato > utente menzionato > autore,
+SPEC §16.2/§16.3): priorità allegato > utente menzionato > autore,
 validazione dell'allegato, e (SEC-20) ordine delle operazioni: prima
 `defer()`, poi download ed elaborazione, risposta con followup; un
 allegato troppo grande viene rifiutato PRIMA di scaricarlo.

@@ -78,7 +78,7 @@ async def run_migrations(pool: asyncpg.Pool) -> None:
         );
 
         -- ADD COLUMN IF NOT EXISTS (idempotente): voice_temp_config
-        -- esisteva già senza queste colonne — SPEC.md §12.5 (ruoli
+        -- esisteva già senza queste colonne — SPEC §12.5 (ruoli
         -- piattaforma, solo informativi) e §12.8 (cap configurabile
         -- per categoria, sempre <= limite hard Discord di 50).
         ALTER TABLE voice_temp_config ADD COLUMN IF NOT EXISTS category_cap INTEGER;
@@ -145,7 +145,7 @@ class VoiceTempRepository:
 
     async def set_category_cap(self, guild_id: int, cap: int | None) -> None:
         """
-        SPEC.md §12.8. Richiede che la riga esista già (creata da
+        SPEC §12.8. Richiede che la riga esista già (creata da
         set_config) — un cap senza generatore/categoria configurati
         non avrebbe senso, quindi non facciamo qui un UPSERT che
         creerebbe una riga "orfana".
@@ -163,7 +163,7 @@ class VoiceTempRepository:
         role_console_id: int | None,
         role_mobile_id: int | None,
     ) -> None:
-        """SPEC.md §12.5 — ruoli piattaforma, solo informativi."""
+        """SPEC §12.5 — ruoli piattaforma, solo informativi."""
         await self._pool.execute(
             """
             UPDATE voice_temp_config

@@ -2,7 +2,7 @@
 core/repositories/clan_leaderboard_config_repo.py
 =====================================================
 Configurazione dell'annuncio automatico della classifica MENSILE di
-gilda (SPEC.md §15.10 — la "bacheca clan" chiesta esplicitamente
+gilda (SPEC §15.10 — la "bacheca clan" chiesta esplicitamente
 dall'utente: "ogni mese, il bot pubblica in bacheca clan la top 3").
 Stesso identico pattern di core/repositories/monthly_winners_repo.py
 (§15.11, annuncio vincitori personale): un canale per server, più

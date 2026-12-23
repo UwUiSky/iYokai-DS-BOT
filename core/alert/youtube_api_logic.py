@@ -1,7 +1,7 @@
 """
 core/alert/youtube_api_logic.py
 ===============================
-Logica pura di YouTube live (SPEC.md §10.4, D5). Nessuna rete qui
+Logica pura di YouTube live (SPEC §10.4, D5). Nessuna rete qui
 dentro: interpreta il feed RSS del canale (gli ID dei video recenti) e
 le risposte di `videos.list` (YouTube Data API v3) scaricate da
 core/alert/youtube_watcher.py. Un video e' in diretta se `liveBroadcastContent`

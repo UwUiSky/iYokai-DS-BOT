@@ -1,12 +1,12 @@
 """
 core/repositories/event_log_repo.py
 ======================================
-Log eventi unificato (BACKLOG.md §3 "Logging strutturato"). Un
+Log eventi unificato. Un
 evento salvato UNA VOLTA, consultabile da più angolazioni (membro,
 canale, tempo) — invece di canali Discord con embed "usa e getta"
 che spariscono se il canale viene cancellato o il log scrolla via.
 role_id/case_number restano salvati per correlare un evento con un
-ruolo o un case di moderazione quando servirà (DB-2, REVIEW.md: i
+ruolo o un case di moderazione quando servirà (DB-2: i
 due indici che li rendevano "interrogabili" non erano mai usati da
 nessuna query, rimossi).
 
@@ -194,7 +194,7 @@ class EventLogRepository:
         """
         Tutti gli eventi di un tipo specifico da una data in poi,
         senza limite di conteggio — pensata per Server Stats
-        (SPEC.md §14.18), che deve vedere OGNI join/leave nella
+        (SPEC §14.18), che deve vedere OGNI join/leave nella
         finestra richiesta per calcolare la crescita giornaliera, non
         solo gli ultimi N in assoluto come get_recent_events().
         """

@@ -2,7 +2,7 @@
 core/sicurezza/security_logic.py
 ================================
 Logica PURA (nessuna dipendenza da discord.py, nessun I/O) della
-Security Suite (SPEC.md §7.1/§7.2/§7.5): Anti-Raid, Anti-Nuke,
+Security Suite (SPEC §7.1/§7.2/§7.5): Anti-Raid, Anti-Nuke,
 Security Score. Stesso principio di core/automod/automod_advanced_logic.py —
 testabile con semplici input/output, il motore che legge Discord/DB
 vive nei cog.
@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 # ================================================================
-# Anti-Raid (SPEC.md §7.1)
+# Anti-Raid (SPEC §7.1)
 # ================================================================
 
 # Pattern tipico di un account generato in massa da un raid-bot:
@@ -180,7 +180,7 @@ def is_raid(violations: tuple[str, ...]) -> bool:
 
 
 # ================================================================
-# Anti-Nuke (SPEC.md §7.2)
+# Anti-Nuke (SPEC §7.2)
 # ================================================================
 
 NUKE_CATEGORY_CHANNEL = "channel"
@@ -475,7 +475,7 @@ def bot_role_problems(
 
 
 # ================================================================
-# Security Score (SPEC.md §7.5)
+# Security Score (SPEC §7.5)
 # ================================================================
 
 @dataclass(frozen=True)

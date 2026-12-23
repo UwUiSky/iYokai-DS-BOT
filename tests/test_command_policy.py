@@ -4,7 +4,7 @@ tests/test_command_policy.py
 Controlla sull'albero comandi reale (tutti i cog caricati) chi può
 vedere ogni comando: ogni comando top-level deve avere un pubblico
 dichiarato in tests/support/command_policy.py, e i comandi staff/owner
-devono avere `default_permissions` (REVIEW.md §6, SEC-1, LC-2).
+devono avere `default_permissions` (§6, SEC-1, LC-2).
 
 Gli elenchi KNOWN_* in command_policy.py sono un cricchetto: contengono
 i problemi ancora aperti. Se un comando viene sistemato ma resta

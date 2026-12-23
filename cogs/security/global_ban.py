@@ -1,14 +1,14 @@
 """
 cogs/security/global_ban.py
 ================================
-Ban globale (SPEC.md §7.3) — propagazione cross-server di un ban
+Ban globale (SPEC §7.3) — propagazione cross-server di un ban
 scattato dalla Spam Trap (§7.3) verso ogni altro server che condivide
 il bot E ha aderito alla stessa rete di ban globali. Modulo CANDIDATO
 PREMIUM (come Spam Trap/Anti-Raid/Anti-Nuke).
 
 Vedi core/moderazione/global_ban_logic.py per la nota di design completa sul
 perché questo è distinto dal ban globale via fingerprint/alt-
-detection descritto in SPEC.md §4.3 (quello resta bloccato,
+detection descritto in SPEC §4.3 (quello resta bloccato,
 correttamente, sulla dipendenza da §4.2 — raccolta OAuth2 al momento
 del verify — non costruita): qui si banna lo STESSO account Discord
 (stesso user id) su ogni server aderente, non un account diverso

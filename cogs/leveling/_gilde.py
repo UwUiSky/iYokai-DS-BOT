@@ -306,7 +306,7 @@ class ComandiGilde:
         await self.bot.wait_until_ready()
 
     # ================================================================
-    # Sistema Gilde/Clan (SPEC.md §15.14) — primo pezzo di comandi:
+    # Sistema Gilde/Clan (SPEC §15.14) — primo pezzo di comandi:
     # crea, info, membri, classifica, tesoreria/dona, sciogli. Il
     # motore economico (tick vocale, decadimento, XP) è già completo
     # a livello di repository/worker da prima — qui arrivano i primi

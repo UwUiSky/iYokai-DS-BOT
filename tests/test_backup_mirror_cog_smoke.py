@@ -1,7 +1,7 @@
 """
 tests/test_backup_mirror_cog_smoke.py
 =========================================
-Smoke test del cog BackupMirrorCog (SPEC.md §11.9) — nessun comando,
+Smoke test del cog BackupMirrorCog (SPEC §11.9) — nessun comando,
 solo il listener on_message: si carica e, quando viene scaricato,
 chiude il dispatcher.
 """

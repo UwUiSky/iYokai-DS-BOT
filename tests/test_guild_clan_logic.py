@@ -109,7 +109,7 @@ class TestComputeTickReward:
         60 secondi, quindi i valori sono confrontabili 1:1 al minuto.
         Corregge una discrepanza reale trovata in una sessione
         precedente (era stato implementato un tasso 6× sull'XP e 1×
-        sulle coin, con SPEC.md che dichiarava ×2).
+        sulle coin, con SPEC che dichiarava ×2).
         """
         assert TICK_XP == 2 * VOICE_XP_PER_MINUTE
         assert TICK_COINS == 2 * VOICE_COINS_PER_MINUTE

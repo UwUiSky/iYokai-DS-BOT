@@ -6,7 +6,7 @@ comandi del bot vero (costruito con tests/support/full_tree.py, non
 un albero finto): ogni gruppo entro 25 sotto-comandi, al massimo 1
 livello di sotto-gruppi, e i componenti Select costruiti con dati
 reali entro 25 opzioni.
-Funzioni coperte: RT-2 di PIANO_FIX.md.
+Funzioni coperte: RT-2.
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 """
 core/sicurezza/security_rate_tracker.py
 =======================================
-Finestra mobile in memoria per la Security Suite (SPEC.md §7.1 join
+Finestra mobile in memoria per la Security Suite (SPEC §7.1 join
 rate limit, §7.2 rilevamento azioni di massa) — stessa
 implementazione generica di core/automod/automod_rate_tracker.py (guild +
 "utente" + categoria + finestra), ma un'istanza SEPARATA: le chiavi

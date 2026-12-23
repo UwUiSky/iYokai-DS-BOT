@@ -274,7 +274,7 @@ async def test_annulla_non_scrive_nulla_sul_database():
 
 
 async def test_salvataggio_emette_modules_updated_solo_per_i_cambiati():
-    """SPEC.md §1.2: il setup scriveva sul DB ma non emetteva nessun
+    """SPEC §1.2: il setup scriveva sul DB ma non emetteva nessun
     evento — /setup save ora chiama interaction.client.dispatch(
     "modules_updated", ...) per OGNI modulo il cui stato è
     effettivamente cambiato, e per nessun altro (stesso identico

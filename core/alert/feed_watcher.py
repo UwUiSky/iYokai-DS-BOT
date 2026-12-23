@@ -1,7 +1,7 @@
 """
 core/alert/feed_watcher.py
 ==========================
-Servizio periodico di Custom RSS/Alert (SPEC.md §10.3, §10.7, §10.8)
+Servizio periodico di Custom RSS/Alert (SPEC §10.3, §10.7, §10.8)
 — stesso pattern architetturale di core/log/event_log_retention.py e
 core/base/memory_guard.py: una classe con un tasks.loop periodico,
 avviata una volta da main.py, non un Cog con comandi.

@@ -2,7 +2,7 @@
 core/web/oauth_crypto.py
 ========================
 Cifratura a riposo dei token OAuth2 altrui salvati per il restore
-massivo utenti (SPEC.md §11.11). Algoritmo standard e verificato
+massivo utenti (SPEC §11.11). Algoritmo standard e verificato
 pubblicamente — **deliberatamente NON un algoritmo "custom"**: un
 algoritmo inventato in casa, senza revisione pubblica, è quasi
 sempre PIÙ debole di uno standard, non più sicuro — "nessuno lo
@@ -64,7 +64,7 @@ def _carica_chiavi(raw_key: str) -> list[bytes]:
     if not raw_key:
         raise OAuthEncryptionNotConfigured(
             "OAUTH_ENCRYPTION_KEY non è impostata: il restore utenti via "
-            "OAuth2 (SPEC.md §11.11) resta disattivato finché non viene "
+            "OAuth2 (SPEC §11.11) resta disattivato finché non viene "
             "configurata una chiave di cifratura."
         )
     parti = [p for p in raw_key.split(",") if p.strip()]

@@ -2,7 +2,7 @@
 tests/test_voice_temp_creation_flow.py
 =========================================
 Test comportamentali di _create_temp_channel/PlatformRoleView
-(SPEC.md §12.4, §12.5, §12.8) con oggetti discord.py finti minimali
+(SPEC §12.4, §12.5, §12.8) con oggetti discord.py finti minimali
 — espongono solo gli attributi realmente usati, stesso principio già
 seguito in tests/test_invite_tracker.py e affini.
 """

@@ -108,7 +108,7 @@ class ControlloMessaggi:
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message) -> None:
         """
-        Motore dei filtri avanzati (SPEC.md §6.3-§6.10): a differenza
+        Motore dei filtri avanzati (SPEC §6.3-§6.10): a differenza
         di §6.1/§6.2 (regole native, valutate da Discord stesso prima
         che il bot veda il messaggio), questi filtri esistono solo
         qui — un messaggio bloccato da una regola nativa non arriva

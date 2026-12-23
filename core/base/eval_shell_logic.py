@@ -1,7 +1,7 @@
 """
 core/base/eval_shell_logic.py
 =============================
-Logica pura di Eval/Exec/Shell (SPEC.md §17.3). Solo il troncamento
+Logica pura di Eval/Exec/Shell (SPEC §17.3). Solo il troncamento
 dell'output — l'esecuzione vera (exec/subprocess) vive nel cog,
 perché non è testabile come funzione pura senza eseguire codice
 davvero.

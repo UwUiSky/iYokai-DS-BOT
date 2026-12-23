@@ -1,8 +1,8 @@
 """
 core/moderazione/escalation_ladder_logic.py
 ===========================================
-Logica pura della Smart AutoMod Escalation Ladder (BACKLOG.md §11,
-estensione di SPEC.md §6 AutoMod). Discord's AutoMod nativo esegue
+Logica pura della Smart AutoMod Escalation Ladder (
+estensione di SPEC §6 AutoMod). Discord's AutoMod nativo esegue
 SEMPRE la stessa azione ad ogni trigger di una regola (non ha un
 concetto di "seconda volta più severo") — l'escalation è quindi
 gestita lato bot, tramite l'evento on_automod_action

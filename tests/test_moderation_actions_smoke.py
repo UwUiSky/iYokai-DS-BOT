@@ -60,7 +60,7 @@ async def test_actions_cog_si_carica_e_si_registra_correttamente():
     # invece di scoprirlo mesi dopo con un tempban che non scade mai.
     assert SCHEDULED_TEMPBAN_EXPIRE in scheduler._handlers
 
-    # Motivo (SPEC.md §5.9, MOD-065): nel comando è facoltativo, perché l'obbligo lo decide il server
+    # Motivo (SPEC §5.9, MOD-065): nel comando è facoltativo, perché l'obbligo lo decide il server
     # (`mod_motivo_obbligatorio`, di base sì). Per questo ogni azione punitiva deve passare da
     # `risolvi_motivo`, che rifiuta il comando senza motivo quando il server lo vuole. Se qualcuno
     # usa `reason` senza quel passaggio, l'obbligo del server salterebbe: questo test lo blocca.

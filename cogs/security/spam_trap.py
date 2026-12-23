@@ -1,7 +1,7 @@
 """
 cogs/security/spam_trap.py
 =============================
-Spam Trap (SPEC.md §7.3): un canale trappola dove scrivere significa
+Spam Trap (SPEC §7.3): un canale trappola dove scrivere significa
 ban istantaneo. Modulo CANDIDATO PREMIUM.
 
 SEC-8b: prima di tutto il resto, _handle_trigger controlla se chi ha
@@ -11,7 +11,7 @@ scritto nella trappola è esente (permesso "Gestisci messaggi" o
 scatta nessun ban né propagazione al global-ban. AppealActionsView
 richiede "Bannare i membri" a chi preme i bottoni Unban/Reject/Reply.
 
-Sequenza fissa (vedi PROGRESS.md § Decisioni prese — NON riordinare):
+Sequenza fissa (NON riordinare):
   1. Cattura contenuto del messaggio che ha scatenato la trappola
   2. Raccolta dati per il transcript (PRIMA di qualunque cancellazione)
   3. DM all'utente — PRIMA del ban (dopo, niente server in comune)
@@ -789,7 +789,7 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
         if not await self._modulo_utilizzabile(member.guild.id):
             return
         # resolve_join_invite(), non find_used_invite() direttamente:
-        # da quando anche il Logging Avanzato (SPEC.md §8.8) risolve
+        # da quando anche il Logging Avanzato (SPEC §8.8) risolve
         # l'invito usato per lo stesso on_member_join, chiamare la
         # versione mutante da due punti indipendenti causerebbe una
         # "corsa" — vedi la nota architetturale in core/utilita/invite_tracker.py.
@@ -905,7 +905,7 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
         banned_at = discord.utils.utcnow()
         self._banditi_da_poco.set((guild.id, user.id), datetime.now(timezone.utc))
 
-        # 4.1 Ban globale (SPEC.md §7.3) — propagazione best-effort
+        # 4.1 Ban globale (SPEC §7.3) — propagazione best-effort
         #     verso ogni altro server aderente alla rete (vedi
         #     cogs/security/global_ban.py). Non blocca la sequenza:
         #     se il server non ha aderito, la funzione stessa

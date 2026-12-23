@@ -22,7 +22,7 @@ from core.repositories.automod_advanced_repo import automod_advanced_repo
 
 class ComandiRegole:
     # ================================================================
-    # Eccezioni per canale/ruolo (SPEC.md §6.11/§6.12) — bypassano
+    # Eccezioni per canale/ruolo (SPEC §6.11/§6.12) — bypassano
     # TUTTI i filtri avanzati sopra, non uno specifico: un canale
     # #shitpost o il ruolo Staff pensati per essere fuori scope
     # dall'automod in generale, non filtro per filtro (altrimenti
@@ -91,7 +91,7 @@ class ComandiRegole:
         await interaction.response.send_message(await testo_per(interaction, "automod_esenzione_rimossa_per", mention=role.mention), ephemeral=True)
 
     # ================================================================
-    # Azioni configurabili + log (SPEC.md §6.13/§6.14)
+    # Azioni configurabili + log (SPEC §6.13/§6.14)
     # ================================================================
     @comando_di_gruppo(
         "admin-automod-filtri",

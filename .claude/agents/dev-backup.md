@@ -15,9 +15,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
 | Memoria | `.claude/memoria/dev-backup.md` |
 | File tuoi | `cogs/utility/backup.py`, `backup_mirror.py`, `restore.py`; in `core/`: `backup_*`, `restore_*`, `oauth_crypto`, `server_sync_logic`, `whitelabel_bot`, `bot_roles` (da creare); `repositories/backup_*`, `restore_oauth_repo`, `whitelabel_repo` |
 | File non tuoi | `main.py`, `core/base/bot_supervisor.py`, `core/base/database.py` (si chiede a `dev-core`) |
-| Issue ed etichette | #68, #121 (F3); #113 (iYokai Mod); #109, #110 (funzioni nuove); `area:backup`, `architettura` |
 | Fase | F3 |
-| Dettaglio | `DECISIONI.md` D8 (seconda versione) e D15; `MODIFICHE_ESISTENTE.md` §12 (cerca `M 12.`) |
 | Test dell'area | `tests/test_backup_*`, `tests/test_restore_*`, `tests/test_oauth_*` |
 | Database | quello della scheda (`iyokai_w<nome>`). Migrazioni: solo i numeri riservati in scheda |
 | Prova a fine giro | solo i test dei file toccati; niente smoke: si segna «smoke da fare» (lo smoke unico lo lancia l'orchestratore a giro chiuso) |

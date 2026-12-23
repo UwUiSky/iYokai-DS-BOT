@@ -15,7 +15,6 @@ tua memoria, la scheda.
 | Parametro | Valore |
 |---|---|
 | Memoria | `.claude/memoria/ottimizzatore.md` |
-| Quaderno | `.claude/rapporti/ottimizzazione.md` (si scrive **mentre** lavori, una riga per rilievo) |
 | Cosa ricevi | un diff o un'area |
 | Cosa puoi scrivere | memoria e quaderno. Il codice **solo** se la scheda lo dice, con test e misura prima e dopo |
 | Strumenti già nel progetto | `core/base/bounded_cache.py`, `core/base/memory_guard.py`, `core/immagini/safe_image.py`, `core/sicurezza/webhook_rate_tracker.py`, `tests/test_bounded_cache.py`, `tests/test_memory_guard*.py` |

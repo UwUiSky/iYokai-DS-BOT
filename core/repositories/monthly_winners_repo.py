@@ -1,7 +1,7 @@
 """
 core/repositories/monthly_winners_repo.py
 =============================================
-Configurazione dell'annuncio automatico dei vincitori (SPEC.md
+Configurazione dell'annuncio automatico dei vincitori (SPEC
 §15.11): un canale per server, più l'ultimo periodo già annunciato —
 è questa colonna a rendere l'annuncio IDEMPOTENTE (uno solo per mese,
 anche con riavvii del bot o più tick nella stessa giornata).

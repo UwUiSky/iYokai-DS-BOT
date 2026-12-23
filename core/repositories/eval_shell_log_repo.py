@@ -1,7 +1,7 @@
 """
 core/repositories/eval_shell_log_repo.py
 ============================================
-Log persistente di ogni invocazione di eval/exec/shell (SPEC.md
+Log persistente di ogni invocazione di eval/exec/shell (SPEC
 §17.3). Append-only per lo stesso motivo di premium_toggle_history:
 chi ha eseguito codice arbitrario sul bot, cosa ha eseguito e quando,
 deve restare tracciabile per sempre, non solo l'ultimo utilizzo.

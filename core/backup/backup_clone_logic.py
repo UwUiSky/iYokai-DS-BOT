@@ -513,7 +513,7 @@ async def clone_emoji(
     riepilogo: RiepilogoCopia | None = None,
 ) -> int:
     """
-    Clona le emoji personalizzate (SPEC.md §11.5). Quelle con un nome già
+    Clona le emoji personalizzate (SPEC §11.5). Quelle con un nome già
     presente non si ripetono. Il limite (separato tra statiche e animate)
     conta anche le emoji già presenti. Senza il permesso «Creare
     espressioni» non prova e lo scrive nel riepilogo. Restituisce quante
@@ -552,7 +552,7 @@ async def clone_stickers(
     target_guild: discord.Guild,
     riepilogo: RiepilogoCopia | None = None,
 ) -> int:
-    """Clona gli sticker (SPEC.md §11.6), come le emoji: niente doppioni
+    """Clona gli sticker (SPEC §11.6), come le emoji: niente doppioni
     per nome, limite che conta i presenti, permesso controllato.
     Restituisce quanti ne ha saltati."""
     riepilogo = riepilogo or RiepilogoCopia()
@@ -592,7 +592,7 @@ async def clone_soundboard(
     target_guild: discord.Guild,
     riepilogo: RiepilogoCopia | None = None,
 ) -> int:
-    """Clona i suoni della soundboard (SPEC.md §11.7). Il tetto dipende dal
+    """Clona i suoni della soundboard (SPEC §11.7). Il tetto dipende dal
     boost della destinazione (8, 24, 36, 48) e conta i suoni già presenti;
     nomi già presenti non si ripetono. Restituisce quanti ne ha saltati."""
     riepilogo = riepilogo or RiepilogoCopia()
@@ -641,7 +641,7 @@ async def clone_webhooks(
     riepilogo: RiepilogoCopia | None = None,
 ) -> None:
     """
-    Clona i webhook (SPEC.md §11.8) — nome, immagine e canale di
+    Clona i webhook (SPEC §11.8) — nome, immagine e canale di
     destinazione (rimappato tramite channel_id_map, già prodotta da
     clone_categories_and_channels): l'URL del webhook stesso è
     univoco per ogni webhook creato, non può essere "copiato",
@@ -697,7 +697,7 @@ async def create_mirror_webhooks(
 ) -> dict[int, str]:
     """
     Crea, in OGNI canale testuale clonato, un webhook dedicato al
-    mirroring in tempo reale dei messaggi (SPEC.md §11.9) — diverso
+    mirroring in tempo reale dei messaggi (SPEC §11.9) — diverso
     da clone_webhooks() qui sopra: quello copia i webhook che
     esistevano GIÀ nel server originale (integrazioni esterne),
     questo ne crea di NUOVI, di proprietà di iYokai, per inoltrare i

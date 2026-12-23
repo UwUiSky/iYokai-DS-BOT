@@ -2,7 +2,7 @@
 core/giochi/meme_logic.py
 =========================
 Generatore di meme in stile classico "top text / bottom text"
-(SPEC.md §16.3) — testo bianco con contorno nero, come i meme
+(SPEC §16.3) — testo bianco con contorno nero, come i meme
 storici di Impact. Font di default di Pillow (`ImageFont.load_
 default(size=...)`, disponibile da Pillow 10.1+): niente file .ttf
 da incorporare nel repository, stesso principio già seguito da
@@ -11,7 +11,7 @@ quando il font di sistema di Pillow basta). L'immagine di partenza
 passa da core.safe_image.apri_in_sandbox (SEC-11, SEC-20): le
 dimensioni dichiarate vengono controllate prima di decodificare i
 pixel e l'immagine arriva già ridotta a 2048 px di lato massimo.
-Funzioni coperte: SPEC.md §16.3, REVIEW.md SEC-11, SEC-20
+Funzioni coperte: SPEC §16.3, SEC-11, SEC-20
 """
 
 from __future__ import annotations

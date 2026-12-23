@@ -1,7 +1,7 @@
 """
 tests/test_drop_behavior.py
 ===============================
-Test del comportamento REALE dei drop di coin (SPEC.md §15.6) —
+Test del comportamento REALE dei drop di coin (SPEC §15.6) —
 on_message che li fa comparire (con random.random() mockato per
 controllare il roll) e il pulsante di raccolta, contro PostgreSQL
 vero per il saldo.
@@ -96,7 +96,7 @@ async def cog_e_database(monkeypatch):
     monkeypatch.setattr(leveling_module, "db", database)
 
     # on_message controlla anche il lato TESTUALE del guadagno di
-    # gilda (SPEC.md §15.14) - serve un GuildClanRepository agganciato
+    # gilda (SPEC §15.14) - serve un GuildClanRepository agganciato
     # allo stesso pool locale di questo test, altrimenti risolverebbe
     # il singleton globale (mai connesso qui) e solleverebbe.
     from core.repositories.guild_clan_repo import GuildClanRepository

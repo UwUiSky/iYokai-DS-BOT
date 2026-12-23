@@ -188,7 +188,7 @@ async def run_migrations(pool: asyncpg.Pool) -> None:
         CREATE INDEX IF NOT EXISTS idx_clan_treasury_ledger_clan
             ON clan_treasury_ledger (clan_id, created_at);
 
-        -- Classifica MENSILE di gilda (SPEC.md §15.10, variante
+        -- Classifica MENSILE di gilda (SPEC §15.10, variante
         -- mancante rispetto a clans.total_xp che è cumulativo per
         -- sempre) — stesso pattern di leveling_activity per la
         -- classifica personale: un periodo è semplicemente una nuova
@@ -905,7 +905,7 @@ class GuildClanRepository:
         nei pannelli) - SEPARATA dai coin di tesoreria, un clan
         guadagna entrambi ad ogni tick vocale ma sono due assi
         diversi (l'XP non si spende mai, i coin sì). Traccia ANCHE la
-        quota del mese corrente in clan_monthly_xp (SPEC.md §15.10,
+        quota del mese corrente in clan_monthly_xp (SPEC §15.10,
         variante mensile) — il totale cumulativo qui sopra non viene
         mai azzerato, la classifica mensile vive tutta in quella
         tabella separata, stesso pattern di leveling_activity."""
@@ -931,7 +931,7 @@ class GuildClanRepository:
 
     async def apply_text_tick(self, clan_id: int, user_id: int) -> bool:
         """
-        Lato TESTUALE del guadagno ×2 di gilda (SPEC.md §15.14) —
+        Lato TESTUALE del guadagno ×2 di gilda (SPEC §15.14) —
         controparte di `clan_voice_activity_repo.apply_tick` ma per i
         messaggi: stesso cooldown del testo normale (`core.leveling_
         logic.can_earn_text_xp`, 60s) e stesso importo ×2 letterale
@@ -1001,7 +1001,7 @@ class GuildClanRepository:
         """
         Classifica clan del server per XP guadagnata SOLO in un
         periodo (default: il mese corrente, `core.leveling_logic.
-        period_key()`) — SPEC.md §15.10, variante mensile via
+        period_key()`) — SPEC §15.10, variante mensile via
         period_key, NESSUN reset schedulato (stesso pattern di
         leveling_repo.top_xp_period per la classifica personale).
         Restituisce (Clan, xp_guadagnata_nel_periodo) — un clan senza

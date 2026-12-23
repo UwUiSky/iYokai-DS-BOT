@@ -2,7 +2,7 @@
 tests/test_premium_access.py
 ================================
 Test di core.premium.guild_has_premium_access — i quattro meccanismi
-di sblocco attivi oggi (SPEC.md §3.1): override ALPHA, whitelist,
+di sblocco attivi oggi (SPEC §3.1): override ALPHA, whitelist,
 premium via cassa (già testato altrove, qui solo l'integrazione),
 nitro boost sul server principale, abbonamento mensile/annuale per
 modulo.

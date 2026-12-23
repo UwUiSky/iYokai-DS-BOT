@@ -11,8 +11,7 @@ chiamare compute_sync_plan().
 
 Perché "ibrido" e non "il bot crea le sue regole e basta"
 --------------------------------------------------------------
-L'obiettivo (deciso in fase di progettazione, vedi PROGRESS.md §
-Decisioni prese) è: se una regola con lo stesso nome esiste già,
+L'obiettivo (deciso in fase di progettazione) è: se una regola con lo stesso nome esiste già,
 AGGIORNARLA senza MAI cancellare ciò che un amministratore ha
 aggiunto a mano dal pannello Discord a quella stessa regola — ma
 SENZA impedire a iYokai di far sparire una parola che era sua e che

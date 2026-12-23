@@ -1,7 +1,7 @@
 """
 cogs/security/verify.py
 ==========================
-Verify Base (SPEC.md §4.1, §4.4, §4.5, §4.6). Modulo SEMPRE GRATUITO,
+Verify Base (SPEC §4.1, §4.4, §4.5, §4.6). Modulo SEMPRE GRATUITO,
 come da schema.
 
 Due modalità mutuamente esclusive, scelte a `/admin-sicurezza-verifica setup`:

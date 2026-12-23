@@ -2,7 +2,7 @@
 tests/test_main_bot.py
 =========================
 main.py non aveva NESSUN test — vuoto scoperto mentre si modificava
-il file per aggiungere on_error (SPEC.md §1.6). Colmato qui, non
+il file per aggiungere on_error (SPEC §1.6). Colmato qui, non
 solo per la parte nuova.
 """
 
@@ -297,7 +297,7 @@ async def test_welcome_fallimento_completo_non_solleva_eccezioni():
 async def test_send_embed_with_fallback_restituisce_true_su_successo():
     # Il valore di ritorno non era mai stato testato direttamente:
     # _send_welcome_message (che chiamava questa stessa logica prima
-    # dell'estrazione) non lo usava. /owner announce (SPEC.md §17.7)
+    # dell'estrazione) non lo usava. /owner announce (SPEC §17.7)
     # ne ha bisogno per contare quanti server ha davvero raggiunto.
     bot = iYokaiBot()
     system = _FakeChannel("generale", can_send=True)

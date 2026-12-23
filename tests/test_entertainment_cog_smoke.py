@@ -1,7 +1,7 @@
 """
 tests/test_entertainment_cog_smoke.py
 ==========================================
-Smoke test del cog Entertainment (SPEC.md §16.1/§16.8) — tutti i
+Smoke test del cog Entertainment (SPEC §16.1/§16.8) — tutti i
 comandi vivono sotto UN SOLO gruppo top-level (/fun), per non
 consumare 7 slot separati su un limite globale di Discord di 100
 comandi top-level (vedi il docstring di cogs/fun/entertainment.py).

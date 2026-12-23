@@ -170,7 +170,7 @@ async def clean_db(db_pool):
 
 
 # ============================================================================
-# RT-3 — Igiene della suite (PIANO_FIX.md).
+# RT-3 — Igiene della suite.
 #
 # Modalità SOLO AVVISO: raccoglie, per ogni test, le aiohttp.ClientSession
 # rimaste aperte e le eccezioni di task asyncio mai lette, e le stampa in

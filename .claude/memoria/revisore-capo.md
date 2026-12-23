@@ -1,32 +1,7 @@
 # Memoria di revisore-capo
 
-## Aggiornata
-10/11/2026 · `feat/r2mus` (#126 B1+B2): merge main (ef12447), DA SISTEMARE: Deezer senza safe_http/tetto byte, finto `_cerca` test_music_f2, doppioni docker-compose, commento Deezer. Riconsegna: ricontrollare 4 punti.
-09/11/2026 · `feat/r24util` (B25-B28, #128): merge main (86b99a5), DA SISTEMARE: sync avvio cancella comandi server in MAIN, nome «owner», tag eliminato lascia comandi_server, tetto dati per autore, timeout su await, intent_usage, ruolo cancellato, blacklist inneschi. Al riconsegna: ricontrollare questi 8 punti.
-09/11/2026 · `feat/r1liv` (#124 B1, 0581): 2 fix (azzera server/utente azzera anche `leveling_activity`; ban vecchio non nasconde più l'uscita, finestra 60 s); 3 basse aperte. APPROVATO. Smoke da fare: test_leveling_azzera*, test_leveling*, 0581, data_registry, i18n, ui_base_wiring, tree_invariants, command_policy.
-09/11/2026 · `feat/r24fun` (telefono B12, #131): merge main, fix minori/allegati/squillo/segnala/cooldown/consenso; APPROVATO. Smoke da fare: telefono, intent_usage, 0579-0580, data_registry, tree_invariants, i18n.
-09/11/2026 · `feat/r21util` (D69 B16–B21, UTL-184, #128): merge main (e97e2d0), 4 fix (306f4a4, ban massa conferma, CSV/gruppo, 26a1496 quote->citazioni+0558); 4 basse aperte. APPROVATO. Smoke da fare: citazioni, risposte_regex_globali, autoresponder, custom_commands, tag_gestione, strumenti_server, moderation_canali_m7, massa, migrazione_percorsi_tag_quote, 0555–0558, tree_invariants, riferimenti, data_registry, i18n.
-09/11/2026 · `feat/r18mod` (D68, M6, M8, #115): merge main (8fd3bf8), 5 fix (8c754fc, 39652fc, poi defer segnalazioni e tetto 5/10min in ac5e503); 4 basse aperte. APPROVATO. Smoke da fare: moderation_motivi_severita, moderation_dm_m6, moderation_scheda_m8, report_limiti, remaining_moderation_smoke, automod_azioni, 0532, tree_invariants, i18n.
-08/11/2026 · `feat/r18automod` (A10 calore/soglia canale/finestra, A11 pulizia 0509, #116): main già unito, 5 fix (b06e3df, bf9a609, fcd1452, 8fd7903, 78b289c); 5 basse aperte. APPROVATO. Smoke da fare: automod_pulizia*, automod_calore*, automod_soglia_canale, automod_innesco_logic, automod_regole_pannello, automod_eventi*, 0509, tree_invariants, data_registry, i18n.
-09/11/2026 · `feat/r18ticket` (T4 #120, thread #156, 0526/0534): main già unito, 9 fix (7322d8b, 2fe4aa8, e577521, b2fc810, 4a7367b, 9875ec1, e38f54f, 9732b72, bb5bbd3) + SPEC/COMMAND_LIST; 5 basse aperte. APPROVATO. Smoke da fare: ticket*, modmail*, 0526, 0534, tree_invariants, i18n, data_registry.
-08/11/2026 · `feat/r17mod` (M4, M5, M7, #115, D66): merge main (1a8447d), 6 fix (68052b8, 5e63065, 82bda8f, 3c67401, 0051d75, f45b4b2); 5 basse aperte. APPROVATO. Smoke da fare: moderation_vocale_m4, opzioni_comandi_m5, canali_m7, massa, 0512–0514, tree_invariants, f7_moderazione_gruppi, data_registry, i18n, riferimenti.
-02/11/2026 · `feat/r16mod` (M1–M3, #115, D66): merge main (2d560e9), 6 fix (06021a6, 9e7dda7, d069d00, 6ac5246, 467d512, 861c0aa); 6 basse aperte. APPROVATO. Smoke da fare: clear_filtri, casi_m3, automod_azioni, escalation_*, staff_rischio, 0510, tree_invariants, f7_moderazione_gruppi, i18n, riferimenti.
-08/11/2026 · `feat/r16verifica` (D67, #155): merge main (d1aebf3), 2 fix (0ddf19f, d819810), comportamento esatto delle scadenze IP scritto sotto D67; 4 basse aperte. APPROVATO. Smoke da fare: 0530, test_verify_ip, verify_vpn_soglia, verify_blocchi_discord, retention, forget, data_registry, panel_proprietario.
-02/11/2026 · `feat/r15vpn` (D64, D65, 0507, 0508, #155): merge main (0b07b2f), 6 fix (e5e4774, 14568f1, a895a2c, 9ff3e96, 38ec7c5, 72e1fed); 6 basse/medie aperte nel quaderno. APPROVATO. Smoke da fare: 0507, 0508, verify_vpn*, panel_bridge, panel_proprietario, modmail, data_registry, aggiorna_vpn.
-Giri r6–r14lingue: tutti APPROVATI dopo i fix (commit e basse nel quaderno). `f7-quadro` APPROVATO, manca l'unione.
-08/11/2026 · `feat/r16ticket` (D66, #120, 0520–0525): merge main (fdb43c8), 5 fix (28a555d, b0d7f16, 382a541, 4de6d9e, 82ae567); 8 basse aperte. APPROVATO. Smoke da fare: ticket*, modmail*, 0520–0525, i18n, tree_invariants.
-Giri r6–r14 e r15vpn/r15immagini precedenti: tutti APPROVATI dopo i fix; basse aperte nel quaderno.
-08/11/2026 · `feat/r17automod` (D67 account rubato #153, A9 eventi #116, 0531): merge main (01a2b07), 6 fix (f98a408, 0586e74, c7743cf, cb3a839, ebe5050, 202e3f7) + voci chieste (7438842 minuti timeout, 7a8647b blocco per server e ticket); 4 basse aperte. APPROVATO. Smoke da fare: test_automod_account_rubato*, automod_eventi*, automod_regole_comandi, immagini_cog, verify_vpn_flusso, verify_blocchi_discord, modmail*, moderation_casi*, 0531, main_bot, intent_usage, config_import_validation, i18n.
-02/11/2026 · `feat/r16mod` (#115): 6 fix. · `feat/r15automod` (#116): 10 fix. · `feat/r15immagini` (#153): 10 fix. · `feat/r15vpn` (#155): 6 fix. Tutti APPROVATI.
-Giri r6–r14: tutti APPROVATI dopo i fix (commit e basse nel quaderno).
+Le trappole dell'area che valgono anche domani. Il lavoro fatto sta nella storia di git.
 
-## In corso
-- Niente. Al prossimo giro: righe aperte del quaderno per il ramo riconsegnato.
-
-## Fatto
-- Letti per intero: giro-mod, r3–r13 (commit nel quaderno).
-
-## Cose imparate
 - Chiave di impostazione nuova: SETTINGS_SCHEMA + SCHEDE (config_impostazioni) + `imposta_impostazione`; senza schema l'export del server non si re-importa. Test del dizionario SETTINGS_VALIDE in test_config_import_validation.
 - Viste che chiamano `comando.callback(...)`: i controlli del gruppo (Livello) saltano; ricontrollare il livello di OGNI azione alla conferma e non scrivere «fatto» dopo la callback (può aver rifiutato). Modali con lavoro lento: defer prima.
 - Ticket a thread: `guild.get_channel` non vede i thread (usare `get_channel_or_thread`), la cancellazione arriva da `on_raw_thread_delete`; i finti con `get_channel` vanno allineati. Giri con tetto: cursore per id. Riserve di canali: ogni uscita dalla tabella senza uso = eliminare il canale.
@@ -57,9 +32,3 @@ Giri r6–r14: tutti APPROVATI dopo i fix (commit e basse nel quaderno).
 - Scadenze legate all'uscita del bot: usare `guild_presence.left_at` (punto unico, sincronizzato all'avvio), mai listener on_guild_join/remove che riscrivono `scade_il` (il rientro le allunga). `LEAST` in Postgres ignora i NULL.
 - Ascoltatori in RAM per difese a raffica (spam): serratura per persona prima di avviso/timeout; una sintesi deve portare solo i messaggi nuovi. Code con `maxlen` fisso < soglia ammessa = regola muta. Funzioni «chiede_intent» vanno cercate in main.py.
 - AI: `pulisci_dati_personali` verso servizi non AI; filtro «addestra» in `scegli_fornitori` (D55). File di esempio con segnaposto: il caricatore li scarta.
-
-## Aperto
-- Domande all'owner: SPEC 23.16, D18 limite ticket per utente, primo DM ModMail, D27, IPv4 = basso (NF-21), D29, SIC-045.
-- r13: due sistemi premium (core/abbonamenti/premium.py e livelli_funzione), da decidere (D16).
-- Sync per server (`tree.sync(guild=X)` sovrascrive): ogni sync deve partire con l'albero completo di quel server; verificare l'ordine setup_hook (sync d'avvio) vs on_ready (montaggio) e i nomi che collidono con comandi di guild (/owner).
-- Interpreti con tetto di tempo: il controllo a passi non ferma un `await` lento; serve `asyncio.timeout` intorno.

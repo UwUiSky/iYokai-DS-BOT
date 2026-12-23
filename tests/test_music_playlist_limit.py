@@ -1,7 +1,7 @@
 """
 tests/test_music_playlist_limit.py
 ======================================
-Test del limite di tracce aggiunte da UNA playlist a /play (SPEC.md
+Test del limite di tracce aggiunte da UNA playlist a /play (SPEC
 §9.4) — richiesto esplicitamente dall'utente: un link a una playlist
 enorme (es. Spotify, che ne permette fino a 10.000 brani) non deve
 poter riempire la coda di un server all'infinito in un colpo solo.

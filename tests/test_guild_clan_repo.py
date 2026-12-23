@@ -379,7 +379,7 @@ async def test_get_clan_leaderboard_solo_del_server_giusto(repo):
 
 
 # ----------------------------------------------------------------------
-# Classifica MENSILE di gilda (SPEC.md §15.10, variante mancante)
+# Classifica MENSILE di gilda (SPEC §15.10, variante mancante)
 # ----------------------------------------------------------------------
 @pytest.mark.asyncio
 async def test_get_monthly_clan_leaderboard_ordinata_per_xp_del_periodo(repo):
@@ -521,7 +521,7 @@ async def test_apply_monthly_decay_delta_corretto_con_saldo_cambiato_dopo_la_lis
 
 
 # ----------------------------------------------------------------------
-# Lato TESTUALE del guadagno ×2 di gilda (SPEC.md §15.14)
+# Lato TESTUALE del guadagno ×2 di gilda (SPEC §15.14)
 # ----------------------------------------------------------------------
 @pytest.mark.asyncio
 async def test_apply_text_tick_assegna_xp_di_gilda(repo):

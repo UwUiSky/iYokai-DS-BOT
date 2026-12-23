@@ -226,7 +226,7 @@ registry = PremiumRegistry()
 
 async def reload_premium_flags_from_database() -> None:
     """
-    SPEC.md §3.3 — ricarica lo stato premium di ogni modulo dalla
+    SPEC §3.3 — ricarica lo stato premium di ogni modulo dalla
     tabella `premium_module_flags` all'avvio del bot.
 
     Perché serve: ogni `PremiumModule` nasce con
@@ -260,7 +260,7 @@ async def reload_premium_flags_from_database() -> None:
 
 async def _guild_owner_boosts_main_guild(guild_id: int, bot) -> bool:
     """
-    NITRO_BOOST (SPEC.md §3.1): "sul server principale" — l'owner del
+    NITRO_BOOST (SPEC §3.1): "sul server principale" — l'owner del
     server richiedente deve avere un boost attivo (`Member.
     premium_since`) sul server principale del bot (`config.
     MAIN_GUILD_ID`, lo stesso già usato per il doppio cancello
@@ -291,13 +291,13 @@ async def guild_has_premium_access(
     Verifica se UN SERVER SPECIFICO ha diritto ad usare un modulo
     che è (globalmente) premium.
 
-    Meccanismi di sblocco attivi oggi (SPEC.md §3.1):
+    Meccanismi di sblocco attivi oggi (SPEC §3.1):
     - override ALPHA (`config.PREMIUM_ALPHA_UNLOCK_ALL`, temporaneo,
       vedi il commento sul campo in core/base/config.py): se attivo,
       sblocca SEMPRE tutto per tutti, controllato PRIMA di ogni
       altra condizione
     - whitelist manuale (owner del bot, permanente) — sblocca tutto
-    - premium acquistato dal server stesso via cassa (SPEC.md
+    - premium acquistato dal server stesso via cassa (SPEC
       §15.15, core.premium_purchase_service/guild_premium_repo) —
       sblocca TUTTI i moduli premium per la durata acquistata
       (`premium_until`), non un modulo specifico
@@ -351,7 +351,7 @@ async def guild_has_premium_access(
 
 async def get_guild_premium_breakdown(guild_id: int, bot=None) -> dict:
     """
-    SPEC.md §3.2 "Visualizza stato premium di tutti i server": a
+    SPEC §3.2 "Visualizza stato premium di tutti i server": a
     differenza di guild_has_premium_access (un True/False per un
     singolo modulo), qui servono TUTTI i meccanismi insieme, per
     capire perché un server ha (o non ha) accesso — usato da
@@ -508,7 +508,7 @@ async def handle_app_command_error(
     """
     rifiuto = isinstance(error, app_commands.CheckFailure)
     if not rifiuto or isinstance(error, PremiumCheckFailure):
-        error_counter.record()  # SPEC.md §17.8, usato da /owner stats
+        error_counter.record()  # SPEC §17.8, usato da /owner stats
 
     # NF-06: la risposta è effimera, quindi vale la lingua personale di chi ha lanciato il comando
     # (poi quella del server). Se il database non risponde: italiano.

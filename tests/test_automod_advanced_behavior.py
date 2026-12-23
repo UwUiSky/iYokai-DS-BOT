@@ -1,7 +1,7 @@
 """
 tests/test_automod_advanced_behavior.py
 ===========================================
-Test di integrazione reale dei filtri AutoMod avanzati (SPEC.md
+Test di integrazione reale dei filtri AutoMod avanzati (SPEC
 §6.3-§6.14): AutomodCog.on_message() con oggetti discord.py fittizi
 (stesso schema di tests/test_sticky_messages_listener.py) contro un
 database Postgres reale.

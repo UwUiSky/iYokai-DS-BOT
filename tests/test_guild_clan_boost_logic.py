@@ -2,7 +2,7 @@
 tests/test_guild_clan_boost_logic.py
 ========================================
 Test di core/economia/guild_clan_boost_logic.py — logica pura dei boost
-XP/Coin del Sistema Gilde/Clan (SPEC.md §15.14, D23: tipi exp/coin/super).
+XP/Coin del Sistema Gilde/Clan (SPEC §15.14, D23: tipi exp/coin/super).
 """
 
 from datetime import datetime, timedelta, timezone

@@ -1,7 +1,7 @@
 """
 tests/test_global_ban_repo.py
 =================================
-Test di persistenza di core.repositories.global_ban_repo (SPEC.md
+Test di persistenza di core.repositories.global_ban_repo (SPEC
 §7.3) — stesso schema di tests/test_security_repo.py.
 """
 

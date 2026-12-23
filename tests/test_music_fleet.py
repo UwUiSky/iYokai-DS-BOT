@@ -154,7 +154,7 @@ def test_costruttore_rifiuta_un_numero_sbagliato_di_worker():
 
 
 # ----------------------------------------------------------------------
-# Presenza del worker nel server (SPEC.md §9, cap istanze concorrenti)
+# Presenza del worker nel server (SPEC §9, cap istanze concorrenti)
 # ----------------------------------------------------------------------
 @pytest.mark.asyncio
 async def test_worker_non_presente_nel_server_viene_escluso_dall_assegnazione(clean_db, monkeypatch):

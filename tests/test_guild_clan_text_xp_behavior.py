@@ -2,7 +2,7 @@
 tests/test_guild_clan_text_xp_behavior.py
 =============================================
 Test del comportamento REALE del lato TESTUALE del guadagno ×2 di
-gilda (SPEC.md §15.14) — on_message deve accreditare TEXT_TICK_XP
+gilda (SPEC §15.14) — on_message deve accreditare TEXT_TICK_XP
 alla gilda di un membro ufficializzato, in aggiunta (indipendente)
 all'XP personale già testata altrove, contro PostgreSQL vero.
 """

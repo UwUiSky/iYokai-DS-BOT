@@ -2,7 +2,7 @@
 tests/test_owner_premium_grant_commands.py
 ==============================================
 Test del comportamento REALE di /owner premium-grant|revoke|
-subscriptions (SPEC.md §3.1, abbonamento mensile/annuale per modulo)
+subscriptions (SPEC §3.1, abbonamento mensile/annuale per modulo)
 — stesso schema di tests/test_owner_blacklist_commands.py.
 """
 

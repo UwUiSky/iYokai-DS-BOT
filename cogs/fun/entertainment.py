@@ -1,7 +1,7 @@
 """
 cogs/fun/entertainment.py
 ============================
-Mini-giochi (SPEC.md §16.1), altri comandi di intrattenimento
+Mini-giochi (SPEC §16.1), altri comandi di intrattenimento
 classici (§16.8): testa/croce, dado, carta/forbici/sasso, palla
 magica 8, barzelletta, citazione, curiosità — e image manipulation
 (§16.2)/immagini meme (§16.3): scala di grigi, inverti, sfoca, pixela,

@@ -2,7 +2,7 @@
 core/utilita/welcome_logic.py
 =============================
 Logica pura della catena di fallback per il messaggio di benvenuto
-all'ingresso in un nuovo server (SPEC.md §1.8). Tre tentativi in
+all'ingresso in un nuovo server (SPEC §1.8). Tre tentativi in
 ordine, il primo che funziona vince:
 1. il canale di sistema del server (`system_channel`), se il bot può
    scriverci

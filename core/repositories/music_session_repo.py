@@ -1,7 +1,7 @@
 """
 core/repositories/music_session_repo.py
 ===========================================
-Tabella music_sessions (SPEC.md §9.2, "logica se bot1 occupato →
+Tabella music_sessions (SPEC §9.2, "logica se bot1 occupato →
 bot2"). Persistente, non solo in memoria: se il bot si riavvia con
 una sessione musicale attiva, il worker assegnato a un server non
 deve cambiare a caso al prossimo /music play — resta lo stesso finché
@@ -10,7 +10,7 @@ Le righe valgono solo per la vita del processo: all'avvio vengono
 svuotate (clear_all, BUG-9), perché i worker ripartono da zero.
 Dalla migrazione 0060 (M 8.6) la sessione è per (server, canale vocale):
 due canali dello stesso server hanno due bot e due code.
-Funzioni coperte: SPEC §9.2, REVIEW.md BUG-9, M 8.6.
+Funzioni coperte: SPEC §9.2, BUG-9, M 8.6.
 """
 
 from __future__ import annotations

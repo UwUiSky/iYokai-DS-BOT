@@ -76,7 +76,7 @@ def _category_options(categorie, with_emoji: bool = True) -> list[discord.Select
 
 class TicketCategorySelectView(BaseView):
     """
-    SPEC.md §13.2: select menu tra più categorie di ticket, mostrato
+    SPEC §13.2: select menu tra più categorie di ticket, mostrato
     invece del bottone unico quando il server ne ha configurato
     almeno una. NON persistente: vive solo per la durata
     dell'interazione ephemeral che la mostra, non deve sopravvivere
@@ -151,7 +151,7 @@ class TicketPanelView(BaseView):
             )
             return
 
-        # SPEC.md §13.2: se il server ha configurato almeno una
+        # SPEC §13.2: se il server ha configurato almeno una
         # categoria, si mostra il select menu invece del bottone
         # unico storico — retrocompatibile con chi non ne ha ancora
         # configurata nessuna.

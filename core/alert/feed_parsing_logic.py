@@ -1,7 +1,7 @@
 """
 core/alert/feed_parsing_logic.py
 ================================
-Logica pura di Custom RSS/Alert (SPEC.md §10.3, §10.7, §10.8).
+Logica pura di Custom RSS/Alert (SPEC §10.3, §10.7, §10.8).
 Decisione tecnica presa per questa sezione: lo schema originale
 chiedeva EventSub (Twitch) e PubSubHubbub (YouTube), entrambi
 webhook PUSH — richiedono un endpoint HTTPS pubblico raggiungibile
@@ -233,7 +233,7 @@ def find_new_entries(
 def render_alert_message(template: str, label: str, title: str, link: str, extra: dict[str, str] | None = None) -> str:
     """
     Sostituisce {label}/{title}/{link} nel template personalizzabile
-    (SPEC.md §10.9). Usa render_template (SEC-6), non str.format: un
+    (SPEC §10.9). Usa render_template (SEC-6), non str.format: un
     template come "{title:>999999999}" con str.format allocherebbe
     circa 1GB di RAM e farebbe crollare l'intero processo. Un
     placeholder sconosciuto nel template (typo dell'utente, es.

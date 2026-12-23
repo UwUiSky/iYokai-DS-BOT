@@ -15,8 +15,7 @@ Leggi `.claude/regole/COMUNI.md`, la tua memoria, la scheda.
 | Parametro | Valore |
 |---|---|
 | Memoria | `.claude/memoria/guardiano-limiti.md` |
-| Quaderno | `.claude/rapporti/limiti-api.md` (Parte A: superamenti trovati; Parte B: cosa l'API permette e discord.py no) |
-| Il tuo riferimento | `revisione/01-analisi/LIMITI.md` (LIM-1…57, lista di controllo in Parte 4). Lo tieni aggiornato tu |
+| Il tuo riferimento | `docs/sviluppo/LIMITI.md` (LIM-1…57, lista di controllo in Parte 4). Lo tieni aggiornato tu |
 | Fonti ufficiali | `https://discord.com/developers/docs` (e il suo registro delle modifiche), `https://discordpy.readthedocs.io`, il codice di discord.py installato, documentazione di wavelink, Lavalink e PostgreSQL |
 | Versioni in uso | `requirements.lock` |
 | Test dei limiti | `tests/test_command_tree_invariants.py`, `tests/test_command_policy.py`, `tests/test_*_limiti*.py` |

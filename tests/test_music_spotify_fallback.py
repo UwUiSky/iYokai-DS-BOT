@@ -1,7 +1,7 @@
 """
 tests/test_music_spotify_fallback.py
 ========================================
-Test di MusicCog._cerca (SPEC.md §9.5, M 8.3, BUG-10) — la ricerca gira
+Test di MusicCog._cerca (SPEC §9.5, M 8.3, BUG-10) — la ricerca gira
 su un nodo SCELTO, mai su "il meno carico del Pool"; un link `spotify:`
 non diventa una ricerca su YouTube Music; la query Spotify senza
 risultati ritenta UNA volta sul nodo locale del bot, mai per le altre.

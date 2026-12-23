@@ -3,7 +3,7 @@ scripts/collaudo.py
 ===================
 Assistente da terminale per le prove dal vivo: propone una per una le voci di
 VERIFICA_LIVE.md, salva l'esito e apre un'issue su GitHub per ogni errore.
-Uso: `python scripts/collaudo.py` (vedi `collaudo_LEGGIMI.md` e D109).
+Uso: `python scripts/collaudo.py` (vedi `docs/sviluppo/COLLAUDO.md` e D109).
 Funzioni coperte: SPEC §21 (verifica live), #94.
 """
 
@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Callable
 
 RADICE = Path(__file__).resolve().parent.parent
-FILE_PROVE = RADICE / "revisione" / "03-verifica" / "VERIFICA_LIVE.md"
+FILE_PROVE = RADICE / "docs" / "sviluppo" / "VERIFICA_LIVE.md"
 CARTELLA = RADICE / "collaudo"
 
 MAX_TESTO = 4000

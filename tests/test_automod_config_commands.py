@@ -1,7 +1,7 @@
 """
 tests/test_automod_config_commands.py
 =========================================
-Test dei comandi di configurazione dei filtri avanzati (SPEC.md
+Test dei comandi di configurazione dei filtri avanzati (SPEC
 §6.3-§6.14) — comportamento reale dei callback, non solo smoke test
 di caricamento (già in tests/test_automod_cog_smoke.py).
 """

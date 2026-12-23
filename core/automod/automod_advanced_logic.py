@@ -3,7 +3,7 @@ core/automod/automod_advanced_logic.py
 ======================================
 Logica PURA (nessuna dipendenza da discord.py, nessun I/O) dei
 filtri AutoMod lato bot che l'AutoMod nativo di Discord non sa fare
-da solo (SPEC.md §6.3-§6.10): anti-link generico, anti-spam
+da solo (SPEC §6.3-§6.10): anti-link generico, anti-spam
 (messaggi/emoji/sticker/allegati), anti-caps, anti-zalgo,
 anti-mass-mention.
 
@@ -262,7 +262,7 @@ class AutomodAdvancedConfig:
 
 # Nomi delle violazioni possibili — usati come chiave sia per
 # `evaluate_message_violations` che per la configurazione delle
-# azioni (SPEC.md §6.13, core.repositories.automod_advanced_repo).
+# azioni (SPEC §6.13, core.repositories.automod_advanced_repo).
 VIOLATION_ANTI_LINK = "anti_link"
 VIOLATION_SPAM_MESSAGES = "anti_spam_messages"
 VIOLATION_SPAM_EMOJI = "anti_spam_emoji"

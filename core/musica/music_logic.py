@@ -1,7 +1,7 @@
 """
 core/musica/music_logic.py
 ==========================
-Logica pura di Music (SPEC.md §9). Nessuna dipendenza da wavelink o
+Logica pura di Music (SPEC §9). Nessuna dipendenza da wavelink o
 discord.py qui dentro — solo formattazione e parsing di stringhe.
 
 Decisione presa con l'utente su come collegarsi a Lavalink: nodi
@@ -140,7 +140,7 @@ def posti_in_coda(attuali: int) -> int:
     return max(0, tetto_coda() - max(0, attuali))
 
 
-MAX_PLAYLIST_TRACKS = 750  # SPEC.md §9.4 — richiesto esplicitamente
+MAX_PLAYLIST_TRACKS = 750  # SPEC §9.4 — richiesto esplicitamente
 # dall'utente: un link a UNA playlist enorme (Spotify e altre
 # piattaforme ne permettono di migliaia di brani) non deve poter
 # riempire la coda di un server all'infinito in un colpo solo. Non è
@@ -160,7 +160,7 @@ def truncate_playlist_tracks(tracks, limit: int = MAX_PLAYLIST_TRACKS):
 
 def build_progress_bar(elapsed_ms: int, total_ms: int, bar_length: int = 20) -> str:
     """
-    Barra di avanzamento testuale per /music nowplaying (SPEC.md §9.4) —
+    Barra di avanzamento testuale per /music nowplaying (SPEC §9.4) —
     un pallino 🔘 posizionato lungo una linea di trattini ▬, in base
     a quanto della traccia (o della playlist, il chiamante decide
     cosa passare come total_ms) è già trascorso.
@@ -188,7 +188,7 @@ def is_spotify_query(query: str) -> bool:
     Vero se `query` punta a Spotify (URL open.spotify.com o URI
     spotify:...) — usato per decidere quando tentare il fallback sul
     nodo locale/self-hostato se i nodi pubblici non risolvono
-    (SPEC.md §9.5): Spotify richiede il plugin LavaSrc, non
+    (SPEC §9.5): Spotify richiede il plugin LavaSrc, non
     verificabile sui nodi pubblici di terzi senza controllarli
     direttamente, quindi solo le query Spotify hanno bisogno di
     questo fallback speciale — YouTube/SoundCloud/URL funzionano già

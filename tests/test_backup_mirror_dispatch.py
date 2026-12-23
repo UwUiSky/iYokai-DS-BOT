@@ -1,7 +1,7 @@
 """
 tests/test_backup_mirror_dispatch.py
 ========================================
-Test di BackupMirrorDispatcher (SPEC.md §11.9). Le decisioni (cosa
+Test di BackupMirrorDispatcher (SPEC §11.9). Le decisioni (cosa
 inoltrare) si provano con _send() sostituita da una finta che registra
 le chiamate; l'invio vero (SEC-22) contro un server aiohttp locale che
 imita l'endpoint webhook di Discord.

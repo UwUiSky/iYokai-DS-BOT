@@ -464,7 +464,7 @@ class Servizio:
         return self._con_etag("/api/desktop/wiki", {"lingua": lingua}, etag)
 
     # ------------------------------------------------ iYokai AC: tornei, consensi, registrazioni, punteggi (D164, D166)
-    # Rotte `/api/ac/` del bot (contratto: revisione/02-piano/CONTRATTO_API_AC.md). Il consenso lo registra e lo controlla il
+    # Rotte `/api/ac/` del bot (contratto: docs/sviluppo/CONTRATTO_API_AC.md). Il consenso lo registra e lo controlla il
     # servizio per torneo e modulo: qui non c'è nessuna intestazione in più, solo il codice del dispositivo di sempre.
     @staticmethod
     def _id(valore, regola=_CODICE_TORNEO) -> str:

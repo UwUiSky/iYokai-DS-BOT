@@ -1,7 +1,7 @@
 """
 tests/test_security_repo.py
 ===============================
-Test di persistenza di core.repositories.security_repo (SPEC.md
+Test di persistenza di core.repositories.security_repo (SPEC
 §7.1/§7.2) — stesso schema di tests/test_automod_advanced_repo.py:
 istanza dedicata del repository con `pool_provider=lambda: clean_db`.
 """

@@ -8,7 +8,7 @@ funzione a metà: è il caso di BUG-3 (`define_backup`), che i test
 nascondevano chiamandolo loro stessi.
 
 KNOWN_UNCALLED è un cricchetto: contiene i metodi oggi senza chiamanti
-(REVIEW.md §11). Ogni fix toglie il nome; un nome nuovo fa fallire il
+(§11). Ogni fix toglie il nome; un nome nuovo fa fallire il
 test.
 """
 

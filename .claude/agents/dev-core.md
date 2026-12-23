@@ -15,9 +15,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
 | Memoria | `.claude/memoria/dev-core.md` |
 | File tuoi | `main.py`, `core/base/database.py`, `core/migrations/`, `core/config*.py`, `core/base/cog_manager.py`, `core/command_*`, `core/base/i18n.py`, `core/base/scheduler.py`, `core/premium*`, `core/utilita/error_handler_logic.py`, `core/base/ui_base.py`, `core/web/safe_http.py`, `core/immagini/safe_image.py`, `core/memory_guard*`, `core/base/bounded_cache.py`, `core/base/data_registry.py`, `core/backup/forget_user_service.py`, `core/backup/retention_worker.py`, `core/base/eval_shell_logic.py`, `core/base/bot_ready.py`, `core/base/bot_supervisor.py`, `core/comandi/setup_wizard_logic.py`; `cogs/utility/setup.py`, `owner_premium.py`, `config_history.py`, `privacy.py`, `command_search.py`; `tests/conftest.py`, `tests/support/`, `scripts/` |
 | File non tuoi | i cog delle altre aree |
-| Issue ed etichette | #69, #70, #136 (correzioni); #141 (aggiornamento a caldo); #19, #37, #46, #75 (F5); #24, #76 (F7); #77 (F8); #93, #112; `area:core`, `area:owner` |
 | Fase | F1 (resto), poi F5 (dati e GDPR), F7 (struttura dei comandi), F8 (lingue) |
-| Dettaglio | `MODIFICHE_ESISTENTE.md` §13 e §14 (cerca `M 13.`, `M 14.`); `DECISIONI.md` D1, D2, D4, D6, D7, D16, D21 |
 | Test dell'area | `tests/test_command_tree_invariants.py`, `tests/test_command_policy.py`, `tests/test_cog_manager_*`, `tests/test_migrations*`, `tests/test_scheduler*` |
 | Database | quello della scheda (`iyokai_w<nome>`). Migrazioni: solo i numeri riservati in scheda |
 | Prova a fine giro | solo i test dei file toccati; niente smoke: si segna «smoke da fare» (lo smoke unico lo lancia l'orchestratore a giro chiuso) |

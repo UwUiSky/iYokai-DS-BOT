@@ -1,9 +1,9 @@
 """
 core/moderazione/moderation_validation_logic.py
 ===============================================
-Logica pura per "reason obbligatorio" (SPEC.md §5.9, BACKLOG.md §5 —
+Logica pura per "reason obbligatorio" (SPEC §5.9, 
 coincide con una voce che Gemini ha proposto indipendentemente,
-partendo dallo stesso SPEC.md, e che avevamo già segnato come nostra
+partendo dallo stesso SPEC, e che avevamo già segnato come nostra
 stessa deviazione dallo schema originale: il campo reason era stato
 reso opzionale in tutti i comandi, contraddicendo la specifica).
 """

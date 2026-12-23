@@ -1,7 +1,7 @@
 """
 tests/test_restore_cog_behavior.py
 ======================================
-Test del comportamento REALE di RestoreCog (SPEC.md §11.11/§11.12) —
+Test del comportamento REALE di RestoreCog (SPEC §11.11/§11.12) —
 contro PostgreSQL vero per i repository, con fake minimi per gli
 oggetti discord.py e l'orchestrator OAuth (nessuna vera rete).
 """

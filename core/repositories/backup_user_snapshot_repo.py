@@ -1,7 +1,7 @@
 """
 core/repositories/backup_user_snapshot_repo.py
 ===================================================
-Persistenza dello snapshot settimanale utenti (SPEC.md §11.10) — chi
+Persistenza dello snapshot settimanale utenti (SPEC §11.10) — chi
 era verificato e presente (non bannato/kickato) nel main al momento
 dell'ultimo scatto. Usato dal restore massivo (§11.11): quando serve
 ripristinare gli utenti su un nuovo server, si parte da QUESTA lista,

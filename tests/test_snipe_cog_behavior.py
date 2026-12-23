@@ -1,7 +1,7 @@
 """
 tests/test_snipe_cog_behavior.py
 ====================================
-Test comportamentali di SnipeCog (SPEC.md §14.11/§14.12) contro
+Test comportamentali di SnipeCog (SPEC §14.11/§14.12) contro
 PostgreSQL reale — stesso pattern di tests/test_moderation_shared_
 new_helpers.py per il pool, con oggetti Discord finti minimali per
 payload/messaggi (nessun isinstance reale su questi nel cog, solo

@@ -1,7 +1,7 @@
 """
 tests/test_backup_mirror_webhooks.py
 ========================================
-Test di create_mirror_webhooks() (SPEC.md §11.9) — crea un webhook
+Test di create_mirror_webhooks() (SPEC §11.9) — crea un webhook
 dedicato al mirroring in OGNI canale testuale clonato, restituendo
 la mappa canale_originale -> URL_webhook.
 """

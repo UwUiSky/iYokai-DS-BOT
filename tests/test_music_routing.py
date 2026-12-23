@@ -57,7 +57,7 @@ class _FakeRealMember(discord.Member):
 class _FakeAdminMember(_FakeRealMember):
     """Stesso fake di sopra ma con permessi di admin (manage_guild) —
     serve a testare il messaggio con i link d'invito/ticket, mostrato
-    SOLO a chi ha questo permesso (SPEC.md §9, cap istanze
+    SOLO a chi ha questo permesso (SPEC §9, cap istanze
     concorrenti)."""
 
     @property

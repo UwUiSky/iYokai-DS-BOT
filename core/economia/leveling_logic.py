@@ -17,10 +17,6 @@ il mese "si resetta" da solo perché un nuovo mese è semplicemente
 un nuovo period_key senza righe, non uno stato da azzerare.
 """
 
-# DA FARE (issue #65, fase F1): correzioni aperte per questo file in
-#   revisione/02-piano/MODIFICHE_ESISTENTE.md §9 (Livelli, economia,
-#   clan).
-
 from __future__ import annotations
 
 import math
@@ -46,7 +42,7 @@ def period_key(when: datetime | None = None) -> str:
 def week_key(when: datetime | None = None) -> str:
     """
     Chiave della settimana ISO corrente, es. "2026-W39". Usata per il
-    decadimento settimanale del 10% sui coin personali (SPEC.md
+    decadimento settimanale del 10% sui coin personali (SPEC
     §15.14 economia — decadimento distinto da quello mensile della
     tesoreria di clan, core/economia/guild_clan_logic.py). Sempre in UTC, come
     period_key(), per evitare ambiguità tra fusi orari diversi di

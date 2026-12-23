@@ -1,7 +1,7 @@
 """
 cogs/fun/ship_rate.py
 ========================
-Ship (SPEC.md §16.5) e Rate (§16.7). Deterministici via hash (core/
+Ship (SPEC §16.5) e Rate (§16.7). Deterministici via hash (core/
 fun_logic.py) — stessa coppia o stesso testo danno sempre lo stesso
 risultato, non un dado diverso ogni volta.
 """

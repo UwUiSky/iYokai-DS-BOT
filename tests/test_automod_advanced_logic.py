@@ -1,7 +1,7 @@
 """
 tests/test_automod_advanced_logic.py
 ========================================
-Test della logica pura dei filtri AutoMod avanzati (SPEC.md
+Test della logica pura dei filtri AutoMod avanzati (SPEC
 §6.3-§6.10) — nessun mock di discord.py o del DB, solo input/output.
 """
 

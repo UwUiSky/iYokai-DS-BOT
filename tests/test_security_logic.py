@@ -1,7 +1,7 @@
 """
 tests/test_security_logic.py
 ================================
-Test della logica pura della Security Suite (SPEC.md §7.1/§7.2/§7.5)
+Test della logica pura della Security Suite (SPEC §7.1/§7.2/§7.5)
 — nessun mock di discord.py o del DB.
 """
 

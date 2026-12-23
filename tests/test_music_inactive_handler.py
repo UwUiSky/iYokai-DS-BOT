@@ -2,7 +2,7 @@
 tests/test_music_inactive_handler.py
 ========================================
 Test di core.music_fleet.handle_inactive_player() — la reazione
-all'evento "wavelink_inactive_player" (SPEC.md §9.9, auto-leave su
+all'evento "wavelink_inactive_player" (SPEC §9.9, auto-leave su
 canale vuoto). Il timeout stesso (300s di default) è gestito
 internamente da wavelink/Lavalink, non testabile qui; questo è solo
 il gestore che reagisce quando l'evento arriva.

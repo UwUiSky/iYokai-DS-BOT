@@ -1,7 +1,7 @@
 """
 tests/test_anti_raid_behavior.py
 ====================================
-Test di integrazione reale di AntiRaidCog.on_member_join() (SPEC.md
+Test di integrazione reale di AntiRaidCog.on_member_join() (SPEC
 §7.1) — stesso schema di tests/test_automod_advanced_behavior.py:
 oggetti discord.py fittizi contro un database Postgres reale.
 """

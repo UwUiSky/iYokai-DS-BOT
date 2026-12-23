@@ -1,7 +1,7 @@
 """
 core/repositories/custom_command_request_repo.py
 =====================================================
-Persistenza del sistema di RICHIESTA Custom Commands (SPEC.md §14.8
+Persistenza del sistema di RICHIESTA Custom Commands (SPEC §14.8
 — distinto dal Suggestion System di §14.14: questo va SEMPRE al
 server principale dello sviluppatore, indipendentemente da quale
 server il membro lo invii, quello va al server del membro stesso).

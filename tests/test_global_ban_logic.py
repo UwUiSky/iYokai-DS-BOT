@@ -1,7 +1,7 @@
 """
 tests/test_global_ban_logic.py
 ==================================
-Test della logica pura del ban globale (SPEC.md §7.3,
+Test della logica pura del ban globale (SPEC §7.3,
 core/moderazione/global_ban_logic.py) — nessun database, nessun discord.py.
 """
 

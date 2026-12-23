@@ -205,9 +205,9 @@ class Config:
     LAVALINK_HOST: str
     LAVALINK_PORT: int
     LAVALINK_PASSWORD: str = field(repr=False)
-    # Nodi pubblici multipli in fallback (SPEC.md §9), invece di
+    # Nodi pubblici multipli in fallback (SPEC §9), invece di
     # self-hostare Lavalink sulla stessa VM del bot (peserebbe
-    # centinaia di MB extra — vedi PROGRESS.md, decisione presa con
+    # centinaia di MB extra —.md, decisione presa con
     # l'utente). Formato: "uri1|password1,uri2|password2,...", vuoto
     # di default — se vuoto, il cog Music usa i tre campi sopra
     # (LAVALINK_HOST/PORT/PASSWORD, comportamento originale invariato
@@ -236,14 +236,14 @@ class Config:
     # l'utente installa su di sé. Facoltativo: vuoto = l'app non parte.
     YOKAI_APP_TOKEN: str = field(default="", repr=False)
 
-    # Twitch (SPEC.md §10.1/10.2) — opzionali: vuoti finché l'utente
+    # Twitch (SPEC §10.1/10.2) — opzionali: vuoti finché l'utente
     # non registra un'app su dev.twitch.tv. Il watcher (core/twitch_
     # watcher.py) resta semplicemente inattivo finché non sono
     # compilati, non fa fallire l'avvio del bot.
     TWITCH_CLIENT_ID: str = field(default="")
     TWITCH_CLIENT_SECRET: str = field(default="", repr=False)
 
-    # YouTube Data API (SPEC.md §10.4) — opzionale, stesso principio
+    # YouTube Data API (SPEC §10.4) — opzionale, stesso principio
     # di TWITCH_CLIENT_ID/SECRET sopra: vuota finché l'utente non crea
     # una API key sulla Google Cloud Console. Il watcher (core/
     # youtube_watcher.py) resta inattivo finché non è compilata, non
@@ -257,7 +257,7 @@ class Config:
     # 0 = la funzione è spenta. Il server deve avere il livello 3 di boost per i file da 100 MB.
     CLIP_ARCHIVIO_CHANNEL_ID: int = field(default=0)
 
-    # Pixabay (SPEC.md §16.9, ricerca immagini SFW) — opzionale, vuota
+    # Pixabay (SPEC §16.9, ricerca immagini SFW) — opzionale, vuota
     # finché l'utente non crea una API key gratuita su pixabay.com/
     # api/docs/. `/immagini search-image` (cogs/fun/entertainment.py)
     # risponde con un messaggio che spiega come attivarla finché è
@@ -277,7 +277,7 @@ class Config:
     # Prezzi cripto di /utility-web prezzo (CoinGecko, piano Demo, D69). Vuota = il comando risponde che non è attivo.
     COINGECKO_API_KEY: str = field(default="", repr=False)
 
-    # Radio condivisa del bot principale (SPEC.md §9.11) — cartella
+    # Radio condivisa del bot principale (SPEC §9.11) — cartella
     # locale per gli inediti dell'utente, letta SOLO dal nodo
     # Lavalink locale/self-hostato (i nodi pubblici non hanno accesso
     # al filesystem di questa macchina — verificato prima di
@@ -333,7 +333,7 @@ class Config:
     # il bot non parte (tutti avrebbero l'IP 127.0.0.1 e si bloccherebbero a vicenda).
     WEB_PANEL_TRUSTED_PROXY: str = field(default="127.0.0.1,::1")
 
-    # --- Restore utenti via OAuth2 (SPEC.md §11.11) ---------------------
+    # --- Restore utenti via OAuth2 (SPEC §11.11) ---------------------
     # Chiave di cifratura (AES-256-GCM) dei token OAuth altrui salvati
     # per il restore massivo — MAI in chiaro nel DB (core/oauth_crypto.
     # py). Va generata una volta con Fernet.generate_key() o 32 byte
@@ -376,7 +376,7 @@ class Config:
     GOOGLE_CLIENT_ID: str = field(default="")
     GOOGLE_CLIENT_SECRET: str = field(default="", repr=False)
 
-    # --- Webhook custom in ricezione (SPEC.md §10.8) --------------------
+    # --- Webhook custom in ricezione (SPEC §10.8) --------------------
     # Porta su cui core/web/custom_webhook_server.py ascolta i webhook PUSH
     # di servizi terzi — a differenza del server restore sopra, questo
     # parte solo se esiste già almeno un webhook configurato (SEC-14):
@@ -420,7 +420,7 @@ class Config:
     HOT_PATCH_REPO: str = field(default="UwUiSky/iYokai-DS-BOT")
     HOT_PATCH_GITHUB_TOKEN: str = field(default="", repr=False)
 
-    # --- Premium (SPEC.md §3) ---------------------------------------
+    # --- Premium (SPEC §3) ---------------------------------------
     # Override temporaneo di fase ALPHA: quando True, `core.premium.
     # guild_has_premium_access` restituisce sempre True per QUALUNQUE
     # server e modulo, a prescindere da whitelist/boost/abbonamento —

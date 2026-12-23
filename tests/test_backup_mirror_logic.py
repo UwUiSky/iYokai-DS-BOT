@@ -1,7 +1,7 @@
 """
 tests/test_backup_mirror_logic.py
 =====================================
-Test di MirrorRateLimiter (SPEC.md §11.9) — logica pura, nessun
+Test di MirrorRateLimiter (SPEC §11.9) — logica pura, nessun
 discord.py, nessun DB: solo il conteggio a finestra scorrevole.
 """
 

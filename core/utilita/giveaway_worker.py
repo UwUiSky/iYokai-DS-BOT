@@ -2,7 +2,7 @@
 core/utilita/giveaway_worker.py
 ===============================
 Servizio periodico che fa partire i giveaway programmati e estrae i
-vincitori di quelli scaduti, con i biglietti extra (SPEC.md §15.5, §23.6) — stesso pattern di core/alert/feed_watcher.py e core/
+vincitori di quelli scaduti, con i biglietti extra (SPEC §15.5, §23.6) — stesso pattern di core/alert/feed_watcher.py e core/
 monthly_winners_announcer.py: tasks.loop avviato una volta da
 main.py, non un Cog.
 

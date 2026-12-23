@@ -8,9 +8,6 @@ converte gli oggetti Discord veri (VoiceState, Member) in questi
 valori semplici prima di chiamare queste funzioni.
 """
 
-# DA FARE (issue #63, fase F1): correzioni aperte per questo file in
-#   revisione/02-piano/MODIFICHE_ESISTENTE.md §7 (Vocali temporanei).
-
 from __future__ import annotations
 
 from core.i18n import t
@@ -81,7 +78,7 @@ DISCORD_MAX_CHANNELS_PER_CATEGORY = 50
 
 def effective_category_cap(configured_cap: int | None) -> int:
     """
-    SPEC.md §12.8: il cap configurabile per server non può mai
+    SPEC §12.8: il cap configurabile per server non può mai
     superare il limite hard di Discord (50 canali per categoria).
     Nessun cap configurato -> si usa direttamente il limite Discord.
     """

@@ -2,7 +2,7 @@
 tests/test_tickets_support_roles_and_staff.py
 ==================================================
 Test di _support_role_ids/_is_ticket_staff (cogs/tickets/tickets.py,
-SPEC.md §13.9/§13.13) contro PostgreSQL reale — stesso pattern di
+SPEC §13.9/§13.13) contro PostgreSQL reale — stesso pattern di
 tests/test_moderation_shared_new_helpers.py: il pool di test viene
 collegato con monkeypatch sull'attributo privato _pool del singleton
 REALE core.database.db.

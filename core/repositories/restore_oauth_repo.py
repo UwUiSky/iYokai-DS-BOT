@@ -2,7 +2,7 @@
 core/repositories/restore_oauth_repo.py
 ============================================
 Persistenza dei token OAuth2 altrui usati per il restore massivo
-(SPEC.md §11.11) — SEMPRE cifrati a riposo (core/web/oauth_crypto.py,
+(SPEC §11.11) — SEMPRE cifrati a riposo (core/web/oauth_crypto.py,
 AES-256-GCM), mai in chiaro nel DB, con la retention concordata
 esplicitamente con l'utente:
 

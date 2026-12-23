@@ -10,11 +10,11 @@ Pubblici:
 - STAFF: solo chi ha un permesso Discord (o una delega del server in
   Integrazioni). Deve avere `default_permissions`.
 - OWNER: solo il proprietario del bot. Deve avere `default_permissions`
-  e, dopo la ristrutturazione (REVIEW.md R5), esistere solo nel server
+  e, dopo la ristrutturazione (R5), esistere solo nel server
   privato.
 - MIXED: gruppi che oggi mescolano sotto-comandi pubblici e da staff.
   `default_permissions` vale per il gruppo intero, quindi vanno divisi
-  (REVIEW.md §6, fase R5).
+  (§6, fase R5).
 """
 
 from __future__ import annotations
@@ -122,13 +122,13 @@ _MENU_CON_PERMESSI = frozenset({"Scheda moderazione", "Apri ticket", "Segnala me
 _GRUPPI_YOKAI = frozenset(nomi_gruppi()) | _MENU_CON_PERMESSI | frozenset(DIRETTI)  # i diretti copiano i permessi del gruppo
 
 # Comandi staff/owner che oggi NON hanno default_permissions (tutti,
-# REVIEW.md §6 / SEC-1). Ogni fix toglie il nome da qui.
+# §6 / SEC-1). Ogni fix toglie il nome da qui.
 KNOWN_MISSING_DEFAULT_PERMISSIONS: frozenset[str] = frozenset(
     name
     for name, audience in AUDIENCE.items()
     if audience in (STAFF, OWNER) and name not in _GRUPPI_YOKAI
 )
 
-# Comandi che oggi non sono guild_only (tutti, REVIEW.md LC-2).
+# Comandi che oggi non sono guild_only (tutti, LC-2).
 # `help` è usabile anche in DM (D24): resta nel cricchetto.
 KNOWN_NOT_GUILD_ONLY: frozenset[str] = frozenset(AUDIENCE) - _GRUPPI_YOKAI

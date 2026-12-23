@@ -2,7 +2,7 @@
 core/economia/guild_clan_expiry_worker.py
 =========================================
 Servizio periodico che elimina automaticamente le gilde/clan la cui
-finestra di 24h per colmare il deficit di creazione (SPEC.md §15.14,
+finestra di 24h per colmare il deficit di creazione (SPEC §15.14,
 CREATION_GRACE_HOURS in core/economia/guild_clan_logic.py) è scaduta senza che
 il deficit sia stato colmato — stesso pattern degli altri worker
 periodici del progetto (tick con controllo orario, non serve più
@@ -12,7 +12,7 @@ Elimina anche la categoria e i canali Discord creati alla fondazione
 (se esistono ancora) PRIMA di eliminare il record dal database, così
 non resta una categoria orfana senza nessun clan a cui appartiene.
 Una gilda con il debito già coperto non si cancella: diventa ufficiale.
-Funzioni coperte: REVIEW.md LC-8 (errori isolati per server nel giro),
+Funzioni coperte: LC-8 (errori isolati per server nel giro),
 BUG-15.
 """
 

@@ -1,7 +1,7 @@
 """
 tests/test_security_score_behavior.py
 =========================================
-Test di comportamento reale del comando /security-score (SPEC.md
+Test di comportamento reale del comando /security-score (SPEC
 §7.5) — non solo che il cog carica (già in
 tests/test_security_score_cog_smoke.py), ma che il punteggio
 calcolato rifletta davvero i segnali del server.

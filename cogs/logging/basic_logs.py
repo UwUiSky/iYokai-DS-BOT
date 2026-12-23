@@ -10,7 +10,7 @@ Funzioni coperte: SPEC §8.1-§8.5, §8.17, §8.18 (catalogo log: regex RE2, can
 
 Ogni evento, oltre a mandare l'embed live nel canale configurato
 (come sempre), viene ora anche salvato nel log eventi unificato
-(core/repositories/event_log_repo.py, BACKLOG.md §3) — un embed su
+(core/repositories/event_log_repo.py) — un embed su
 Discord sparisce se il canale viene cancellato o il log scrolla via;
 la riga nel DB resta, consultabile da /admin-log cerca utente e /admin-log cerca canale
 (cogs/logging/logs_query.py), esportabile, e soggetta a retention

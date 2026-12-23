@@ -31,7 +31,7 @@ from core.repositories.output_channel_repo import output_channel_repo
 
 class ComandiFiltri:
     # ================================================================
-    # Filtri avanzati lato bot (SPEC.md §6.3-§6.10)
+    # Filtri avanzati lato bot (SPEC §6.3-§6.10)
     # ================================================================
     @comando_di_gruppo(
         "admin-automod-filtri",

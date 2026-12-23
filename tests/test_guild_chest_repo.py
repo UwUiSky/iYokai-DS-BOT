@@ -1,7 +1,7 @@
 """
 tests/test_guild_chest_repo.py
 ==================================
-Test di GuildChestRepository contro PostgreSQL reale (SPEC.md
+Test di GuildChestRepository contro PostgreSQL reale (SPEC
 §15.15 — cassa di server alimentata dai decadimenti settimanale
 personale e mensile di tesoreria di clan).
 """

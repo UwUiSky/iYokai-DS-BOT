@@ -1,7 +1,7 @@
 """
 core/musica/music_worker_bot.py
 ===============================
-Bot minimale per le 5 istanze Music worker (SPEC.md §9.1). Nessun
+Bot minimale per le 5 istanze Music worker (SPEC §9.1). Nessun
 comando proprio, nessun cog caricato — i comandi arrivano SOLO dal
 bot principale (cogs/music/player.py), che instrada verso l'istanza
 giusta tramite core/musica/music_fleet.py. Il worker esiste solo per avere

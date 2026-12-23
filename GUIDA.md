@@ -309,7 +309,7 @@ C, e si costruisce **solo su Windows** con WDK + Visual Studio (MSVC). Su Arch
 **non si compila**. La verifica automatica gira nella CI
 (`.github/workflows/ac-driver-windows.yml`, `windows-latest`). Le prove dal
 vivo si fanno su una macchina Windows di laboratorio
-(`revisione/03-verifica/VERIFICA_LIVE.md`, sezione AC).
+(`docs/sviluppo/VERIFICA_LIVE.md`, sezione AC).
 
 ---
 

@@ -14,7 +14,6 @@ la tua memoria, poi la scheda.
 | Parametro | Valore |
 |---|---|
 | Memoria | `.claude/memoria/cacciatore-bug.md` |
-| Quaderno | `.claude/rapporti/bug.md` |
 | Cosa ricevi | un ramo, un intervallo di commit o un'area |
 | Cosa puoi scrivere | solo memoria e quaderno. **Mai** il codice del bot |
 | Prove | script piccoli nella cartella temporanea, database `iyokai_wcaccia`; mai la suite completa |

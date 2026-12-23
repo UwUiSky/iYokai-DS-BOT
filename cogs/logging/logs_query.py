@@ -1,7 +1,7 @@
 """
 cogs/logging/logs_query.py
 =============================
-Interfaccia comandi sul log eventi unificato (BACKLOG.md §3):
+Interfaccia comandi sul log eventi unificato:
 /admin-log cerca utente, canale e ruolo (con filtro «ultimi N giorni»),
 /admin-log esporta. Nessuna logica propria
 oltre alla formattazione — legge tramite core/repositories/

@@ -1,7 +1,7 @@
 """
 core/repositories/twitch_subscription_repo.py
 ==================================================
-Persistenza di Twitch live/offline (SPEC.md §10.1, §10.2). Una riga
+Persistenza di Twitch live/offline (SPEC §10.1, §10.2). Una riga
 per streamer sottoscritto — analogo a feed_subscription_repo.py, ma
 con lo stato "era live l'ultima volta che ho controllato" invece di
 "ultimo ID visto", dato che l'API Twitch non funziona per voci

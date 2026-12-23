@@ -1,7 +1,7 @@
 """
 core/economia/guild_clan_logic.py
 =================================
-Logica pura del Sistema Gilde/Clan (SPEC.md §15.14) — nessuna rete,
+Logica pura del Sistema Gilde/Clan (SPEC §15.14) — nessuna rete,
 nessun Discord, nessuna query qui dentro. Numeri e regole confermati
 con l'utente in conversazione prima di scrivere questo file:
 
@@ -11,7 +11,7 @@ con l'utente in conversazione prima di scrivere questo file:
   al minuto, `core/economia/leveling_logic.py`) — quindi 10 XP + 4 coin di
   gilda per membro attivo per tick (corretto in una sessione
   successiva: la prima calibrazione usava 30 XP/2 coin, un target
-  assoluto mensile invece del ×2 dichiarato in SPEC.md §15.14 —
+  assoluto mensile invece del ×2 dichiarato in SPEC §15.14 —
   discrepanza trovata e chiusa su richiesta esplicita dell'utente).
 - Decadimento: lineare fino a zero dopo 3 ore filate (180 tick) nello
   stesso canale vocale, azzerato al cambio canale.

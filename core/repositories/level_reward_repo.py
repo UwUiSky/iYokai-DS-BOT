@@ -1,7 +1,7 @@
 """
 core/repositories/level_reward_repo.py
 ==========================================
-Ruoli-premio per livello raggiunto (SPEC.md §15.13, LIV-042, LIV-047, LIV-046). Fino a tre
+Ruoli-premio per livello raggiunto (SPEC §15.13, LIV-042, LIV-047, LIV-046). Fino a tre
 ruoli per livello, con avviso in DM facoltativo e, a scelta, un livello vocale minimo (LIV-046). Cumulativo, non
 esclusivo: un utente che sale di livello riceve OGNI ruolo-premio
 configurato fino al suo nuovo livello che non ha già — non solo

@@ -5,11 +5,11 @@ Logica pura del Verify Base — stesso principio degli altri moduli
 (core/base/permissions.py, core/moderazione/spam_trap_logic.py, ecc.): solo numeri e
 booleani qui dentro, niente discord.py.
 
-Scope di questa sessione: SPEC.md §4.1 (Verify Base — button/reaction/
+Scope di questa sessione: SPEC §4.1 (Verify Base — button/reaction/
 captcha/età account/mutual servers/invite tracker, quest'ultimo già
 fatto), §4.4 (whitelist), §4.5 (blacklist), §4.6 (log). §4.2
 (Verify Avanzato, fingerprint IP/ISP) e §4.3 (Anti-Alt) restano fuori:
-dipendono dal Web Panel (SPEC.md §C), non ancora costruito — non
+dipendono dal Web Panel (SPEC §C), non ancora costruito — non
 tentati qui, non finti con una versione ridotta.
 
 Nota sul "controllo mutual servers": il bot vede SOLO quanti server,

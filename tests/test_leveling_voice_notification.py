@@ -1,7 +1,7 @@
 """
 tests/test_leveling_voice_notification.py
 ==============================================
-Test della notifica di level-up per XP vocale (SPEC.md §15.12) — il
+Test della notifica di level-up per XP vocale (SPEC §15.12) — il
 comportamento REALE di _process_guild_voice_xp(), non solo che il
 cog carica. Mandata nel canale VOCALE stesso (discord.VoiceChannel
 eredita da Messageable, verificato prima di scrivere il codice), non

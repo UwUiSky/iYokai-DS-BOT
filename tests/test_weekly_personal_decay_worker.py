@@ -2,7 +2,7 @@
 tests/test_weekly_personal_decay_worker.py
 ==============================================
 Test di WeeklyPersonalDecayWorker.tick() contro PostgreSQL reale
-(SPEC.md §15.15 — decadimento settimanale del 10% sui coin
+(SPEC §15.15 — decadimento settimanale del 10% sui coin
 personali di QUALUNQUE membro, in un clan o no, con le coin decadute
 che confluiscono nella cassa del server).
 """

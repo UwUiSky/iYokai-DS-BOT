@@ -2,7 +2,7 @@
 core/repositories/verify_repo.py
 ===================================
 Persistenza del Verify Base: configurazione per server, whitelist,
-blacklist, log di ogni tentativo (SPEC.md §4.6).
+blacklist, log di ogni tentativo (SPEC §4.6).
 """
 
 from __future__ import annotations
@@ -262,7 +262,7 @@ class VerifyRepository:
         )
 
     # ================================================================
-    # Log tentativi (SPEC.md §4.6)
+    # Log tentativi (SPEC §4.6)
     # ================================================================
     async def log_attempt(
         self, guild_id: int, user_id: int, success: bool, reason: str

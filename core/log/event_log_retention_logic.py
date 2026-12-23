@@ -1,8 +1,7 @@
 """
 core/log/event_log_retention_logic.py
 =====================================
-Logica pura della retention del log eventi unificato (BACKLOG.md §3
-"Logging strutturato" — Free 30 giorni, Premium 180+).
+Logica pura della retention del log eventi unificato (Free 30 giorni, Premium 180+).
 """
 
 from __future__ import annotations

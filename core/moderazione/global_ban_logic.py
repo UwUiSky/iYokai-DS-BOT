@@ -1,14 +1,14 @@
 """
 core/moderazione/global_ban_logic.py
 ====================================
-Logica pura del ban globale (SPEC.md §7.3) — nessuna dipendenza da
+Logica pura del ban globale (SPEC §7.3) — nessuna dipendenza da
 discord.py o dal database, solo la regola: propaga un ban da un
 server all'altro SOLO SE entrambi hanno esplicitamente aderito alla
 rete (opt-in reciproco), mai a un server che non ha scelto di
 partecipare.
 
 Nota di design (perché questo non è "il" ban globale via fingerprint
-di SPEC.md §4.3): il fingerprint/alt-detection lì descritto risolve
+di SPEC §4.3): il fingerprint/alt-detection lì descritto risolve
 un problema diverso — riconoscere che DUE ACCOUNT DIVERSI sono la
 stessa persona (un alt), cosa che richiede una raccolta IP/OAuth2
 "identify" fatta AL MOMENTO DEL VERIFY, prima che l'account si

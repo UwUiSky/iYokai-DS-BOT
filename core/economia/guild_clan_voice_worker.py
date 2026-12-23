@@ -2,7 +2,7 @@
 core/economia/guild_clan_voice_worker.py
 ========================================
 Servizio periodico che applica i tick vocali dei membri di clan
-(SPEC.md §15.14) — stesso pattern di feed_watcher.py/leveling
+(SPEC §15.14) — stesso pattern di feed_watcher.py/leveling
 (_process_guild_voice_xp): tasks.loop avviato una volta da main.py,
 non un Cog.
 
@@ -20,7 +20,7 @@ escludi`) non matura nulla nemmeno per la gilda: stessa regola dell'XP
 testuale dei clan.
 Le letture e le scritture sono raggruppate per server e per clan
 (M 9.18, PERF-4): il numero di query non cresce con le persone in vocale.
-Funzioni coperte: SPEC §15.14; REVIEW.md LC-8 (errori isolati per server
+Funzioni coperte: SPEC §15.14; LC-8 (errori isolati per server
 nel giro), SEC-21 (gli utenti in blacklist non maturano nulla).
 """
 
@@ -143,7 +143,7 @@ class GuildClanVoiceWorker:
         per_clan: dict[int, list[int]] = {}  # clan_id -> [tick, xp, coin]
         for (clan, scheda), (xp, coin) in zip(schede, await clan_voice_activity_repo.apply_ticks(voci, oggi)):
             if xp > 0 or coin > 0:
-                # I boost (SPEC.md §15.14) moltiplicano solo la ricompensa
+                # I boost (SPEC §15.14) moltiplicano solo la ricompensa
                 # già calcolata, mai le ore accumulate.
                 individuali = benefici_attivi(
                     scheda.boost_exp_expires_at, scheda.boost_coin_expires_at, adesso

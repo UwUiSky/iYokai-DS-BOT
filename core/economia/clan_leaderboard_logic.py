@@ -2,7 +2,7 @@
 core/economia/clan_leaderboard_logic.py
 =======================================
 Logica pura dell'annuncio automatico della classifica MENSILE di
-gilda in "bacheca clan" (SPEC.md §15.10 — richiesta esplicita
+gilda in "bacheca clan" (SPEC §15.10 — richiesta esplicita
 dell'utente: "ogni mese, il bot pubblica in bacheca clan la top 3").
 Il calcolo di QUALE mese annunciare è IDENTICO a quello
 dell'annuncio vincitori personale (core.monthly_winners_logic:

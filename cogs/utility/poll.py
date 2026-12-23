@@ -1,7 +1,7 @@
 """
 cogs/utility/poll.py
 =======================
-Poll (SPEC.md §14.15 — "usare il Poll nativo di Discord", come
+Poll (SPEC §14.15 — "usare il Poll nativo di Discord", come
 indicato dallo schema stesso). Nessuna logica propria da estrarre:
 voto, conteggio, chiusura automatica e visualizzazione dei risultati
 sono TUTTI gestiti da Discord — questo cog è solo un'interfaccia

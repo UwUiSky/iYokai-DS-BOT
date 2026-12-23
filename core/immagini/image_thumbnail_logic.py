@@ -2,7 +2,7 @@
 core/immagini/image_thumbnail_logic.py
 ======================================
 Logica pura per la rigenerazione delle thumbnail del transcript
-Spam Trap (SPEC.md §7.3, la voce rimasta parziale). Solo decisioni e
+Spam Trap (SPEC §7.3, la voce rimasta parziale). Solo decisioni e
 costruzione di stringhe qui — l'elaborazione vera dei byte
 dell'immagine (Pillow) vive in core/immagini/image_thumbnail.py, che questa
 logica non tocca, per restare testabile senza generare immagini vere

@@ -1,7 +1,7 @@
 """
 core/utilita/sticky_message_logic.py
 ====================================
-Logica pura degli Sticky Messages (SPEC.md §14.13). Il problema da
+Logica pura degli Sticky Messages (SPEC §14.13). Il problema da
 risolvere non è "quando pubblicare" (sempre, alla configurazione) ma
 "quando RI-pubblicare": ad ogni nuovo messaggio nel canale, ripetere
 subito cancella+reinvia significherebbe due chiamate API per OGNI

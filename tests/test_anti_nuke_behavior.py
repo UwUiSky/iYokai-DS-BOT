@@ -1,7 +1,7 @@
 """
 tests/test_anti_nuke_behavior.py
 ====================================
-Test di integrazione reale del motore Anti-Nuke (SPEC.md §7.2) —
+Test di integrazione reale del motore Anti-Nuke (SPEC §7.2) —
 stesso schema di tests/test_anti_raid_behavior.py.
 """
 

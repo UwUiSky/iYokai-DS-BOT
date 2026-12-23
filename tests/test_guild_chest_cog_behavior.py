@@ -2,7 +2,7 @@
 tests/test_guild_chest_cog_behavior.py
 ==========================================
 Test del comportamento REALE di /cassa saldo|sblocca-premium — contro
-PostgreSQL vero (SPEC.md §15.15).
+PostgreSQL vero (SPEC §15.15).
 """
 
 from datetime import datetime, timedelta, timezone
@@ -192,7 +192,7 @@ async def test_saldo_fuori_da_un_server_avvisa(cog):
 
 # ======================================================================
 # assegna-lobby / assegna-winner — premi evento dalla cassa di server
-# (SPEC.md §15.15)
+# (SPEC §15.15)
 # ======================================================================
 
 @pytest.mark.asyncio

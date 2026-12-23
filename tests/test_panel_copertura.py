@@ -2,7 +2,7 @@
 tests/test_panel_copertura.py
 =============================
 Cricchetto della copertura del pannello (D16, #91): ogni impostazione che un comando scrive deve poter essere cambiata anche dal
-pannello web, passando dallo STESSO punto unico. Il documento `revisione/02-piano/PANNELLO_COPERTURA.md` elenca ciò che c'è e ciò che manca.
+pannello web, passando dallo STESSO punto unico. Il documento `docs/sviluppo/PANNELLO_COPERTURA.md` elenca ciò che c'è e ciò che manca.
 Due controlli:
   1. le chiavi di `SETTINGS_SCHEMA` (le impostazioni dei server): sono in una scheda di modulo del pannello, o le scrive un punto
      unico usato da una pagina propria, o stanno in `KNOWN_SENZA_PANNELLO_CHIAVI`;
@@ -18,7 +18,7 @@ import re
 import tests.conftest  # noqa: F401  (le variabili d'ambiente prima degli import del progetto)
 
 RADICE = pathlib.Path(__file__).resolve().parent.parent
-DOCUMENTO = RADICE / "revisione" / "02-piano" / "PANNELLO_COPERTURA.md"
+DOCUMENTO = RADICE / "docs" / "sviluppo" / "PANNELLO_COPERTURA.md"
 
 # Chiavi che il pannello cambia con una pagina propria, non con una scheda di modulo: chiave -> funzione del punto unico che la scrive.
 CHIAVI_DI_UNA_PAGINA_PROPRIA = {

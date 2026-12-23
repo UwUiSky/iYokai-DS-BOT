@@ -2,7 +2,7 @@
 tests/test_automod_advanced_repo.py
 =======================================
 Test di persistenza di core.repositories.automod_advanced_repo
-(SPEC.md §6.3-§6.14) contro Postgres reale — stesso schema di
+(SPEC §6.3-§6.14) contro Postgres reale — stesso schema di
 tests/test_automod_repo.py: istanza dedicata del repository con
 `pool_provider=lambda: clean_db`, non il singleton globale.
 """

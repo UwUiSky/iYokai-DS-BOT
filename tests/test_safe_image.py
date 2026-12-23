@@ -50,7 +50,7 @@ def semafori_nuovi(monkeypatch):
 def _immagine_bomba_bytes() -> bytes:
     # 8000x8000 = 64.000.000 di pixel dichiarati (> MAX_PIXELS), ma
     # una tinta unita comprime a pochi KB su disco — esattamente il
-    # caso "file piccolo, dimensioni enormi" di REVIEW.md SEC-11.
+    # caso "file piccolo, dimensioni enormi" di SEC-11.
     img = Image.new("RGB", (8000, 8000), (10, 20, 30))
     buffer = io.BytesIO()
     img.save(buffer, format="PNG")

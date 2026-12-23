@@ -1,7 +1,7 @@
 """
 tests/test_restore_retention_logic.py
 =========================================
-Test di was_recently_kicked (SPEC.md §11.11) — logica pura.
+Test di was_recently_kicked (SPEC §11.11) — logica pura.
 """
 
 from datetime import datetime, timedelta, timezone

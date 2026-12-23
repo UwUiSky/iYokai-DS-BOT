@@ -3,7 +3,7 @@ scripts/aggiorna_vpn.py
 =======================
 Scarica gli elenchi per riconoscere VPN e proxy nella verifica web (D64) in `data/vpn/` (o nella
 cartella data come primo argomento; è la stessa di `VPN_DATI_CARTELLA`). Lo lancia l'owner, di
-solito una volta a settimana; il bot rilegge i file da solo. Fonti e licenze: `docs/verifica_vpn.md`.
+solito una volta a settimana; il bot rilegge i file da solo. Fonti e licenze: `docs/sviluppo/verifica_vpn.md`.
 Uso: python3 scripts/aggiorna_vpn.py [cartella]   |   --fusi [cartella]  (rigenera fuso_paesi.txt)
 Funzioni coperte: SPEC §4.2 (VPN e proxy, D64)
 """
@@ -137,5 +137,5 @@ if __name__ == "__main__":
         except (urllib.error.URLError, OSError, ValueError, UnicodeDecodeError) as errore:
             fallite += 1
             print(f"{fonte_scelta.file}: NON aggiornato, resta il file di prima ({errore})")
-    print("Fonti e licenze: docs/verifica_vpn.md. Il bot rilegge i file da solo entro un minuto.")
+    print("Fonti e licenze: docs/sviluppo/verifica_vpn.md. Il bot rilegge i file da solo entro un minuto.")
     raise SystemExit(1 if fallite else 0)

@@ -1,7 +1,7 @@
 """
 core/repositories/clan_voice_activity_repo.py
 ==================================================
-Stato per-membro-per-clan del tick vocale (SPEC.md §15.14) — quale
+Stato per-membro-per-clan del tick vocale (SPEC §15.14) — quale
 canale, da quanti tick consecutivi (per il decadimento), quanti tick
 oggi (per il tetto giornaliero). Giorno in UTC, coerente con
 core.leveling_logic.period_key() che usa la stessa convenzione nel

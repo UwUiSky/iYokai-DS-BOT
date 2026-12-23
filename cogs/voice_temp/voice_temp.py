@@ -16,7 +16,7 @@ cogs/tickets/tickets.py — vedi TicketPanelView per il precedente,
 qui si applica lo stesso pattern (timeout=None, custom_id esplicito,
 bot.add_view() in setup()).
 
-SPEC.md §12.4 + §12.5: alla creazione del canale (automatica o
+SPEC §12.4 + §12.5: alla creazione del canale (automatica o
 manuale) viene inviato un messaggio nella chat testuale del canale
 vocale stesso (un VoiceChannel è Messageable) con la notifica "il tuo
 canale è pronto" e, SE il server ha configurato almeno un ruolo
@@ -33,7 +33,7 @@ Funzioni coperte: SPEC §12, §22 (claim, permit, deny, bitrate, nascondi, invit
 stato, opzioni, aspetto del pannello, copia del generatore e altri generatori di
 /admin-vocali: catalogo #127; blocco salvato nel database, #144); VOC-017 (azioni per ruolo)
 
-SPEC.md §12.8: il cap per categoria (/admin-vocali cap) è sempre
+SPEC §12.8: il cap per categoria (/admin-vocali cap) è sempre
 troncato al limite hard di Discord di 50 canali per categoria — vedi
 core/voce/voice_temp_logic.py:effective_category_cap/is_category_full.
 """
@@ -129,7 +129,7 @@ async def permessi_proprietario(membro: discord.Member) -> dict[str, bool | None
     return {"manage_channels": None}
 
 
-# SPEC.md §12.5: selezione piattaforma, SOLO informativa (nessun
+# SPEC §12.5: selezione piattaforma, SOLO informativa (nessun
 # filtro di visibilità — decisione già presa in fase di progettazione,
 # vedi il docstring del modulo). I custom_id sono fissi e la view è
 # persistente (LIM-26): un canale vive ore, i bottoni devono funzionare
@@ -153,7 +153,7 @@ def _platform_roles(config) -> dict[str, int | None]:
 class PlatformRoleView(BaseView):
     """
     Bottoni PC/Console/Mobile mostrati insieme alla notifica di
-    creazione del canale (SPEC.md §12.4 + §12.5 insieme: la notifica
+    creazione del canale (SPEC §12.4 + §12.5 insieme: la notifica
     esiste comunque, i bottoni compaiono solo se il server ha
     configurato almeno un ruolo piattaforma). Selezionare una
     piattaforma assegna QUEL ruolo e rimuove gli altri due — è un
@@ -345,7 +345,7 @@ async def _create_temp_channel(
 
 async def _annuncia_canale(guild: discord.Guild, owner: discord.Member, channel: discord.VoiceChannel, config) -> None:
     """Il messaggio e il pannello nel canale appena preso da `owner` (creato o di scorta)."""
-    # SPEC.md §12.4: notifica personale alla creazione del canale —
+    # SPEC §12.4: notifica personale alla creazione del canale —
     # richiesta esplicitamente perché la modalità automatica sposta
     # l'utente in totale silenzio. Un canale vocale è Messageable
     # (ha una sua chat testuale), quindi il messaggio va dritto lì.

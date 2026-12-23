@@ -1,7 +1,7 @@
 """
 cogs/utility/feed_alerts.py
 ==============================
-Comandi di Custom RSS/Alert (SPEC.md §10.3, §10.7, §10.8, §10.9, §10.13).
+Comandi di Custom RSS/Alert (SPEC §10.3, §10.7, §10.8, §10.9, §10.13).
 Il polling vero vive nei watcher di core/ (servizi bot-wide, non legati a
 questo cog) — qui solo /admin-alert piattaforme feed|twitch|youtube-live|kick|webhook|
 opzioni|ruolo-live|guida-social|rimuovi|elenco per gestire le

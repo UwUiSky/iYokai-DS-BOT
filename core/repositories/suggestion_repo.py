@@ -1,7 +1,7 @@
 """
 core/repositories/suggestion_repo.py
 =======================================
-Persistenza del Suggestion System (SPEC.md §14.14). Il motivo della
+Persistenza del Suggestion System (SPEC §14.14). Il motivo della
 decisione è in core/migrations/0232_suggerimenti_esito.sql.
 """
 

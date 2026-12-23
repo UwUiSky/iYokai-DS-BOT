@@ -4,7 +4,7 @@ core/base/guild_iteration.py
 Itera su server (o clan, utenti) dentro un worker periodico isolando gli
 errori: un elemento problematico viene registrato nei log e saltato, il
 giro continua per tutti gli altri.
-Funzioni coperte: REVIEW.md LC-8.
+Funzioni coperte: LC-8.
 """
 
 from __future__ import annotations

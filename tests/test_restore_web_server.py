@@ -1,7 +1,7 @@
 """
 tests/test_restore_web_server.py
 ====================================
-Test dell'endpoint /oauth/callback (SPEC.md §11.11). build_app()
+Test dell'endpoint /oauth/callback (SPEC §11.11). build_app()
 accetta le dipendenze come parametri: i test più vecchi usano finti
 minimi; quelli di BUG-21/SEC-19 e del controllo sul ruolo usano
 l'orchestrator vero contro un server aiohttp locale che imita Discord

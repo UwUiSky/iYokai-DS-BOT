@@ -1,7 +1,7 @@
 """
 tests/test_global_ban_behavior.py
 =====================================
-Test di comportamento reale di propagate_ban() (SPEC.md §7.3) —
+Test di comportamento reale di propagate_ban() (SPEC §7.3) —
 stesso schema di tests/test_anti_raid_behavior.py: un bot e dei
 server discord.py finti contro un database Postgres reale, per
 l'opt-in del modulo (che usa l'attivazione modulo generica già

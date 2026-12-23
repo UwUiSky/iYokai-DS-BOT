@@ -49,5 +49,5 @@ def test_gli_intent_accesi_in_main_sono_quelli_dell_elenco():
 
 
 def test_il_documento_e_aggiornato():
-    documento = (RADICE / "docs" / "INTENT_PRIVILEGIATI.md").read_text(encoding="utf-8")
-    assert documento == iu.genera_documento(), "Rigenera docs/INTENT_PRIVILEGIATI.md da core/log/intent_usage.py"
+    documento = (RADICE / "docs" / "sviluppo" / "INTENT_PRIVILEGIATI.md").read_text(encoding="utf-8")
+    assert documento == iu.genera_documento(), "Rigenera docs/sviluppo/INTENT_PRIVILEGIATI.md da core/log/intent_usage.py"

@@ -1,7 +1,7 @@
 """
 core/web/custom_webhook_logic.py
 ================================
-Logica pura del webhook custom in RICEZIONE (SPEC.md §10.8, la
+Logica pura del webhook custom in RICEZIONE (SPEC §10.8, la
 parte "webhook" — la parte RSS esiste già in core/alert/feed_watcher.py).
 Nessuna dipendenza da aiohttp/discord.py qui dentro: generazione del
 token, costruzione dell'URL da condividere con terzi, ed estrazione/
@@ -12,7 +12,7 @@ un servizio esterno), qui è il contrario: un servizio terzo (un
 webhook di GitHub, un monitor di uptime, IFTTT, uno script
 qualunque...) fa una richiesta PUSH verso un endpoint HTTPS che
 QUESTO bot deve esporre — core/web/custom_webhook_server.py. Stesso
-principio già usato per la callback OAuth2 del restore (SPEC.md
+principio già usato per la callback OAuth2 del restore (SPEC
 §11.11, core/backup/restore_web_server.py): un piccolo server aiohttp
 dedicato, un URL segreto per webhook (il "token") al posto di una
 sessione, così chiunque conosca l'URL può pubblicare in QUEL canale

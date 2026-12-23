@@ -2,7 +2,7 @@
 core/utilita/error_handler_logic.py
 ===================================
 Logica pura del cooldown per gli alert DM dell'error handler globale
-(SPEC.md §1.6). Stesso principio di core/base/memory_guard_logic.py: un
+(SPEC §1.6). Stesso principio di core/base/memory_guard_logic.py: un
 errore non catturato in un evento potrebbe ripetersi decine di volte
 al minuto (es. un listener che fallisce ad ogni messaggio durante un
 raid) — senza un cooldown, l'owner riceverebbe un DM per ognuno.

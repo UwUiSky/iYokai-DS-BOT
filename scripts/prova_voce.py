@@ -3,7 +3,7 @@ scripts/prova_voce.py
 =====================
 Prova a mano la voce di Yokai: Piper, voce italiana "Paola", con il
 filtro e i profili per contesto scelti dall'owner il 05/10/2026 (D22,
-issue #142, revisione/02-piano/VOCE_YOKAI.md). Tutto in locale, sul
+issue #142). Tutto in locale, sul
 processore. Non fa parte del bot: serve a regolare i profili.
 
 Preparazione, una volta sola (serve anche ffmpeg):

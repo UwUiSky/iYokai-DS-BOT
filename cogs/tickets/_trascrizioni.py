@@ -89,7 +89,7 @@ class Trascrizioni:
 
     async def _build_transcript_text(self, channel: discord.TextChannel, ticket) -> str:
         """
-        SPEC.md §13.10: legge la history del canale e la trasforma in
+        SPEC §13.10: legge la history del canale e la trasforma in
         testo semplice tramite le funzioni pure di core/ticket/ticket_logic.py.
         Senza l'intent Message Content Discord consegna i messaggi
         vuoti (BUG-5): in quel caso l'intestazione lo dice.
@@ -261,7 +261,7 @@ class Trascrizioni:
     async def _deliver_transcript(
         self, guild: discord.Guild, channel: discord.TextChannel, ticket, *, dm: bool = True
     ) -> None:
-        """SPEC.md §13.11: invio nel canale log configurato + DM all'utente (se il pannello lo vuole, TKT-075)."""
+        """SPEC §13.11: invio nel canale log configurato + DM all'utente (se il pannello lo vuole, TKT-075)."""
         conserva = await trascrizioni.attiva(guild.id)  # TKT-072: copia cifrata per lo staff nel pannello
         parti_html: list[str] | None = [] if conserva else None
         try:

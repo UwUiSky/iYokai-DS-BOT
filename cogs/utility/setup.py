@@ -27,7 +27,7 @@ Come funziona
    che era attivo e non viene riselezionato viene disattivato — non
    basta "selezionare quelli da accendere", la selezione RAPPRESENTA
    lo stato finale desiderato.
-Funzioni coperte: SPEC §2.1, §2.2, M 10.14 (#66), #148, REVIEW.md BUG-2 (issue #4, #38, #43, #49).
+Funzioni coperte: SPEC §2.1, §2.2, M 10.14 (#66), #148, BUG-2 (issue #4, #38, #43, #49).
 Il wizard (`/admin-bot setup wizard`) sta in cogs/utility/_setup_wizard_views.py.
 """
 
@@ -44,7 +44,6 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.bot_inviti import altri_bot
 from core.config_schema import imposta_modulo
 from core.i18n import lingua_interazione, t, testo_per
-from core.copia_server import dopo_il_setup
 from core.database import db
 from core.premium import registry, PremiumModule
 from core.command_access import TipoRuolo, leggi_ruolo
@@ -132,8 +131,8 @@ class SetupView(BaseView):
         # viene mutata dal callback della Select man mano che l'utente
         # cambia la selezione, quindi al momento di "Salva" non
         # rifletterebbe più lo stato di partenza. Serve per scrivere
-        # nel DB (e quindi nello storico di Config Diff & Rollback,
-        # BACKLOG.md §11) solo i moduli il cui stato è DAVVERO
+        # nel DB (e quindi nello storico di Config Diff & Rollback)
+        # solo i moduli il cui stato è DAVVERO
         # cambiato — senza questo, ogni salvataggio registrerebbe una
         # voce di storico "cambiata" per OGNI modulo, anche per quelli
         # rimasti identici, riempiendo lo storico di rumore.
@@ -164,7 +163,6 @@ class SetupView(BaseView):
             ),
             view=None,
         )
-        dopo_il_setup(interaction.guild)
 
     @discord.ui.button(style=discord.ButtonStyle.danger, row=1)
     async def cancel(

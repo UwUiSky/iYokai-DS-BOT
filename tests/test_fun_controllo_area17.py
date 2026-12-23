@@ -3,7 +3,7 @@ tests/test_fun_controllo_area17.py
 ==================================
 Controllo dell'area 17 (divertimento e immagini, issue #131) sulle voci FUN che nello stato del catalogo risultavano senza codice.
 Ogni codice è citato qui accanto alla prova che la voce esiste e fa ciò che dice il catalogo. Le voci che mancano davvero
-non sono qui: hanno il loro motivo in revisione/02-piano/DECISIONI.md (D103).
+non sono qui: hanno il loro motivo in docs/sviluppo/DECISIONI.md (D103).
 Funzioni coperte: FUN-022, FUN-024, FUN-025, FUN-027, FUN-028, FUN-029, FUN-031, FUN-032, FUN-034, FUN-036, FUN-037,
 FUN-038..048, FUN-059..061, FUN-067..070, FUN-073, FUN-074, FUN-075, FUN-077, FUN-082..109, FUN-111..135
 """

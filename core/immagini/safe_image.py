@@ -6,7 +6,7 @@ decodifica in un processo a parte (`core/immagini/immagini_decodifica.py`, mai i
 qui si rifa' l'immagine con `Image.frombytes`, senza nessun decoder. Senza servizio il lavoro si rifiuta con
 `SandboxNonDisponibile`: niente ripiego. Qui stanno anche i limiti (byte, formati, pixel, lato) e la corsia dei lavori
 Pillow fuori dall'event loop, con un numero limitato di lavori insieme.
-Funzioni coperte: REVIEW.md SEC-11, SEC-20; SPEC §6 (D62)
+Funzioni coperte: SEC-11, SEC-20; SPEC §6 (D62)
 Dipende da: core/immagini/immagini_sandbox.py, core/immagini/immagini_servizio.py
 """
 

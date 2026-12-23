@@ -228,7 +228,7 @@ class GuadagnoXp:
     ) -> bool:
         """
         Vero se i ruoli sono a posto, falso se Discord ha rifiutato la modifica.
-        Condiviso tra XP testuale e vocale (SPEC.md §15.13) — un
+        Condiviso tra XP testuale e vocale (SPEC §15.13) — un
         solo punto che assegna i ruoli-premio, non due copie della
         stessa logica. Salta i ruoli che il membro ha già (un
         re-invio ripetuto non deve fallire né generare richieste
@@ -474,7 +474,7 @@ class GuadagnoXp:
             return
         clan = await guild_clan_repo.get_member_clan_in_guild(message.guild.id, message.author.id)
         if clan is not None and clan.officialized:
-            # Lato TESTUALE del guadagno ×2 di gilda (SPEC.md
+            # Lato TESTUALE del guadagno ×2 di gilda (SPEC
             # §15.14) — indipendente dall'XP personale sotto: stesso
             # cooldown del testo normale, nessuna coin, nessun boost
             # (scoped al solo vocale, Fase 54). Un fallimento qui non

@@ -55,7 +55,7 @@ def _nome_dentro_cartella(cartella: str, nome: str) -> bool:
 class ComandiRadio:
     # ================================================================
     # /owner-radio — radio condivisa SOLO sul bot principale,
-    # playlist personale (SPEC.md §9.11). Non instradata: il bot
+    # playlist personale (SPEC §9.11). Non instradata: il bot
     # principale entra in vocale lui stesso, comando distinto da
     # tutto il resto. "Condivisa" significa che ogni server dove è
     # attiva sente la STESSA cosa nello STESSO punto — vedi core/

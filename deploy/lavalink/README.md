@@ -88,9 +88,9 @@ curl -s -H "Authorization: $LAVALINK_PASSWORD" http://127.0.0.1:2333/v4/info | h
 Controlla `version.semver` (>= 4.2.0) e `sourceManagers` (`youtube`,
 `spotify`, `local`...). Poi: `/music play` con un titolo; `/owner-radio
 add-local` con un file della cartella. Le prove sul serio sono in
-`revisione/03-verifica/VERIFICA_LIVE.md`.
+`docs/sviluppo/VERIFICA_LIVE.md`.
 
-Altro: `docs/music-lavalink.md` (documentazione ufficiale, nodi pubblici).
+Altro: `docs/sviluppo/music-lavalink.md` (documentazione ufficiale, nodi pubblici).
 
 ## Rete (sorgente `http`)
 

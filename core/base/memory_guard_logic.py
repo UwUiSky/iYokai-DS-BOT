@@ -8,12 +8,11 @@ oggetti discord.py. La lettura vera della memoria (psutil) e l'invio
 del DM vivono in core/base/memory_guard.py, che chiama queste funzioni per
 decidere COSA fare con il numero letto.
 
-Quattro livelli (BACKLOG.md §4, ultima priorità del backlog accettato
-dall'analisi di Gemini/ChatGPT/Grok — versione RIDIMENSIONATA:
+Quattro livelli (versione RIDIMENSIONATA:
 soglie scalate con risposta graduata, ma solo sulle metriche che
 questo codice può già misurare senza nuove dipendenze — RSS, pool
 DB, numero di task — non le ~10 metriche complete proposte
-originariamente, per scelta già motivata in BACKLOG.md):
+originariamente:
 
     NORMAL    < 70% della soglia configurata (MEMORY_ALERT_THRESHOLD_MB)
     WARNING   >= 70%  -> GC forzato, nessun DM (non è ancora un'emergenza)
@@ -154,7 +153,7 @@ def should_disconnect_voice_client(member_count_excluding_bot: int) -> bool:
     Un VoiceClient va disconnesso se il canale in cui si trova è
     rimasto senza nessun altro membro umano (solo il bot, o
     completamente vuoto). Logica minima e deliberatamente semplice:
-    il modulo Music (non ancora scritto, vedi SPEC.md §9) avrà una
+    il modulo Music (non ancora scritto, vedi SPEC §9) avrà una
     propria logica di auto-leave più sofisticata (con timer di
     grazia); questa è la rete di sicurezza generica del Memory Guard,
     per qualunque VoiceClient rimasto agganciato per qualsiasi motivo.

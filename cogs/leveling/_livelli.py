@@ -437,7 +437,7 @@ class ComandiLivelli:
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
     # ================================================================
-    # Ruoli-premio (SPEC.md §15.13)
+    # Ruoli-premio (SPEC §15.13)
     # ================================================================
 
     @comando_di_gruppo(
@@ -543,7 +543,7 @@ class ComandiLivelli:
 
 
     # ================================================================
-    # Annuncio vincitori mensile (SPEC.md §15.11)
+    # Annuncio vincitori mensile (SPEC §15.11)
     # ================================================================
 
     @comando_di_gruppo(

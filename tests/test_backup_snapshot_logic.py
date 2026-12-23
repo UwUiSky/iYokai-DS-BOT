@@ -1,7 +1,7 @@
 """
 tests/test_backup_snapshot_logic.py
 =======================================
-Test di is_eligible_for_snapshot (SPEC.md §11.10) — logica pura.
+Test di is_eligible_for_snapshot (SPEC §11.10) — logica pura.
 """
 
 from core.backup_snapshot_logic import is_eligible_for_snapshot

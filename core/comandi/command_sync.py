@@ -7,8 +7,7 @@ quella salvata nel database (tabella `command_sync_state`). Un errore di
 sync non aggiorna l'impronta: all'avvio dopo si riprova.
 `SincronizzatoreDifferito` unisce i cambi dell'albero a bot avviato (D57).
 Funzioni coperte: SPEC §20 (NF-05), D57
-Dipende da: core/migrations/0021_command_sync_state.sql;
-revisione/02-piano/MAPPA_COMANDI_F7.md §6
+Dipende da: core/migrations/0021_command_sync_state.sql
 """
 
 from __future__ import annotations

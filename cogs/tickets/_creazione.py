@@ -117,7 +117,7 @@ async def _open_ticket_channel(
     """
     Logica di apertura di un ticket condivisa dal bottone unico
     (nessuna categoria configurata), dal select menu categorie
-    (SPEC.md §13.2), dai pannelli, da `/ticket apri` e dal menu sul
+    (SPEC §13.2), dai pannelli, da `/ticket apri` e dal menu sul
     messaggio — l'interazione arriva già deferred, quindi qui si usa
     sempre .followup. `utente` è per chi si apre il ticket (TKT-008:
     lo staff a nome di un utente). Restituisce il canale, o None.

@@ -5,10 +5,10 @@ Cache in memoria degli inviti attivi di ogni server, per poter
 rispondere alla domanda "con quale invito è entrato questo membro?"
 al momento di on_member_join.
 
-Riusabile: costruito per lo Spam Trap (SPEC.md §7.3, serve il
+Riusabile: costruito per lo Spam Trap (SPEC §7.3, serve il
 "codice invito usato + creatore dell'invito" nel log del ban), ma
 la stessa infrastruttura serve anche al futuro modulo Verify
-(SPEC.md §4.1, "Invite tracker" è elencato lì). Non duplicare
+(SPEC §4.1, "Invite tracker" è elencato lì). Non duplicare
 quando si scriverà Verify: importare questo modulo.
 
 Solo la CLASSE DI SERVIZIO vive qui — niente discord.ext.commands.Cog,
@@ -23,8 +23,7 @@ main.py; qui invece serve un Cog perché servono listener di eventi,
 non un tasks.loop periodico).
 
 **`resolve_join_invite()` — perché esiste accanto a `find_used_invite()`**
-(bug evitato durante lo sviluppo di SPEC.md §8.8, PROGRESS.md Fase
-70): `find_used_invite()` FA un fetch + diff + aggiorna la propria
+(bug evitato durante lo sviluppo di SPEC §8.8): `find_used_invite()` FA un fetch + diff + aggiorna la propria
 istantanea ad ogni chiamata — chiamarlo due volte per lo STESSO join
 (es. da Spam Trap E da un modulo di logging, entrambi nel proprio
 `on_member_join`) farebbe sì che la seconda chiamata veda già

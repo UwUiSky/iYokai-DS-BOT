@@ -32,7 +32,7 @@ Se manca l'handler o l'handler solleva, l'azione viene riprovata con
 un'attesa crescente (ATTESE_RIPROVA) e solo dopo MAX_TENTATIVI viene
 abbandonata con il motivo in `failed_reason`. Ogni azione gira nella
 propria prenotazione, senza transazione aperta durante l'azione.
-Funzioni coperte: REVIEW.md BUG-8, BUG-27 (issue #13, #56).
+Funzioni coperte: BUG-8, BUG-27 (issue #13, #56).
 """
 
 from __future__ import annotations

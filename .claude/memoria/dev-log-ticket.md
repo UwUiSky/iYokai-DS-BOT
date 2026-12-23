@@ -1,22 +1,10 @@
 # Memoria di dev-log-ticket
 
-## Aggiornata
-14/12/2026 · ramo `feat/ticket-drive` (wt-tk2) · TK2: Google Drive per l'archivio dei transcript, fatto. Prima: LOG-029 e FUN-017 (r2log029).
+Le trappole dell'area che valgono anche domani. Il lavoro fatto sta nella storia di git.
 
-## In corso
-- FX6-D (fix/caccia6-drive, wt-fx6d, #157 e #142): 5 difetti della caccia 6 (CSP Google, lettura a pezzi, defer scollega, revoca del vecchio token, mtime clip radio) FATTI con test; resta smoke dall'orchestratore.
-- TK2 (ramo feat/ticket-drive, wt-tk2, DB iyokai_wtk2, migrazione 1084; #157 parte Drive): FATTO. Resta: smoke dall'orchestratore, prova live (VERIFICA_LIVE `TKT-073-DRIVE`), `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` nel .env dell'owner.
-- TK1 (ramo feat/ticket-tk1, wt-tk1, DB iyokai_wtk1, migrazioni 1055-1059, usata 1055; issue #157, #180): voci 1 (Bloxlink, 0e58698) e 2 (archivio TKT-073) FATTE; voce 3 «Traduci» (D176) FATTA. TK1 chiuso: resta smoke dall'orchestratore e prova live (VERIFICA_LIVE TKT-088, TKT-073, D176 ticket).
-- P3_175 (fix/ticket-plausibili): voci 1-3 fatte; resta la 4 (#10 defer in esegui_close, #12 on_member_remove). r2log (#119): fatto, resta smoke e prova live.
-
-## Fatto
-- Giri F1-r8: vedi git log (router, snipe, M 5-7, NF-01/02/03/13/33, #119/#120/#127/#139 in parte).
-- r10: c210f52 /log cerca ruolo+giorni · f364d84 diff permessi canale · poi ignora esteso, VOC-010/013/016, TKT-051/063/027/026.
-
-## Cose imparate
 - TK2/Drive: un solo punto `core/ticket/ticket_archivio_drive.py` (stato, crea_stato, completa_collegamento con `ammesso` che ricontrolla l'admin, scollega, invia); rete in `ClienteGoogle` (nei test si sostituisce `drive.ClienteGoogle`/`cliente=`); token di rinnovo cifrato con AAD `ticket-drive:<server>`; rifiuto di Google -> `DriveRifiutato` una volta (avviso in `_avvisa_drive_rifiutato`); mai exc_info nei log. Rotte: POST collega/scollega ADMIN, GET `/ticket/drive/callback` SESSIONE (tabella in web_panel_accesso). Opzione nuova di un comando: nome in `opzioni` di ogni comandi.json (non in `it`), descrizione in `parametri`.
 - TK1/Traduci: `bottone_traduci` nel benvenuto (`_vista_benvenuto`), `traducibile(guild, **kw)` nei log con dettaglio e nell'esito di chiusura con motivo.
-- TK1/archivio: canale in `ticket_trascrizioni_opzioni.canale_archivio_id` (mig. 1056; `imposta_canale_archivio` non tocca giorni/interruttore); invio in `core/ticket/ticket_archivio_canale.py` (un file per messaggio, mai solleva); scarico web `?scarica=1`; Drive solo disegno in revisione/02-piano/TKT-073_google_drive.md. `test_owner_resta_sotto_la_soglia_di_6800` e' rosso su main (non mio).
+- TK1/archivio: canale in `ticket_trascrizioni_opzioni.canale_archivio_id` (mig. 1056; `imposta_canale_archivio` non tocca giorni/interruttore); invio in `core/ticket/ticket_archivio_canale.py` (un file per messaggio, mai solleva); scarico web `?scarica=1`.
 - TK1/Bloxlink: la chiave Bloxlink e' PER SERVER (tabella `ticket_integrazioni`, cifrata con la stessa chiave delle trascrizioni, AAD server+servizio), un solo punto `core/ticket/ticket_integrazioni_servizio.py`; `BLOXLINK_API_KEY` del .env non esiste piu'. La cache di `ticket_roblox` ha l'impronta della chiave nella voce (chiave nuova = niente risposte vecchie). 401/403 = `ChiaveRifiutata` una volta sola (UPDATE ... RETURNING); `safe_http.safe_richiesta_con_stato` da' lo stato. Mai `exc_info` nei log delle chiamate con chiave.
 - LOG-029: testo cifrato solo in `log_messaggi_testi` (coda a lotti in `core/log/log_testi_servizio.py`, chiave `LOG_TESTI_KEY`>trascrizioni>OAuth, senza chiave niente); copia nel caso in `moderation_archivio_utente.testi_cifrato`; pagina `core/pannello/web_panel_archivio_casi.py` (stesso schema di TKT-072). FUN-017: `ServizioAI.modera_immagine` (tipo `moderazione_immagine`); `auto_repo.foto` ora ritorna 3 valori (png, sha, controllata).
 - Trascrizioni (TKT-072): contenuto cifrato in `ticket_trascrizioni.cifrato` (AAD = server + ticket, `core/ticket/ticket_trascrizioni_logic.py`); scadenza e pulizia dal registro dati (`Scadenza("scade_il", 0)`); la pagina servita ha CSP sua passando da `CHIAVE_DOWNLOAD` (il middleware sovrascrive le intestazioni). `_file_transcript(..., parti_out=[])` raccoglie le pagine HTML per la conservazione. Formato di base ora «entrambi»: i test di testo puro usano `Opzioni(transcript_formato="testo")`.
@@ -54,9 +42,3 @@
 - Migrazione cambiata dopo l'applicazione: DROP tabelle + `DELETE FROM schema_migrations WHERE version=N`.
 - Test ticket: svuotare `ticket_opzioni_repo._cache` e `rename_tracker._renames` nella fixture; `DELETE FROM scheduled_actions`.
 - Mai `git stash` con un test in background.
-
-## Aperto
-- Trappola: `r.content.read(n)` di aiohttp dà solo i byte già arrivati (ciclo fino a EOF); un redirect verso un host nuovo va anche in `HOST_MODULI_ESTERNI` (form-action).
-- Router: il benvenuto non passa dal router (§18.1 `[~]`, file di utilità).
-- Restano: #127 VOC-014, 017, 021; #120 TKT-006, 029, 031, 032, 035, 045, 046, 064, 067, 068, 070, 071, 073, 074, 079, 088; #139 parole chiave AI e archivio file; 18.7 (area moderazione).
-- 13.10 transcript: serve la prova live con l'intent acceso.

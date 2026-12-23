@@ -15,9 +15,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
 | Memoria | `.claude/memoria/dev-ai.md` |
 | File tuoi | `cogs/ai/` (`helpdesk.py`, `summaries.py`, `lore.py`, `images.py` e i file nuovi) |
 | File non tuoi | `core/ai_*` e `core/repositories/ai_repo.py` (sono di `custode-ai`); le regole dei giochi (di `dev-economia`); i ticket (di `dev-log-ticket`: tu fornisci la funzione che loro chiamano) |
-| Issue ed etichette | #95, #50, #132, #139, #140; `area:ai` |
 | Fase | F12 |
-| Dettaglio | `revisione/01-analisi/FUNZIONI_AI.md` (cerca il codice `AI-R-…`); `SPEC.md` §25; `DECISIONI.md` D13, D19 |
 | Test dell'area | `tests/test_ai_*` |
 | Database | quello della scheda (`iyokai_w<nome>`). Migrazioni: solo i numeri riservati in scheda |
 | Prova a fine giro | solo i test dei file toccati; niente smoke: si segna «smoke da fare» (lo smoke unico lo lancia l'orchestratore a giro chiuso) |

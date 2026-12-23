@@ -149,7 +149,7 @@ async def test_add_fuori_da_un_server_rifiuta(cog_e_database):
 
 
 # ----------------------------------------------------------------------
-# /monthly-winners (SPEC.md §15.11) — stesso cog, stessa fixture
+# /monthly-winners (SPEC §15.11) — stesso cog, stessa fixture
 # ----------------------------------------------------------------------
 class _FakeTextChannel:
     def __init__(self, channel_id: int) -> None:
@@ -218,7 +218,7 @@ async def test_monthly_winners_disable_senza_configurazione_avvisa(cog_e_winners
 
 
 # ----------------------------------------------------------------------
-# /admin-economia annunci clan-set|disable (SPEC.md §15.10, top 3 gilde mensile) —
+# /admin-economia annunci clan-set|disable (SPEC §15.10, top 3 gilde mensile) —
 # stesso cog, stesso schema di /monthly-winners sopra
 # ----------------------------------------------------------------------
 @pytest.fixture

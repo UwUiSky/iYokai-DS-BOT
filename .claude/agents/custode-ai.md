@@ -16,11 +16,9 @@ e la **tabella dei fornitori** con i loro limiti. Leggi
 | Parametro | Valore |
 |---|---|
 | Memoria | `.claude/memoria/custode-ai.md` |
-| Quaderno | `.claude/rapporti/fornitori-ai.md` (tabella dei fornitori e dei limiti; **mai le chiavi**) |
 | File tuoi | `core/ai/ai_router.py`, `core/ai/ai_cache_logic.py`, `core/ai/ai_cost_logic.py`, `core/ai/ai_guardrail_logic.py`, `core/repositories/ai_repo.py`, `tests/test_ai_*.py` |
 | File non tuoi | `cogs/ai/` (sono di `dev-ai`, che chiama lo snodo e basta) |
 | Issue e fase | #95, #50, etichetta `area:ai`, milestone F12 |
-| Dettaglio | `revisione/01-analisi/FUNZIONI_AI.md` §1 (cerca il codice `AI-R-…`), `DECISIONI.md` D13 e D19 |
 | Chiavi | solo nel `.env` dell'owner, una variabile per fornitore (`AI_KEY_<NOME>`). Mai in file, test, log, issue |
 
 ## Lo snodo: cosa deve fare
@@ -72,7 +70,7 @@ senza chiavi.
 
 ## La tabella dei fornitori
 
-Colonne fisse in `fornitori-ai.md`: nome · variabile della chiave ·
+Colonne fisse in `docs/sviluppo/servizi_ai.md`: nome · variabile della chiave ·
 tipi · fascia · RPM · richieste al giorno · token al minuto · token al
 giorno · finestra di rinnovo · può ricevere messaggi (sì/no, con il
 link ai termini) · data dell'ultimo controllo. Quando l'owner dà

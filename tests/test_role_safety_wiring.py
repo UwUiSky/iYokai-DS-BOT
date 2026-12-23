@@ -4,7 +4,7 @@ tests/test_role_safety_wiring.py
 Verifica che core/role_safety.check_role_assignable() sia davvero
 usato in due momenti:
 
-1. CONFIGURAZIONE — i 5 comandi elencati da PIANO_FIX.md per
+1. CONFIGURAZIONE — i 5 comandi per
    SEC-4/SEC-17 (/shop add-item, /level-roles add, /rolemenu
    add-option, /verify setup, /voicetemp-platform-setup) rifiutano un
    ruolo con `administrator` PRIMA di scriverlo nel database.
@@ -18,7 +18,7 @@ usato in due momenti:
 In entrambi i casi si esegue DAVVERO il comando o il click (con i
 finti fedeli di tests/support/discord_fakes.py); nei test di
 assegnazione la configurazione la scrive il comando di produzione.
-Funzioni coperte: REVIEW.md SEC-4/SEC-17 (issue #10, #14, #29, #32).
+Funzioni coperte: SEC-4/SEC-17 (issue #10, #14, #29, #32).
 """
 
 from __future__ import annotations

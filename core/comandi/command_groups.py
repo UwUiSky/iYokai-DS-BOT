@@ -7,8 +7,7 @@ permessi predefiniti e livello di accesso (core/comandi/command_access.py).
 In più il MODO UNICO per mettere il comando di un cog in un gruppo:
 `@comando_di_gruppo`, `CogConGruppi`.
 Funzioni coperte: SPEC §20 (NF-05)
-Dipende da: core/comandi/command_access.py;
-revisione/02-piano/MAPPA_COMANDI_F7.md §5
+Dipende da: core/comandi/command_access.py
 
 Come si sposta un comando (ricetta)
 -----------------------------------

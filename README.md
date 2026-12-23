@@ -251,7 +251,7 @@ server {
 
 Con HAProxy: `http-request set-header X-Forwarded-For %[src]` (non `option forwardfor` da solo).
 
-Prove da fare su Discord: `revisione/03-verifica/VERIFICA_LIVE.md`,
+Prove da fare su Discord: `docs/sviluppo/VERIFICA_LIVE.md`,
 sezione «Pannello web».
 
 ---
@@ -298,7 +298,7 @@ python3 -m pytest -q         # suite completa (circa 6 minuti)
 Lo smoke si usa a gruppo di lavoro chiuso; la suite completa a fine
 fase o quando cambiano database, migrazioni o avvio. Le prove che solo
 Discord vero può dare sono elencate, passo per passo, in
-[`revisione/03-verifica/VERIFICA_LIVE.md`](revisione/03-verifica/VERIFICA_LIVE.md).
+[`docs/sviluppo/VERIFICA_LIVE.md`](docs/sviluppo/VERIFICA_LIVE.md).
 
 ---
 
@@ -357,11 +357,11 @@ struttura di `cogs/utility/ping.py`. Viene scoperto e caricato da solo.
 | [`COMMAND_LIST.md`](COMMAND_LIST.md) | Tutti i comandi |
 | [`revisione/README.md`](revisione/README.md) | Indice dell'analisi |
 | [`revisione/01-analisi/REVIEW.md`](revisione/01-analisi/REVIEW.md) | Problemi trovati nel codice |
-| [`revisione/01-analisi/LIMITI.md`](revisione/01-analisi/LIMITI.md) | Limiti di Discord e delle librerie, lista di controllo |
+| [`docs/sviluppo/LIMITI.md`](docs/sviluppo/LIMITI.md) | Limiti di Discord e delle librerie, lista di controllo |
 | [`revisione/01-analisi/CONFRONTO_BOT.md`](revisione/01-analisi/CONFRONTO_BOT.md) | Confronto con gli altri bot |
 | [`revisione/01-analisi/catalogo/`](revisione/01-analisi/catalogo/README.md) | Catalogo voce per voce delle funzioni che gli altri bot hanno e iYokai no (1.452 voci) |
 | [`revisione/01-analisi/APP_UTENTE_E_DESKTOP.md`](revisione/01-analisi/APP_UTENTE_E_DESKTOP.md) | Funzioni possibili senza il bot nel server e da PC |
-| [`revisione/02-piano/DECISIONI.md`](revisione/02-piano/DECISIONI.md) | Decisioni prese |
+| [`docs/sviluppo/DECISIONI.md`](docs/sviluppo/DECISIONI.md) | Decisioni prese |
 | [`revisione/02-piano/MODIFICHE_ESISTENTE.md`](revisione/02-piano/MODIFICHE_ESISTENTE.md) | Cosa cambiare in ciò che esiste |
 | [`revisione/02-piano/NUOVE_FUNZIONI.md`](revisione/02-piano/NUOVE_FUNZIONI.md) | Funzioni da aggiungere |
 
@@ -377,7 +377,7 @@ struttura di `cogs/utility/ping.py`. Viene scoperto e caricato da solo.
 - Paese nella verifica web (D53): se un server lo attiva, il bot ricava dall'IP solo il codice del
   paese con una banca dati locale e salva solo quello (mai IP né città), per 30 giorni. Per attivarlo:
   `python3 scripts/aggiorna_geoip.py` e `GEOIP_PAESI_MMDB` nel `.env`. Senza il file la funzione è spenta.
-  VPN e proxy (D64): `GEOIP_ASN_MMDB`, `python3 scripts/aggiorna_vpn.py`, fonti e licenze in `docs/verifica_vpn.md`.
+  VPN e proxy (D64): `GEOIP_ASN_MMDB`, `python3 scripts/aggiorna_vpn.py`, fonti e licenze in `docs/sviluppo/verifica_vpn.md`.
 - Attribuzione: *IP to Country Lite* di [DB-IP.com](https://db-ip.com), licenza
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Una vulnerabilità si segnala in privato all'owner, non con una issue

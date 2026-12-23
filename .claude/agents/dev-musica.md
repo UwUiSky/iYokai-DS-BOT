@@ -15,9 +15,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
 | Memoria | `.claude/memoria/dev-musica.md` |
 | File tuoi | `cogs/music/`; in `core/`: `music_logic`, `music_fleet`, `music_fleet_logic`, `music_request_logic`, `music_worker_bot`, `main_radio_logic`; `repositories/music_*`, `main_radio_repo` |
 | File non tuoi | `main.py`, `core/base/bot_supervisor.py` (si chiede a `dev-core`) |
-| Issue ed etichette | #64, #45, #47, #48 (F2); #90, #106 (funzioni nuove); #126 (catalogo); `area:musica` |
 | Fase | F2 |
-| Dettaglio | `DECISIONI.md` D10; `LIMITI.md` (cerca `LIM-40`); `MODIFICHE_ESISTENTE.md` §8 (cerca `M 8.`) |
 | Test dell'area | `tests/test_music_*`, `tests/test_main_radio*` |
 | Database | quello della scheda (`iyokai_w<nome>`). Migrazioni: solo i numeri riservati in scheda |
 | Prova a fine giro | solo i test dei file toccati; niente smoke: si segna «smoke da fare» (lo smoke unico lo lancia l'orchestratore a giro chiuso) |

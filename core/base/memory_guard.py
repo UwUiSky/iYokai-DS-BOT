@@ -84,7 +84,7 @@ class MemoryGuard:
         """
         Disconnette qualunque VoiceClient rimasto agganciato a un
         canale ormai senza membri umani. Rete di sicurezza generica:
-        il modulo Music (non ancora scritto, vedi SPEC.md §9) avrà
+        il modulo Music (non ancora scritto, vedi SPEC §9) avrà
         una propria logica di auto-leave più raffinata con timer di
         grazia; questa gira comunque, per qualunque VoiceClient
         rimasto attaccato per un motivo qualsiasi (es. un crash
@@ -124,7 +124,7 @@ class MemoryGuard:
         rss_after = self.read_rss_bytes()
 
         # Pool DB e conteggio task: informazioni aggiuntive per
-        # l'alert (BACKLOG.md §4 — versione ridotta del Memory Guard
+        # l'alert (versione ridotta del Memory Guard
         # a soglie scalate, limitata alle metriche già misurabili
         # senza nuove dipendenze). Presi in modo tollerante: se il
         # DB non è ancora connesso (bot appena avviato) o qualcosa

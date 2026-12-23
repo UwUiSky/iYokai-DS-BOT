@@ -5,7 +5,7 @@ Genera COMMAND_LIST.md interrogando l'albero comandi VERO del bot
 (bot.tree, dopo aver caricato ogni cog reale) — non un elenco scritto
 a mano che rischierebbe di disallinearsi dal codice a ogni nuova
 feature. Va rilanciato ogni volta che si aggiunge/rimuove un comando,
-dopo commit e push (vedi PROGRESS.md).
+dopo commit e push.
 
 Uso:
     export YOKAI_BOT_TOKEN=test YOKAI_CREATOR_TOKEN=test

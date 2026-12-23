@@ -2,7 +2,7 @@
 core/abbonamenti/premium_pricing_logic.py
 =========================================
 Logica pura per lo sblocco del bot premium via cassa di server
-(SPEC.md §15.15, §3.1) — nessuna rete, nessun Discord, nessuna query qui
+(SPEC §15.15, §3.1) — nessuna rete, nessun Discord, nessuna query qui
 dentro. Regole confermate esplicitamente con l'utente in
 conversazione:
 

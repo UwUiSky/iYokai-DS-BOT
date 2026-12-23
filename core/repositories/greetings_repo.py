@@ -1,7 +1,7 @@
 """
 core/repositories/greetings_repo.py
 ======================================
-Persistenza di Welcome / Goodbye / Boost messages (SPEC.md
+Persistenza di Welcome / Goodbye / Boost messages (SPEC
 §14.4-14.6). Una sola tabella, tutti e tre i tipi di messaggio
 insieme — sono impostazioni dello stesso "pannello" concettuale per
 un admin, non serve separarle in tabelle diverse.

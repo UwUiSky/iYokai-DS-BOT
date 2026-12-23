@@ -15,9 +15,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
 | Memoria | `.claude/memoria/dev-web.md` |
 | File tuoi | `cogs/user_app/`, `core/web/panel_bridge.py`, `core/custom_webhook_*`, e le cartelle nuove del pannello e del programma per PC quando nasceranno |
 | File non tuoi | la logica delle impostazioni (sta in `core/`, delle rispettive aree: tu la chiami) |
-| Issue ed etichette | #91, #92 (F10); #107, #108 (F13); #122 (catalogo); `area:pannello-web`, `area:app-utente`, `area:desktop` |
 | Fase | F10 (pannello), F13 (app utente e programma per PC) |
-| Dettaglio | `revisione/01-analisi/APP_UTENTE_E_DESKTOP.md`; `DECISIONI.md` D16 |
 | Test dell'area | `tests/test_user_app*`, `tests/test_panel_*`, `tests/test_custom_webhook*` |
 | Database | quello della scheda (`iyokai_w<nome>`). Migrazioni: solo i numeri riservati in scheda |
 | Prova a fine giro | solo i test dei file toccati; niente smoke: si segna «smoke da fare» (lo smoke unico lo lancia l'orchestratore a giro chiuso) |
@@ -41,8 +39,8 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
   installata; lì il bot non vede canali, membri né ruoli. 100 comandi
   slash, 15 di menu utente e 15 di menu messaggio per applicazione.
 - **Niente automazione dell'account dell'utente** (selfbot): Discord
-  lo vieta. Vale l'alternativa regolare scritta in
-  `APP_UTENTE_E_DESKTOP.md`.
+  lo vieta. Vale l'alternativa regolare: l'app installata sull'utente
+  (`cogs/user_app`) e il programma per PC.
 - Accesso al pannello con OAuth di Discord: `state` controllato,
   permessi sul server verificati a **ogni** richiesta, non solo
   all'ingresso.

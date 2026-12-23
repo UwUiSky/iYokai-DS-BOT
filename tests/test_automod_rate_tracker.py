@@ -1,7 +1,7 @@
 """
 tests/test_automod_rate_tracker.py
 ======================================
-Test della finestra mobile in memoria (SPEC.md §6.4/§6.6/§6.10) —
+Test della finestra mobile in memoria (SPEC §6.4/§6.6/§6.10) —
 istanza isolata di AutomodRateTracker, non il singleton globale.
 """
 

@@ -2,7 +2,7 @@
 tests/test_config_import_validation.py
 =========================================
 `/config import` deve validare lo schema PRIMA di scrivere e rifiutare i
-dati sbagliati (PIANO_FIX R1, §4 Utility). BUG-31: anche i tipi dei
+dati sbagliati . BUG-31: anche i tipi dei
 valori di `settings`, i nomi dei moduli e i file "strani" (NaN, BOM,
 annidamento profondo…) devono dare un messaggio di validazione.
 """

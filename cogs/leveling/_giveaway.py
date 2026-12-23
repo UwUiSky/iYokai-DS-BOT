@@ -53,7 +53,7 @@ class ComandiGiveaway:
     """Giveaway: avvio, modelli, programmati, bottone d'ingresso."""
 
     # ================================================================
-    # Giveaway (SPEC.md §15.5, con requisiti di ruolo/livello)
+    # Giveaway (SPEC §15.5, con requisiti di ruolo/livello)
     # ================================================================
     class GiveawayEnterView(BaseView):
         """

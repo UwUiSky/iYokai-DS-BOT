@@ -1,7 +1,7 @@
 """
 tests/test_guild_premium_repo.py
 ====================================
-Test di GuildPremiumRepository contro PostgreSQL reale (SPEC.md
+Test di GuildPremiumRepository contro PostgreSQL reale (SPEC
 §15.15 — sblocco premium via cassa: quali tier sono già stati
 comprati, e per quanto tempo il server ha premium attivo).
 """

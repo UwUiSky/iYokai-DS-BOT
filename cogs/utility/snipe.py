@@ -123,7 +123,7 @@ class SnipeCog(CogConGruppi, commands.Cog):
         self._voci_viste: dict[int, int] = {}
 
     # ================================================================
-    # SPEC.md §14.9 / §14.10 — Snipe ed Editsnipe
+    # SPEC §14.9 / §14.10 — Snipe ed Editsnipe
     # ================================================================
     async def _ignorato(self, guild: discord.Guild, channel_id: int, message: discord.Message) -> bool:
         """Canali, utenti e prefissi di /admin-log ignora valgono anche per snipe."""
@@ -243,7 +243,7 @@ class SnipeCog(CogConGruppi, commands.Cog):
         )
 
     # ================================================================
-    # SPEC.md §14.11 — Reactionsnipe
+    # SPEC §14.11 — Reactionsnipe
     # ================================================================
     @commands.Cog.listener()
     async def on_raw_reaction_remove(self, payload: discord.RawReactionActionEvent) -> None:
@@ -291,7 +291,7 @@ class SnipeCog(CogConGruppi, commands.Cog):
         await interaction.response.send_message(embed=embed)
 
     # ================================================================
-    # SPEC.md §14.12 — Ghost ping detection
+    # SPEC §14.12 — Ghost ping detection
     # ================================================================
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message) -> None:

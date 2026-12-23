@@ -78,7 +78,7 @@ async def _limite_per_utente(guild_id: int) -> int:
 
 
 async def _support_role_ids(guild_id: int) -> list[int]:
-    """SPEC.md §13.13 — combina il ruolo legacy con la lista nuova."""
+    """SPEC §13.13 — combina il ruolo legacy con la lista nuova."""
     legacy = await db.get_guild_setting(guild_id, SETTING_SUPPORT_ROLE)
     extra = await db.get_guild_setting(guild_id, SETTING_SUPPORT_ROLES, default=[])
     return merge_support_role_ids(legacy, extra)
@@ -132,7 +132,7 @@ async def _is_ticket_admin(interaction: discord.Interaction, ticket=None) -> boo
 
 async def _is_ticket_staff(interaction: discord.Interaction, ticket=None) -> bool:
     """
-    SPEC.md §13.9: chi fa parte dello staff dei ticket — chi ha il
+    SPEC §13.9: chi fa parte dello staff dei ticket — chi ha il
     permesso Discord Manage Server, oppure chi ha almeno uno dei
     ruoli di supporto configurati (§13.13), o della squadra del pannello
     del ticket (TKT-044). Allo staff sono riservati forceclose, claim,

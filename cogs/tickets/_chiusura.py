@@ -662,7 +662,7 @@ class ChiusuraTicket:
         motivo: app_commands.Range[str, 1, MAX_MOTIVO_CHIUSURA] | None = None,
     ) -> None:
         """
-        SPEC.md §13.9: a differenza di /ticket close (aperto a
+        SPEC §13.9: a differenza di /ticket close (aperto a
         chiunque abbia accesso al canale, incluso chi ha aperto il
         ticket), questo è riservato allo staff ed elimina il canale
         SUBITO, senza attesa — pensato per i ticket da chiudere

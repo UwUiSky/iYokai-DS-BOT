@@ -1,7 +1,7 @@
 """
 cogs/utility/sticky_messages.py
 ===================================
-Sticky Messages (SPEC.md §14.13): un messaggio che resta sempre in
+Sticky Messages (SPEC §14.13): un messaggio che resta sempre in
 fondo a un canale — ad ogni nuovo messaggio, il vecchio sticky viene
 cancellato e ripubblicato in coda. Debounce minimo (core/sticky_
 message_logic.py) per non cancellare+reinviare ad ogni singolo
