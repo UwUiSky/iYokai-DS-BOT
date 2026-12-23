@@ -221,7 +221,7 @@ def id_nel_percorso(valore: str | None) -> int | None:
 HOST_MODULI_ESTERNI = ("https://discord.com", "https://id.twitch.tv", "https://www.patreon.com", "https://accounts.google.com", "https://verify.didit.me")
 
 CSP = (
-    "default-src 'none'; style-src 'self'; img-src 'self' https://cdn.discordapp.com; "
+    "default-src 'none'; style-src 'self'; manifest-src 'self'; img-src 'self' https://cdn.discordapp.com; "
     f"form-action 'self' {' '.join(HOST_MODULI_ESTERNI)}; frame-ancestors 'none'; base-uri 'none'"
 )
 
@@ -229,7 +229,7 @@ CSP = (
 # Le pagine dell'hub degli streamer (D158): solo qui si permettono i riquadri dei lettori ufficiali di Twitch e Kick
 # (e le anteprime dei loro siti); niente script. Il resto del pannello resta senza frame.
 CSP_HUB = (
-    "default-src 'none'; style-src 'self'; "
+    "default-src 'none'; style-src 'self'; manifest-src 'self'; "
     "img-src 'self' https://cdn.discordapp.com https://*.jtvnw.net https://*.kick.com; "
     "frame-src https://player.twitch.tv https://www.twitch.tv https://player.kick.com https://kick.com; "
     "form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
@@ -242,6 +242,7 @@ SCHEDA_CLIP = re.compile(r"^/clip/[a-z0-9]{1,40}$")
 
 # La scheda di un ticket carica un solo script dello stesso sito (tempo reale, TKT-085) e parla solo con il sito (D127).
 CSP_TICKET = CSP.replace("default-src 'none';", "default-src 'none'; script-src 'self'; connect-src 'self';", 1)
+CSP_APP = CSP_TICKET  # la pagina «Avvisi» dell'app web: il suo script accende le notifiche (D230)
 SCHEDA_TICKET = re.compile(r"^/server/\d{1,20}/ticket/\d{1,10}$")
 
 # La pagina di verifica carica un solo script dello stesso sito (il fuso orario, D64).

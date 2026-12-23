@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_app_titolo') }}{% endblock %}
+{% block corpo %}
+<h1>{{ t('pw_app_titolo') }}</h1>
+{% if utente_id %}
+<div class="griglia">
+  <a class="carta" href="/app/avvisi"><strong>{{ t('pw_app_avvisi') }}</strong></a>
+  <a class="carta" href="/hub"><strong>{{ t('pw_app_dirette') }}</strong></a>
+  <a class="carta" href="/app/clip"><strong>{{ t('pw_app_clip') }}</strong></a>
+  <a class="carta" href="/app/tornei"><strong>{{ t('pw_app_tornei') }}</strong></a>
+  <a class="carta" href="/"><strong>{{ t('pw_home_i_tuoi_server') }}</strong></a>
+</div>
+{% else %}
+<p>{{ t('pw_app_intro') }}</p>
+<p><a class="bottone" href="/accedi?da=app">{{ t('pw_base_accedi_con_discord') }}</a></p>
+{% endif %}
+<section class="carta solo-browser">
+  <h2>{{ t('pw_app_installa') }}</h2>
+  <ul>
+    <li>{{ t('pw_app_installa_iphone') }}</li>
+    <li>{{ t('pw_app_installa_android') }}</li>
+  </ul>
+</section>
+{% endblock %}

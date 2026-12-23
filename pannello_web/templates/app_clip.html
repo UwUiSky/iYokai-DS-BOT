@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_app_clip') }}{% endblock %}
+{% block corpo %}
+<h1>{{ t('pw_app_clip') }}</h1>
+{% for c in clip %}
+<a class="carta riga" href="/clip/{{ c.codice }}"><strong>{{ c.titolo }}</strong><span class="tenue">{% if c.gioco %}{{ c.gioco }} · {% endif %}{{ c.created_at.strftime('%Y-%m-%d') }}</span></a>
+{% else %}
+<p class="carta">{{ t('pw_app_clip_vuote') }}</p>
+{% endfor %}
+{% endblock %}

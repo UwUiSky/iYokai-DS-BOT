@@ -42,8 +42,8 @@ problema nuovo e si chiude quando il codice è unito. Le prove, passo per passo,
 - [ ] **Android:** notifiche push e APK scaricabile dal sito. Dal 2027 Google chiede agli autori di registrarsi anche per le
       app fuori dal Play Store: conto completo 25 dollari, oppure gratuito fino a 50 dispositivi. Senza, chi installa deve
       attivare a mano la «procedura avanzata» (un giorno di attesa).
-- [ ] **iPhone:** l'app non si può far scaricare dal sito (servono l'account Apple a pagamento e requisiti da grande azienda, solo
-      in UE). Strada senza account: app web che si aggiunge alla schermata Home. Decide l'owner.
+- [ ] **iPhone:** c'è l'app web (`/app` del pannello, D230). L'app vera aspetta l'account Apple a pagamento: senza, non si può
+      dare a nessuno, nemmeno dal sito.
 - [ ] **AC:** varianti del driver attestate da Microsoft per ogni torneo; servono prima certificato e account (parte 2).
 - [ ] **Chiavi nell'indirizzo** (Pixabay, GIPHY, Tenor, proxycheck): lo vogliono quei servizi; non devono mai finire nei log.
 - [ ] **File ancora grandi:** `role_menus`, `actions`, `backup`.

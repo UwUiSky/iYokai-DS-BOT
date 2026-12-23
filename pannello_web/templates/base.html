@@ -2,16 +2,21 @@
 <html lang="{{ lingua_pagina }}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{% block titolo %}{{ t('pw_base_iyokai_panel') }}{% endblock %}</title>
 <link rel="stylesheet" href="/static/pannello.css">
+{% if not statica %}<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/icona-180.png">
+<link rel="icon" type="image/png" href="/static/icona-192.png">
+<meta name="theme-color" content="#07070b">
+<meta name="apple-mobile-web-app-title" content="iYokai">{% endif %}
 {% block testa %}{% endblock %}
 </head>
-<body>
+<body{% if percorso_pagina == '/app' %} class="app-inizio"{% endif %}>
 <header>
   <strong><a href="/">{{ t('pw_base_iyokai_panel') }}</a></strong>
   <nav>
-    <a href="/wiki">{{ t('pw_base_comandi') }}</a>
+    <a href="/wiki">{{ t('pw_base_comandi') }}</a> {% if not statica %}<a href="/app">{{ t('pw_app') }}</a>{% endif %}
     {% if utente_id %}<a href="/miei-inviti">{{ t('pw_base_miei_inviti') }}</a> <a href="/miei-dati">{{ t('pw_base_miei_dati') }}</a> <a href="/hub">{{ t('pw_hub_titolo') }}</a> <a href="/ruoli-collegati">{{ t('pw_base_ruoli_collegati') }}</a>{% endif %}
     {% if not statica %}<form class="lingua" method="post" action="/lingua">
       <select name="lingua" aria-label="{{ t('pw_lingua_etichetta') }}">
@@ -32,5 +37,8 @@
 {% block corpo %}{% endblock %}
 </main>
 <footer><a href="/privacy">{{ t('pw_base_privacy') }}</a> · <a href="/termini">{{ t('pw_base_termini') }}</a>{% if proprietario %} · <a href="/proprietario">{{ t('pw_base_proprietario') }}</a>{% endif %}</footer>
+{% if utente_id %}<nav class="barra-app" aria-label="{{ t('pw_app') }}">
+{% for indirizzo, nome in (('/app', 'pw_app_inizio'), ('/app/avvisi', 'pw_app_avvisi'), ('/hub', 'pw_app_dirette'), ('/app/clip', 'pw_app_clip'), ('/app/tornei', 'pw_app_tornei')) %}<a href="{{ indirizzo }}"{% if percorso_pagina == indirizzo %} aria-current="page"{% endif %}>{{ t(nome) }}</a>{% endfor %}
+</nav>{% endif %}
 </body>
 </html>

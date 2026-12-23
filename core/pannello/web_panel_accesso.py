@@ -60,11 +60,14 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /tela/{guild_id}/immagine.png", "GET /attivita/radio", "GET /attivita/radio/stato", "GET /modelli",
         "GET /join/{nome}", "GET /join/{nome}/accedi", "GET /join/{nome}/colori.css", "GET /verifica/{token}",
         "POST /verifica/{token}", "GET /clip/{codice}", "GET /scarica/{percorso}",
+        "GET /app", "GET /manifest.webmanifest", "GET /sw.js",  # l'app web: la prima pagina spiega come installarla
         "GET /nsfw-eta",  # senza accesso la pagina manda a /accedi e poi torna qui
         "POST /api/nsfw-eta/webhook/{fornitore}",  # D204: niente cookie, lo autentica la firma del fornitore
 
     ),
     SESSIONE: (
+        "GET /app/avvisi", "POST /app/avvisi/menzioni", "POST /app/notifiche", "GET /app/clip",
+        "GET /app/tornei", "POST /app/tornei/codice", "POST /app/tornei/{torneo}/consenso", "GET /app/tornei/{torneo}/classifica",
         "GET /miei-dati", "POST /miei-dati", "GET /miei-inviti", "POST /miei-inviti",
         "GET /istantanea/{segreto}", "POST /join/{nome}/avvia", "GET /ruoli-collegati", "POST /ruoli-collegati/avvia",
         "POST /ruoli-collegati/verifica/avvia", "POST /ruoli-collegati/verifica/scollega",

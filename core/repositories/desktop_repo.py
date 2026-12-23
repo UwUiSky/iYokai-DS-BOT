@@ -31,6 +31,13 @@ class PreferenzeDesktop:
     parole: tuple[str, ...] = ()
 
 
+# Chi riceve gli avvisi: un programma o un telefono collegato, oppure le notifiche dell'app web accese (D230).
+CHI_RICEVE = (
+    "SELECT user_id FROM desktop_tokens WHERE scade_il > now() "
+    "UNION SELECT user_id FROM app_web_iscrizioni WHERE vista_il > now() - interval '90 days'"
+)
+
+
 class DesktopRepository:
     MAX_APERTI_PER_RETE = 5  # codici aperti insieme dalla stessa rete (IPv4, o /64 dell'IPv6)
 
@@ -118,9 +125,13 @@ class DesktopRepository:
     async def collegato(self, user_id: int) -> bool:
         return bool(await self._pool.fetchval("SELECT 1 FROM desktop_tokens WHERE user_id = $1 AND scade_il > now()", user_id))
 
+    async def riceve_avvisi(self, user_id: int) -> bool:
+        """Ha un programma o un telefono collegato, oppure le notifiche dell'app web."""
+        return bool(await self._pool.fetchval(f"SELECT 1 FROM ({CHI_RICEVE}) r WHERE r.user_id = $1 LIMIT 1", user_id))  # noqa: S608 - testo fisso
+
     async def tutti_i_collegati(self) -> set[int]:
-        """Chi ha almeno un dispositivo collegato (gli avvisi allo staff guardano solo questi, non ogni membro)."""
-        return {r["user_id"] for r in await self._pool.fetch("SELECT DISTINCT user_id FROM desktop_tokens WHERE scade_il > now()")}
+        """Chi ha almeno un dispositivo che riceve gli avvisi (quelli allo staff guardano solo questi, non ogni membro)."""
+        return {r["user_id"] for r in await self._pool.fetch(CHI_RICEVE)}
 
     # ---------------------------------------------------------------- accoppiamento con codice breve
     async def crea_accoppiamento(
@@ -269,7 +280,7 @@ class DesktopRepository:
         messaggio. Dopo `scollega` non si salvano più testi di altri per nessuno.
         """
         righe = await self._pool.fetch(
-            "SELECT p.user_id, p.parole FROM desktop_prefs p JOIN desktop_tokens t ON t.user_id = p.user_id AND t.scade_il > now() WHERE p.menzioni"
+            f"SELECT p.user_id, p.parole FROM desktop_prefs p JOIN ({CHI_RICEVE}) r ON r.user_id = p.user_id WHERE p.menzioni"  # noqa: S608 - testo fisso
         )
         return {r["user_id"]: list(r["parole"]) for r in righe}
 

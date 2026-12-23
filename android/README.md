@@ -51,7 +51,7 @@ La chiave di rilascio **non va mai nel repository** (né il file `.jks`, né le 
    ```
    ./gradlew :app:testDebugUnitTest :app:assembleRelease
    ```
-4. Controlla la firma: `$ANDROID_HOME/build-tools/35.0.0/apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk`.
+4. Controlla la firma: `$ANDROID_HOME/build-tools/37.0.0/apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk`.
    Senza `keystore.properties` la costruzione produce un APK **non firmato** (`app-release-unsigned.apk`): non si distribuisce.
 5. Calcola l'impronta (`sha256sum`) e pubblica l'APK dal sito insieme a quella. Il Play Store verrà più avanti (D193).
 

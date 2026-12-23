@@ -262,7 +262,8 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
   **Musica:** mescolare solo i propri brani cambia sempre l'ordine (con due brani il bot diceva a volte «non hai abbastanza brani tuoi»).
   **Issue chiuse, il resto è in `DA_FARE.md`:** #185, #94, #142, #150, #179, #181, #183; #143 chiusa ma resta il registro degli aggiornamenti.
 
-- Due protezioni e Android (23/12, Refs #150, #183; D228, D229):
+- Due protezioni, Android e app web per iPhone (23/12, Refs #150, #183; D228-D230):
   **Copie dopo un attacco:** dopo un caso dell'anti-nuke, o se spariscono di colpo più di metà di ruoli e canali, le ultime due copie automatiche restano 14 giorni (migrazione 1303).
   **Pagine owner del pannello:** chiedono il secondo codice, aperte 10 minuti e solo in quella sessione.
   **Android:** Kotlin 2.5.0, plugin 9.5.3, Gradle 9.9.4, Android 37.1 per costruire (36 come obiettivo) e librerie attuali.
+  **App web:** `/app` del pannello, con notifiche cifrate, si aggiunge alla schermata Home dell'iPhone senza App Store.

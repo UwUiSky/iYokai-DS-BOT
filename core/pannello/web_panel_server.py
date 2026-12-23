@@ -36,11 +36,12 @@ from aiohttp import web
 
 from core import web_panel_accessi
 from core.repositories.web_panel_accessi_repo import web_panel_accessi_repo
+from core.repositories.web_push_repo import web_push_repo
 from core import server_protetto
 from core.config_impostazioni import richiede_admin
 from core.confronto_sicuro import uguali
 from core import patreon_service
-from core import web_panel_immagini as immagini, alt_detection_logic as verifica, allegati_sicuri, desktop_api, panel_bridge, web_panel_ai, web_panel_attivita, web_panel_backup, web_panel_editor, web_panel_editor_immagini, web_panel_clip, web_panel_nsfw_eta, web_panel_hub, web_panel_inviti, web_panel_istantanee, web_panel_pagine, web_panel_patreon, web_panel_join, web_panel_raccolta, web_panel_rilasci, web_panel_ruoli_collegati, web_panel_tela, web_panel_tornei, web_panel_risposte, web_panel_moderazione, web_panel_automod, web_panel_politica, web_panel_sicurezza, web_panel_alias, web_panel_log, web_panel_tag, web_panel_menu_ruoli, web_panel_strumenti, web_panel_altre, web_panel_negozio, web_panel_ticket_impostazioni, web_panel_ticket_drive, web_panel_ticket_pannelli, web_panel_ticket, web_panel_ticket_trascrizioni, web_panel_archivio_casi, web_panel_accesso as regole_accesso, web_panel_panoramica as panoramica, web_panel_logic as regole, verify_vpn_logic as vpn_logica, ruoli_collegati_giro
+from core import web_panel_immagini as immagini, alt_detection_logic as verifica, allegati_sicuri, desktop_api, panel_bridge, web_panel_ai, web_panel_app, web_panel_attivita, web_panel_backup, web_panel_editor, web_panel_editor_immagini, web_panel_clip, web_panel_nsfw_eta, web_panel_hub, web_panel_inviti, web_panel_istantanee, web_panel_pagine, web_panel_patreon, web_panel_join, web_panel_raccolta, web_panel_rilasci, web_panel_ruoli_collegati, web_panel_tela, web_panel_tornei, web_panel_risposte, web_panel_moderazione, web_panel_automod, web_panel_politica, web_panel_sicurezza, web_panel_alias, web_panel_log, web_panel_tag, web_panel_menu_ruoli, web_panel_strumenti, web_panel_altre, web_panel_negozio, web_panel_ticket_impostazioni, web_panel_ticket_drive, web_panel_ticket_pannelli, web_panel_ticket, web_panel_ticket_trascrizioni, web_panel_archivio_casi, web_panel_accesso as regole_accesso, web_panel_panoramica as panoramica, web_panel_logic as regole, verify_vpn_logic as vpn_logica, ruoli_collegati_giro
 from core.repositories.pannello_limiti_repo import LimitePersistente
 from core.command_access import RuoloAdminNegato, RuoloBotNegato
 from core.command_search_logic import cerca
@@ -160,11 +161,12 @@ def build_app(  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
         loader=jinja2.FileSystemLoader(CARTELLA / "templates"), autoescape=True, enable_async=False
     )
     foglio_stile = (CARTELLA / "static" / "pannello.css").read_bytes()
-    file_radio = {  # i soli altri file statici: la pagina «radio iYokai» dentro Discord
+    file_radio = {  # i soli altri file statici: script delle pagine e icone dell'app web
         nome: ((CARTELLA / "static" / nome).read_bytes(), tipo)
         for nome, tipo in (
             ("discord-sdk.js", "text/javascript"), ("radio.js", "text/javascript"), ("verifica.js", "text/javascript"),
-            ("ticket_live.js", "text/javascript")
+            ("ticket_live.js", "text/javascript"), ("app.js", "text/javascript"), ("sw.js", "text/javascript"),
+            ("icona-180.png", "image/png"), ("icona-192.png", "image/png"), ("icona-512.png", "image/png"),
         )
     }
     intestazioni_radio = web_panel_attivita.intestazioni_attivita(https)
@@ -191,6 +193,7 @@ def build_app(  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
             "percorso_comando": lambda comando: web_panel_lingua.percorso_comando(comando, lingua),
             "lingue_sito": web_panel_lingua.NOMI_LINGUE,
             "utente_id": request.get(CHIAVE_UTENTE),
+            "percorso_pagina": request.path,
             "proprietario": ponte.e_proprietario(request.get(CHIAVE_UTENTE)),
             "sola_lettura": request.get(CHIAVE_LIVELLO) == regole_accesso.LETTURA,
             # Le parti che chi guarda non può usare non si mostrano: `puo_aprire('/server/{guild_id}/marchio')` legge la stessa tabella delle rotte.
@@ -308,6 +311,8 @@ def build_app(  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
             risposta.headers.update(request[CHIAVE_DOWNLOAD])
         if request.method == "GET" and regole.SCHEDA_TICKET.match(request.path):  # TKT-085: lo script del tempo reale
             risposta.headers["Content-Security-Policy"] = regole.CSP_TICKET
+        if request.method == "GET" and request.path == "/app/avvisi":
+            risposta.headers["Content-Security-Policy"] = regole.CSP_APP
         if request.path == "/hub" or request.path.startswith("/hub/"):  # D158: i lettori ufficiali, solo qui
             risposta.headers["Content-Security-Policy"] = regole.CSP_HUB
         if request.method == "GET" and regole.SCHEDA_CLIP.match(request.path):  # D159: il video della CDN, solo qui
@@ -332,7 +337,7 @@ def build_app(  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
             return _errore(request, 403, "pw_err_accesso_negato", "pw_err_questa_pagina_non_e_disponibile")
         request[CHIAVE_RICHIESTO] = livello
         if livello in (regole_accesso.PROPRIETARIO, regole_accesso.SESSIONE) and request.get(CHIAVE_UTENTE) is None:
-            return _vai("/accedi")
+            return _vai("/accedi?da=app" if risorsa.canonical.startswith("/app/") else "/accedi")
         if livello == regole_accesso.PROPRIETARIO and not ponte.e_proprietario(request[CHIAVE_UTENTE]):
             return _errore(request, 403, "pw_err_accesso_negato", "pw_err_questa_pagina_e_solo_del_proprietario")
         if livello == regole_accesso.PROPRIETARIO and risorsa.canonical != PAGINA_CODICE and not _codice_dato(request):
@@ -399,6 +404,8 @@ def build_app(  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
         state, valore_cookie = regole.nuovo_state(chiave)
         risposta = _vai(regole.url_autorizzazione(client_id, redirect_uri, state))
         _cookie(risposta, cookie_state, valore_cookie, regole.DURATA_STATE_SECONDI)
+        if request.query.get("da") == "app":
+            _cookie(risposta, cookie_ritorno, "/app", regole.DURATA_STATE_SECONDI)
         return risposta
 
     async def callback(request: web.Request) -> web.StreamResponse:
@@ -457,6 +464,7 @@ def build_app(  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
         token = request.get(CHIAVE_TOKEN)
         if token and regole.csrf_valido(chiave, token, form.get("csrf")):
             await sessioni.elimina(regole.impronta(token))
+            await web_push_repo.togli_sessione(regole.impronta(token))  # chi esce non riceve più notifiche su quel dispositivo
         risposta = _vai("/")
         _cancella_cookie(risposta, cookie_sessione)
         return risposta
@@ -1007,7 +1015,7 @@ def build_app(  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
 
     app = web.Application(middlewares=[sicurezza, sessione, lingua_pannello, controllo_rotta], client_max_size=DIMENSIONE_MASSIMA_RICHIESTA)
     app.router.add_get("/static/pannello.css", stile)
-    app.router.add_get(r"/static/{nome:discord-sdk\.js|radio\.js|verifica\.js|ticket_live\.js}", file_statico)
+    app.router.add_get(r"/static/{nome:discord-sdk\.js|radio\.js|verifica\.js|ticket_live\.js|app\.js|icona-(?:180|192|512)\.png}", file_statico)
     pagina_radio = web_panel_attivita.registra_rotte(
         app, ambiente=ambiente, client_id=client_id, flusso=radio_flusso
     )
@@ -1164,6 +1172,10 @@ def build_app(  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
         app, pagina=_pagina, errore=_errore, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE, chiave_token=CHIAVE_TOKEN,
     )
     web_panel_tornei.registra_rotte(app, pagina=_pagina, errore=_errore, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE, bot=bot)
+    web_panel_app.registra_rotte(
+        app, bot=bot, pagina=_pagina, errore=_errore, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE, ip=_ip,
+        impronta_sessione=lambda request: regole.impronta(request[CHIAVE_TOKEN]), script_sw=file_radio["sw.js"][0],
+    )
     web_panel_istantanee.registra_rotte(app, bot=bot, ponte=ponte, pagina=_pagina, errore=_errore, chiave_utente=CHIAVE_UTENTE)
     web_panel_tela.registra_rotte(app, bot=bot, pagina=_pagina, errore=_errore, ip=_ip)
     if giro_ruoli_collegati:  # ALR-049: ogni 12 ore aggiorna i ruoli collegati Twitch; si ferma con il sito

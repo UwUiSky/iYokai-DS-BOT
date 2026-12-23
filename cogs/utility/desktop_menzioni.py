@@ -16,7 +16,7 @@ import time
 import discord
 from discord.ext import commands
 
-from core.desktop_eventi import vede_il_canale
+from core.desktop_eventi import registra, vede_il_canale
 from core.desktop_logic import chi_avvisare, testo_breve
 from core.repositories.desktop_repo import desktop_repo
 
@@ -57,7 +57,7 @@ class DesktopMenzioniCog(commands.Cog):
                 menzionati=[m.id for m in message.mentions], risposta_a=risposta_a, attivi=attivi, vede=vede,
             )
             for utente_id, tipo in avvisi.items():
-                await desktop_repo.aggiungi_evento(
+                await registra(
                     utente_id, tipo, guild_id=message.guild.id, channel_id=message.channel.id, message_id=message.id,
                     autore_id=message.author.id, autore_nome=message.author.display_name[:40],
                     canale_nome=str(getattr(message.channel, "name", ""))[:60], testo=testo_breve(message.content),

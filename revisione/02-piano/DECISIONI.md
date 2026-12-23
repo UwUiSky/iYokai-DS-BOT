@@ -2784,3 +2784,12 @@ animate si rifiutano.
 - Le pagine `/proprietario` cambiano le stesse cose dei comandi `/owner`, ma bastava l'accesso con Discord. Ora chiedono il codice TOTP:
   apre tutte le pagine del proprietario per 10 minuti, solo in quella sessione del browser. Il controllo sta nella tabella delle rotte, quindi vale da
   solo anche per una pagina nuova. Stesso blocco dopo 5 errori e stesso DM. Senza `OWNER_TOTP_SECRET` le pagine restano chiuse.
+
+## D230 — L'app per iPhone è una app web, dal pannello (owner), 23/12/2026
+- **Problema.** Apple lascia scaricare app da un sito solo nell'Unione Europea, con account a pagamento e requisiti da grande azienda.
+- **Decisione.** La pagina `/app` del pannello si aggiunge alla schermata Home e si apre come un'app: avvisi, dirette, clip, tornei e i
+  propri server. Vale anche per Android e PC. Nessun negozio, nessun account, nessuna spesa.
+- **Notifiche.** Web Push (su iPhone da iOS 16.4, solo dalla schermata Home). Il testo è cifrato per quel dispositivo; il bot scrive solo
+  ai servizi di Apple, Google, Mozilla e Microsoft. La chiave si ricava da `WEB_PANEL_SECRET_KEY`: niente di nuovo nel `.env`. Al massimo 5
+  dispositivi a persona; con «Esci» o dopo 90 giorni senza aprirla si cancellano.
+- **Limiti.** Come su Android non c'è l'anti-cheat. L'accesso dura 12 ore come nel pannello, ma le notifiche arrivano anche dopo.

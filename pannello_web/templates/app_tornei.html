@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_app_tornei') }}{% endblock %}
+{% block corpo %}
+<h1>{{ t('pw_app_tornei') }}</h1>
+<form class="carta riga" method="post" action="/app/tornei/codice" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>{{ t('pw_app_tornei_codice') }} <input type="text" name="codice" maxlength="40" required autocapitalize="characters"></label>
+  <button type="submit">{{ t('pw_app_tornei_entra') }}</button>
+</form>
+{% for e in esclusi %}<p class="avviso errore"><strong>{{ e.nome }}</strong>: {{ t('ac_escluso') }}</p>{% endfor %}
+{% for x in tornei %}
+<section class="carta">
+  <h2>{{ x.riga.nome }}</h2>
+  <p class="tenue">{{ x.riga.gioco }}{% if x.riga.inizio_previsto %} · {{ x.riga.inizio_previsto.strftime('%Y-%m-%d %H:%M') }} UTC{% endif %}</p>
+  {% if x.riga.regole %}<p class="msg">{{ x.riga.regole }}</p>{% endif %}
+  {% if x.partita %}<p><strong>{{ t('pw_app_tornei_partita') }}</strong>: {{ x.partita.nome }}{% for a in x.partita.avversari %} · {{ a.nome }}{% endfor %}</p>{% endif %}
+  {% if x.riga.ac_richiesto %}<p class="tenue">{{ t('pw_app_tornei_solo_pc') }}</p>{% endif %}
+  {% if x.consenso.stato == 'valido' %}
+  <p>{{ t('pw_app_tornei_ok_consenso') }}</p>
+  <form method="post" action="/app/tornei/{{ x.riga.id }}/consenso">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="revoca">
+    <button class="secondario" type="submit">{{ t('pw_app_tornei_revoca') }}</button>
+  </form>
+  {% else %}
+  <details>
+    <summary>{{ t('pw_app_tornei_leggi') }}</summary>
+    <p>{{ t('pw_app_tornei_raccolta') }}</p>
+    <ul>{% for d in x.dichiarazione.raccolta %}<li>{{ t('ac_raccolta_' ~ d) }}</li>{% endfor %}</ul>
+    <p>{{ t('ac_dich_nessun_partner') }}</p>
+    {% for nome, testo in x.dichiarazione.documenti.items() %}<h3>{{ t('ac_documento_' ~ nome) }}</h3><p class="msg">{{ testo }}</p>{% endfor %}
+    <form method="post" action="/app/tornei/{{ x.riga.id }}/consenso">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="accetta"><input type="hidden" name="versione" value="{{ x.dichiarazione.versione }}">
+      <button type="submit">{{ t('pw_app_tornei_accetta') }}</button>
+    </form>
+  </details>
+  {% endif %}
+  <p><a href="/app/tornei/{{ x.riga.id }}/classifica">{{ t('pw_app_tornei_classifica') }}</a></p>
+</section>
+{% else %}
+<p class="carta">{{ t('pw_app_tornei_vuoti') }}</p>
+{% endfor %}
+{% endblock %}

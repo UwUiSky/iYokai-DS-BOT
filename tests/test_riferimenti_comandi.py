@@ -83,6 +83,8 @@ ECCEZIONI: frozenset[str] = frozenset(
         "/join",
         # pagina del sito per la data di nascita del bot NSFW (core/pannello/web_panel_nsfw_eta.py, D195): non è un comando
         "/nsfw-eta",
+        # l'app web del pannello (core/pannello/web_panel_app.py, D230): pagina, manifesto e script delle notifiche
+        "/app", "/manifest", "/sw",
         "/risposte",
         # parte dell'indirizzo di un servizio di GIF (core/giochi/gif_fonti.py): non è un comando
         "/gif",

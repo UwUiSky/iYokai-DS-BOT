@@ -32,7 +32,7 @@ from core import desktop_logic as logica
 from core import desktop_staff as staff
 from core import hub_streamer_servizio as hub_streamer
 from core.desktop_dispositivi import avvisa_nuovo_dispositivo
-from core.desktop_eventi import vede_il_canale
+from core.desktop_eventi import evento_visibile, vede_il_canale
 from core.ai_testi_logic import LINGUE
 from core.bounded_cache import BoundedCache
 from core.config import config as config_bot
@@ -245,17 +245,6 @@ def registra_rotte(  # noqa: C901 (contiene le rotte: ognuna è una funzione a s
     def _membro_in(guild: discord.Guild, utente: int):
         return guild.get_member(utente)
 
-    def _visibile(utente: int, riga) -> bool:
-        """Un evento si mostra solo se la persona è ancora nel server e vede ancora il canale."""
-        if riga["guild_id"] is None:
-            return True
-        guild = bot.get_guild(riga["guild_id"])
-        membro = _membro_in(guild, utente) if guild else None
-        if membro is None:
-            return False
-        canale = guild.get_channel_or_thread(riga["channel_id"]) if riga["channel_id"] else None
-        return canale is None or vede_il_canale(canale, membro)
-
     def _evento(riga) -> dict:
         link = logica.link_messaggio(riga["guild_id"], riga["channel_id"], riga["message_id"]) if riga["message_id"] else None
         return {
@@ -320,7 +309,7 @@ def registra_rotte(  # noqa: C901 (contiene le rotte: ognuna è una funzione a s
         attesa = _intero(request.query.get("attesa"), 0, 0, MAX_ATTESA)
         fine = ora() + attesa
         while True:
-            righe = [r for r in await desktop_repo.eventi(utente, dopo, tipo, limite) if _visibile(utente, r)]
+            righe = [r for r in await desktop_repo.eventi(utente, dopo, tipo, limite) if evento_visibile(bot, utente, r)]
             if righe or ora() >= fine:
                 return _json({"eventi": [_evento(r) for r in righe]})
             await asyncio.sleep(attesa_passo)

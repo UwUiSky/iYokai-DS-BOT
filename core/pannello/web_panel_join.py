@@ -38,7 +38,7 @@ NOMI_RISERVATI_JOIN = pubblico.NOMI_RISERVATI | frozenset({
 _COLORE = re.compile(r"^#[0-9a-f]{6}$")
 ICONA_CDN = "https://cdn.discordapp.com/"
 NON_DISPONIBILE = (404, "pw_err_pagina_non_disponibile", "pw_err_pagina_non_disponibile_testo")
-PERCORSO_RITORNO = re.compile(r"^(/join/[a-z0-9-]{1,32}|/nsfw-eta)$")  # le sole destinazioni dopo l'accesso (nessun redirect libero)
+PERCORSO_RITORNO = re.compile(r"^(/join/[a-z0-9-]{1,32}|/nsfw-eta|/app)$")  # le sole destinazioni dopo l'accesso (nessun redirect libero)
 RETE_NON_AMMESSA = "pw_err_rete_non_ammessa_testo"  # chiave del testo (non e' una frase)
 
 

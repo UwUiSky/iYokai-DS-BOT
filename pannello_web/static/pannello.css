@@ -16,7 +16,7 @@ h1{font-size:1.5rem}h2{font-size:1.15rem;margin-top:2rem}
 .avviso.ok{border-color:var(--ok);color:var(--ok)}.avviso.errore{border-color:var(--errore);color:var(--errore)}
 button,.bottone{font:inherit;padding:.4rem .9rem;border-radius:8px;border:1px solid var(--accento);background:var(--accento);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
 button.secondario{background:transparent;color:var(--accento)}
-select,input[type=search]{font:inherit;padding:.35rem .5rem;border-radius:8px;border:1px solid var(--bordo);background:var(--carta);color:var(--testo);max-width:100%}
+select,input[type=search],input[type=text]{font:inherit;padding:.35rem .5rem;border-radius:8px;border:1px solid var(--bordo);background:var(--carta);color:var(--testo);max-width:100%}
 table{width:100%;border-collapse:collapse;font-size:.92rem}
 td,th{text-align:left;padding:.4rem;border-bottom:1px solid var(--bordo);vertical-align:top;word-break:break-word}
 code{font-size:.9em}
@@ -43,3 +43,19 @@ header nav form.lingua{display:inline-flex;gap:.4rem;align-items:center;margin:0
 
 /* Editor con anteprima (SPEC 24.5) */
 .anteprima{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--bordo)}
+
+/* App web sulla schermata Home (D230): barra in basso solo quando è installata, spazio per i bordi del telefono */
+[hidden]{display:none!important}
+.carta>h2:first-child{margin-top:0}
+.griglia>.carta{margin:0}
+summary{cursor:pointer;padding:.4rem 0}
+.barra-app{display:none}
+@media (display-mode:standalone){
+.solo-browser{display:none}
+body:not(.app-inizio) header nav{display:none}
+header{padding-top:calc(.75rem + env(safe-area-inset-top))}
+body{padding-bottom:calc(4.5rem + env(safe-area-inset-bottom))}
+.barra-app{display:flex;position:fixed;inset:auto 0 0 0;background:var(--carta);border-top:1px solid var(--bordo);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.barra-app a{flex:1;text-align:center;padding:.9rem .2rem;font-size:.85rem;text-decoration:none;color:var(--tenue);overflow-wrap:anywhere}
+.barra-app a[aria-current]{color:var(--accento);font-weight:600}
+}

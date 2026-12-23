@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_app_tornei_classifica') }}{% endblock %}
+{% block corpo %}
+<h1>{{ torneo.nome }}</h1>
+<p><a href="/app/tornei">{{ t('pw_app_tornei') }}</a></p>
+<h2>{{ t('pw_app_tornei_classifica') }}</h2>
+{% if righe %}
+<ol class="carta">{% for r in righe %}<li><strong>{{ r.nome }}</strong> · {{ t('pw_app_tornei_punti', numero=r.punti) }} ({{ r.vittorie }}-{{ r.pareggi }}-{{ r.sconfitte }})</li>{% endfor %}</ol>
+{% else %}
+<p class="carta">{{ t('pw_app_tornei_senza_punti') }}</p>
+{% endif %}
+{% endblock %}

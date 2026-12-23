@@ -2139,6 +2139,8 @@ Serve: log avanzato acceso con l'evento «messaggi cancellati».
 - [ ] `AND-AVVISI` — Notifiche. Accendi «Notifiche sul telefono» (Android 13: chiede il permesso). Fai arrivare una menzione o un promemoria: entro circa 15 minuti il telefono mostra la notifica (titolo con l'autore e il canale, testo corto); toccarla apre il messaggio su Discord. Spegni l'interruttore: niente più notifiche.
 - [ ] `AND-TORNEI` — Tornei sul telefono. Con un torneo di prova aperto: «Entra» con il codice, «Cosa si raccoglie» e «Accetto» (solo punteggi e iscrizione), la classifica e «Il tuo match». Risultato atteso: nessuna voce per l'anti-cheat o la registrazione; chiamando a mano `/api/ac/verdetto` con il token del telefono il servizio risponde 403 `solo_windows`.
 - [ ] `AND-APK` — APK di rilascio: `apksigner verify --print-certs` mostra il certificato di iYokai; l'APK si installa sopra la versione precedente (stessa chiave); l'impronta SHA-256 pubblicata sul sito coincide.
+- [ ] `APP-WEB-IPHONE` — con il pannello in HTTPS, da un iPhone (iOS 16.4 o più nuovo) apri `/app` con Safari, Condividi, «Aggiungi alla schermata Home». Aprila dall'icona: si vede senza la barra di Safari, «Accedi con Discord» riporta nell'app, in basso ci sono le cinque voci.
+- [ ] `APP-WEB-NOTIFICHE` — in «Avvisi» tocca «Accendi le notifiche» e «Avvisami», chiudi l'app e fatti menzionare da un altro account: arriva la notifica, toccandola si apre «Avvisi» e «Apri su Discord» porta al messaggio. Dopo «Spegni» o «Esci» non arriva più niente.
 ## Età dichiarata per il bot NSFW — giro NS1 (#94, D195)
 
 Serve: il pannello web acceso con `WEB_PANEL_PUBLIC_URL`, il bot NSFW attivo in un server di prova con un canale vietato
