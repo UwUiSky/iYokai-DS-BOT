@@ -145,7 +145,7 @@ def test_riepilogo_del_blocco_in_italiano_com_era():
         finisce_il=datetime(2026, 1, 1, tzinfo=timezone.utc),
     )
     assert "**Blocco totale attivo.** Canali bloccati: 3." in testo
-    assert "Per riaprire: stesso comando con «togli»." in testo
+    assert "Per riaprire: `/mod-canali blocco togli`." in testo
 
 
 @pytest.mark.parametrize("tipo", [logica.TIPO_BLOCCO, logica.TIPO_PANICO])
