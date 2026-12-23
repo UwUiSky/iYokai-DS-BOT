@@ -102,6 +102,68 @@ def test_i_collegamenti_portano_a_un_file_che_esiste():
     assert rotti == []
 
 
+def _ancore(pagina) -> set[str]:
+    """Le ancore che GitHub dà ai titoli: il secondo titolo uguale prende `-1`, il terzo `-2`…"""
+    viste: dict[str, int] = {}
+    ancore = set()
+    for titolo in re.findall(r"^#+ (.+)$", pagina.read_text(encoding="utf-8"), re.M):
+        base = re.sub(r"[^\w\- ]", "", re.sub(r"\[([^]]*)\]\([^)]*\)", r"\1", titolo).strip().lower()).replace(" ", "-")
+        ancore.add(f"{base}-{viste[base]}" if base in viste else base)
+        viste[base] = viste.get(base, 0) + 1
+    return ancore
+
+
+def test_ogni_collegamento_a_un_titolo_trova_il_titolo():
+    ancore = {p.name: _ancore(p) for p in wiki.CARTELLA.glob("*.md")}
+    rotti = []
+    for pagina in wiki.CARTELLA.glob("*.md"):
+        for verso, titolo in re.findall(r"\]\(([\w-]*(?:\.md)?)#([^)\s]+)\)", pagina.read_text(encoding="utf-8")):
+            if titolo not in ancore[verso or pagina.name]:
+                rotti.append(f"{pagina.name} -> {verso}#{titolo}")
+    assert rotti == []
+
+
+def test_i_nomi_delle_pagine_sono_diversi_anche_senza_maiuscole():
+    """Su Windows e Mac `Comandi-Ticket.md` e `Comandi-ticket.md` sono lo stesso file."""
+    nomi = [p.name.lower() for p in wiki.CARTELLA.glob("*.md")]
+    assert len(nomi) == len(set(nomi))
+
+
+def test_non_restano_pagine_generate_di_gruppi_che_non_esistono_piu():
+    gruppi = {f"{wiki._file_gruppo(g)}.md" for _, _, elenco in wiki.AREE.values() for g in elenco}
+    assert {p.name for p in wiki.CARTELLA.glob("Gruppo-*.md")} == gruppi
+    assert {f"Gruppo-{p.name}" for p in wiki.TESTI.glob("*.md")} == gruppi
+
+
+@pytest.mark.asyncio
+async def test_ogni_comando_ha_la_sua_spiegazione(albero):
+    generate, _ = albero
+    pagine = [testo for nome, testo in generate.items() if nome.startswith("Gruppo-")]
+    schede = [scheda for testo in pagine for scheda in re.split(r"^### /", testo, flags=re.M)[1:]]
+    assert len(schede) > 1200
+    # Dopo il nome e la riga in grassetto viene la spiegazione scritta a mano, non subito l'elenco «Chi / Dove».
+    assert [s.split("\n", 1)[0] for s in schede if re.match(r"[^\n]+\n\n\*\*[^\n]+\*\*\n\n+(- \*\*Chi|$)", s)] == []
+
+
+@pytest.mark.parametrize(("esempio", "errore"), [
+    ("/dado facce:6", None),
+    ("/dado facce:sei", "vuole un numero"),
+    ("/dado", "mancano le obbligatorie"),
+    ("/dado facce:6 colore:rosso", "non esistono"),
+    ("/dado facce:6 modo:lento", "non è tra"),
+    ("/dado facce:6 modo:veloce segreto:sì", "True o False"),
+    ("/dadi facce:6", "comincia con"),
+])
+def test_un_esempio_sbagliato_viene_scoperto(esempio, errore):
+    @discord.app_commands.command(name="dado", description="prova")
+    @discord.app_commands.choices(modo=[discord.app_commands.Choice(name="veloce", value="v")])
+    async def dado(interaction: discord.Interaction, facce: int, modo: str | None = None, segreto: bool = False):
+        pass
+
+    trovato = wiki.controlla_esempio(esempio, "dado", dado)
+    assert trovato is None if errore is None else errore in trovato
+
+
 def test_ogni_pagina_si_raggiunge_dalla_barra_laterale():
     barra = set(_COLLEGAMENTO.findall((wiki.CARTELLA / "_Sidebar.md").read_text(encoding="utf-8")))
     pagine = {p.name for p in wiki.CARTELLA.glob("*.md") if not p.name.startswith("_")}

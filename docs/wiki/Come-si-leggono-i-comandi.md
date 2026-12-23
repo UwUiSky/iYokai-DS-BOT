@@ -21,13 +21,20 @@ I comandi più usati hanno anche un nome breve, per esempio `/play` e `/ban`: ve
 
 Molti comandi funzionano anche con un punto esclamativo e una sigla: `!p titolo` è `/music play`, `!b` è `/mod-ban ban`. L'elenco è in `/admin-bot alias elenco`; l'admin può aggiungere sigle con `/admin-bot alias aggiungi` e un secondo simbolo al posto di `!` con `/admin-bot alias prefisso`.
 
+## Come trovarlo in questa wiki
+
+**Categoria** (per esempio [Musica](Comandi-Musica.md)) → **gruppo** ([`/music`](Gruppo-music.md)) → **sottocategoria** ([La coda](Gruppo-music.md#la-coda)). In cima alla pagina di ogni gruppo c'è l'elenco dei suoi comandi.
+
 ## La scheda di un comando
+
+Sotto il nome c'è una riga in grassetto, la stessa che vedi su Discord, poi la spiegazione: cosa succede, quando serve, a cosa stare attenti. Seguono:
 
 | Voce | Vuol dire |
 |---|---|
-| **Chi** | il livello che serve. I livelli sono in [Ruoli e permessi](Ruoli-e-permessi.md) |
+| **Chi** | il livello che serve. I livelli sono in [Ruoli e permessi](Ruoli-e-permessi.md). «Dipende» vuol dire che cambia secondo il ruolo o ciò che chiedi: lo spiega «Quando dice di no» |
 | **Dove** | solo nel server, anche in privato, o ovunque |
-| **Si scrive** | l'esempio più corto che funziona, con le sole opzioni obbligatorie |
+| **Esempio** | un uso vero, già pronto. Al posto di `@Luca`, `#generale` e dei numeri metti i tuoi |
+| **Si scrive** | per i comandi semplici: come si scrive con le sole opzioni obbligatorie |
 | **Scorciatoia** | il comando breve che fa la stessa cosa |
 | **Modulo da accendere** | senza quel modulo il comando risponde che è spento |
 | **Opzioni** | cosa va scritto, se è obbligatorio, i limiti |

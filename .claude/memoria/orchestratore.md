@@ -16,6 +16,8 @@
 - Mai impostare `OWNER_ID` o `MAIN_GUILD_ID` per i test: li mette `tests/conftest.py`.
 - Un ramo unito non è verde finché non gira la suite intera: i cricchetti prendono errori lontani dal diff.
 - Funzioni pesanti (Pillow, ffmpeg, disco) sempre in thread o nella sandbox: mai nel giro del bot.
+- Wiki dei comandi: categoria (`Comandi-*.md`) → gruppo (`Gruppo-*.md`) → sottocategoria. Spiegazioni ed esempi si scrivono in
+  `scripts/wiki_testi/<gruppo>.md`: un comando senza spiegazione, o un esempio che non si può scrivere, ferma il generatore.
 - Dopo un comando nuovo: `scripts/elenco_comandi_per_lingua.py`, `scripts/genera_wiki_github.py`, traduzioni in 10 lingue. `tests/test_wiki_github.py`
   controlla che wiki, guide e README citino solo comandi e file veri.
 - Peso dei gruppi vicino al limite di 8.000: `mod-sanzioni`, `admin-alert`, `giochi`. Le descrizioni nuove si scrivono corte.
