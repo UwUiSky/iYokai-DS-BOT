@@ -5,7 +5,8 @@
 - Il bot è in **zero server**: tutte le prove di `docs/sviluppo/VERIFICA_LIVE.md` sono da fare con l'owner (`scripts/collaudo.py`).
 - `core/` è divisa in 25 cartelle (D215, `core/LEGGIMI.md`); si importa ancora `core.<nome>`.
 - Documentazione rifatta il 23/12: tolti analisi, piani, schede e rapporti; guide in `docs/guide/`, wiki in `docs/wiki/`, note tecniche in
-  `docs/sviluppo/`.
+  `docs/sviluppo/`, mappa in `docs/LEGGIMI.md`. La wiki di GitHub si riempie con `scripts/genera_wiki_github.py --copia <cartella della wiki>`.
+- Copie (D234): database intero ogni notte sul server, 30 giorni; ogni server nel forum `copie-server` dell'owner; ripristina solo l'owner.
 - I cog più grandi rimasti: `role_menus.py`, `actions.py`, `backup.py`; tetto di complessità 26 in `ruff.toml` (può solo scendere).
   Nei test l'area divisa in più file si legge con `tests/support/area.py`.
 - Prossimi passi proposti all'owner: requisiti del PC per torneo (TPM attestato, Secure Boot, IOMMU), poi il sito.
@@ -15,7 +16,8 @@
 - Mai impostare `OWNER_ID` o `MAIN_GUILD_ID` per i test: li mette `tests/conftest.py`.
 - Un ramo unito non è verde finché non gira la suite intera: i cricchetti prendono errori lontani dal diff.
 - Funzioni pesanti (Pillow, ffmpeg, disco) sempre in thread o nella sandbox: mai nel giro del bot.
-- Dopo un comando nuovo: `scripts/generate_command_list.py`, `scripts/elenco_comandi_per_lingua.py`, traduzioni in 10 lingue.
+- Dopo un comando nuovo: `scripts/elenco_comandi_per_lingua.py`, `scripts/genera_wiki_github.py`, traduzioni in 10 lingue. `tests/test_wiki_github.py`
+  controlla che wiki, guide e README citino solo comandi e file veri.
 - Peso dei gruppi vicino al limite di 8.000: `mod-sanzioni`, `admin-alert`, `giochi`. Le descrizioni nuove si scrivono corte.
 - Il laboratorio AC: mai scrivere la flash o la FPGA della scheda in prestito. L'AC avvisa lo staff; da solo banna solo l'hardware di chi è già bannato (D232).
 - Il codice deve andare su Python 3.12, 3.13 e 3.14: mai appoggiarsi a un limite interno di Python (RecursionError) come difesa;

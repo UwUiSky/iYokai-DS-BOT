@@ -16,7 +16,7 @@ Le trappole dell'area che valgono anche domani. Il lavoro fatto sta nella storia
 - Database di test condiviso con altri agenti = fallimenti a caso (tabelle di altri rami, righe sparite): rifare la corsa su un database proprio creato e poi tolto.
 - Elenchi scaricati: reindirizzamenti https→http (urllib li segue) e reti enormi (0.0.0.0/0) da scartare. Righe aggiunte a messaggi pubblici: `testo_guild`.
 - Diff di `.gitignore` e file di configurazione: leggerli sempre (una riga fusa coi commenti smette di ignorare `.env`); test con `git check-ignore --no-index`.
-- Merge di main: conflitti nei documenti e in `comandi.en.json`; `COMMAND_LIST*` con `scripts/generate_command_list.py` (errore finale innocuo; se cambia solo la data, scartare).
+- Merge di main: conflitti nei documenti e in `comandi.en.json`; `docs/comandi/` con `scripts/elenco_comandi_per_lingua.py` (errore finale innocuo; se cambia solo la data, scartare).
 - Migrazioni per NOME: mai modificarle; numeri confrontati su tutti i rami (`git ls-tree`). Test di una migrazione: `read_text()` ed `execute`, due volte (rilancio).
 - `db._…` usate da un cog = manca una funzione pubblica. `SETTING_X` in `SETTINGS_SCHEMA`; tabelle in `core/base/data_registry.py`; metodi senza chiamanti rompono `test_repository_callers.py`.
 - Mutazioni: test scritto prima del fix e visto rosso; script con `str.replace` contato. Test appeso: `asyncio.wait_for`.

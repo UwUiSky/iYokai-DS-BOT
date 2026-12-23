@@ -47,7 +47,7 @@ Leggi **tutto il diff**, riga per riga (`git diff <base>...<ramo>`).
    non servono subito, niente codice morto, niente copia di codice che
    esiste già (`Grep` prima di accettare un helper nuovo).
 9. **Forma**: italiano ovunque; docstring in testa al file aggiornata;
-   `COMMAND_LIST.md`, la wiki e `VERIFICA_LIVE.md` aggiornati se
+   `docs/comandi/`, `docs/wiki/` e `VERIFICA_LIVE.md` aggiornati se
    serve; commit con `Refs #N`.
 
 Niente giudizi di gusto: ogni richiesta ha un motivo scritto (bug,
