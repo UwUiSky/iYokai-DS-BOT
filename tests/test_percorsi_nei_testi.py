@@ -40,6 +40,12 @@ def test_nessun_percorso_scritto_a_mano_in_nessuna_lingua():
     assert a_mano == [], f"Percorsi scritti a mano (usa {{cmd:percorso}}; script: scripts/percorsi_nei_testi.py): {a_mano[:10]}"
 
 
+def test_nessun_segnaposto_dentro_gli_apici_del_codice():
+    """Il segnaposto porta già i suoi apici, o diventa una menzione cliccabile: dentro altri apici si vedrebbe rotto."""
+    rotti = [dove for dove, testo in _tutti_i_testi() if re.search(r"`\{cmd:", testo)]
+    assert rotti == [], f"Scrivi {{cmd:percorso}} `opzione:valore`, non `{{cmd:percorso}} opzione:valore`: {rotti[:10]}"
+
+
 @pytest.mark.asyncio
 async def test_ogni_segnaposto_punta_a_un_comando_che_esiste():
     creato_qui, bot = await _albero_vero()
