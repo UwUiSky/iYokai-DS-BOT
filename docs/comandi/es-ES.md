@@ -987,7 +987,7 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 - **`/monedas caja`** — Muestra el saldo de la caja del servidor.
 - **`/monedas cobrar`** — Cobra el sueldo de tus roles (y paga los impuestos).
 - **`/monedas cuenta banco`** — Tu banco: mira, deposita o retira (los robos solo afectan al efectivo).
-- **`/monedas cuenta depósito`** — Bloquea monedas del banco 7 días y recibe un 10 % más (ECO-005).
+- **`/monedas cuenta depósito`** — Bloquea monedas del banco 7 días y recibe un 10 % más.
 - **`/monedas cuenta dimitir`** — Deja el trabajo y empieza de nuevo como becario.
 - **`/monedas cuenta ganancias`** — Cómo se ganan monedas en este servidor.
 - **`/monedas cuenta loteria`** — Compra boletos de la lotería de hoy o mira los últimos sorteos.

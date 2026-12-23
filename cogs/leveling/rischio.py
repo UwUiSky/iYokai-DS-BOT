@@ -108,7 +108,7 @@ class RischioCog(CogConGruppi, commands.Cog):
         persi = await rischio_repo.dimettiti(interaction.guild.id, interaction.user.id)
         await interaction.response.send_message(await testo_per(interaction, "rsk_dimesso", turni=persi), ephemeral=True)
 
-    @comando_di_gruppo("monete", nome="deposito", descrizione="Blocca monete della banca per 7 giorni e ricevi il 10% in più (ECO-005).", sottogruppo=_SG_CONTO)
+    @comando_di_gruppo("monete", nome="deposito", descrizione="Blocca monete della banca per 7 giorni e ricevi il 10% in più.", sottogruppo=_SG_CONTO)
     @app_commands.describe(importo="Quante monete della banca bloccare (senza numero: ritira o vedi il deposito)")
     async def deposito(self, interaction: discord.Interaction, importo: app_commands.Range[int, 1, 1_000_000_000] | None = None) -> None:
         if await _comando_rifiutato(interaction):

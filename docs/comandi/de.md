@@ -992,7 +992,7 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/münzen kasse`** — Zeigt den Stand der Server-Kasse.
 - **`/münzen konto arbeit`** — Dein aktueller Job und wie weit die Beförderung entfernt ist.
 - **`/münzen konto bank`** — Deine Bank: ansehen, einzahlen oder abheben (Diebstähle betreffen nur Bargeld).
-- **`/münzen konto einlage`** — Sperre Bankmünzen für 7 Tage und erhalte 10 % mehr (ECO-005).
+- **`/münzen konto einlage`** — Sperre Bankmünzen für 7 Tage und erhalte 10 % mehr.
 - **`/münzen konto einnahmen`** — Wie man in diesem Server Münzen verdient.
 - **`/münzen konto erstattung`** — Hole einen Teil deiner Spielverluste zurück, wenn der Server erstattet.
 - **`/münzen konto kündigen`** — Kündige den Job und fange wieder als Praktikant an.

@@ -555,7 +555,7 @@ class ComandiLivelli:
     @app_commands.describe(
         channel="Canale dell'annuncio",
         settimanale="Sì = annuncia la top 10 di ogni settimana (il lunedì) invece dei vincitori del mese",
-        registro="Sì = il canale riceve ogni minuto il riepilogo dei movimenti di monete (ECO-006)",
+        registro="Sì = il canale riceve ogni minuto il riepilogo dei movimenti di monete",
     )
     async def monthly_winners_set(
         self, interaction: discord.Interaction, channel: discord.TextChannel, settimanale: bool = False,
@@ -606,7 +606,7 @@ class ComandiLivelli:
     )
     @app_commands.describe(
         settimanale="Sì = spegne la top 10 della settimana invece dei vincitori del mese",
-        registro="Sì = spegne il registro dei movimenti di monete (ECO-006)",
+        registro="Sì = spegne il registro dei movimenti di monete",
     )
     async def monthly_winners_disable(
         self, interaction: discord.Interaction, settimanale: bool = False, registro: bool = False

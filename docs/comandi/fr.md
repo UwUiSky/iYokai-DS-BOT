@@ -992,7 +992,7 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/pièces compte améliorer`** — Améliore le travail ou la récompense périodique : plus de niveaux, plus de pièces.
 - **`/pièces compte banque`** — Ta banque : consulte, dépose ou retire (les vols ne touchent que le liquide).
 - **`/pièces compte démissionner`** — Quitte le travail et recommence comme stagiaire.
-- **`/pièces compte dépôt`** — Bloque des pièces de la banque 7 jours et reçois 10 % de plus (ECO-005).
+- **`/pièces compte dépôt`** — Bloque des pièces de la banque 7 jours et reçois 10 % de plus.
 - **`/pièces compte gains`** — Comment on gagne des pièces sur ce serveur.
 - **`/pièces compte loterie`** — Achète des billets de la loterie du jour ou regarde les derniers tirages.
 - **`/pièces compte prestige`** — Recommence de zéro pour un bonus permanent (+5 % au travail et à la récompense par niveau).

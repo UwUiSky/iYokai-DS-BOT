@@ -988,7 +988,7 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 - **`/monete balance`** — Mostra i tuoi coin.
 - **`/monete cassa`** — Mostra il saldo della cassa del server.
 - **`/monete conto banca`** — La tua banca: vedi, deposita o preleva (i furti toccano solo i contanti).
-- **`/monete conto deposito`** — Blocca monete della banca per 7 giorni e ricevi il 10% in più (ECO-005).
+- **`/monete conto deposito`** — Blocca monete della banca per 7 giorni e ricevi il 10% in più.
 - **`/monete conto dimettiti`** — Lascia il lavoro e ricomincia da stagista.
 - **`/monete conto guadagni`** — Come si guadagnano monete in questo server.
 - **`/monete conto lavoro`** — Il tuo lavoro attuale e quanto manca alla promozione.
