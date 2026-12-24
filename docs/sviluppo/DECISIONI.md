@@ -2855,3 +2855,16 @@ animate si rifiutano.
 - **Decisione.** Il driver resta in C. Nel servizio passano a Rust i pezzi `*_analisi`, uno alla volta, dopo le prove dal vivo. Il resto resta C.
 - **Rinforzi subito.** Il servizio cerca le DLL solo in System32 già prima di partire, protegge gli indirizzi di ritorno (CET) dove il
   processore lo sa fare, e i file finiti non contengono più il percorso della cartella di chi li costruisce.
+
+## D237 — Il lato Windows passa a Rust, tutto il possibile (owner), 24/12/2026
+- **Problema.** L'owner vuole in Rust tutto ciò che si può del lato Windows. Supera D236, che si fermava ai pezzi `*_analisi` e li rimandava.
+- **Decisione.** Ordine: servizio dell'AC (#188), poi iYokai Desktop (#189). Si lavora a pezzi: il programma in uso funziona sempre, e il
+  vecchio codice si toglie solo quando il nuovo dà gli stessi risultati. Non si aspetta la prova dal vivo del C: si provano dal vivo tutti e due.
+- **Driver: resta in C.** Microsoft scrive ancora che i suoi strumenti Rust per driver non sono consigliati per la produzione. Si riguarda
+  quando cambia; intanto il Rust del servizio usa le stesse strutture di `include/iyac_ioctl.h`.
+- **Regole del Rust.** Cartella `ac_driver/rust`, versione bloccata. Logica senza `unsafe`; `unsafe` solo nei file che parlano con Windows.
+  Nel servizio niente libreria standard. Librerie esterne: solo `windows-sys` di Microsoft; ogni altra si motiva qui.
+- **Desktop.** Prima la logica, usata dalla finestra di oggi come modulo Python: così i test che ci sono provano anche il Rust. La finestra si
+  cambia per ultima e lo strumento si sceglie con un prototipo misurato (avvio, RAM, lettori di schermo, licenza).
+- **Fatto.** Fondamenta, primi tre pezzi e confronto automatico col C (`ac_driver/tests/test_ac_rust.py`). Il servizio che si distribuisce è
+  ancora tutto in C.

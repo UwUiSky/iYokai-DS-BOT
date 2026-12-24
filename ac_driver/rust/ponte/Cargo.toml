@@ -1,0 +1,16 @@
+[package]
+name = "iyac-ponte"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "iyac_ponte"
+crate-type = ["staticlib"]
+test = false
+
+[dependencies]
+iyac-analisi = { path = "../analisi" }
+
+[lints]
+workspace = true

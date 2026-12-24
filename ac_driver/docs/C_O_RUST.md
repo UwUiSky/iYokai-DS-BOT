@@ -41,7 +41,5 @@ Fatta su Linux con gcc e clang, il servizio vero usa il compilatore di Microsoft
 di grandezza. RAM e processore del servizio intero su Windows restano da misurare dal vivo.
 
 ## Scelta
-- **Driver:** resta in C.
-- **Servizio:** misto. In Rust `no_std` i pezzi `*_analisi` (circa 2.400 righe), collegati dentro lo stesso eseguibile; il resto resta in C.
-- **Come:** un pezzo alla volta, dopo le prove dal vivo del C, e solo se il confronto dà 0 differenze.
-- **Da rifare insieme:** `strumenti/costruisci.py` rimescola sorgenti C, il workflow di Windows deve avere Rust con la versione bloccata.
+Decisione D237: passa a Rust tutto il possibile del lato Windows; il driver resta in C finché Microsoft non dichiara pronti i suoi strumenti.
+Ordine e stato nelle issue #188 (servizio) e #189 (Desktop).

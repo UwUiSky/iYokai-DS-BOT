@@ -1,0 +1,20 @@
+# AC in Rust (D237): `analisi` è logica pura senza unsafe, `ponte` la espone al C. Nessuna libreria esterna finché non serve.
+[workspace]
+members = ["analisi", "ponte"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+
+[profile.release]
+opt-level = 2
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+overflow-checks = true

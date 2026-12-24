@@ -28,6 +28,16 @@ jobs:
         run: msbuild driver\iyac_driver.vcxproj /m /nologo /p:Configuration=Release /p:Platform=x64
       - name: Servizio (Release x64)
         run: msbuild servizio\iyac_servizio.vcxproj /m /nologo /p:Configuration=Release /p:Platform=x64
+      - name: Analisi in Rust (D237, versione in rust-toolchain.toml; per ora solo costruita, non collegata al servizio)
+        working-directory: ac_driver/rust
+        env:
+          RUSTFLAGS: "-Dwarnings -Ccontrol-flow-guard"
+        run: |
+          rustup target add x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo clippy --release --locked --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo build --release --locked --target x86_64-pc-windows-msvc
       - name: Analisi statica /analyze (avvisi = errori)
         run: |
           msbuild driver\iyac_driver.vcxproj /t:Rebuild /nologo /p:Configuration=Release /p:Platform=x64 /p:RunCodeAnalysis=true /p:CodeAnalysisTreatWarningsAsErrors=true /p:IntDir=x64\Analisi\
