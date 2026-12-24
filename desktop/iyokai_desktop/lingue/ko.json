@@ -635,6 +635,7 @@
   "err_pacchetto_torneo_diverso": "이 패키지는 이 대회용이 아니어서 설치하지 않았습니다.",
   "err_overlay_rifiutato": "iYokai AC 서비스가 창 목록을 받아들이지 않았습니다. 다음 주기에 다시 시도합니다.",
   "err_input_rifiutato": "iYokai AC 서비스가 마우스와 컨트롤러 타이밍을 받아들이지 않았습니다. 다음 주기에 다시 시도합니다.",
+  "err_schermi_rifiutati": "iYokai AC 서비스가 모니터 읽기 결과를 받아들이지 않았습니다. 다음 주기에 다시 시도합니다.",
   "err_ac_sessione_chiusa": "이 대회의 세션 녹화가 종료되었습니다.",
   "err_ac_sessione_assente": "이 녹화 세션이 없습니다.",
   "err_ac_sessione_tetto": "녹화가 대회 저장 공간 한도에 도달했습니다.",

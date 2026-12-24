@@ -635,6 +635,7 @@
   "err_pacchetto_torneo_diverso": "该程序包不属于本比赛,未安装。",
   "err_overlay_rifiutato": "iYokai AC 服务未接受窗口列表:将在下一轮重试。",
   "err_input_rifiutato": "iYokai AC 服务未接受鼠标和手柄的时间数据:将在下一轮重试。",
+  "err_schermi_rifiutati": "iYokai AC 服务未接受显示器的读取结果:将在下一轮重试。",
   "err_ac_sessione_chiusa": "本比赛的会话录制已关闭。",
   "err_ac_sessione_assente": "该录制会话不存在。",
   "err_ac_sessione_tetto": "录制已达到比赛的空间上限。",

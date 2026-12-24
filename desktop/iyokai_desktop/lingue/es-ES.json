@@ -635,6 +635,7 @@
   "err_pacchetto_torneo_diverso": "El paquete no es de este torneo: no lo he instalado.",
   "err_overlay_rifiutato": "El servicio iYokai AC no aceptó la lista de ventanas: lo intentaré de nuevo en la próxima ronda.",
   "err_input_rifiutato": "El servicio iYokai AC no aceptó los tiempos del ratón y del mando: lo intentaré de nuevo en la próxima ronda.",
+  "err_schermi_rifiutati": "El servicio iYokai AC no aceptó la lectura de los monitores: lo intentaré de nuevo en la próxima ronda.",
   "err_ac_sessione_chiusa": "La grabación de la sesión de este torneo está cerrada.",
   "err_ac_sessione_assente": "Esta sesión de grabación no existe.",
   "err_ac_sessione_tetto": "La grabación alcanzó el límite de espacio del torneo.",
