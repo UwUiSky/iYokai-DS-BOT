@@ -6,11 +6,12 @@ dispositivo di input su persone diverse), forma dei dispositivi di input diversa
 OUI insolito per il modello, DSN che non viene dal MAC dove il modello lo fa sempre, impronta del firmware diversa dagli altri
 PC con la stessa versione dichiarata del BIOS, mouse PS/2 o emulazione USB legacy dove la scheda di solito non li ha, EK del TPM
 su persone diverse e costruttore del TPM insolito per la scheda (D205),
-scheda madre, RAM e monitor visti con un altro account (D231). Solo segnali per lo staff.
+scheda madre, RAM e monitor visti con un altro account (D231), nome e risposta DDC del monitor diversi da quelli di tutti gli altri con
+lo stesso modello (D235). Solo segnali per lo staff.
 Soglie provvisorie in un solo punto. I valori dei cloni (DSN, MAC, seriali) si salvano e si confrontano solo come
 HMAC-SHA256 con la chiave segreta del server (`proteggi`): mai lo SHA-256 ricevuto. Funzioni pure: i dati li legge e
 scrive `core/anticheat/ac_confronti.py`.
-Funzioni coperte: SPEC D.19 (#179, D187 §7.1, D190 §7.5, AC6, D205, D231)
+Funzioni coperte: SPEC D.19 (#179, D187 §7.1, D190 §7.5, AC6, D205, D231, D235)
 """
 
 from __future__ import annotations
@@ -23,6 +24,8 @@ from dataclasses import dataclass
 # ---------------------------------------------------------------- soglie (provvisorie)
 MIN_PERSONE_MAGGIORANZA = 10   # una maggioranza vale da tante persone diverse...
 QUOTA_MAGGIORANZA = 0.8        # ...e se il valore più comune ne ha almeno l'80%
+# D235: per i monitor serve quasi tutti d'accordo. Su 65.749 EDID veri (linuxhw/EDID) il nome sbaglia così lo 0,24% dei monitor onesti.
+QUOTA_PER_TIPO = {"monitor_nome": 0.9, "monitor_ddc": 0.9}
 MIN_PERSONE_RARO = 20          # un OUI si dice insolito solo con tanti campioni...
 QUOTA_RARO = 0.05              # ...e se lo ha meno del 5%
 MIN_RIGHE_MODELLO = 10         # per dire che un modello ha seriali tutti uguali (non unici)...
@@ -39,7 +42,9 @@ TIPI_MAGGIORANZA = {"input_forma": "input_descrittore_diverso_dal_modello",
                     "bios": "bios_impronta_diversa_dalla_versione",
                     "ps2": "mouse_ps2_insolito_per_la_scheda",
                     "usb_legacy": "emulazione_usb_legacy_insolita_per_la_scheda",
-                    "tpm_produttore": "tpm_produttore_insolito_per_la_scheda"}
+                    "tpm_produttore": "tpm_produttore_insolito_per_la_scheda",
+                    "monitor_nome": "monitor_nome_diverso_dal_modello",
+                    "monitor_ddc": "monitor_ddc_diverso_dal_modello"}
 TIPI_RARI = {"dsn_oui": "identita_oui_insolito", "mac_oui": "identita_oui_insolito"}
 TUTTI_I_TIPI = set(TIPI_UNICI) | set(TIPI_MAGGIORANZA) | set(TIPI_RARI)
 SEGNALI = sorted(set(TIPI_UNICI.values()) | set(TIPI_MAGGIORANZA.values()) | set(TIPI_RARI.values()))
@@ -100,6 +105,17 @@ def _voci_dei_pezzi(dati: dict, aggiungi) -> None:
                 aggiungi(tipo, _testo(pezzo.get("modello"), 40), pezzo["seriale_sha256"])
 
 
+def _voci_dei_monitor(dati: dict, aggiungi) -> None:
+    """D235: nome nell'EDID e risposta DDC per modello di monitor. Il prodotto 0000 è di mille monitor economici: non si confronta."""
+    pezzi = (dati.get("hwid") or {}).get("pezzi") or {}
+    for tipo, campo in (("monitor_nome", "monitor"), ("monitor_ddc", "ddc")):
+        for m in pezzi.get(campo) or []:
+            modello = _testo(m.get("modello"), 8)
+            if modello is None or modello.endswith("0000"):
+                continue
+            aggiungi(tipo, modello, _testo(m.get("nome"), 13) if campo == "monitor" else f"{m.get('modello_ddc')}:{m.get('controllore')}")
+
+
 def voci(dati: dict) -> list[Voce]:
     """Le voci da confrontare in un rapporto già ripulito (`ac_rapporto_logic`). Senza doppioni, al massimo `MAX_VOCI`."""
     trovate: list[Voce] = []
@@ -129,6 +145,7 @@ def voci(dati: dict) -> list[Voce]:
         if disco.get("seriale_sha256") and _HEX64.fullmatch(disco["seriale_sha256"]):
             aggiungi("disco", _testo(disco.get("modello"), 40), disco["seriale_sha256"])
     _voci_dei_pezzi(dati, aggiungi)
+    _voci_dei_monitor(dati, aggiungi)
     for d in (dati.get("input") or {}).get("dispositivi") or []:
         modello = _modello(d.get("vid"), d.get("pid"))
         if d.get("seriale_sha256") and _HEX64.fullmatch(d["seriale_sha256"]):
@@ -199,7 +216,7 @@ def segnali(elenco: list[Voce], uguali: dict, modelli: dict, distribuzioni: dict
             if totale < MIN_PERSONE_MAGGIORANZA:
                 continue
             comune, quante = max(dist.items(), key=lambda kv: (kv[1], kv[0]))
-            if quante / totale < QUOTA_MAGGIORANZA or v.valore == comune:
+            if quante / totale < QUOTA_PER_TIPO.get(v.tipo, QUOTA_MAGGIORANZA) or v.valore == comune:
                 continue
             if v.tipo == "dsn_mac" and comune != "1":
                 continue                   # conta solo se il modello deriva sempre il DSN dal MAC

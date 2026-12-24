@@ -458,6 +458,18 @@ class ClientAc:
         from . import ac_input
         return self.input(ac_input.raccogli(durata_ms))
 
+    # ---------------------------------------------------------------- risposte DDC degli schermi (D235)
+    def schermi(self, dati: bytes) -> dict | None:
+        """Come rispondono i monitor sul canale DDC (struttura fissa di `ac_schermi.impacchetta`). Segnale debole (D164)."""
+        if not self.disponibile:
+            return None
+        if not isinstance(dati, bytes) or not 0 < len(dati) <= MAX_RICHIESTA - 8:
+            raise ErroreAc("richiesta_non_valida")
+        risposta = self._json(b"SCHERMI " + dati)
+        if risposta.get("schermi") != "ok":
+            raise ErroreAc("schermi_rifiutati")
+        return risposta
+
     # ---------------------------------------------------------------- pulizia totale a fine torneo (D197)
     def pulizia(self, nonce: str, sha_build, servizio=None, torneo: int | None = None) -> RisultatoPulizia | None:
         """

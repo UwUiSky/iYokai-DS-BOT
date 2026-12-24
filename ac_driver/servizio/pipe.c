@@ -23,6 +23,7 @@
  *   ATTIVA <credenziale hex>   -> {"attiva":"ok","segreto"}|{"attiva":"errore","codice"}: ActivateCredential della AIK (D205)
  *   OVERLAY <struttura fissa>  -> {"overlay":"ok"|"rifiutato"}: inventario delle finestre fatto dal Desktop (segnale debole)
  *   INPUT <struttura fissa>    -> {"input":"ok"|"rifiutato"}: tempi e movimento di mouse e controller misurati dal Desktop (debole)
+ *   SCHERMI <struttura fissa>  -> {"schermi":"ok"|"rifiutato"}: come rispondono i monitor sul canale DDC, letto dal Desktop (debole, D235)
  *   DOMANDA <torneo> <sfida 64 hex> -> {"domanda":"ok","firma"}: domanda a sorpresa del server firmata col segreto della build (D187)
  *   PULIZIA <nonce>[\n<sha256>]... -> rapporto finale firmato (4 righe) con la sezione "pulizia", poi via tutto (D197)
  *   SONDE accendi | SONDE spegni -> {"sonde":"ok"|"rifiutato"}: sonde sui dispositivi senza driver, solo a torneo aperto (D190)
@@ -33,6 +34,7 @@
  */
 #include "iyac_servizio.h"
 #include "overlay_analisi.h"
+#include "pezzi_analisi.h"
 #include "input_analisi.h"
 #include "torneo_analisi.h"
 #include <sddl.h>
@@ -336,6 +338,12 @@ static BOOL IyacGestisci(IYAC_CONTESTO *c, const char *intera, size_t lenIntera,
     if (len == 6 + sizeof(IYAC_AIN_RISULTATO) && memcmp(req, "INPUT ", 6) == 0) {
         BOOL ok = IyacInputDalDesktop((const BYTE *)req + 6, (unsigned)(len - 6));
         IyacJsonRaw(out, ok ? "{\"input\":\"ok\"}" : "{\"input\":\"rifiutato\"}");
+        return TRUE;
+    }
+
+    if (len == 8 + sizeof(IYAC_SCHERMI) && memcmp(req, "SCHERMI ", 8) == 0) {
+        BOOL ok = IyacSchermiDalDesktop((const BYTE *)req + 8, (unsigned)(len - 8));
+        IyacJsonRaw(out, ok ? "{\"schermi\":\"ok\"}" : "{\"schermi\":\"rifiutato\"}");
         return TRUE;
     }
 

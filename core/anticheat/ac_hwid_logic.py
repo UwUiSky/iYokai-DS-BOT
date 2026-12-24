@@ -57,7 +57,8 @@ TIPI_NON_DI_SERIE = ("discreto", "discreto_di_serie", "modulo_esterno")
 
 SEGNALI = ("hwid_cambiati_senza_reinstallazione", "hwid_incoerenti", "hwid_machine_guid_cambiato_da_solo",
            "hwid_coincidenze_2", "hwid_coincidenze_3", "hwid_coincidenze_4", "hwid_stessi_modelli_seriali_nuovi", "hwid_disco_stesso_contaore", "tpm_cambiato_piu_volte",
-           "hwid_pezzi_di_un_escluso", "hwid_pc_simile_a_un_escluso", "hwid_cpu_incoerente", "monitor_edid_non_valido") + tuple(f"hwid_punto_{p}" for p in PUNTI)
+           "hwid_pezzi_di_un_escluso", "hwid_pc_simile_a_un_escluso", "hwid_cpu_incoerente", "monitor_edid_non_valido",
+           "monitor_edid_sostituito", "monitor_identita_cambiata") + tuple(f"hwid_punto_{p}" for p in PUNTI)
 
 _HEX64 = re.compile(r"[0-9a-f]{64}")
 
@@ -94,6 +95,11 @@ def impronte(dati: dict, chiave: bytes | None) -> dict | None:
     modelli = _modelli(dati, chiave)
     if uscita and modelli:
         uscita["modelli"] = modelli
+    schermi = {"|".join((_hmac(chiave, "struttura|monitor", p["struttura"]), _hmac(chiave, "modello|monitor", str(p.get("modello")).lower()),
+                         _hmac(chiave, "monitor", p["seriale_sha256"])))
+               for p in pezzi.get("monitor") or [] if _HEX64.fullmatch(p.get("struttura") or "") and _HEX64.fullmatch(p.get("seriale_sha256") or "")}
+    if uscita and schermi:
+        uscita["schermi"] = sorted(schermi)[:MAX_VOCI_INSIEME]      # D235: struttura|modello|seriale di ogni monitor
     return uscita or None
 
 
@@ -168,6 +174,17 @@ def tpm_diversi(storico: list[dict], ora: dict) -> int:
     return len({ora["ek"]} | {r["ek"] for r in storico if r.get("ek") and (r.get("modelli") or {}).get("scheda") == scheda})
 
 
+def monitor_con_altra_identita(prima: dict, ora: dict) -> bool:
+    """
+    D235: sullo stesso PC un monitor con la stessa struttura EDID di prima ma modello e seriale tutti e due nuovi: così fa un fuser
+    che inventa l'identità. Due monitor gemelli collegati insieme, un'altra presa o lo stesso modello ricomprato non contano.
+    """
+    if not _stesso_pc(prima, ora):
+        return False
+    a, b = ([tuple(s.split("|")) for s in v.get("schermi") or []] for v in (prima, ora))
+    return any(x[0] == y[0] and x[1] != y[1] and x[2] != y[2] for x in a if x not in b for y in b if y not in a)
+
+
 def confronta_storico(storico: list[dict], ora: dict, contaore: list[dict]) -> list[str]:
     """`storico`: righe `{valori, contatori, ore_passate}` della stessa persona, dalla più nuova."""
     segnali = set()
@@ -179,6 +196,8 @@ def confronta_storico(storico: list[dict], ora: dict, contaore: list[dict]) -> l
         segnali.add("hwid_disco_stesso_contaore")
     if tpm_diversi([r["valori"] for r in storico], ora) >= MIN_TPM_DIVERSI:
         segnali.add("tpm_cambiato_piu_volte")
+    if any(monitor_con_altra_identita(r["valori"], ora) for r in storico):
+        segnali.add("monitor_identita_cambiata")
     return sorted(segnali)
 
 
@@ -202,13 +221,15 @@ def confronta_esclusi(esclusi: list[dict], ora: dict, contaore: list[dict]) -> l
 
 
 def pezzi_incoerenti(dati: dict) -> list[str]:
-    """Il processore che dice di essere un altro (SMBIOS contro CPUID) e un monitor con i dati rotti."""
+    """Il processore che dice di essere un altro (SMBIOS contro CPUID) e un monitor con i dati rotti o sostituiti dal registro (D235)."""
     pezzi = (dati.get("hwid") or {}).get("pezzi") or {}
     segnali = []
     if pezzi.get("cpu_coerente") is False:
         segnali.append("hwid_cpu_incoerente")
     if any(m.get("valido") is False for m in pezzi.get("monitor") or []):
         segnali.append("monitor_edid_non_valido")
+    if any(m.get("sostituito") is True for m in pezzi.get("monitor") or []):
+        segnali.append("monitor_edid_sostituito")
     return segnali
 
 

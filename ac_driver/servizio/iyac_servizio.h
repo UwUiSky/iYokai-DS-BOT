@@ -101,6 +101,7 @@ void IyacHwidScrivi(IYAC_JSON *j);
 /* pezzi.c (D231): `hwid.pezzi` (RAM, processore, monitor) e il contaore di un disco NVMe; `smbios` NULL se non letto. */
 void IyacPezziScrivi(IYAC_JSON *j, const BYTE *smbios, UINT len);
 void IyacPezziContaore(IYAC_JSON *j, HANDLE disco);
+BOOL IyacSchermiDalDesktop(const BYTE *dati, unsigned len);   /* SCHERMI: risposte DDC lette dal Desktop (D235) */
 
 typedef struct _IYAC_FIRMA {
     NCRYPT_PROV_HANDLE provider;

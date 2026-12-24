@@ -117,6 +117,9 @@ SEGNALI: dict[str, tuple[int, str]] = {
     "hwid_pezzi_di_un_escluso": (60, "hwid"), "hwid_pc_simile_a_un_escluso": (25, "hwid"), "hwid_cpu_incoerente": (30, "hwid"),
     "monitor_edid_non_valido": (10, "hwid"), "hwid_punto_tpm_nuovo_su_pc_usato": (1, "hwid"),
     "tpm_produttore_insolito_per_la_scheda": (15, "confronto"),
+    # D235: fuser dello schermo. Il registro lo cambia anche CRU; tutti insieme superano l'avviso, da soli no
+    "monitor_edid_sostituito": (3, "hwid"), "monitor_identita_cambiata": (15, "hwid"),
+    "monitor_nome_diverso_dal_modello": (10, "confronto"), "monitor_ddc_diverso_dal_modello": (5, "confronto"),
     "hwid_cambiati_senza_reinstallazione": (30, "hwid"), "hwid_incoerenti": (30, "hwid"),
     "hwid_machine_guid_cambiato_da_solo": (25, "hwid"),
     # D205-bis: punti che coincidono (TPM cambiato o non di serie, Windows recente, ID cambiati dopo, tempi brevi, driver tolti);

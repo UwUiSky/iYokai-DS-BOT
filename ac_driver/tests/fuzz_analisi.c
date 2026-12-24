@@ -38,10 +38,17 @@ static void Pezzi(const uint8_t *d, unsigned n)
 {
     IYAC_RAM ram[4];
     IYAC_EDID edid;
+    IYAC_SCHERMI schermi;
+    unsigned char struttura[IYAC_EDID_MAX];
     unsigned long long ore, cicli, scritti;
     IyacSmbiosRam(d, n, ram, 4);
     IyacSmbiosCpuUguale(d, n, 0xB0671u);
     IyacEdidLeggi(d, n, &edid);
+    IyacEdidStruttura(d, n, struttura);
+    if (n == sizeof(schermi)) {
+        memcpy(&schermi, d, n);
+        IyacSchermiConvalida(&schermi, n);
+    }
     IyacNvmeSalute(d, n, &ore, &cicli, &scritti);
 }
 

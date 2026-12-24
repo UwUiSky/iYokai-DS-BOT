@@ -154,7 +154,9 @@ _SPEC = {
                    # D231: RAM, monitor e processore. Modelli in chiaro, seriali solo SHA-256.
                    "pezzi": ("?", {"cpu_coerente": "?b",
                                    "ram": ("l", 16, {"modello": "s40", "mb": "u", "seriale_sha256": "?h"}),
-                                   "monitor": ("l", 8, {"modello": "s8", "seriale_sha256": "?h", "valido": "b", "sostituito": "b"})})}),
+                                   "monitor": ("l", 8, {"modello": "s8", "seriale_sha256": "?h", "valido": "b", "sostituito": "b",
+                                                        "nome": "s13", "struttura": "?h"}),   # D235: EDID senza identità
+                                   "ddc": ("l", 8, {"modello": "s8", "modello_ddc": "u", "controllore": "u"})})}),
     "moduli": ("l", 512, {"percorso": "s260", "dimensione": "u", "sha256": "?h", "vulnerabile_noto": "b"}),
     "moduli_totale": "u",
     "elenco": {"stato": "s32", "data": "?s10", "sha256": "?h"},

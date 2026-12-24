@@ -252,6 +252,7 @@ utente: se le due impronte differiscono qualcuno sta falsando una delle due vist
 | `SESSIONE <torneo> <sfida>` | `{sessione, chiave, fornitore, build, firma_build}`: chiave del torneo nuova, sfida del server firmata col segreto della build |
 | `DOMANDA <torneo> <sfida>` | `{domanda, firma}`: domanda a sorpresa del server (D187) firmata col segreto della build |
 | `OVERLAY <struttura fissa>` | `{overlay: ok\|rifiutato}`: inventario delle finestre mandato dal Desktop |
+| `SCHERMI <struttura fissa>` | `{schermi: ok\|rifiutato}`: come rispondono i monitor sul canale DDC, letto dal Desktop (D235) |
 | `PULIZIA <nonce>[\n<sha256>]…` | rapporto finale firmato con la sezione `pulizia` (o una riga JSON non firmata senza chiave), poi via tutto (§4.6) |
 | `FINE` | `OK`, poi la sessione si chiude |
 

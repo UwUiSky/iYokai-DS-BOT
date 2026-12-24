@@ -7,6 +7,8 @@
 - Documentazione rifatta il 23/12: tolti analisi, piani, schede e rapporti; guide in `docs/guide/`, wiki in `docs/wiki/`, note tecniche in
   `docs/sviluppo/`, mappa in `docs/LEGGIMI.md`. La wiki di GitHub si riempie con `scripts/genera_wiki_github.py --copia <cartella della wiki>`.
 - Copie (D234): database intero ogni notte sul server, 30 giorni; ogni server nel forum `copie-server` dell'owner; ripristina solo l'owner.
+- Fuser dello schermo (D235, #187): EDID intero, struttura senza identità, DDC letto dal Desktop (`ac_schermi.py`, comando `SCHERMI`). Regole misurate su
+  EDID veri; il DDC no: rivedere i pesi con i dati dei primi tornei. Disegno in `ac_driver/docs/FUSER_SCHERMO.md`.
 - I cog più grandi rimasti: `role_menus.py`, `actions.py`, `backup.py`; tetto di complessità 26 in `ruff.toml` (può solo scendere).
   Nei test l'area divisa in più file si legge con `tests/support/area.py`.
 - Prossimi passi proposti all'owner: requisiti del PC per torneo (TPM attestato, Secure Boot, IOMMU), poi il sito.

@@ -181,6 +181,10 @@ class Tornei:
         self._ultimo_input = -INTERVALLO_INPUT_S
         self._input_in_corso = threading.Lock()
         self.errore_input: Exception | None = None
+        self._schermi_in_corso = threading.Lock()
+        self._schermi_letti: tuple | None = None              # (schermi, struttura per il servizio)
+        self._schermi_mandati: tuple[str, ...] | None = None  # gli schermi già letti: il DDC si rilegge solo se cambiano
+        self.errore_schermi: Exception | None = None
         self._ultima_ripresa = -INTERVALLO_FLUSSO_S
         self._sessione_reg: tornei_sessione.SessioneRegistrata | None = None  # D197: la registrazione dell'intera sessione del torneo con l'AC
 
@@ -675,6 +679,37 @@ class Tornei:
         (avvia or (lambda f: threading.Thread(target=f, name="ac-input", daemon=True).start()))(lavoro)
         return True
 
+    def invia_schermi(self, avvia=None, modulo=None) -> bool:
+        """
+        In modalità torneo: come rispondono i monitor sul canale DDC (`ac_schermi`, sola lettura) va al servizio. Il DDC è lento e può
+        dare fastidio al gioco: si legge all'inizio e poi solo se cambiano gli schermi collegati. Segnale debole, non blocca il torneo.
+        """
+        if not self.ac.disponibile or not self.flusso.seguiti:
+            return False
+        if modulo is None:
+            if not tornei_elevazione.e_windows():
+                return False
+            from . import ac_schermi as modulo
+        if not self._schermi_in_corso.acquire(blocking=False):
+            return False
+
+        def lavoro():
+            try:
+                collegati = modulo.collegati()
+                if collegati != self._schermi_mandati:
+                    if self._schermi_letti is None or self._schermi_letti[0] != collegati:
+                        self._schermi_letti = (collegati, modulo.raccogli())
+                    self.ac.schermi(self._schermi_letti[1])      # se il servizio rifiuta (torneo non ancora aperto) si rimanda, senza rileggere
+                    self._schermi_mandati = collegati
+                self.errore_schermi = None
+            except Exception as e:  # noqa: BLE001 - si tiene per la finestra; il giro dopo riprova
+                self.errore_schermi = e
+            finally:
+                self._schermi_in_corso.release()
+
+        (avvia or (lambda f: threading.Thread(target=f, name="ac-schermi", daemon=True).start()))(lavoro)
+        return True
+
     def flusso_eventi(self) -> list[dict]:
         """Gli eventi del flusso per la finestra: riavvio a 5 minuti, uscita dal torneo, torneo finito (D197)."""
         return self.flusso.prendi_eventi()
@@ -935,6 +970,7 @@ class Tornei:
             if self.flusso.seguiti and self._ora() - self._ultimo_input >= INTERVALLO_INPUT_S:
                 self._ultimo_input = self._ora()
                 self.invia_input()
+                self.invia_schermi()
             try:
                 self.sessione_aggiorna()
             except Exception as e:  # noqa: BLE001 - l'errore esce alla fine del giro; i pezzi restano cifrati sul disco e si riprende

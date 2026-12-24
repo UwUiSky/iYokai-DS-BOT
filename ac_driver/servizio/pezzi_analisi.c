@@ -86,34 +86,104 @@ int IyacSmbiosCpuUguale(const unsigned char *tab, unsigned len, unsigned firma)
     return esito;
 }
 
+/* I blocchi da 128 byte che ci sono davvero: quelli dichiarati, se il registro li ha tutti. */
+static unsigned EdidBlocchi(const unsigned char *e, unsigned len)
+{
+    unsigned presenti = len / 128u, dichiarati;
+    if (presenti > IYAC_EDID_MAX / 128u) presenti = IYAC_EDID_MAX / 128u;
+    if (presenti == 0) return 0;
+    dichiarati = 1u + e[126];
+    return presenti < dichiarati ? presenti : dichiarati;
+}
+
+static int EdidSommaGiusta(const unsigned char *blocco)
+{
+    unsigned i, somma = 0;
+    for (i = 0; i < 128u; i++) somma += blocco[i];
+    return (somma & 0xFFu) == 0;
+}
+
+/* Descrittore di testo (0xFF seriale, 0xFC nome): il primo del tipo chiesto, senza spazi in fondo. */
+static void EdidTesto(const unsigned char *e, unsigned tipo, char testo[14])
+{
+    unsigned i, k;
+    testo[0] = 0;
+    for (i = 54; i <= 108u; i += 18u) {
+        if (e[i] != 0 || e[i + 1] != 0 || e[i + 2] != 0 || e[i + 3] != tipo) continue;
+        for (k = 0; k < 13u && e[i + 5 + k] != 0x0Au && e[i + 5 + k] != 0; k++)
+            testo[k] = e[i + 5 + k] >= 0x20u && e[i + 5 + k] < 0x7Fu ? (char)e[i + 5 + k] : '?';
+        while (k > 0 && testo[k - 1] == ' ') k--;
+        testo[k] = 0;
+        return;
+    }
+}
+
 void IyacEdidLeggi(const unsigned char *e, unsigned len, IYAC_EDID *out)
 {
     static const unsigned char INTESTAZIONE[8] = { 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0 };
-    unsigned i, k, somma = 0, codice, numero;
-    char testo[14] = { 0 };
+    unsigned i, codice, numero, blocchi = EdidBlocchi(e, len);
+    char testo[14];
 
     memset(out, 0, sizeof(*out));
-    if (len < 128u) return;
-    for (i = 0; i < 128u; i++) somma += e[i];
-    out->valido = memcmp(e, INTESTAZIONE, 8) == 0 && (somma & 0xFFu) == 0;
+    if (blocchi == 0) return;
+    out->valido = memcmp(e, INTESTAZIONE, 8) == 0;
+    for (i = 0; i < blocchi; i++) out->valido = out->valido && EdidSommaGiusta(e + 128u * i);
     codice = (unsigned)e[8] << 8 | e[9];
     for (i = 0; i < 3u; i++) {
         unsigned lettera = codice >> (10u - 5u * i) & 0x1Fu;
         out->modello[i] = lettera >= 1u && lettera <= 26u ? (char)('A' + lettera - 1u) : '?';
     }
     snprintf(out->modello + 3, sizeof(out->modello) - 3, "%04X", Le16(e + 10));
-    for (i = 54; i <= 108u; i += 18u) {                               /* descrittore 0xFF: seriale in testo */
-        if (e[i] != 0 || e[i + 1] != 0 || e[i + 2] != 0 || e[i + 3] != 0xFFu) continue;
-        for (k = 0; k < 13u && e[i + 5 + k] != 0x0Au && e[i + 5 + k] != 0; k++)
-            testo[k] = e[i + 5 + k] >= 0x20u && e[i + 5 + k] < 0x7Fu ? (char)e[i + 5 + k] : '?';
-        while (k > 0 && testo[k - 1] == ' ') k--;
-        testo[k] = 0;
-        break;
-    }
+    EdidTesto(e, 0xFCu, out->nome);
+    EdidTesto(e, 0xFFu, testo);
     if (IyacSegnaposto(testo)) testo[0] = 0;
     numero = Le32(e + 12);
     if (numero == 0x01010101u || numero == 0xFFFFFFFFu) numero = 0;   /* valori di fabbrica */
     if (numero != 0 || testo[0] != 0) snprintf(out->seriale, sizeof(out->seriale), "%08X:%s", numero, testo);
+}
+
+unsigned IyacEdidStruttura(const unsigned char *e, unsigned len, unsigned char *out)
+{
+    unsigned i, p, n, blocchi = EdidBlocchi(e, len);
+
+    if (blocchi == 0) return 0;
+    memcpy(out, e, 128u * blocchi);
+    memset(out + 8, 0, 10);                                           /* costruttore, prodotto, seriale, settimana, anno */
+    for (i = 54; i <= 108u; i += 18u)
+        if (out[i] == 0 && out[i + 1] == 0 && out[i + 2] == 0 && (out[i + 3] == 0xFFu || out[i + 3] == 0xFCu)) memset(out + i + 5, 0, 13);
+    out[127] = 0;
+    for (i = 1; i < blocchi; i++) {
+        unsigned char *b = out + 128u * i;
+        unsigned fine = b[2] < 127u ? b[2] : 127u;
+        b[127] = 0;
+        if (b[0] != 0x02u) continue;                                  /* solo CTA-861 ha la presa HDMI */
+        for (p = 4; p < fine; p += 1u + n) {
+            n = b[p] & 0x1Fu;
+            if (p + 1u + n > 127u) break;
+            if (b[p] >> 5 == 3u && n >= 5u && b[p + 1] == 0x03u && b[p + 2] == 0x0Cu && b[p + 3] == 0) b[p + 4] = b[p + 5] = 0;
+        }
+    }
+    return 128u * blocchi;
+}
+
+int IyacSchermiConvalida(const IYAC_SCHERMI *r, unsigned bytes)
+{
+    unsigned i, k;
+    if (r == NULL || bytes != sizeof(*r) || r->magic != IYAC_SCHERMI_MAGIC || r->dimensione != sizeof(*r) || r->n > IYAC_PEZZI_MONITOR_MAX) return 0;
+    for (i = 0; i < IYAC_PEZZI_MONITOR_MAX; i++) {
+        const IYAC_SCHERMO_DDC *s = &r->s[i];
+        if (i >= r->n) {                                              /* le voci non usate restano a zero */
+            const unsigned char *p = (const unsigned char *)s;
+            for (k = 0; k < sizeof(*s); k++) if (p[k] != 0) return 0;
+            continue;
+        }
+        for (k = 0; k < 7u; k++) {
+            char c = s->modello[k];
+            if (!(k < 3u ? c >= 'A' && c <= 'Z' : (c >= '0' && c <= '9') || (c >= 'A' && c <= 'F'))) return 0;
+        }
+        if (s->modello[7] != 0 || s->controllore > 0xFFu || (s->modelloDdc == 0 && s->controllore == 0)) return 0;
+    }
+    return 1;
 }
 
 int IyacNvmeSalute(const unsigned char *log, unsigned len, unsigned long long *ore, unsigned long long *cicli, unsigned long long *scritti)

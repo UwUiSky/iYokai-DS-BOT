@@ -4,8 +4,9 @@
  * Legge da Windows i pezzi che uno spoofer deve cambiare per sembrare un PC nuovo (D231): RAM e processore (SMBIOS e CPUID),
  * monitor presenti (EDID nel registro) e contaore dei dischi NVMe (registro di salute). Solo lettura; nel rapporto i modelli,
  * i numeri e lo SHA-256 dei seriali, mai i seriali. Sezione `hwid.pezzi` e campi `ore`, `cicli`, `scritti` di `identita.dischi`.
- * Funzioni coperte: SPEC D.18, D231.
- * Dipende da: pezzi_analisi.c, json.c, cripto.c
+ * Le risposte DDC degli schermi le legge il Desktop (comando SCHERMI): segnale debole (D164).
+ * Funzioni coperte: SPEC D.18, D231, D235.
+ * Dipende da: pezzi_analisi.c, json.c, cripto.c, avvio.c
  */
 #include "iyac_servizio.h"
 #include <setupapi.h>
@@ -14,10 +15,11 @@
 #include <stdio.h>
 #include "pezzi_analisi.h"
 
-#define IYAC_EDID_MAX 1024u
-
 /* GUID_DEVCLASS_MONITOR (devguid.h): definito qui per non dipendere da INITGUID. */
 static const GUID IYAC_CLASSE_MONITOR = { 0x4d36e96e, 0xe325, 0x11ce, { 0xbf, 0xc1, 0x08, 0x00, 0x2b, 0xe1, 0x03, 0x18 } };
+
+static SRWLOCK g_schermiLock = SRWLOCK_INIT;
+static IYAC_SCHERMI g_schermi;                /* l'ultima lettura accettata, a zero se non è arrivata */
 
 static void IyacPezziSeriale(IYAC_JSON *j, const char *pezzo, const char *modello, char *seriale)
 {
@@ -41,7 +43,7 @@ static void IyacPezziMonitor(IYAC_JSON *j)
     IyacJsonRaw(j, "[");
     dev.cbSize = sizeof(dev);
     for (i = 0; set != INVALID_HANDLE_VALUE && n < IYAC_PEZZI_MONITOR_MAX && SetupDiEnumDeviceInfo(set, i, &dev); i++) {
-        BYTE dati[IYAC_EDID_MAX];
+        BYTE dati[IYAC_EDID_MAX], struttura[IYAC_EDID_MAX], sha[32];
         DWORD dim = sizeof(dati), tipo = 0;
         IYAC_EDID edid;
         HKEY altra = NULL, chiave = SetupDiOpenDevRegKey(set, &dev, DICS_FLAG_GLOBAL, 0, DIREG_DEV, KEY_READ);
@@ -54,16 +56,53 @@ static void IyacPezziMonitor(IYAC_JSON *j)
         RegCloseKey(chiave);
         if (!letto) continue;                                         /* schermo generico o remoto: niente EDID da confrontare */
         IyacEdidLeggi(dati, dim, &edid);
+        dim = IyacEdidStruttura(dati, dim, struttura);
         n++;
         IyacJsonItem(j);
         IyacJsonRaw(j, "{");
         IyacJsonKey(j, "modello"); IyacJsonStr(j, edid.modello, 8);
         IyacPezziSeriale(j, "monitor", edid.modello, edid.seriale);
+        IyacJsonKey(j, "nome"); IyacJsonStr(j, edid.nome, 13);
+        IyacJsonKey(j, "struttura"); if (dim != 0 && IyacSha256(struttura, dim, sha)) IyacJsonHex(j, sha, 32); else IyacJsonNull(j);
         IyacJsonKey(j, "valido"); IyacJsonBool(j, edid.valido);
         IyacJsonKey(j, "sostituito"); IyacJsonBool(j, sostituito);
         IyacJsonRaw(j, "}");
     }
     if (set != INVALID_HANDLE_VALUE) SetupDiDestroyDeviceInfoList(set);
+    IyacJsonRaw(j, "]");
+}
+
+BOOL IyacSchermiDalDesktop(const BYTE *dati, unsigned len)
+{
+    IYAC_SCHERMI ris;
+
+    if (!IyacAvvioTorneoAperto() || dati == NULL || len != sizeof(ris)) return FALSE;
+    CopyMemory(&ris, dati, sizeof(ris));                              /* copia allineata: il buffer della pipe non lo è per forza */
+    if (!IyacSchermiConvalida(&ris, len)) return FALSE;
+    AcquireSRWLockExclusive(&g_schermiLock);
+    g_schermi = ris;
+    ReleaseSRWLockExclusive(&g_schermiLock);
+    return TRUE;
+}
+
+static void IyacPezziDdc(IYAC_JSON *j)
+{
+    IYAC_SCHERMI ris;
+    unsigned i;
+
+    AcquireSRWLockShared(&g_schermiLock);
+    ris = g_schermi;
+    ReleaseSRWLockShared(&g_schermiLock);
+    IyacJsonKey(j, "ddc");
+    IyacJsonRaw(j, "[");
+    for (i = 0; i < ris.n; i++) {
+        IyacJsonItem(j);
+        IyacJsonRaw(j, "{");
+        IyacJsonKey(j, "modello"); IyacJsonStr(j, ris.s[i].modello, 7);
+        IyacJsonKey(j, "modello_ddc"); IyacJsonUInt(j, ris.s[i].modelloDdc);
+        IyacJsonKey(j, "controllore"); IyacJsonUInt(j, ris.s[i].controllore);
+        IyacJsonRaw(j, "}");
+    }
     IyacJsonRaw(j, "]");
 }
 
@@ -90,6 +129,7 @@ void IyacPezziScrivi(IYAC_JSON *j, const BYTE *smbios, UINT len)
     }
     IyacJsonRaw(j, "]");
     IyacPezziMonitor(j);
+    IyacPezziDdc(j);
     IyacJsonRaw(j, "}");
 }
 

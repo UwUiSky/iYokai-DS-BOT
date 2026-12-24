@@ -95,6 +95,7 @@ la macchina può sempre mentire su ciò che il TPM non misura. Per questo tutto 
 |---|---|---|
 | TPM cambiato, Windows formattato, tutti i seriali falsificati | stessi modelli con seriali tutti nuovi; ore, accensioni e scritture del disco NVMe che continuano; ore di vita firmate dal TPM contro quelle del disco; troppi TPM per una persona | chi cambia anche disco e modelli, cioè un PC davvero diverso: lo ferma il ban sull'account |
 | Seriali falsi nel BIOS o nel monitor | il processore dichiarato da SMBIOS si confronta con CPUID; EDID con somma di controllo sbagliata o sostituito dal registro | un falso fatto bene su valori che non hanno un secondo riscontro |
+| Fuser: il disegno del cheat arriva da un secondo PC dentro il cavo del monitor (D235) | stesso monitor con un'altra identità, nome o risposta DDC diversi dagli altri dello stesso modello, EDID sostituito nel registro (`FUSER_SCHERMO.md`) | un fuser che copia tutto e inoltra il DDC, o usato già dalla prima partita |
 | Bannato che torna con un PC nuovo | il ban è sull'account: il PC nuovo entra subito nel ban | |
 | Bannato che torna con un account nuovo | pezzi in comune e indirizzo di rete già visto | account, PC e rete tutti nuovi insieme: per il bot è una persona nuova |
 | Desktop modificato che salta il controllo del PC | segnale `pc_non_controllato` dopo 10 minuti, e lo stesso controllo a ogni rapporto del match | |
@@ -133,7 +134,8 @@ la macchina può sempre mentire su ciò che il TPM non misura. Per questo tutto 
   `ZwQuerySystemInformation`. Possiamo solo **segnalare le condizioni** che lo rendono facile (test signing,
   HVCI spento, driver vulnerabili noti).
 - **Hypervisor maligno** (sotto Windows): vede e cambia tutto ciò che vediamo.
-- **Secondo PC** (DMA verso un'altra macchina, cattura video esterna, radar visivi): fuori dal PC del giocatore.
+- **Secondo PC** (DMA verso un'altra macchina, cattura video esterna, radar visivi): fuori dal PC del giocatore. Di un fuser sul
+  cavo del monitor si vede solo qualche indizio (`FUSER_SCHERMO.md`).
 - **Cheat in spazio utente dentro il gioco**: questo driver non guarda la memoria del gioco (per scelta: niente
   letture di memoria di altri processi). È compito di altri strumenti o del server del gioco.
 - **Kernel DMA Protection accesa ma IOMMU configurato male dal firmware**: lo stato dice «accesa».

@@ -49,6 +49,6 @@ def test_il_server_conosce_i_segnali_e_il_campo():
     assert K.SEGNALI["bar_fuori_risorse"][0] >= K.SOGLIA_AVVISO          # da solo è già un avviso per lo staff
     assert 0 < K.SEGNALI["registro_senza_volume_sistema"][0] < K.SOGLIA_AVVISO   # può essere un guasto: pesa con gli altri
     assert R._SPEC["registro"]["volume_sistema"] == "b"
-    for cartella in (PROGETTO / "locales").iterdir():
+    for cartella in filter(Path.is_dir, (PROGETTO / "locales").iterdir()):
         testi = json.loads((cartella / "testi.json").read_text(encoding="utf-8"))
         assert testi["ac_segnale_bar_fuori_risorse"] and testi["ac_segnale_registro_senza_volume_sistema"], cartella.name

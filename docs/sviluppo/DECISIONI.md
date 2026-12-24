@@ -2834,3 +2834,14 @@ animate si rifiutano.
 - **Rischi accettati.** La copia intera sta su un disco solo: conviene portarne una sul PC ogni tanto. Nel forum le copie non scadono: un
   dato cancellato resta nelle copie vecchie finché esiste il post (scritto nella privacy). Oltre circa 1.000 server serviranno più forum
   (tetto di Discord sui post aperti insieme).
+
+## D235 — L'AC guarda se lo schermo è davvero quel monitor (owner), 24/12/2026
+- **Problema.** Un fuser unisce al monitor l'immagine di un secondo PC. Sul PC del gioco non gira niente: cambia solo ciò che lo schermo
+  racconta di sé (EDID e DDC). Alcuni inventano da soli modello e seriale.
+- **Decisione.** Quattro segnali: stesso monitor con un'altra identità, nome diverso da tutti gli altri dello stesso modello, risposta DDC
+  diversa, EDID sostituito nel registro. La somma di controllo ora copre anche le estensioni. Disegno: `ac_driver/docs/FUSER_SCHERMO.md`.
+- **Pesi.** 15, 10, 5 e 3: anche insieme restano sotto l'avviso. Danno peso ad altri indizi e non accusano da soli.
+- **Misurato, non immaginato.** Regole provate su 143.283 EDID veri. Quattro idee scartate perché colpivano monitor onesti. Il DDC non è
+  misurato: pesa poco finché non ci sono dati dai tornei.
+- **Regole.** Solo lettura, solo a torneo aperto, seriali mai in chiaro. DDC spento, dock e KVM non sono una colpa.
+- **Limite.** Un fuser che copia tutto e inoltra il DDC non si vede dal PC. Contano IOMMU, controllo del movimento e regole del torneo.
