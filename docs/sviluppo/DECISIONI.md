@@ -2845,3 +2845,13 @@ animate si rifiutano.
   misurato: pesa poco finché non ci sono dati dai tornei.
 - **Regole.** Solo lettura, solo a torneo aperto, seriali mai in chiaro. DDC spento, dock e KVM non sono una colpa.
 - **Limite.** Un fuser che copia tutto e inoltra il DDC non si vede dal PC. Contano IOMMU, controllo del movimento e regole del torneo.
+
+## D236 — C o Rust per l'AC: servizio misto, driver in C (owner), 24/12/2026
+- **Problema.** L'owner vuole il linguaggio più sicuro che pesi meno a chi gioca, deciso con le prove.
+- **Prova.** Tre pezzi del servizio riscritti in Rust e confrontati col C: 16,7 milioni di attacchi, 174.759 EDID veri, 0 differenze.
+  Misure e limiti: `ac_driver/docs/C_O_RUST.md`.
+- **Esito.** Il C di oggi non ha mostrato errori. Con un controllo tolto apposta, però, il C sbaglia in silenzio 4 volte su 5; Rust si ferma.
+  Il peso è uguale, se Rust si usa senza libreria standard.
+- **Decisione.** Il driver resta in C. Nel servizio passano a Rust i pezzi `*_analisi`, uno alla volta, dopo le prove dal vivo. Il resto resta C.
+- **Rinforzi subito.** Il servizio cerca le DLL solo in System32 già prima di partire, protegge gli indirizzi di ritorno (CET) dove il
+  processore lo sa fare, e i file finiti non contengono più il percorso della cartella di chi li costruisce.

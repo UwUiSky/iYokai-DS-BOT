@@ -59,7 +59,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <AdditionalDependencies>kernel32.lib;advapi32.lib;bcrypt.lib;ncrypt.lib;setupapi.lib;cfgmgr32.lib;iphlpapi.lib;ws2_32.lib;ole32.lib;oleaut32.lib;wbemuuid.lib;dwmapi.lib;gdi32.lib;user32.lib;wtsapi32.lib;tbs.lib;hid.lib;wevtapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalOptions>/DYNAMICBASE /NXCOMPAT /HIGHENTROPYVA %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/DYNAMICBASE /NXCOMPAT /HIGHENTROPYVA /CETCOMPAT /DEPENDENTLOADFLAG:0x800 /PDBALTPATH:%_PDB% %(AdditionalOptions)</AdditionalOptions>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
