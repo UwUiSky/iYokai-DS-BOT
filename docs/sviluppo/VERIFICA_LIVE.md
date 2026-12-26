@@ -2284,6 +2284,12 @@ conservazione) e impostare nella console la conservazione più corta.
   e `hwid.pezzi.ddc` ha una riga per ogni monitor esterno. (2) DDC/CI spento dal menu del monitor: la riga sparisce e non c'è nessun segnale.
   (3) Stacca e riattacca il monitor, poi cambialo di presa: nessun segnale. (4) Durante la lettura il gioco non scatta. (5) Con CRU: compare
   solo `monitor_edid_sostituito`. (6) Se un giorno c'è un fuser in prestito: prima il monitor da solo, poi con il fuser, e segna cosa cambia.
+- [ ] `AC-RUST` — il servizio in Rust su un PC Windows vero, con un torneo di prova (D237, D238, #188). (1) Costruisci tutti e due i servizi e
+  installa quello in C: apri il torneo, manda un rapporto e tienilo da parte. (2) Ferma il servizio, metti l'eseguibile in Rust al suo posto,
+  rifai lo stesso: i segnali sono gli stessi. (3) Nel rapporto del Rust ci sono driver, TPM con la prova valida, monitor, RAM, dischi e
+  `device_guard` con `letto: true`. (4) Con Discord aperto e il suo overlay acceso, `overlay.pipe_presenti` è almeno 1 e nessun programma è
+  segnato `estraneo` per sbaglio. (5) Gestione attività: memoria e processore dei due servizi. (6) Chiudi il torneo e fai la pulizia: file,
+  driver e servizi spariscono. (7) Da un prompt normale prova a chiudere il servizio durante il torneo: rifiutato.
 - [ ] `AC-WHITELIST` — in due server con un torneo ciascuno (D233, #179). (1) Un admin aggiunge un bannato con `/admin-torneo whitelist-ac`: gioca
   lì, nell'altro server resta fuori, e al proprietario arriva l'avviso. (2) Lo stesso admin con `ovunque`: rifiutato. (3) Il proprietario gli
   dà `fiducia` con `/owner system ban-ac`: ora `ovunque` funziona. (4) Aggiungere sé stessi: rifiutato. (5) `togli`: il ban torna a valere lì.

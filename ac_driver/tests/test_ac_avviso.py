@@ -24,6 +24,7 @@ import avviso as A  # noqa: E402
 
 def test_l_intestazione_e_allineata_al_documento():
     assert A.INTESTAZIONE.read_text(encoding="ascii") == A.intestazione(A.testo()), "rigenera: python strumenti/avviso.py intestazione"
+    assert A.TESTO_RUST.read_text(encoding="utf-8") == A.testo(), "rigenera: python strumenti/avviso.py intestazione"
 
 
 def test_ci_sono_tutte_le_lingue_e_ognuna_parla_all_ai():

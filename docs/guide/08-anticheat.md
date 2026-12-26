@@ -23,6 +23,16 @@ GitHub lo compila a ogni modifica: **Actions** → **ac-driver-windows** → l'u
 
    `nuget restore` scarica da solo gli strumenti di Windows per i driver, nella versione giusta.
 4. I file sono in `ac_driver\out\Release`.
+5. **Servizio in Rust** (nuovo, da provare accanto a quello in C): installa Rust da <https://rustup.rs>, poi dalla stessa finestra:
+
+   ```powershell
+   cd rust
+   $env:RUSTFLAGS = "-Dwarnings -Ccontrol-flow-guard"
+   cargo build -p iyac-servizio --release --locked --target x86_64-pc-windows-msvc
+   cd ..
+   ```
+
+   Il file è `ac_driver\rust\target\x86_64-pc-windows-msvc\release\iyac_servizio.exe` e prende il posto di quello in C.
 
 **Controlli**, gli stessi che fa GitHub:
 

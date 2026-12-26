@@ -4,10 +4,18 @@
 //! Funzioni coperte: SPEC D.18, D210, D237
 
 pub const AZIONI: [&[u8]; 7] = [b"apri", b"chiudi", b"riavvio", b"sonde_spegni", b"pulizia", b"fine", b"gioco_0"];
-const APRI: i32 = 1;
+pub const APRI: i32 = 1;
+pub const CHIUDI: i32 = 2;
+pub const RIAVVIO: i32 = 3;
+pub const SONDE_SPEGNI: i32 = 4;
+pub const PULIZIA: i32 = 5;
+pub const FINE: i32 = 6;
+pub const GIOCO_0: i32 = 7;
+pub const TESTO_MAX: usize = 420;
+pub const INTESTAZIONE: &[u8] = b"IYAC-TORNEO 1";
 const APRI_MAX_S: u64 = 72 * 3600;
 const AUTORIZZAZIONE_MAX_S: u64 = 600;
-const ANTICIPO_S: u64 = 300;
+pub const ANTICIPO_S: u64 = 300;
 
 pub struct Messaggio {
     pub azione: i32,
@@ -42,11 +50,11 @@ fn decimale(s: &[u8]) -> Option<u64> {
     s.iter().try_fold(0u64, |v, &c| c.is_ascii_digit().then(|| v * 10 + u64::from(c - b'0')))
 }
 pub fn leggi(t: &[u8]) -> Option<Messaggio> {
-    if t.is_empty() || t.len() > 420 {
+    if t.is_empty() || t.len() > TESTO_MAX {
         return None;
     }
     let mut r = t.split(|&c| c == b'\n');
-    if r.next()? != b"IYAC-TORNEO 1" {
+    if r.next()? != INTESTAZIONE {
         return None;
     }
     let a = r.next()?;

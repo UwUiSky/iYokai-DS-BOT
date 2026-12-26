@@ -16,6 +16,7 @@ Decidono i moderatori del torneo, guardando il rapporto.
 | Servizio `iyac_servizio.exe` (C) | `servizio/` | Avvia e ferma il driver, confronta i dati con l'elenco firmato, scrive e firma il rapporto, lo dà al Desktop su una pipe. |
 | Contratto | `include/iyac_ioctl.h` | Codici IOCTL e strutture, uguali per driver e servizio. |
 | Strumenti | `strumenti/` | Installazione e pulizia (`installa.ps1`, `disinstalla.ps1`), elenco firmato (`elenco.py`), verifica del rapporto (`verifica_rapporto.py`), costruzione per torneo e giocatore (`costruisci.py`), riserva del driver (`riserva_driver.py`), avviso contro il reverse (`avviso.py`, testo in `docs/AVVISO_REVERSE.md`). |
+| Servizio in Rust (D237, D238) | `rust/servizio/`, `rust/analisi/` | Lo stesso servizio in Rust, accanto a quello in C fino alla prova dal vivo. `unsafe` solo in `src/win/`, niente libreria standard. Confronto col C: `tests/test_ac_servizio_rust.py`. |
 | Build per torneo (D197) | `servizio/iyac_build.h`, `include/iyac_lotto.h` | Nel repository a zero (sviluppo). Il driver viene da una **riserva globale di varianti attestate** (lotti mensili, una a caso a ogni download, ritiro immediato); il servizio si ricostruisce a ogni download con il segreto della build e si ricambia ogni 4 ore (D187). |
 | Workflow | `.github/workflows/ac-driver-windows.yml` | Compila su `windows-latest`, analisi statica, test, artefatti **non firmati**. |
 
@@ -350,7 +351,13 @@ msbuild driver\iyac_driver.vcxproj /p:Configuration=Release /p:Platform=x64
 msbuild servizio\iyac_servizio.vcxproj /p:Configuration=Release /p:Platform=x64
 ```
 
-Uscita in `ac_driver/out/Release/`. Per un torneo: `strumenti/costruisci.py prepara` (sorgenti rimescolati e `iyac_build.h`), MSBuild del
+Servizio in Rust (da `ac_driver/rust`, stesso nome dell'eseguibile; la versione del compilatore la prende da sola):
+```
+set RUSTFLAGS=-Dwarnings -Ccontrol-flow-guard
+cargo build -p iyac-servizio --release --locked --target x86_64-pc-windows-msvc
+```
+
+Uscita in `ac_driver/out/Release/` (il Rust in `rust/target/x86_64-pc-windows-msvc/release/`). Per un torneo: `strumenti/costruisci.py prepara` (sorgenti rimescolati e `iyac_build.h`), MSBuild del
 solo servizio, `costruisci.py pacchetto` (zip con driver della riserva, servizio, dati, `AVVISO.txt`, `installa.ps1`; manifesto firmato
 dall'owner), poi `scripts/ac_costruttore.py registra` sul server. Lotti del driver: `strumenti/riserva_driver.py` (vedi FIRMA_DRIVER.md). Il driver è linkato con `/INTEGRITYCHECK` (richiesto da
 `ObRegisterCallbacks`): senza firma valida Windows non lo carica (vedi FIRMA_DRIVER.md).

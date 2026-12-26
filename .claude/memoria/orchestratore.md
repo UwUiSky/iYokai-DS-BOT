@@ -9,9 +9,10 @@
 - Copie (D234): database intero ogni notte sul server, 30 giorni; ogni server nel forum `copie-server` dell'owner; ripristina solo l'owner.
 - Fuser dello schermo (D235, #187): EDID intero, struttura senza identità, DDC letto dal Desktop (`ac_schermi.py`, comando `SCHERMI`). Regole misurate su
   EDID veri; il DDC no: rivedere i pesi con i dati dei primi tornei. Disegno in `ac_driver/docs/FUSER_SCHERMO.md`.
-- **Lato Windows in Rust (D237, #188 servizio, #189 Desktop)**: `ac_driver/rust` (logica senza `unsafe` + ponte), confronto col C in
-  `test_ac_rust.py`. Fatti: pezzi, BIOS, messaggio del torneo; non ancora collegati al servizio. Prossimo passo: gli altri `*_analisi.c`
-  (bios, dma, pcie, smm, overlay, autocontrollo, input, tpm), poi il collegamento e `costruisci.py`. Il driver resta in C. Misure: `ac_driver/docs/C_O_RUST.md`.
+- **Lato Windows in Rust (D237, D238, #188 servizio, #189 Desktop)**: `ac_driver/rust/servizio` è il servizio intero, accanto al C; stessa partita
+  dei due in Wine con 0 differenze (`test_ac_servizio_rust.py`, banco in `servizi_finti.py`). Si distribuisce ancora il C: aspetta la prova dal
+  vivo `AC-RUST`. Trappole: `then_some(Oggetto(h))` chiude anche ciò che non è nato (usare `then(||…)`); `format!` non si può usare senza
+  libreria standard; `#[used]` non basta contro il linker; in Wine staccare il disco Z: prima della pulizia. Poi il Desktop (#189).
 - I cog più grandi rimasti: `role_menus.py`, `actions.py`, `backup.py`; tetto di complessità 26 in `ruff.toml` (può solo scendere).
   Nei test l'area divisa in più file si legge con `tests/support/area.py`.
 - Prossimi passi proposti all'owner: requisiti del PC per torneo (TPM attestato, Secure Boot, IOMMU), poi il sito.

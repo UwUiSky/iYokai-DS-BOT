@@ -204,3 +204,20 @@ def test_unsafe_sta_solo_nel_ponte():
 
 def test_la_versione_di_rust_e_bloccata():
     assert re.search(r'channel = "\d+\.\d+\.\d+"', (RUST / "rust-toolchain.toml").read_text(encoding="utf-8"))
+
+
+def test_nessun_oggetto_da_chiudere_nasce_prima_del_controllo():
+    """`ok.then_some(Oggetto(h))` costruisce l'oggetto anche se `ok` è falso, e lo chiude subito da vuoto: ci vuole `then(|| …)`."""
+    file = sorted((RUST / "servizio" / "src").rglob("*.rs"))
+    testi = {f.name: f.read_text(encoding="utf-8") for f in file}
+    da_chiudere = {nome for t in testi.values() for nome in re.findall(r"impl Drop for (\w+)", t)}
+    assert {"Handle", "Com", "Tbs"} <= da_chiudere
+    sbagliati = []
+    for nome_file, testo in testi.items():
+        for m in re.finditer(r"then_some\((\w+)\s*[({]", testo):
+            nome = m[1]
+            if nome == "Self":
+                nome = re.findall(r"^impl(?:<[^>]*>)? (?:\w+ for )?(\w+)", testo[:m.start()], re.M)[-1]
+            if nome in da_chiudere:
+                sbagliati.append(f"{nome_file}: {nome}")
+    assert sbagliati == []

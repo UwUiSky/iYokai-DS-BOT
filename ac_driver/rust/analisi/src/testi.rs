@@ -3,10 +3,10 @@
 //! Numeri e testi letti dal firmware: testi a misura fissa, solo ASCII stampabile, valori di fabbrica riconosciuti.
 //! Funzioni coperte: SPEC D.18, D237
 
-pub(crate) fn le16(b: &[u8]) -> u32 {
+pub fn le16(b: &[u8]) -> u32 {
     u32::from(u16::from_le_bytes([b[0], b[1]]))
 }
-pub(crate) fn le32(b: &[u8]) -> u32 {
+pub fn le32(b: &[u8]) -> u32 {
     u32::from_le_bytes([b[0], b[1], b[2], b[3]])
 }
 pub(crate) fn be32(b: &[u8]) -> u32 {

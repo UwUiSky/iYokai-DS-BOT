@@ -28,16 +28,20 @@ jobs:
         run: msbuild driver\iyac_driver.vcxproj /m /nologo /p:Configuration=Release /p:Platform=x64
       - name: Servizio (Release x64)
         run: msbuild servizio\iyac_servizio.vcxproj /m /nologo /p:Configuration=Release /p:Platform=x64
-      - name: Analisi in Rust (D237, versione in rust-toolchain.toml; per ora solo costruita, non collegata al servizio)
+      - name: Servizio in Rust (D237, versione in rust-toolchain.toml; accanto a quello in C fino alla prova dal vivo)
         working-directory: ac_driver/rust
         env:
           RUSTFLAGS: "-Dwarnings -Ccontrol-flow-guard"
         run: |
           rustup target add x86_64-pc-windows-msvc
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cargo clippy --release --locked --target x86_64-pc-windows-msvc
+          cargo clippy --workspace --release --locked --target x86_64-pc-windows-msvc
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cargo build --release --locked --target x86_64-pc-windows-msvc
+          cargo build --workspace --release --locked --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force ..\out\Release\rust | Out-Null
+          Copy-Item target\x86_64-pc-windows-msvc\release\iyac_servizio.exe ..\out\Release\rust\
+          "Servizio: C {0} byte, Rust {1} byte" -f (Get-Item ..\out\Release\iyac_servizio.exe).Length, (Get-Item ..\out\Release\rust\iyac_servizio.exe).Length
       - name: Analisi statica /analyze (avvisi = errori)
         run: |
           msbuild driver\iyac_driver.vcxproj /t:Rebuild /nologo /p:Configuration=Release /p:Platform=x64 /p:RunCodeAnalysis=true /p:CodeAnalysisTreatWarningsAsErrors=true /p:IntDir=x64\Analisi\
@@ -55,7 +59,7 @@ jobs:
         run: |
           Get-ChildItem out\Release -File -Include *.sys,*.exe,*.pdb -Recurse |
             Get-FileHash -Algorithm SHA256 |
-            ForEach-Object { "{0}  {1}" -f $_.Hash.ToLowerInvariant(), (Split-Path $_.Path -Leaf) } |
+            ForEach-Object { "{0}  {1}" -f $_.Hash.ToLowerInvariant(), (Resolve-Path -Relative $_.Path).Replace('.\out\Release\', '') } |
             Set-Content -Encoding ascii out\Release\SHA256SUMS.txt
           Get-Content out\Release\SHA256SUMS.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -66,6 +70,7 @@ jobs:
             ac_driver/out/Release/iyac.pdb
             ac_driver/out/Release/iyac_servizio.exe
             ac_driver/out/Release/iyac_servizio.pdb
+            ac_driver/out/Release/rust/iyac_servizio.exe
             ac_driver/out/Release/SHA256SUMS.txt
             ac_driver/driver/iyac.inf
             ac_driver/strumenti/*.ps1

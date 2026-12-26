@@ -2,12 +2,12 @@
 ac_driver/strumenti/avviso.py
 =============================
 L'avviso contro il reverse engineering (D197) dentro i file di iYokai AC: legge `docs/AVVISO_REVERSE.md` e scrive
-`include/iyac_avviso.h`, un testo UTF-8 in chiaro (tutte le lingue) che driver e servizio tengono in una sezione propria `.iyavv`,
-e `AVVISO.txt` per il pacchetto. La costruzione lo chiama sempre; un test controlla che l'intestazione nel repository sia allineata.
+`include/iyac_avviso.h` (e `rust/servizio/src/avviso.txt`), un testo UTF-8 in chiaro (tutte le lingue) che driver e servizio
+tengono in una sezione propria `.iyavv`, e `AVVISO.txt` per il pacchetto. La costruzione lo chiama sempre; un test controlla che l'intestazione nel repository sia allineata.
 Funzioni coperte: SPEC D.18 (#179, D197)
 
 Uso:
-    python avviso.py intestazione            (riscrive include/iyac_avviso.h)
+    python avviso.py intestazione            (riscrive include/iyac_avviso.h e il testo del servizio in Rust)
     python avviso.py testo --uscita AVVISO.txt
 """
 
@@ -20,6 +20,7 @@ from pathlib import Path
 RADICE = Path(__file__).resolve().parents[1]
 SORGENTE = RADICE / "docs" / "AVVISO_REVERSE.md"
 INTESTAZIONE = RADICE / "include" / "iyac_avviso.h"
+TESTO_RUST = RADICE / "rust" / "servizio" / "src" / "avviso.txt"
 LINGUE = ("it", "en", "es", "fr", "de", "ja", "ko", "ru", "uk", "zh")
 _BLOCCO = re.compile(r"<!-- avviso:inizio -->\n(.*?)\n<!-- avviso:fine -->", re.S)
 
@@ -72,6 +73,7 @@ def main(argv=None) -> int:
     corpo = testo()
     if a.cosa == "intestazione":
         INTESTAZIONE.write_text(intestazione(corpo), encoding="ascii", newline="\n")
+        TESTO_RUST.write_text(corpo, encoding="utf-8", newline="\n")
     else:
         Path(a.uscita).write_text(corpo, encoding="utf-8", newline="\n")
     return 0

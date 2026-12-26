@@ -80,6 +80,10 @@ impl Contatore {
         self.n = FINESTRA.min(self.n + 1);
     }
 
+    /// Quante se ne sono viste in tutto.
+    pub fn viste(&self) -> u64 {
+        self.somma
+    }
     pub fn riassunto(&self) -> Riassunto {
         let mut r = Riassunto { intervalli: self.intervalli, azzerati: self.azzerati, ..Riassunto::default() };
         if self.durata_ms > 0 {

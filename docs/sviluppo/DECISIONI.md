@@ -2868,3 +2868,11 @@ animate si rifiutano.
   cambia per ultima e lo strumento si sceglie con un prototipo misurato (avvio, RAM, lettori di schermo, licenza).
 - **Fatto.** Fondamenta, primi tre pezzi e confronto automatico col C (`ac_driver/tests/test_ac_rust.py`). Il servizio che si distribuisce è
   ancora tutto in C.
+
+## D238 — Il servizio in Rust è un programma intero accanto al C, 26/12/2026
+- **Problema.** D237 prevedeva un passo in mezzo: il servizio in C che usa l'analisi in Rust. Un miscuglio da provare dal vivo e poi da buttare.
+- **Decisione.** Il passo si salta. Il servizio in Rust è un eseguibile completo, con lo stesso nome e gli stessi comandi. Il C resta quello che si
+  distribuisce finché l'owner non prova il Rust dal vivo (`AC-RUST`); poi si toglie.
+- **Metro.** Stessa partita intera ai due servizi in due Windows finti, 0 differenze (`ac_driver/tests/test_ac_servizio_rust.py`).
+- **Build diverse per giocatore.** Il compilatore di Rust mette le funzioni in ordine di nome, quindi mescolare l'ordine dei moduli non serve:
+  `costruisci.py` dà a ogni build nomi a caso ai moduli, e le funzioni cambiano posto.

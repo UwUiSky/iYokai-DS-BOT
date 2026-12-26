@@ -10,7 +10,7 @@ pub const SHA1: u32 = 4;
 pub const SHA256: u32 = 0xB;
 const NO_ACTION: u32 = 3;
 const ALGORITMI_MAX: usize = 8;
-const PCR0_EVENTI_MAX: u32 = 4096;
+pub const PCR0_EVENTI_MAX: u32 = 4096;
 /// Oltre questi eventi ci si ferma e il risultato è «troncato».
 const EVENTI_MAX: usize = 16_384;
 

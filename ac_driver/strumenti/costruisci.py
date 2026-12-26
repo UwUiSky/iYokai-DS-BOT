@@ -3,8 +3,8 @@
 ac_driver/strumenti/costruisci.py
 =================================
 La costruzione del servizio per un torneo e un giocatore (D197), sul PC di costruzione dell'owner, mai sul server.
-  prepara   copia i sorgenti del servizio, li rimescola (nomi delle funzioni static, ordine dei file nel progetto, sale) e scrive
-            `servizio/iyac_build.h` con il torneo e un segreto nuovo (chiave ECDSA P-256) mascherato; rigenera l'avviso.
+  prepara   copia i sorgenti del servizio (in C e, D237, in Rust), li rimescola (nomi, ordine dei file nel progetto, sale) e scrive
+            `servizio/iyac_build.h` e `rust/servizio/src/segreto.rs` con il torneo e un segreto nuovo (chiave ECDSA P-256) mascherato; rigenera l'avviso.
   pacchetto dopo MSBuild: zip con il driver scelto dalla riserva, il servizio, i dati, AVVISO.txt; manifesto firmato dall'owner
             (Ed25519, stesso schema di core/base/rilasci.py) da registrare con scripts/ac_costruttore.py.
 Il driver non si ricostruisce: è una variante attestata della riserva (strumenti/riserva_driver.py).
@@ -28,6 +28,7 @@ import random
 import re
 import secrets
 import shutil
+import string
 import sys
 import zipfile
 from datetime import date
@@ -42,6 +43,7 @@ import avviso  # noqa: E402
 
 _STATIC = re.compile(r"^static\s+(?:inline\s+)?(?:const\s+)?[A-Za-z_][\w ]*?[\s\*]+(Iyac\w+)\s*\(", re.M)
 _COMPILA = re.compile(r'    <ClCompile Include="[^"]+\.c" />\n')
+_MODULI = re.compile(r"^((?:pub )?)mod (?!win;)(\w+);\n", re.M)
 NOME_ZIP = "iyac-ac.zip"
 
 
@@ -60,6 +62,18 @@ def intestazione_build(torneo: int, segreto: ec.EllipticCurvePrivateKey, mascher
             f"static const unsigned char IyacBuildSegreto[96] = {{ {_hex_c(mascherato)} }};\n"
             f"static const unsigned char IyacBuildMaschera[96] = {{ {_hex_c(maschera)} }};\n"
             f"static const unsigned char IyacBuildSale[32] = {{ {_hex_c(sale)} }};\n")
+
+
+def segreto_rust(torneo: int, segreto: ec.EllipticCurvePrivateKey, maschera: bytes, sale: bytes) -> str:
+    """Il `segreto.rs` del servizio in Rust: gli stessi dati di `intestazione_build`."""
+    n = segreto.private_numbers()
+    grezzo = n.public_numbers.x.to_bytes(32, "big") + n.public_numbers.y.to_bytes(32, "big") + n.private_value.to_bytes(32, "big")
+    mascherato = bytes(a ^ b for a, b in zip(grezzo, maschera))
+    return ("//! ac_driver/rust/servizio/src/segreto.rs - GENERATO da strumenti/costruisci.py per una build: non va nel repository.\n"
+            f"pub const TORNEO: u64 = {torneo};\n"
+            f"pub static SEGRETO: [u8; 96] = [{_hex_c(mascherato)}];\n"
+            f"pub static MASCHERA: [u8; 96] = [{_hex_c(maschera)}];\n"
+            f"#[used]\npub static SALE: [u8; 32] = [{_hex_c(sale)}];\n")
 
 
 def rimescola(testi: dict[str, str], caso: random.Random) -> dict[str, str]:
@@ -82,6 +96,17 @@ def rimescola_progetto(progetto: str, caso: random.Random) -> str:
     inizio = progetto.index(righe[0])
     fine = progetto.index(righe[-1]) + len(righe[-1])
     return progetto[:inizio] + "".join(mescolate) + progetto[fine:]
+
+
+def rimescola_rust(testo: str, caso: random.Random) -> str:
+    """
+    Nomi a caso ai moduli dichiarati in `main.rs` o `win/mod.rs`. Il compilatore mette le funzioni nell'eseguibile in ordine di nome:
+    così cambiano posto a ogni build. Il nome vero resta come alias, il resto del codice non cambia.
+    """
+    def nuovo(m: re.Match) -> str:
+        nome = "".join(caso.choices(string.ascii_lowercase, k=caso.randrange(3, 20))) + "_"   # «_»: mai una parola di Rust
+        return f'#[path = "{m[2]}.rs"]\n{m[1]}mod {nome};\n#[allow(unused_imports)]\n{m[1]}use {nome} as {m[2]};\n'
+    return _MODULI.sub(nuovo, testo)
 
 
 def impronta_segreto(segreto: ec.EllipticCurvePrivateKey, torneo: int, utente: int) -> str:
@@ -111,8 +136,13 @@ def prepara(torneo: int, utente: int, uscita: Path, seme: int | None = None) -> 
     progetto.write_text(rimescola_progetto(progetto.read_text(encoding="utf-8"), caso), encoding="utf-8")
     (uscita / "include" / "iyac_avviso.h").write_text(avviso.intestazione(avviso.testo()), encoding="utf-8")
     segreto = ec.generate_private_key(ec.SECP256R1())
-    (servizio / "iyac_build.h").write_text(intestazione_build(torneo, segreto, secrets.token_bytes(96), secrets.token_bytes(32)),
-                                           encoding="utf-8")
+    maschera, sale = secrets.token_bytes(96), secrets.token_bytes(32)
+    (servizio / "iyac_build.h").write_text(intestazione_build(torneo, segreto, maschera, sale), encoding="utf-8")
+    shutil.copytree(RADICE / "rust", uscita / "rust", ignore=shutil.ignore_patterns("target"))
+    rust = uscita / "rust" / "servizio" / "src"
+    (rust / "segreto.rs").write_text(segreto_rust(torneo, segreto, maschera, sale), encoding="utf-8")
+    for f in (rust / "main.rs", rust / "win" / "mod.rs"):
+        f.write_text(rimescola_rust(f.read_text(encoding="utf-8"), caso), encoding="utf-8")
     dati = {"torneo": torneo, "utente": str(utente), "chiave_build": chiave_pubblica(segreto),
             "segreto": impronta_segreto(segreto, torneo, utente)}
     (uscita / "build.json").write_text(json.dumps(dati, indent=2), encoding="utf-8")
