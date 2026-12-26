@@ -70,7 +70,7 @@ def test_chi_guarda_un_altro_o_manda_dati_storti_non_da_un_punteggio():
 def test_la_configurazione_del_gioco_punta_solo_al_proprio_pc_con_il_token():
     cfg = tp.testo_configurazione_gsi(49321, TOKEN + '"\n{evil')
     assert 'http://127.0.0.1:49321/' in cfg and f'"token" "{TOKEN}evil"' in cfg and "{evil" not in cfg and "\n{evil" not in cfg
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError):
         tp.testo_configurazione_gsi(0, TOKEN)
 
 

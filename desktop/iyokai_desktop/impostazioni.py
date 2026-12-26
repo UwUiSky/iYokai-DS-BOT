@@ -22,9 +22,9 @@ import sys
 import threading
 import time
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import SplitResult, urlsplit
 
-from . import clip as _clip
+from . import clip as _clip, nativo
 
 NOME_CARTELLA = "iyokai-desktop"
 SERVIZIO_CREDENZIALI = "iyokai-desktop"  # nome della voce nel deposito delle credenziali
@@ -119,9 +119,17 @@ def cartella_config(ambiente: dict | None = None, piattaforma: str | None = None
     return Path(ambiente.get("XDG_CONFIG_HOME") or casa / ".config") / NOME_CARTELLA
 
 
+def dividi_indirizzo(url: str) -> SplitResult:
+    """`urlsplit` che non si ferma sugli indirizzi storti («https://[x»): tornano vuoti."""
+    try:
+        return urlsplit(url)
+    except ValueError:
+        return SplitResult("", "", "", "", "")
+
+
 def indirizzo_valido(url: str) -> str:
     """Il servizio si raggiunge solo in https (http solo sul proprio PC, per le prove)."""
-    parti = urlsplit((url or "").strip())
+    parti = dividi_indirizzo((url or "").strip())
     locale = parti.hostname in ("localhost", "127.0.0.1")
     if not parti.netloc or parti.username or parti.password or parti.query or parti.fragment:
         raise ErroreImpostazioni("indirizzo_non_valido")
@@ -307,7 +315,7 @@ class Impostazioni:
 
     @_scrive
     def imposta_app_id(self, app_id: str) -> None:
-        if not _ID.match(app_id or ""):
+        if not _ID.fullmatch(app_id or ""):
             raise ErroreImpostazioni("app_id_non_valido")
         self._cambia({"app_id": app_id})
 
@@ -346,7 +354,7 @@ class Impostazioni:
     # ------------------------------------------------ comandi: preferiti, recenti, ultimo server
     def _elenco_comandi(self, chiave: str, massimo: int) -> list[str]:
         valore = self._dati().get(chiave)
-        pulito = [p for p in valore if isinstance(p, str) and _PERCORSO_COMANDO.match(p)] if isinstance(valore, list) else []
+        pulito = [p for p in valore if isinstance(p, str) and _PERCORSO_COMANDO.fullmatch(p)] if isinstance(valore, list) else []
         return list(dict.fromkeys(pulito))[:massimo]
 
     def comandi_preferiti(self) -> list[str]:
@@ -355,7 +363,7 @@ class Impostazioni:
     @_scrive
     def imposta_comando_preferito(self, percorso: str, acceso: bool) -> None:
         """Aggiunge o toglie un comando dai preferiti (al massimo 50). Errori: `comando_non_valido`, `preferiti_pieni`."""
-        if not _PERCORSO_COMANDO.match(percorso or ""):
+        if not _PERCORSO_COMANDO.fullmatch(percorso or ""):
             raise ErroreImpostazioni("comando_non_valido")
         elenco = [p for p in self.comandi_preferiti() if p != percorso]
         if acceso:
@@ -370,18 +378,18 @@ class Impostazioni:
 
     @_scrive
     def segna_comando_recente(self, percorso: str) -> None:
-        if not _PERCORSO_COMANDO.match(percorso or ""):
+        if not _PERCORSO_COMANDO.fullmatch(percorso or ""):
             raise ErroreImpostazioni("comando_non_valido")
         elenco = [percorso] + [p for p in self.comandi_recenti() if p != percorso]
         self._cambia({"comandi_recenti": elenco[:MAX_COMANDI_RECENTI]})
 
     def ultimo_server_comandi(self) -> str | None:
         valore = self._dati().get("comandi_server")
-        return valore if isinstance(valore, str) and _ID.match(valore) else None
+        return valore if isinstance(valore, str) and _ID.fullmatch(valore) else None
 
     @_scrive
     def imposta_ultimo_server_comandi(self, server: str) -> None:
-        if not _ID.match(str(server)):
+        if not _ID.fullmatch(str(server)):
             raise ErroreImpostazioni("server_non_valido")
         self._cambia({"comandi_server": str(server)})
 
@@ -389,12 +397,12 @@ class Impostazioni:
         """I tasti rapidi (`apri`, `traduci`) come testo («Ctrl+Alt+T»); quelli mancanti o storti tornano predefiniti."""
         salvati = self._dati().get("tasti")
         salvati = salvati if isinstance(salvati, dict) else {}
-        return {n: (salvati[n] if isinstance(salvati.get(n), str) and _TASTO.match(salvati[n]) else d) for n, d in TASTI_PREDEFINITI.items()}
+        return {n: (salvati[n] if isinstance(salvati.get(n), str) and _TASTO.fullmatch(salvati[n]) else d) for n, d in TASTI_PREDEFINITI.items()}
 
     @_scrive
     def imposta_tasto(self, nome: str, tasto: str) -> None:
         """Il controllo vero (almeno un modificatore e un tasto) lo fa `gui.tasti`: qui solo forma e lunghezza."""
-        if nome not in TASTI_PREDEFINITI or not _TASTO.match(tasto or ""):
+        if nome not in TASTI_PREDEFINITI or not _TASTO.fullmatch(tasto or ""):
             raise ErroreImpostazioni("tasto_non_valido")
         self._cambia({"tasti": {**self.tasti(), nome: tasto}})
 
@@ -628,3 +636,6 @@ class Impostazioni:
             except Exception:  # noqa: BLE001 - non c'era, o il deposito non risponde
                 pass
         return self._togli_file() or fatto
+
+
+nativo.usa(globals(), "pulisci_clip", "indirizzo_valido", errore=ErroreImpostazioni)

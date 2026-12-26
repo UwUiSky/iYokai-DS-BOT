@@ -6,7 +6,7 @@
 use iyac_analisi::pezzi::SCHERMI_BYTE;
 use iyac_analisi::testi::{FNV_BASE, fnv};
 
-use crate::numeri;
+use crate::testo::numeri;
 
 const MAGIA: u32 = 0x3148_4353; // "SCH1"
 pub const SCHERMI_MAX: usize = 8;

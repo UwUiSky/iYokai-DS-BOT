@@ -12,7 +12,8 @@ pub use iyac_analisi::overlay::copertura;
 use iyac_analisi::overlay::{self, AIUTANTE_BYTE, Dati, FINESTRE_MAX, VOCI_MAX, corrisponde};
 use serde_json::Value;
 
-use crate::{Errore, numeri};
+use crate::Errore;
+use crate::testo::{numeri, primi};
 
 const MAGIA: u32 = 0x3155_4941; // "AIU1"
 const CAMPO: usize = 64;
@@ -91,7 +92,7 @@ fn valore(v: &Value) -> (String, i32) {
 /// Solo le voci con «overlay» nel nome, a ogni livello: il resto del file non esce. Voci tenute e quante scartate.
 pub fn impostazioni_overlay(testo: &str) -> (Vec<Voce>, u32) {
     let (mut voci, mut scartate) = (Vec::new(), 0);
-    let Ok(radice) = serde_json::from_str::<Value>(crate::primi(testo, FILE_MAX)) else { return (voci, 0) };
+    let Ok(radice) = serde_json::from_str::<Value>(primi(testo, FILE_MAX)) else { return (voci, 0) };
     let mut pila = vec![&radice];
     while let Some(nodo) = pila.pop() {
         match nodo {

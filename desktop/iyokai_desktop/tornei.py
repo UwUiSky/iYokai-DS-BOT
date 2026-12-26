@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 from datetime import datetime, timezone
 
-from . import cartella_sicura, clip, tornei_sessione, moduli as _moduli, tornei_elevazione, tornei_pacchetto, tornei_punteggio, tornei_registrazione
+from . import cartella_sicura, clip, nativo, tornei_sessione, moduli as _moduli, tornei_elevazione, tornei_pacchetto, tornei_punteggio, tornei_registrazione
 from .ac_avvio import ClientAc, ErroreRapportoPulizia
 from .clip import ErroreClip
 from .moduli import DURATE_S, ErroreModulo, GestoreModuli
@@ -76,21 +76,21 @@ def epoca(testo) -> float:
 
 def dichiarazione_valida(grezza) -> dict:
     """La dichiarazione del servizio, pulita: `{versione, documenti: [{tipo, testo}], partner, giorni}`. Testo semplice, mai HTML."""
-    if not isinstance(grezza, dict) or not _VERSIONE.match(str(grezza.get("versione", ""))):
+    if not isinstance(grezza, dict) or not _VERSIONE.fullmatch(str(grezza.get("versione", ""))):
         raise _non_valida()
     doc = grezza.get("documenti") if isinstance(grezza.get("documenti"), dict) else {}
     if len(doc) > MAX_DOCUMENTI:
         raise _non_valida()
     documenti = []
     for tipo, testo in doc.items():
-        if not _TIPO.match(str(tipo)) or not isinstance(testo, str):
+        if not _TIPO.fullmatch(str(tipo)) or not isinstance(testo, str):
             raise _non_valida()
         if testo.strip():
             documenti.append({"tipo": str(tipo), "testo": testo[:MAX_TESTO_DOCUMENTO]})
     partner = grezza.get("partner") if isinstance(grezza.get("partner"), list) else []
     giorni = grezza.get("giorni")
     return {
-        "versione": str(grezza["versione"]), "documenti": documenti, "partner": [str(p)[:60] for p in partner[:20]],
+        "versione": str(grezza["versione"]), "documenti": documenti, "partner": [p[:60] for p in partner[:20] if isinstance(p, str)],
         "giorni": giorni if isinstance(giorni, int) and not isinstance(giorni, bool) and 0 < giorni <= 3650 else 0,
     }
 
@@ -1120,3 +1120,6 @@ class Tornei:
         if not motivo.strip():
             raise ErroreModulo("motivo_mancante")
         return self._servizio().ac_risultato_contesta(self.ultimo_match, motivo.strip())
+
+
+nativo.usa(globals(), "epoca", "dichiarazione_valida", "torneo_valido", "flusso_valido", errore=ErroreServizio)

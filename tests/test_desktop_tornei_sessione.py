@@ -106,9 +106,8 @@ def test_i_pezzi_si_cifrano_non_si_leggono_senza_la_chiave_e_non_si_spostano(tmp
     dati = dest.read_bytes()
     assert b"video in chiaro" not in dati and dati.startswith(D.INTESTAZIONE)
     assert D.decifra_bytes(CHIAVE, 7, 0, dati) == origine.read_bytes()
-    from cryptography.exceptions import InvalidTag
     for chiave, sessione, numero, d in ((bytes(32), 7, 0, dati), (CHIAVE, 8, 0, dati), (CHIAVE, 7, 1, dati), (CHIAVE, 7, 0, dati[:-1] + bytes([dati[-1] ^ 1]))):
-        with pytest.raises(InvalidTag):
+        with pytest.raises(ErroreClip, match="pezzo_non_valido"):
             D.decifra_bytes(chiave, sessione, numero, d)
     with pytest.raises(ErroreClip):
         D.decifra_bytes(CHIAVE, 7, 0, b"niente")

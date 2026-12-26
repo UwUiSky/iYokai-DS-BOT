@@ -21,6 +21,7 @@ import os
 import time
 from pathlib import Path
 
+from . import nativo
 from .clip import ErroreClip
 from .servizio import ErroreServizio
 from .tornei_registrazione import Archivio, Registrazione, sha256_file
@@ -60,13 +61,17 @@ def cifra_file(chiave: bytes, sessione_id: int, numero: int, origine: Path, dest
 
 
 def decifra_bytes(chiave: bytes, sessione_id: int, numero: int, dati: bytes) -> bytes:
-    """Per la revisione (e per i test). Un byte cambiato, o un pezzo spostato in un'altra posizione, non si decifra."""
+    """Per la revisione (e per i test). Un byte cambiato, o un pezzo spostato in un'altra posizione: `pezzo_non_valido`."""
+    from cryptography.exceptions import InvalidTag
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     if not dati.startswith(INTESTAZIONE) or len(dati) < len(INTESTAZIONE) + 12 + 16:
         raise ErroreClip("pezzo_non_valido")
     nonce = dati[len(INTESTAZIONE):len(INTESTAZIONE) + 12]
-    return AESGCM(chiave).decrypt(nonce, dati[len(INTESTAZIONE) + 12:], _aad(sessione_id, numero))
+    try:
+        return AESGCM(chiave).decrypt(nonce, dati[len(INTESTAZIONE) + 12:], _aad(sessione_id, numero))
+    except InvalidTag:
+        raise ErroreClip("pezzo_non_valido") from None
 
 
 class SessioneRegistrata:
@@ -238,3 +243,6 @@ class SessioneRegistrata:
             shutil.rmtree(self.cartella, ignore_errors=True)
             return True
         return False
+
+
+nativo.usa(globals(), "catena_successiva", "firma_catena", "cifra_file", "decifra_bytes", errore=ErroreClip)

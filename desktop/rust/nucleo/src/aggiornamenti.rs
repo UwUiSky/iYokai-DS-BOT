@@ -14,7 +14,8 @@ use ed25519_dalek::{Signature, VerifyingKey};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-use crate::{Errore, primi};
+use crate::Errore;
+use crate::testo::primi;
 
 pub const MAX_DIMENSIONE_INSTALLATORE: u64 = 1024 * 1024 * 1024;
 const NON_VALIDO: Errore = Errore("manifesto_non_valido");

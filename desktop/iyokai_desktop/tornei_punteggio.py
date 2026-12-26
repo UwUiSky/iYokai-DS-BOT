@@ -6,7 +6,7 @@ un ricevitore locale su 127.0.0.1, con un token segreto scelto dal programma e s
 (lo mette il giocatore). Mai la memoria del gioco, mai file del gioco letti di nascosto. Senza fonte ufficiale: punteggio e
 l'indirizzo di una schermata (allegato di Discord) scritti dal capitano, poi conferma dell'avversario (lo fa il servizio).
 Funzioni coperte: SPEC D.19
-Dipende da: niente (solo libreria standard)
+Dipende da: clip.py, nativo.py
 """
 
 from __future__ import annotations
@@ -16,6 +16,9 @@ import json
 import secrets
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from . import nativo
+from .clip import ErroreClip
 
 MAX_CORPO = 256 * 1024
 ATTESA_S = 5
@@ -30,7 +33,8 @@ def token_nuovo() -> str:
 
 def testo_configurazione_gsi(porta: int, token: str) -> str:
     """Il file `gamestate_integration_iyokai.cfg` da mettere nella cartella cfg del gioco (lo copia la persona)."""
-    assert 0 < int(porta) < 65536
+    if not 0 < porta < 65536:
+        raise ValueError("porta")
     pulito = "".join(c for c in token if c.isalnum() or c in "-_")
     return (
         '"iYokai Desktop"\n{\n'
@@ -154,8 +158,6 @@ class RicevitoreGsi:
 
 def punteggio_valido(mio, avversario) -> tuple[int, int]:
     """I due punteggi scritti a mano: interi da 0 a 999. Errore: `punteggio_non_valido`."""
-    from .clip import ErroreClip
-
     try:
         a, b = int(mio), int(avversario)
     except (TypeError, ValueError):
@@ -163,3 +165,6 @@ def punteggio_valido(mio, avversario) -> tuple[int, int]:
     if not (0 <= a <= PUNTEGGIO_MASSIMO and 0 <= b <= PUNTEGGIO_MASSIMO):
         raise ErroreClip("punteggio_non_valido")
     return a, b
+
+
+nativo.usa(globals(), "testo_configurazione_gsi", "estrai_cs2", "punteggio_valido", errore=ErroreClip)

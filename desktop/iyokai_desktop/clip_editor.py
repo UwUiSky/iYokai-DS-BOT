@@ -5,7 +5,7 @@ La logica pura dell'editor dei momenti salienti (nessun disco, nessun processo, 
 tempo, quali segmenti da 2 secondi servono a una selezione (taglio senza ricodifica al segmento più vicino, oppure
 preciso con ricodifica), passo delle miniature e comandi ffmpeg a liste.
 Funzioni coperte: SPEC D.14
-Dipende da: clip.py
+Dipende da: clip.py, nativo.py
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from . import nativo
 from .clip import AUDIO_KBPS, SEGMENTO, ErroreClip, argomenti_video, taglio_valido
 
 MAX_SELEZIONI = 20
@@ -121,3 +122,9 @@ def comando_taglio_preciso(
     if con_audio:
         comando += ["-map", "0:a?", "-c:a", "aac", "-b:a", f"{AUDIO_KBPS}k"]
     return [*comando, *argomenti_video(codificatore, kbps, fps), "-movflags", "+faststart", uscita]
+
+
+nativo.usa(
+    globals(), "Selezione", "Intervallo", "selezione_predefinita", "selezione_valida", "selezioni_valide", "unisci_sovrapposte", "intervallo_segmenti",
+    "indici_per_unione", "segmento_del_secondo", "passo_miniature", "secondi_delle_miniature", "comando_taglio_preciso", errore=ErroreClip,
+)

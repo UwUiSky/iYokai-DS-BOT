@@ -64,7 +64,7 @@ pub fn controlla(cartella: &Path, chiave: &str, versione: &str) -> Result<Esito,
     let mut problemi = Vec::new();
     for (rel, sha) in installati {
         if !percorso_sicuro(rel) {
-            problemi.push(crate::primi(rel, 80).to_string());
+            problemi.push(crate::testo::primi(rel, 80).to_string());
         } else if !uguale(&cartella.join(rel), sha) {
             problemi.push(rel.clone());
         }

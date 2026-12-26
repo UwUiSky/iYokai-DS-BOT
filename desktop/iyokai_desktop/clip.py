@@ -7,7 +7,7 @@ spazio libero, pulizia delle sessioni congelate), taglio, miniatura, calcolo del
 100 MB e decisione «invia / comprimi / oltre il limite», cartella e nome file per gioco.
 Anche la cattura a segmenti con sincronia audio/video (`comando_a_segmenti`), usata dal buffer e dalle registrazioni dei tornei (D166).
 Funzioni coperte: SPEC D.14, D.17
-Dipende da: niente (solo libreria standard)
+Dipende da: nativo.py
 """
 
 from __future__ import annotations
@@ -15,6 +15,8 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass, field
+
+from . import nativo
 
 MIB = 1024 * 1024
 LIMITE_BYTE = 100 * MIB  # limite di un file nel server del bot (livello 3)
@@ -50,7 +52,7 @@ IGNORATI = frozenset({
     "textinputhost", "lockapp", "startmenuexperiencehost", "taskmgr",
 })
 _RISERVATI = frozenset({"con", "prn", "aux", "nul", *(f"com{i}" for i in range(1, 10)), *(f"lpt{i}" for i in range(1, 10))})
-_SEGMENTO = re.compile(r"^seg_(\d{6})\.ts$")
+_SEGMENTO = re.compile(r"seg_([0-9]{6})\.ts")
 _DISPOSITIVO_VIETATO = re.compile(r"[\x00-\x1f\"]")
 
 
@@ -147,11 +149,17 @@ def stima_buffer(durata: int, fps: int, tracce_audio: int = 0, altezza: int = AL
     return {"byte": int(al_secondo * durata), "gb": round(al_secondo * durata / GIB, 1), "mb_s": round(al_secondo / MIB, 1), "gb_ora": round(al_secondo * 3600 / GIB, 1)}
 
 
-def controlla_spazio(libero: int, stima: int) -> None:
-    """Serve il doppio della stima libero (il buffer, più le sessioni dei momenti salienti). Errore: `spazio_insufficiente` con `gb`."""
+def _spazio_mancante(libero: int, stima: int) -> tuple[float, float] | None:
+    """I GB che servono (il doppio della stima: il buffer, più le sessioni dei momenti salienti) e quelli liberi. `None`: basta."""
     serve = stima * MARGINE_SPAZIO
-    if libero < serve:
-        raise ErroreClip("spazio_insufficiente", {"gb": math.ceil(serve / GIB * 10) / 10, "liberi_gb": round(libero / GIB, 1)})
+    return (math.ceil(serve / GIB * 10) / 10, round(libero / GIB, 1)) if libero < serve else None
+
+
+def controlla_spazio(libero: int, stima: int) -> None:
+    """Errore: `spazio_insufficiente` con `gb`."""
+    manca = _spazio_mancante(libero, stima)
+    if manca:
+        raise ErroreClip("spazio_insufficiente", {"gb": manca[0], "liberi_gb": manca[1]})
 
 
 def apri_editor(modo: str, gioco_a_schermo_intero: bool) -> bool:
@@ -241,25 +249,25 @@ def comando_buffer(
 
 def segmenti_completi(nomi: list[str]) -> list[str]:
     """Tutti i segmenti finiti, in ordine (l'ultimo, ancora in scrittura, si salta)."""
-    return sorted(n for n in nomi if _SEGMENTO.match(n))[:-1]
+    return sorted(n for n in nomi if _SEGMENTO.fullmatch(n))[:-1]
 
 
 def numero_segmento(nome: str) -> int:
     """Il numero di `seg_000012.ts` (12)."""
-    trovato = _SEGMENTO.match(nome)
+    trovato = _SEGMENTO.fullmatch(nome)
     assert trovato, nome
     return int(trovato.group(1))
 
 
 def segmenti_da_unire(nomi: list[str], secondi: int) -> list[str]:
     """Gli ultimi `secondi` secondi di segmenti completi (l'ultimo, ancora in scrittura, si salta), in ordine."""
-    ordinati = sorted(n for n in nomi if _SEGMENTO.match(n))
+    ordinati = sorted(n for n in nomi if _SEGMENTO.fullmatch(n))
     return ordinati[:-1][-max(1, math.ceil(secondi / SEGMENTO)):]
 
 
 def segmenti_da_cancellare(nomi: list[str], durata_massima: int) -> list[str]:
     """I segmenti più vecchi di quanto serve a `durata_massima` secondi (con un po' di margine)."""
-    ordinati = sorted(n for n in nomi if _SEGMENTO.match(n))
+    ordinati = sorted(n for n in nomi if _SEGMENTO.fullmatch(n))
     tenere = math.ceil(durata_massima / SEGMENTO) + SEGMENTI_DI_MARGINE
     return ordinati[:-tenere] if len(ordinati) > tenere else []
 
@@ -401,17 +409,21 @@ def prossimo_tentativo(decisione: Decisione, dimensione: int, tentativo: int) ->
 def nome_cartella_gioco(processo: str | None) -> str:
     """Il nome della cartella di un gioco dal nome del processo («Game.exe» -> «Game»). Mai titoli di finestra né percorsi."""
     nome = (processo or "").replace("\\", "/").rsplit("/", 1)[-1]
-    nome = re.sub(r"\.exe$", "", nome, flags=re.IGNORECASE)
+    nome = re.sub(r"\.exe\Z", "", nome, flags=re.IGNORECASE)
     nome = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", nome).strip(" .")[:60]
     if not nome or nome.lower() in IGNORATI or nome.lower() in _RISERVATI:
         return GIOCO_PREDEFINITO
     return nome
 
 
+def _coda_del_nome(titolo: str) -> str:
+    resto = re.sub(r"[^\w\-]+", "_", titolo.strip(), flags=re.UNICODE).strip("_")[:50]
+    return f"_{resto}" if resto else ""
+
+
 def nome_file_clip(titolo: str | None, ora) -> str:
     """«2026-12-06_21-30-05_titolo.mp4»: data e ora, poi il titolo ripulito (può mancare)."""
-    resto = re.sub(r"[^\w\-]+", "_", (titolo or "").strip(), flags=re.UNICODE).strip("_")[:50]
-    return ora.strftime("%Y-%m-%d_%H-%M-%S") + (f"_{resto}" if resto else "") + ".mp4"
+    return ora.strftime("%Y-%m-%d_%H-%M-%S") + _coda_del_nome(titolo or "") + ".mp4"
 
 
 def tipo_video_dai_byte(inizio: bytes) -> str | None:
@@ -421,3 +433,12 @@ def tipo_video_dai_byte(inizio: bytes) -> str | None:
     if inizio[:4] == b"\x1a\x45\xdf\xa3":
         return "webm"
     return None
+
+
+nativo.usa(
+    globals(), "Decisione", "codificatori_dal_testo", "scegli_codificatore", "argomenti_video", "dispositivo_valido", "dispositivi_audio_dal_testo", "kbps_buffer",
+    "byte_al_secondo", "stima_buffer", "_spazio_mancante", "sessioni_da_cancellare", "filtro_cattura", "comando_a_segmenti", "segmenti_completi",
+    "numero_segmento", "segmenti_da_unire", "segmenti_da_cancellare", "testo_lista_concatenazione", "comando_unisci", "taglio_valido", "comando_taglio",
+    "comando_miniatura", "info_dal_testo", "kbps_disponibili", "decidi", "scala_filtro", "comandi_comprimi", "prossimo_tentativo", "nome_cartella_gioco",
+    "_coda_del_nome", "tipo_video_dai_byte", errore=ErroreClip,
+)

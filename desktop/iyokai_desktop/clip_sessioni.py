@@ -39,7 +39,7 @@ class Sessioni:
 
     # ------------------------------------------------ percorsi
     def _cartella_di(self, id_: str) -> Path:
-        if not isinstance(id_, str) or not _ID.match(id_):
+        if not isinstance(id_, str) or not _ID.fullmatch(id_):
             raise ErroreClip("sessione_non_trovata")
         return self.cartella / id_
 
@@ -63,7 +63,7 @@ class Sessioni:
         provvisorio.replace(percorso)
 
     def _vista(self, id_: str, dati: dict) -> dict:
-        segmenti = [n for n in dati["segmenti"] if isinstance(n, str) and clip._SEGMENTO.match(n)]
+        segmenti = [n for n in dati["segmenti"] if isinstance(n, str) and clip._SEGMENTO.fullmatch(n)]
         return {
             "id": id_, "creata": str(dati.get("creata") or ""), "gioco": str(dati.get("gioco") or ""), "fps": int(dati.get("fps") or 60),
             "segmenti": segmenti, "durata": len(segmenti) * SEGMENTO, "aperta": bool(dati.get("aperta")),

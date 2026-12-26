@@ -6,10 +6,15 @@ publish.workspace = true
 
 [dependencies]
 iyac-analisi = { path = "../../../ac_driver/rust/analisi" }
+aes-gcm = "0.11"
 base64 = "0.22"
 ed25519-dalek = { version = "3", default-features = false }
+getrandom = "0.4"
+hmac = "0.13"
+regex-lite = "0.1"
 serde_json = { version = "1", features = ["preserve_order"] }
 sha2 = "0.11"
+unicode-properties = { version = "0.1", default-features = false, features = ["general-category"] }
 
 [lints]
 workspace = true

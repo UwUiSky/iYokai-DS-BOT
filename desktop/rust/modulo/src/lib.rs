@@ -5,7 +5,10 @@
 //! Funzioni coperte: D237, #189
 #![forbid(unsafe_code)]
 
+mod clip;
 mod conversioni;
+mod regole;
+mod tornei;
 
 use pyo3::create_exception;
 use pyo3::exceptions::PyValueError;
@@ -23,6 +26,12 @@ mod iyokai_nativo {
 
     #[pymodule_export]
     use super::Errore;
+    #[pymodule_export]
+    use super::clip::{clip, clip_editor, clip_galleria};
+    #[pymodule_export]
+    use super::regole::{impostazioni, libreria, notifiche, presenza};
+    #[pymodule_export]
+    use super::tornei::{tornei, tornei_pacchetto, tornei_punteggio, tornei_sessione};
 
     #[pymodule]
     mod cartella_sicura {

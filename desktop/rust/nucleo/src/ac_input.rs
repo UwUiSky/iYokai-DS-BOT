@@ -7,7 +7,7 @@ use iyac_analisi::movimento::DISPOSITIVI_MAX;
 pub use iyac_analisi::movimento::{Movimento, RISULTATO_BYTE, Statistiche};
 use iyac_analisi::testi;
 
-use crate::numeri;
+use crate::testo::numeri;
 
 const MAGIA: u32 = 0x314E_4941; // "AIN1"
 const DURATA_MAX_MS: u32 = 60_000;

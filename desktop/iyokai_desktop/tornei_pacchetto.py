@@ -26,7 +26,7 @@ from pathlib import Path
 from .aggiornamenti import MAX_DIMENSIONE_INSTALLATORE, _PERCORSO, ErroreAggiornamento, verifica_firma
 from .ac_avvio import ErroreAc
 from .chiave_rilasci import CHIAVE_PUBBLICA
-from . import cartella_sicura
+from . import cartella_sicura, nativo
 
 MAX_FILE_PACCHETTO = 20
 MAX_VOCI_ZIP = 200
@@ -40,19 +40,14 @@ _NOME_ZIP = re.compile(r"[A-Za-z0-9._-]{1,64}(/[A-Za-z0-9._-]{1,64}){0,3}")
 def _file_valido(v) -> bool:
     """Un file del pacchetto: percorso del rilascio, impronta, peso e nome sicuro (lo zip del pacchetto, o un eseguibile)."""
     return (
-        isinstance(v, dict) and isinstance(v.get("percorso"), str) and bool(_PERCORSO.match(v["percorso"])) and ".." not in v["percorso"]
+        isinstance(v, dict) and isinstance(v.get("percorso"), str) and bool(_PERCORSO.fullmatch(v["percorso"])) and ".." not in v["percorso"]
         and isinstance(v.get("sha256"), str) and bool(_SHA.fullmatch(v["sha256"]))
         and type(v.get("dimensione")) is int and 0 < v["dimensione"] <= MAX_DIMENSIONE_INSTALLATORE
         and isinstance(v.get("nome"), str) and bool(re.fullmatch(r"[A-Za-z0-9._-]{1,64}\.(zip|exe)", v["nome"]))
     )
 
 
-def leggi_pacchetto(risposta, torneo: int, chiave: str | None = None) -> dict:
-    """
-    Il manifesto della risposta, solo se la firma vale, è di questo torneo, ha da 1 a 20 file validi e le impronte `installati` (da dare alla
-    pulizia). Il `nonce` è della risposta, non del manifesto. Errori: `pacchetto_non_valido`, `pacchetto_firma_non_valida`, `pacchetto_torneo_diverso`.
-    """
-    chiave = CHIAVE_PUBBLICA if chiave is None else chiave
+def _controlla_pacchetto(risposta, torneo: int, chiave: str) -> None:
     if not chiave:
         raise ErroreAggiornamento("nessuna_chiave")
     if not isinstance(risposta, dict):
@@ -76,7 +71,16 @@ def leggi_pacchetto(risposta, torneo: int, chiave: str | None = None) -> dict:
         raise ErroreAggiornamento("pacchetto_non_valido")
     if any(contenuto.get(p) != v for p, v in installati.items()):
         raise ErroreAggiornamento("pacchetto_non_valido")
-    return manifesto
+
+
+def leggi_pacchetto(risposta, torneo: int, chiave: str | None = None) -> dict:
+    """
+    Il manifesto della risposta, solo se la firma vale, è di questo torneo, ha da 1 a 20 file validi e le impronte `installati` (da dare alla
+    pulizia). Il `nonce` è della risposta, non del manifesto. Errori: `pacchetto_non_valido`, `pacchetto_firma_non_valida`, `pacchetto_torneo_diverso`.
+    """
+    chiave = CHIAVE_PUBBLICA if chiave is None else chiave
+    _controlla_pacchetto(risposta, torneo, chiave)
+    return risposta["manifesto"]
 
 
 def scarica_pacchetto(servizio, ac, torneo: int, cartella: Path, chiave: str | None = None, avanzamento=None, fermati=None) -> dict:
@@ -134,19 +138,22 @@ def estrai(archivio: Path, cartella: Path, contenuto: dict) -> Path:
     return cartella
 
 
-def desktop_installato(exe: str | None, ambiente=None) -> str:
-    """
-    SC4-6: il programma che il servizio ammette sulla pipe è SOLO `iYokai.exe` sotto `%ProgramFiles%\\iYokai` (cartella scrivibile solo
-    dagli amministratori). Mai `python.exe` (Desktop lanciato dai sorgenti: ogni script di ogni utente passerebbe il controllo).
-    Torna il percorso normalizzato o `ErroreAc("desktop_non_installato")`.
-    """
-    programmi = (ambiente if ambiente is not None else os.environ).get("ProgramFiles") or ""
+def _desktop_installato(exe: str | None, programmi: str) -> str:
     if not isinstance(exe, str) or not exe or "\x00" in exe or not programmi:
         raise ErroreAc("desktop_non_installato")
     atteso = ntpath.normcase(ntpath.join(ntpath.normpath(programmi), "iYokai", "iYokai.exe"))
     if ".." in exe.replace("/", "\\").split("\\") or ntpath.normcase(ntpath.normpath(exe)) != atteso:
         raise ErroreAc("desktop_non_installato")
     return ntpath.normpath(exe)
+
+
+def desktop_installato(exe: str | None, ambiente=None) -> str:
+    """
+    SC4-6: il programma che il servizio ammette sulla pipe è SOLO `iYokai.exe` sotto `%ProgramFiles%\\iYokai` (cartella scrivibile solo
+    dagli amministratori). Mai `python.exe` (Desktop lanciato dai sorgenti: ogni script di ogni utente passerebbe il controllo).
+    Torna il percorso normalizzato o `ErroreAc("desktop_non_installato")`.
+    """
+    return _desktop_installato(exe, (ambiente if ambiente is not None else os.environ).get("ProgramFiles") or "")
 
 
 def installa(archivio: Path, contenuto: dict, desktop_exe: str | None = None, lancia=subprocess.run, powershell: str | None = None) -> None:
@@ -165,3 +172,7 @@ def installa(archivio: Path, contenuto: dict, desktop_exe: str | None = None, la
         raise ErroreAc("installazione_non_riuscita") from None
     if r.returncode != 0:
         raise ErroreAc("installazione_non_riuscita")
+
+
+nativo.usa(globals(), "_controlla_pacchetto", errore=ErroreAggiornamento)
+nativo.usa(globals(), "_desktop_installato", errore=ErroreAc)

@@ -18,6 +18,8 @@ from collections.abc import Callable
 from pathlib import Path
 from threading import Event
 
+from . import nativo
+
 MIN_TESTO, MAX_TESTO = 2, 128
 MAX_BOTTONI = 2
 MAX_ETICHETTA = 32
@@ -68,7 +70,7 @@ def _bottone(voce) -> dict:
     return {"label": etichetta, "url": url}
 
 
-def costruisci(attivita: dict, adesso: Callable[[], float] = time.time) -> dict:
+def _costruisci(attivita: dict, adesso: int) -> dict:
     """
     Da ciò che scrive la persona (`details`, `state`, `large_image`, `large_text`, `small_image`, `small_text`,
     `bottoni`, `timer`) all'attività di Discord. Campi vuoti si saltano; troppo lunghi o storti = ErrorePresenza.
@@ -97,7 +99,7 @@ def costruisci(attivita: dict, adesso: Callable[[], float] = time.time) -> dict:
         risultato["buttons"] = [_bottone(b) for b in bottoni]
     timer = attivita.get("timer")
     if timer == "avvio":
-        risultato["timestamps"] = {"start": int(adesso())}
+        risultato["timestamps"] = {"start": adesso}
     elif timer:
         try:
             secondi = int(timer)
@@ -105,10 +107,14 @@ def costruisci(attivita: dict, adesso: Callable[[], float] = time.time) -> dict:
             raise ErrorePresenza("timer_non_valido") from None
         if not 1 <= secondi <= 7 * 24 * 3600:
             raise ErrorePresenza("timer_non_valido")
-        risultato["timestamps"] = {"end": int(adesso()) + secondi}
+        risultato["timestamps"] = {"end": adesso + secondi}
     if not risultato:
         raise ErrorePresenza("attivita_vuota")
     return risultato
+
+
+def costruisci(attivita: dict, adesso: Callable[[], float] = time.time) -> dict:
+    return _costruisci(attivita, int(adesso()))
 
 
 class ArchivioProfili:
@@ -139,7 +145,7 @@ class ArchivioProfili:
 
     def salva(self, nome: str, attivita: dict) -> None:
         """Salva solo se la costruzione riesce: un profilo salvato si può sempre usare."""
-        if not _NOME.match(nome or ""):
+        if not _NOME.fullmatch(nome or ""):
             raise ErrorePresenza("nome_profilo_non_valido")
         costruisci(attivita)
         dati = self._leggi()
@@ -181,3 +187,6 @@ def ruota(cliente, attivita: list[dict], intervallo: int, fermati: Event, giri: 
         except Exception:  # noqa: BLE001 - Discord già chiuso: nulla da togliere
             pass
     return fatti
+
+
+nativo.usa(globals(), "_costruisci", errore=lambda testo: ErrorePresenza(*testo.split(":")))

@@ -22,7 +22,7 @@ import shutil
 import socket
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import urllib.parse
 import webbrowser
@@ -30,13 +30,13 @@ from threading import Event, Lock
 
 from .impronta_pc import impronta_pc
 from . import cartella_sicura, tornei_elevazione
-from . import aggiornamenti, appunti, clip, clip_editor, clip_windows, integrita, notifiche, presenza, rpc_avanzato
+from . import aggiornamenti, appunti, clip, clip_editor, clip_windows, integrita, nativo, notifiche, presenza, rpc_avanzato
 from .clip import ErroreClip
 from .clip_editor import Selezione
 from .clip_galleria import MAX_CLIP_IN_ELENCO, Galleria, titolo_valido
 from .clip_registratore import Registratore, Strumenti, spazio_libero_normale, trova_ffmpeg
 from .clip_sessioni import Sessioni
-from .impostazioni import ErroreImpostazioni, Impostazioni, indirizzo_valido
+from .impostazioni import ErroreImpostazioni, Impostazioni, dividi_indirizzo, indirizzo_valido
 from .ipc import ClienteIPC
 from .tornei import Tornei
 from .servizio import ErroreServizio, Servizio, scarica_anteprima
@@ -63,6 +63,7 @@ MOTIVI_CONOSCIUTI = (
     "comando_spento", "utente_ignorato", "canale_vietato", "canale_non_permesso", "ruolo_richiesto",
 )
 ATTESA_ACCOPPIAMENTO = 15  # secondi per ogni richiesta d'attesa all'esito (il servizio ne accetta fino a 20)
+_EPOCA = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 
 def nuovo_codice_dispositivo() -> str:
@@ -77,7 +78,7 @@ def impronta(codice: str) -> str:
 def nome_valido(testo: str | None) -> str:
     """Il nome del dispositivo (1-40 caratteri: lettere, cifre, spazio, `.()-_`). Solleva `nome_non_valido`."""
     nome = " ".join((testo or "").split())
-    if not 0 < len(nome) <= MAX_NOME or not _NOME.match(nome):
+    if not 0 < len(nome) <= MAX_NOME or not _NOME.fullmatch(nome):
         raise ErroreImpostazioni("nome_non_valido")
     return nome
 
@@ -102,7 +103,7 @@ def pagina_del_pannello(base: str, url: str) -> str:
     pagina https del nostro dominio. Errore: `indirizzo_pannello_non_valido`.
     """
     errore = ErroreServizio("indirizzo_pannello_non_valido")
-    parti, origine = urllib.parse.urlsplit(url or ""), urllib.parse.urlsplit(base or "")
+    parti, origine = dividi_indirizzo(url or ""), dividi_indirizzo(base or "")
     if parti.scheme != "https" or origine.scheme != "https" or parti.netloc.lower() != origine.netloc.lower() or parti.username or parti.fragment:
         raise errore
     percorso = urllib.parse.unquote(parti.path)
@@ -113,7 +114,7 @@ def pagina_del_pannello(base: str, url: str) -> str:
 
 def origine_del_pannello(base: str) -> str:
     """`https://host[:porta]/` in minuscolo, o `""` se l'indirizzo del servizio non è un sito https semplice: la vista allora non lascia navigare."""
-    parti = urllib.parse.urlsplit(base or "")
+    parti = dividi_indirizzo(base or "")
     if parti.scheme != "https" or not parti.hostname or parti.username or parti.password:
         return ""
     return f"https://{parti.netloc.lower()}/"
@@ -124,7 +125,7 @@ def navigazione_consentita(base: str, url: str) -> bool:
     origine = origine_del_pannello(base)
     if not origine or not isinstance(url, str) or len(url) > 4000:
         return False
-    parti = urllib.parse.urlsplit(url)
+    parti = dividi_indirizzo(url)
     return parti.scheme == "https" and not parti.username and not parti.password and f"https://{parti.netloc.lower()}/" == origine
 
 
@@ -132,7 +133,7 @@ def link_esterno_valido(link) -> str | None:
     """Un link che esce dal pannello e si apre nel browser di sistema: solo https, senza utente, corto, senza caratteri di controllo."""
     if not isinstance(link, str) or not link or len(link) > 2000 or any(ord(c) < 32 or ord(c) == 127 for c in link):
         return None
-    parti = urllib.parse.urlsplit(link)
+    parti = dividi_indirizzo(link)
     return link if parti.scheme == "https" and parti.hostname and not parti.username and not parti.password else None
 
 
@@ -161,7 +162,7 @@ def url_griglia(base: str, canali: list[tuple[str, str]]) -> str:
 
 def link_piattaforma_valido(link) -> str | None:
     """Il link «Apri su Twitch» / «Apri su Kick»: solo https dei due siti, altrimenti None."""
-    parti = urllib.parse.urlsplit(link) if isinstance(link, str) else None
+    parti = dividi_indirizzo(link) if isinstance(link, str) else None
     host = (parti.hostname or "").lower() if parti else ""
     if not parti or parti.scheme != "https" or parti.username or not any(host == s or host == "www." + s for s in _SITI_STREAMER):
         return None
@@ -173,15 +174,20 @@ def link_canale(piattaforma: str, canale: str) -> str:
     return f"https://www.twitch.tv/{canale}" if piattaforma == "twitch" else f"https://kick.com/{canale}"
 
 
-def minuti_in_onda(iniziata, ora: datetime | None = None) -> int | None:
-    """Da quanti minuti è in onda una diretta (ISO 8601 con o senza «Z»). None se la data manca o non si legge."""
+def _minuti_in_onda(iniziata: str, ora: int) -> int | None:
+    """`ora`: microsecondi dal 1970."""
     try:
-        inizio = datetime.fromisoformat(str(iniziata).replace("Z", "+00:00"))
+        inizio = datetime.fromisoformat(iniziata.replace("Z", "+00:00"))
     except ValueError:
         return None
     if inizio.tzinfo is None:
         inizio = inizio.replace(tzinfo=timezone.utc)
-    return max(0, int(((ora or datetime.now(timezone.utc)) - inizio).total_seconds() // 60))
+    return max(0, (ora - (inizio - _EPOCA) // timedelta(microseconds=1)) // 60_000_000)
+
+
+def minuti_in_onda(iniziata, ora: datetime | None = None) -> int | None:
+    """Da quanti minuti è in onda una diretta (ISO 8601 con o senza «Z»). None se la data manca o non si legge."""
+    return _minuti_in_onda(str(iniziata), ((ora or datetime.now(timezone.utc)) - _EPOCA) // timedelta(microseconds=1))
 
 
 class ErroreComando(Exception):
@@ -1058,3 +1064,12 @@ class Programma:
     @staticmethod
     def funzioni_da_attivare() -> list[tuple[str, str, str]]:
         return list(rpc_avanzato.elenco())
+
+
+nativo.usa(
+    globals(), "nuovo_codice_dispositivo", "impronta", "origine_del_pannello", "navigazione_consentita", "link_esterno_valido", "link_piattaforma_valido",
+    "_minuti_in_onda", "cerca_comandi",
+)
+nativo.usa(globals(), "nome_valido", "url_wiki", errore=ErroreImpostazioni)
+nativo.usa(globals(), "pagina_del_pannello", "url_griglia", errore=ErroreServizio)
+nativo.usa(globals(), "testo_del_comando", errore=lambda testo: ErroreComando(*testo.split(":", 1)))

@@ -57,7 +57,7 @@ class Archivio:
         self._ora = ora
 
     def cartella(self, match_id: str) -> Path:
-        if not _ID.match(str(match_id)):
+        if not _ID.fullmatch(str(match_id)):
             raise ErroreClip("match_non_valido")
         return self.radice / str(match_id)
 
@@ -78,7 +78,7 @@ class Archivio:
     def elenco(self) -> list[dict]:
         if not self.radice.is_dir():
             return []
-        trovati = [self.leggi(c.name) for c in sorted(self.radice.iterdir()) if c.is_dir() and _ID.match(c.name)]
+        trovati = [self.leggi(c.name) for c in sorted(self.radice.iterdir()) if c.is_dir() and _ID.fullmatch(c.name)]
         return [m for m in trovati if m]
 
     def usato(self) -> int:

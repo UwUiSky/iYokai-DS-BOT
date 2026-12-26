@@ -14,7 +14,7 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
-from . import cartella_sicura
+from . import cartella_sicura, nativo
 from .clip import ErroreClip, nome_cartella_gioco, nome_file_clip
 
 MAX_TITOLO = 100
@@ -109,3 +109,6 @@ class Galleria:
 
     def copia_come(self, sorgente: Path | str, destinazione: Path) -> None:
         shutil.copyfile(self._dentro(sorgente), destinazione)
+
+
+nativo.usa(globals(), "titolo_valido", errore=ErroreClip)

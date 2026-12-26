@@ -16,12 +16,12 @@ import sys
 import webbrowser
 
 from .impostazioni import lingua_base
-from . import cartella_sicura
+from . import cartella_sicura, nativo
 from .servizio import ErroreServizio, Servizio
 
 MAX_TITOLO = 80
 MAX_TESTO = 200
-_LINK_DISCORD = re.compile(r"^https://discord\.com/channels/(\d{1,20}|@me)/\d{1,20}/\d{1,20}$")
+_LINK_DISCORD = re.compile(r"https://discord\.com/channels/([0-9]{1,20}|@me)/[0-9]{1,20}/[0-9]{1,20}")
 
 TESTI = {
     "it": {
@@ -58,7 +58,7 @@ def titolo_evento(evento: dict, lingua: str = "it") -> str:
 
 def link_valido(link: str | None) -> str | None:
     """Il link solo se è un messaggio di Discord: il programma non apre altro."""
-    return link if link and _LINK_DISCORD.match(link) else None
+    return link if link and _LINK_DISCORD.fullmatch(link) else None
 
 
 def comando_notifica(titolo: str, testo: str, piattaforma: str | None = None) -> tuple[list[str], dict[str, str]]:
@@ -125,3 +125,6 @@ def avvisi_in_ascolto(servizio: Servizio, impostazioni, fermati, invia=invia_not
             if errore.codice == "token_non_valido":
                 raise
             fermati.wait(passo_errore)
+
+
+nativo.usa(globals(), "canale_dall_avviso", "link_valido")
