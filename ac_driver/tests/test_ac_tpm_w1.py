@@ -9,6 +9,7 @@ NCryptCreateClaim (AUTHORITY_AND_SUBJECT) solo se è nel TPM, quote su H(nonce |
 from __future__ import annotations
 
 import hashlib
+import re
 import struct
 import sys
 from pathlib import Path
@@ -112,3 +113,60 @@ def test_il_corpo_e_il_testo_prima_della_sezione_tpm():
 @pytest.mark.skipif(cc.MINGW is None, reason="mingw non installato")
 def test_i_file_cambiati_compilano_con_mingw():
     assert cc.controlla_servizio(["tpm.c", "tpm_analisi.c", "cripto.c", "rapporto.c", "main.c", "pipe.c", "pulizia.c"]) == []
+
+
+JSON_C = r'''
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+typedef int BOOL; typedef unsigned char BYTE; typedef unsigned short WCHAR;
+#define TRUE 1
+#define FALSE 0
+#define ZeroMemory(p, n) memset(p, 0, n)
+#define SecureZeroMemory(p, n) memset(p, 0, n)
+#define CopyMemory memcpy
+#define HeapAlloc(h, f, n) calloc(1, n)
+#define HeapFree(h, f, p) free(p)
+typedef struct { char *data; size_t cap, len; BOOL overflow; } IYAC_JSON;
+void IyacJsonStr(IYAC_JSON *j, const char *bytes, size_t maxBytes);
+void IyacHexEncode(const BYTE *bytes, size_t count, char *out);
+%s
+int main(void)
+{
+    static BYTE b[8192];
+    size_t misure[] = { 0, 1, 64, 65, 300, 8192 }, i;
+    IYAC_JSON j;
+    for (i = 0; i < sizeof(b); i++) b[i] = (BYTE)(i * 7 + i / 256);
+    for (i = 0; i < 6; i++) { IyacJsonInit(&j, 20000); IyacJsonHex(&j, b, misure[i]); printf("%%s\n", j.data); IyacJsonFree(&j); }
+    IyacJsonInit(&j, 100); IyacJsonHex(&j, b, 300); printf("%%d\n", j.overflow);
+    return 0;
+}
+'''
+
+
+@pytest.mark.skipif(cc.GCC is None, reason="gcc non installato")
+def test_i_blocchi_del_tpm_escono_interi():
+    """EK, AIK, quote e certificati passano i 64 byte: un taglio qui spegne tutta la prova del TPM."""
+    json_c = ct.sorgente("servizio/json.c").replace('#include "iyac_servizio.h"', "")
+    *testi, oltre = cc.esegui_nativo(JSON_C % json_c).split()
+    grezzo = bytes((i * 7 + i // 256) & 0xFF for i in range(8192))
+    assert testi == [f'"{grezzo[:n].hex()}"' for n in (0, 1, 64, 65, 300, 8192)] and oltre == "1"
+
+
+def test_il_server_conosce_ogni_campo_del_rapporto():
+    """Un campo scritto dal servizio e non noto al server si perde e segna «campi sconosciuti» a tutti."""
+    from core.ac_rapporto_logic import _SPEC
+
+    def nomi(spec) -> set[str]:
+        if isinstance(spec, dict):
+            return set(spec).union(*(nomi(v) for v in spec.values()))
+        return set().union(*(nomi(v) for v in spec)) if isinstance(spec, tuple) else set()
+
+    altrove = {"pipe.c", "pulizia.c", "sessione.c", "torneo.c", "autocontrollo.c", "json.c"}   # risposte ai comandi, non il rapporto
+    scritti: set[str] = set()
+    for f in sorted((ct.RADICE / "servizio").glob("*.c")):
+        if f.name not in altrove:
+            testo = f.read_text(encoding="utf-8")
+            scritti |= set(re.findall(r'(?:IyacJsonKey|IyacTpmBlob)\(\w+, "(\w+)"', testo)) | set(re.findall(r'\\"(\w+)\\":', testo))
+    assert len(scritti) > 200
+    assert scritti - nomi(_SPEC) == {"attiva", "codice", "segreto"}   # la risposta di ATTIVA

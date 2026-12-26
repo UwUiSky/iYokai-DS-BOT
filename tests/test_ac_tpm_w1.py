@@ -87,6 +87,13 @@ def test_la_catena_intera_e_attestata_senza_segnali():
     assert valuta(rapporto_w1(chiave_attestata=certificazione(blob_pcp=False))).attestata       # TPM2B_PUBLIC senza intestazione PCP
 
 
+def test_la_catena_regge_il_passaggio_dallo_schema_del_server():
+    from core.anticheat.ac_rapporto_logic import _SPEC, _Conto, _pulisci_valore
+    r, conto = rapporto_w1(), _Conto()
+    r["tpm"] = _pulisci_valore(_SPEC["tpm"], r["tpm"], conto)
+    assert conto.scartati == 0 and valuta(r).attestata
+
+
 @pytest.mark.parametrize("rotta", [
     {"extra": b"\x01" * 20},                                                     # nonce di un altro rapporto
     {"firma_con": rsa.generate_private_key(public_exponent=65537, key_size=2048)},   # firmata da un'altra chiave

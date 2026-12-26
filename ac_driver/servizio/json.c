@@ -160,14 +160,17 @@ void IyacHexEncode(const BYTE *bytes, size_t count, char *out)
     out[2 * count] = '\0';
 }
 
+/* Tutti i byte, anche i blocchi del TPM di qualche KB: a gruppi, il tetto è solo quello del testo. */
 void IyacJsonHex(IYAC_JSON *j, const BYTE *bytes, size_t count)
 {
     char buf[2 * 64 + 1];
-    if (count > 64) {
-        count = 64;
-    }
-    IyacHexEncode(bytes, count, buf);
     IyacJsonPutChar(j, '"');
-    IyacJsonRaw(j, buf);
+    while (count > 0) {
+        size_t n = count > 64 ? 64 : count;
+        IyacHexEncode(bytes, n, buf);
+        IyacJsonPutBytes(j, buf, 2 * n);
+        bytes += n;
+        count -= n;
+    }
     IyacJsonPutChar(j, '"');
 }

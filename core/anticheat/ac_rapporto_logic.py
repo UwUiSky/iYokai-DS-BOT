@@ -139,7 +139,8 @@ _SPEC = {
     # EK pubblico e certificato EK, costruttore e firmware, impronte SHA-256 degli eventi dei PCR 0-7 dal log TCG.
     "tpm": ("?", {
         "presente": "b", "versione": "?u", "interfaccia": "?u", "produttore": "?u", "vendor": "?s20", "firmware": "?u",
-        "ek_pub": "?x2048", "ek_certificato": "?x8192", "aik": "?x4096", "dichiarazione": "?x8192", "errore": "?u", "stato": "?u",
+        "ek_pub": "?x2048", "ek_certificato": "?x8192", "aik": "?x8192", "dichiarazione": "?x8192",
+        "chiave_attestata": "?x8192", "errore": "?u", "stato": "?u",
         "log_algoritmo": "?u", "log_localita": "?u", "log_troncato": "b",
         "log_eventi": ("l", 1024, {"pcr": "u", "d": "h"}),
     }),
