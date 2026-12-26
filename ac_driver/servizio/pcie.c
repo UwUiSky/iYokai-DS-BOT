@@ -184,7 +184,7 @@ static void IyacJsonBitSegnali(IYAC_JSON *j, unsigned maschera)
 {
     unsigned bit;
     IyacJsonRaw(j, "[");
-    for (bit = 1; bit != 0 && bit <= IYAC_PCIE_S_SENZA_CATENA; bit <<= 1) {
+    for (bit = 1; bit != 0 && bit <= IYAC_PCIE_S_ROM_ACCESA; bit <<= 1) {
         if (maschera & bit) {
             IyacJsonItem(j);
             IyacJsonStr(j, IyacPcieNomeSegnale(bit), 48);

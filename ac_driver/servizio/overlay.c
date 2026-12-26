@@ -304,6 +304,21 @@ static void IyacOvProprietari(const IYAC_HANDLE_TABLE_EX *tab, PVOID oggetto, IY
     }
 }
 
+/* Il nostro handle porta l'indirizzo dell'oggetto: lo stesso dei processi che lo tengono. */
+static void IyacOvRiconosci(const IYAC_HANDLE_TABLE_EX *tab, HANDLE nostro, IYAC_OV_TROVATO *t)
+{
+    ULONG_PTR j;
+    for (j = 0; j < tab->NumberOfHandles; j++) {
+        const IYAC_HANDLE_EX *e = &tab->Handles[j];
+        if (e->UniqueProcessId != GetCurrentProcessId() || e->HandleValue != (ULONG_PTR)nostro) continue;
+        if (e->Object == NULL) return;   /* Windows 11 24H2 può nascondere gli indirizzi: a zero sembrerebbero tutti lo stesso oggetto */
+        t->apribile = TRUE;
+        IyacOvProprietari(tab, e->Object, t, IyacOverlayCercaNome(&g_ov.dati, t->overlay));
+        return;
+    }
+}
+
+/* Prima si aprono gli oggetti, poi si legge la tabella degli handle: così i nostri ci sono e dicono quale oggetto è. */
 static void IyacOvScansioneOggetti(void)
 {
     HMODULE nt = GetModuleHandleW(L"ntdll.dll");
@@ -313,7 +328,8 @@ static void IyacOvScansioneOggetti(void)
     IYAC_NT_OPEN_OBJ open_sez, open_ev, open_mu;
     IYAC_HANDLE_TABLE_EX *tab = NULL;
     BYTE *buf;
-    HANDLE dir[2] = { NULL, NULL };
+    HANDLE dir[2] = { NULL, NULL }, aperti[IYAC_OV_TROVATI_MAX] = { NULL };
+    BOOL letta;
     WCHAR dirNome[2][64], base[2][96];
     DWORD sessione = WTSGetActiveConsoleSessionId(), d;
 
@@ -329,9 +345,8 @@ static void IyacOvScansioneOggetti(void)
     open_mu = (IYAC_NT_OPEN_OBJ)(void *)GetProcAddress(nt, "NtOpenMutant");
     if (!qsi || !opd || !qdir || !open_sez || !open_ev || !open_mu || sessione == 0xFFFFFFFFul) { g_ov.scansioniFallite++; return; }
 
-    if (!IyacOvTabellaHandle(qsi, &tab)) { g_ov.scansioniFallite++; return; }
     buf = (BYTE *)HeapAlloc(GetProcessHeap(), 0, IYAC_OV_DIR_BUFFER);
-    if (buf == NULL) { HeapFree(GetProcessHeap(), 0, tab); g_ov.scansioniFallite++; return; }
+    if (buf == NULL) { g_ov.scansioniFallite++; return; }
 
     wcscpy_s(dirNome[0], 64, L"\\BaseNamedObjects");
     swprintf_s(dirNome[1], 64, L"\\Sessions\\%lu\\BaseNamedObjects", sessione);
@@ -368,8 +383,6 @@ static void IyacOvScansioneOggetti(void)
                     const IYAC_OV_OGGETTO *o = &g_ov.dati.oggetti[k];
                     HANDLE h = NULL;
                     IYAC_OV_TROVATO *t;
-                    ULONG_PTR j;
-                    BOOL aperto;
                     if (o->tipo != tipo || !IyacOverlayCorrisponde(o->modello, nomeUtf8)) continue;
                     t = &g_ov.trovati[g_ov.nTrovati];
                     ZeroMemory(t, sizeof(*t));
@@ -377,17 +390,8 @@ static void IyacOvScansioneOggetti(void)
                     strcpy_s(t->oggetto, sizeof(t->oggetto), nomeUtf8);
                     t->tipo = tipo;
                     swprintf_s(pieno, 256, L"%ls%ls", base[d], nomeW);
-                    aperto = IyacOvApri(tipo == IYAC_OV_SEZIONE ? open_sez : tipo == IYAC_OV_EVENTO ? open_ev : open_mu, pieno, &h);
-                    if (aperto) {
-                        /* Il nostro handle porta l'indirizzo dell'oggetto: lo stesso dei processi che lo tengono. */
-                        for (j = 0; j < tab->NumberOfHandles; j++) {
-                            if (tab->Handles[j].UniqueProcessId == GetCurrentProcessId() && tab->Handles[j].HandleValue == (ULONG_PTR)h) {
-                                t->apribile = TRUE;
-                                IyacOvProprietari(tab, tab->Handles[j].Object, t, IyacOverlayCercaNome(&g_ov.dati, o->nome));
-                                break;
-                            }
-                        }
-                        CloseHandle(h);
+                    if (IyacOvApri(tipo == IYAC_OV_SEZIONE ? open_sez : tipo == IYAC_OV_EVENTO ? open_ev : open_mu, pieno, &h)) {
+                        aperti[g_ov.nTrovati] = h;
                     } else {
                         g_ov.nonApribili++;
                     }
@@ -400,6 +404,18 @@ static void IyacOvScansioneOggetti(void)
         CloseHandle(dir[d]);
     }
     HeapFree(GetProcessHeap(), 0, buf);
+    letta = IyacOvTabellaHandle(qsi, &tab);
+    for (d = 0; d < g_ov.nTrovati; d++) {
+        if (aperti[d] == NULL) continue;
+        if (letta) IyacOvRiconosci(tab, aperti[d], &g_ov.trovati[d]);
+        CloseHandle(aperti[d]);
+    }
+    if (!letta) {
+        g_ov.nTrovati = 0;
+        g_ov.nonApribili = 0;
+        g_ov.scansioniFallite++;
+        return;
+    }
     HeapFree(GetProcessHeap(), 0, tab);
     g_ov.scansioni++;
     g_ov.scansioneOk = TRUE;
@@ -450,6 +466,14 @@ static void IyacOvSegnale(const char **s, int *n, int max, const char *nome)
     if (*n < max) s[(*n)++] = nome;
 }
 
+/* Nomi di processi e oggetti letti da Windows: sono UTF-8, possono avere accenti o altri alfabeti. */
+static void IyacOvTesto(IYAC_JSON *j, const char *utf8)
+{
+    WCHAR w[IYAC_OV_CAMPO];
+    if (MultiByteToWideChar(CP_UTF8, 0, utf8, -1, w, ARRAYSIZE(w)) <= 0) w[0] = L'\0';
+    IyacJsonStrW(j, w, ARRAYSIZE(w));
+}
+
 void IyacOverlayScrivi(IYAC_JSON *j, const char **segnali, int *n, int max)
 {
     DWORD i, k;
@@ -481,7 +505,7 @@ void IyacOverlayScrivi(IYAC_JSON *j, const char **segnali, int *n, int max)
     IyacJsonKey(j, "cliente");
     IyacJsonRaw(j, "{");
     IyacJsonKey(j, "letto"); IyacJsonBool(j, g_ov.clienteLetto);
-    IyacJsonKey(j, "overlay_spento"); if (g_ov.clienteSpento >= 0) IyacJsonBool(j, g_ov.clienteSpento == 1); else IyacJsonNull(j);
+    IyacJsonKey(j, "overlay_spento"); if (g_ov.clienteLetto && g_ov.clienteSpento >= 0) IyacJsonBool(j, g_ov.clienteSpento == 1); else IyacJsonNull(j);
     IyacJsonKey(j, "voci");
     IyacJsonRaw(j, "[");
     for (i = 0; i < g_ov.cliente.n; i++) {
@@ -533,7 +557,7 @@ void IyacOverlayScrivi(IYAC_JSON *j, const char **segnali, int *n, int max)
         IyacJsonItem(j);
         IyacJsonRaw(j, "{");
         IyacJsonKey(j, "overlay"); IyacJsonStr(j, t->overlay, IYAC_OV_CAMPO);
-        IyacJsonKey(j, "oggetto"); IyacJsonStr(j, t->oggetto, IYAC_OV_CAMPO);
+        IyacJsonKey(j, "oggetto"); IyacOvTesto(j, t->oggetto);
         IyacJsonKey(j, "tipo"); IyacJsonUInt(j, t->tipo);
         IyacJsonKey(j, "apribile"); IyacJsonBool(j, t->apribile);
         IyacJsonKey(j, "proprietari");
@@ -542,7 +566,7 @@ void IyacOverlayScrivi(IYAC_JSON *j, const char **segnali, int *n, int max)
             IyacJsonItem(j);
             IyacJsonRaw(j, "{");
             IyacJsonKey(j, "pid"); IyacJsonUInt(j, t->pid[k]);
-            IyacJsonKey(j, "exe"); IyacJsonStr(j, t->exe[k], IYAC_OV_CAMPO);
+            IyacJsonKey(j, "exe"); IyacOvTesto(j, t->exe[k]);
             IyacJsonKey(j, "estraneo"); IyacJsonBool(j, t->estraneo[k]);
             IyacJsonRaw(j, "}");
             if (t->estraneo[k]) IyacOvSegnale(segnali, n, max, "overlay_toccato_da_estraneo");

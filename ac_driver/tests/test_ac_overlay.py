@@ -135,7 +135,9 @@ def test_tutto_parte_solo_a_torneo_aperto():
 
 def test_gli_oggetti_si_aprono_con_permessi_minimi_e_si_chiudono():
     scansione = ct.corpo_funzione(OV, "IyacOvScansioneOggetti")
-    assert "CloseHandle(h)" in scansione and "HeapFree(GetProcessHeap(), 0, tab)" in scansione
+    assert "CloseHandle(aperti[d])" in scansione and "HeapFree(GetProcessHeap(), 0, tab)" in scansione
+    # La tabella si legge dopo aver aperto gli oggetti: letta prima, i nostri handle non ci sono e nessuno si riconosce mai.
+    assert scansione.index("IyacOvApri(") < scansione.index("IyacOvTabellaHandle(")
     apri = ct.corpo_funzione(OV, "IyacOvApri")
     assert "apri(h, 0, &oa)" in apri                     # nessun permesso richiesto: serve solo l'indirizzo dell'oggetto
     assert "IYAC_OV_TABELLA_MAX" in OV and "IYAC_OV_TROVATI_MAX" in OV

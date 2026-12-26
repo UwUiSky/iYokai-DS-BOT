@@ -164,8 +164,8 @@ static int IyacPulPeH(HANDLE h)
     return 1;
 }
 
-/* Percorso per il rapporto: senza \\?\, UTF-8, il nome utente dopo \Users\ diventa «*». FALSE se troppo lungo. */
-static BOOL IyacPulPercorso(const WCHAR *path, char *out, size_t outCap)
+/* Percorso per il rapporto: senza \\?\, il nome utente dopo \Users\ diventa «*». FALSE se troppo lungo. */
+static BOOL IyacPulPercorso(const WCHAR *path, WCHAR *out, size_t outCap)
 {
     WCHAR m[IYAC_PUL_PERCORSO_MAX];
     size_t i = 0, j = 0;
@@ -183,7 +183,7 @@ static BOOL IyacPulPercorso(const WCHAR *path, char *out, size_t outCap)
     }
     m[j] = L'\0';
     if (j > IYAC_PUL_PERCORSO_RAPP) return FALSE;
-    return WideCharToMultiByte(CP_UTF8, 0, m, -1, out, (int)outCap, NULL, NULL) > 0;
+    return wcscpy_s(out, outCap, m) == 0;
 }
 
 /* Cancella il file aperto dall'handle (non dal percorso): POSIX, il nome sparisce subito anche se altri lo leggono. */
@@ -214,11 +214,11 @@ static void IyacPulCancellaNostro(IYAC_PUL *p, const WCHAR *path)
 
 static void IyacPulAggiungi(IYAC_JSON *j, unsigned *n, const WCHAR *path, const BYTE sha[32], unsigned *omesse)
 {
-    char percorso[IYAC_PUL_PERCORSO_RAPP * 4 + 8];
-    if (*n < IYAC_PULIZIA_COPIE_MAX && j->len + 2048u < j->cap && IyacPulPercorso(path, percorso, sizeof(percorso))) {
+    WCHAR percorso[IYAC_PUL_PERCORSO_RAPP + 1];
+    if (*n < IYAC_PULIZIA_COPIE_MAX && j->len + 2048u < j->cap && IyacPulPercorso(path, percorso, ARRAYSIZE(percorso))) {
         IyacJsonItem(j);
         IyacJsonRaw(j, "{");
-        IyacJsonKey(j, "percorso"); IyacJsonStr(j, percorso, sizeof(percorso));
+        IyacJsonKey(j, "percorso"); IyacJsonStrW(j, percorso, ARRAYSIZE(percorso));
         IyacJsonKey(j, "sha256"); IyacJsonHex(j, sha, 32);
         IyacJsonRaw(j, "}");
         (*n)++;
