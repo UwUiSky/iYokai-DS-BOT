@@ -137,7 +137,7 @@ int IyacTcgPcrSha256(const unsigned char *log, unsigned len, IYAC_TCG_EVENTO *ou
             a = Le16(log + pos);
             for (j = 0; j < nAlg; j++) if (alg[j] == a) d = dim[j];
             if (d == 0 || len - pos - 2u < d) goto rotto;
-            if (a == TCG_ALG_SHA256) trovato = log + pos + 2;
+            if (a == TCG_ALG_SHA256 && d == 32u) trovato = log + pos + 2;   /* dichiarato due volte con misure diverse: vale solo da 32 */
             pos += 2u + d;
         }
         if (len - pos < 4u) goto rotto;

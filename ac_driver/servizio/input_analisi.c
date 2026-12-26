@@ -108,7 +108,7 @@ unsigned IyacInTipo(const IYAC_IN_DISPOSITIVO *d)
 
 unsigned IyacInAnalizza(const IYAC_IN_DISPOSITIVO *d, int idNoto, int chipNoto)
 {
-    unsigned t = IyacInTipo(d), s = 0, i, mouse = 0, tastiere = 0;
+    unsigned t = IyacInTipo(d), s = 0, i, mouse = 0;
     int puntatore = (t & (IYAC_IN_T_MOUSE | IYAC_IN_T_TASTIERA)) != 0;
 
     if (idNoto) s |= IYAC_IN_S_ID_NOTO;
@@ -121,7 +121,6 @@ unsigned IyacInAnalizza(const IYAC_IN_DISPOSITIVO *d, int idNoto, int chipNoto)
     for (i = 0; i < d->nHid && i < IYAC_IN_HID_MAX; i++) {
         if (d->hid[i].pagina != 0x01) continue;
         if (d->hid[i].uso == 0x02) mouse++;
-        if (d->hid[i].uso == 0x06) tastiere++;
     }
     /* Un mouse vero ha una collezione mouse (a volte una tastiera per i tasti macro). Due mouse nello stesso
      * dispositivo sono tipici di chi passa il mouse vero e ne aggiunge uno comandato. */
@@ -180,12 +179,12 @@ unsigned IyacInPeriodoEndpointUs(const IYAC_IN_DISPOSITIVO *d)
 
 unsigned IyacInFormatoSeriale(const unsigned short *testo, unsigned caratteri)
 {
-    unsigned i, cifre = 0, esa = 0, alnum = 0;
+    unsigned i, cifre = 0, alnum = 0;
     if (testo == NULL || caratteri == 0) return 0;
     for (i = 0; i < caratteri; i++) {
         unsigned short c = testo[i];
         if (c >= '0' && c <= '9') cifre++;
-        else if ((c >= 'A' && c <= 'F') || (c >= 'a' && c <= 'f')) esa++;
+        else if ((c >= 'A' && c <= 'F') || (c >= 'a' && c <= 'f')) continue;
         else if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) alnum++;
         else return 4;
     }

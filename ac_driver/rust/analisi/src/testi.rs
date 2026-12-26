@@ -9,6 +9,28 @@ pub(crate) fn le16(b: &[u8]) -> u32 {
 pub(crate) fn le32(b: &[u8]) -> u32 {
     u32::from_le_bytes([b[0], b[1], b[2], b[3]])
 }
+pub(crate) fn be32(b: &[u8]) -> u32 {
+    le32(b).swap_bytes()
+}
+
+/// FNV-1a a 32 bit: si parte da `FNV_BASE`.
+pub const FNV_BASE: u32 = 2_166_136_261;
+pub fn fnv(h: u32, dati: &[u8]) -> u32 {
+    dati.iter().fold(h, |h, &b| (h ^ u32::from(b)).wrapping_mul(16_777_619))
+}
+
+/// Il nome di un segnale in una tabella `NOMI`.
+pub fn nome(nomi: &[(u32, &'static str)], bit: u32) -> &'static str {
+    nomi.iter().find(|n| n.0 == bit).map_or("sconosciuto", |n| n.1)
+}
+
+/// Confronti senza badare alle maiuscole (solo ASCII).
+pub fn inizia_con(s: &[u8], prefisso: &[u8]) -> bool {
+    s.get(..prefisso.len()).is_some_and(|t| t.eq_ignore_ascii_case(prefisso))
+}
+pub fn contiene(s: &[u8], ago: &[u8]) -> bool {
+    s.windows(ago.len()).any(|w| w.eq_ignore_ascii_case(ago))
+}
 
 #[derive(Clone, Copy)]
 pub struct Testo<const N: usize> {
@@ -20,6 +42,17 @@ impl<const N: usize> Testo<N> {
     pub(crate) fn metti(&mut self, c: u8) {
         self.b[self.n] = if (0x20..0x7F).contains(&c) { c } else { b'?' };
         self.n += 1;
+    }
+    /// I byte così come sono; `None` se il testo è vuoto o non ci sta.
+    pub(crate) fn intero(s: &[u8]) -> Option<Self> {
+        (!s.is_empty() && s.len() < N).then(|| Self::tagliato(s))
+    }
+    /// I byte così come sono, tagliati alla misura.
+    pub(crate) fn tagliato(s: &[u8]) -> Self {
+        let n = s.len().min(N - 1);
+        let mut b = [0; N];
+        b[..n].copy_from_slice(&s[..n]);
+        Self { b, n }
     }
     pub fn s(&self) -> &[u8] {
         &self.b[..self.n]
@@ -35,19 +68,23 @@ impl<const N: usize> Testo<N> {
     }
 }
 
+/// Cosa fare degli spazi ai lati di un testo.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Spazi {
+    Tieni,
+    ViaInCoda,
+    ViaAiLati,
+}
+
 /// Il testo numero `n` (da 1) di una struttura SMBIOS.
-pub(crate) fn testo_numero<const N: usize>(testi: &[u8], n: u8, togli_spazi: bool) -> Testo<N> {
+pub(crate) fn testo_numero<const N: usize>(testi: &[u8], n: u8, spazi: Spazi) -> Testo<N> {
     let mut t = Testo::VUOTO;
-    let Some(mut s) = (n > 0).then(|| testi.split(|&c| c == 0).nth(usize::from(n) - 1)).flatten() else { return t };
-    if togli_spazi {
-        while let [b' ', resto @ ..] = s {
-            s = resto
-        }
-    }
-    for &c in s.iter().take(N - 1) {
+    let Some(s) = usize::from(n).checked_sub(1).and_then(|n| testi.split(|&c| c == 0).nth(n)) else { return t };
+    let inizio = if spazi == Spazi::ViaAiLati { s.iter().take_while(|&&c| c == b' ').count() } else { 0 };
+    for &c in s[inizio..].iter().take(N - 1) {
         t.metti(c)
     }
-    if togli_spazi {
+    if spazi != Spazi::Tieni {
         t.senza_spazi()
     }
     t

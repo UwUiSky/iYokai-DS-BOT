@@ -3,7 +3,7 @@
 //! Banchi di RAM, processore, monitor, schermi e dischi (come `servizio/pezzi_analisi.c`).
 //! Funzioni coperte: SPEC D.18, D231, D235, D237
 
-use crate::testi::{Testo, le16, le32, segnaposto, testo_numero};
+use crate::testi::{Spazi, Testo, le16, le32, segnaposto, testo_numero};
 
 pub const RAM_MAX: usize = 16;
 pub const EDID_MAX: usize = 1024;
@@ -50,8 +50,10 @@ pub fn ram(tab: &[u8], out: &mut [Ram]) -> usize {
             m if m & 0x8000 != 0 => (m & 0x7FFF) / 1024,
             m => m,
         };
-        let (lungo, mut seriale) =
-            (testo_numero::<65>(s.testi, s.fissa[0x1A], true), testo_numero::<65>(s.testi, s.fissa[0x18], true));
+        let (lungo, mut seriale) = (
+            testo_numero::<65>(s.testi, s.fissa[0x1A], Spazi::ViaAiLati),
+            testo_numero::<65>(s.testi, s.fissa[0x18], Spazi::ViaAiLati),
+        );
         let mut modello = Testo::VUOTO;
         for &c in lungo.s().iter().take(40) {
             modello.metti(c)

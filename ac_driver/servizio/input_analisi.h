@@ -57,7 +57,7 @@ unsigned IyacInTipo(const IYAC_IN_DISPOSITIVO *d);
 #define IYAC_IN_S_COMPOSTO_RETE      0x0008u  /* mouse/tastiera + scheda di rete */
 #define IYAC_IN_S_COMPOSTO_ARCHIVIO  0x0010u  /* mouse/tastiera + archivio */
 #define IYAC_IN_S_STRINGHE_VUOTE     0x0020u  /* mouse/tastiera senza produttore e senza nome */
-#define IYAC_IN_S_HID_DOPPIO         0x0040u  /* due collezioni mouse (o tastiera) nello stesso dispositivo */
+#define IYAC_IN_S_HID_DOPPIO         0x0040u  /* due collezioni mouse nello stesso dispositivo */
 unsigned IyacInAnalizza(const IYAC_IN_DISPOSITIVO *d, int idNoto, int chipNoto);
 const char *IyacInNomeSegnale(unsigned bit);
 
