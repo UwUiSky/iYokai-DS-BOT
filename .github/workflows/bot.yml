@@ -103,6 +103,18 @@ jobs:
         env:
           COPERTURA: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '--cov=core --cov=cogs --cov-report=xml --cov-report=term:skip-covered' || '' }}
         run: scripts/suite.sh -p no:cacheprovider -o faulthandler_timeout=300 --durations=15 $COPERTURA
+      - name: iYokai Desktop con la logica in Rust
+        # Gli stessi test, col modulo Rust al posto delle funzioni Python (D237). Uno solo basta: il modulo è lo stesso per tutte le versioni.
+        if: matrix.python == '3.13'
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          cargo build --release --locked -p iyokai-modulo --manifest-path desktop/rust/Cargo.toml
+          mkdir -p "$RUNNER_TEMP/nativo"
+          cp desktop/rust/target/release/libiyokai_nativo.so "$RUNNER_TEMP/nativo/iyokai_nativo.abi3.so"
+          export PYTHONPATH="$RUNNER_TEMP/nativo"
+          python -c "from desktop.iyokai_desktop import nativo; assert nativo.MODULO"
+          python -m pytest -q -n 4 -p no:cacheprovider $(ls tests/test_desktop_*.py | grep -v nativo) ac_driver/tests/test_ac_input*.py ac_driver/tests/test_ac_overlay*.py ac_driver/tests/test_ac_schermi.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
         with:

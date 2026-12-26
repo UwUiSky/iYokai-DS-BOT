@@ -29,14 +29,14 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from . import VERSIONE
 from .chiave_rilasci import CHIAVE_PUBBLICA
-from . import cartella_sicura
+from . import cartella_sicura, nativo
 
 CANALI = ("stabile", "prova")
 INTERVALLO_SECONDI = 6 * 3600
 ARGOMENTI_INSTALLATORE = ("/VERYSILENT", "/SUPPRESSMSGBOXES", "/CLOSEAPPLICATIONS", "/NORESTART")
-_VERSIONE = re.compile(r"^\d{1,4}\.\d{1,4}\.\d{1,4}$")
-_SHA = re.compile(r"^[0-9a-f]{64}$")
-_PERCORSO = re.compile(r"^[A-Za-z0-9._\-]{1,120}(/[A-Za-z0-9._\-]{1,120}){1,2}$")
+_VERSIONE = re.compile(r"[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}")
+_SHA = re.compile(r"[0-9a-f]{64}")
+_PERCORSO = re.compile(r"[A-Za-z0-9._\-]{1,120}(/[A-Za-z0-9._\-]{1,120}){1,2}")
 MAX_DIMENSIONE_INSTALLATORE = 1024 * 1024 * 1024
 
 
@@ -68,7 +68,7 @@ def build_dei_file(installati: dict) -> str:
 
 
 def versione_tupla(testo) -> tuple[int, int, int] | None:
-    if not isinstance(testo, str) or not _VERSIONE.match(testo):
+    if not isinstance(testo, str) or not _VERSIONE.fullmatch(testo):
         return None
     a, b, c = testo.split(".")
     return int(a), int(b), int(c)
@@ -85,8 +85,8 @@ def verifica_firma(dati: dict, firma_b64: str, chiave_b64: str) -> bool:
 
 def _file_valido(v) -> bool:
     return (
-        isinstance(v, dict) and isinstance(v.get("percorso"), str) and bool(_PERCORSO.match(v["percorso"])) and ".." not in v["percorso"]
-        and isinstance(v.get("sha256"), str) and bool(_SHA.match(v["sha256"]))
+        isinstance(v, dict) and isinstance(v.get("percorso"), str) and bool(_PERCORSO.fullmatch(v["percorso"])) and ".." not in v["percorso"]
+        and isinstance(v.get("sha256"), str) and bool(_SHA.fullmatch(v["sha256"]))
         and type(v.get("dimensione")) is int and 0 < v["dimensione"] <= MAX_DIMENSIONE_INSTALLATORE
         and isinstance(v.get("nome"), str) and v["nome"].lower().endswith(".exe")
     )
@@ -94,10 +94,14 @@ def _file_valido(v) -> bool:
 
 def leggi_manifesto(risposta: dict, canale: str, chiave: str | None = None) -> dict:
     """Il manifesto della risposta del servizio, solo se la firma vale, il canale è quello chiesto e la forma è giusta."""
-    chiave = CHIAVE_PUBBLICA if chiave is None else chiave
+    manifesto = risposta.get("manifesto")
+    _controlla_manifesto(manifesto, risposta.get("firma"), canale, CHIAVE_PUBBLICA if chiave is None else chiave)
+    return manifesto
+
+
+def _controlla_manifesto(manifesto, firma, canale: str, chiave: str) -> None:
     if not chiave:
         raise ErroreAggiornamento("nessuna_chiave")
-    manifesto, firma = risposta.get("manifesto"), risposta.get("firma")
     if not isinstance(manifesto, dict) or not isinstance(firma, str) or not verifica_firma(manifesto, firma, chiave):
         raise ErroreAggiornamento("firma_non_valida")
     if (
@@ -106,7 +110,6 @@ def leggi_manifesto(risposta: dict, canale: str, chiave: str | None = None) -> d
         or not isinstance(manifesto.get("file"), list) or not manifesto["file"] or not all(_file_valido(v) for v in manifesto["file"])
     ):
         raise ErroreAggiornamento("manifesto_non_valido")
-    return manifesto
 
 
 def valuta(manifesto: dict, corrente: str = VERSIONE, lingua: str = "it", ultima_firma: int = 0, reinstalla: bool = False) -> Esito:
@@ -115,18 +118,23 @@ def valuta(manifesto: dict, corrente: str = VERSIONE, lingua: str = "it", ultima
     in uso è sotto la `minima`). `reinstalla`: la stessa versione si offre di nuovo (riparazione). Un manifesto firmato prima dell'ultimo già visto (`ultima_firma`) è un
     manifesto rimandato: si rifiuta, sempre. Per ritirare un rilascio l'owner firma di nuovo quello di prima.
     """
+    stato, note = _giudica(manifesto, corrente, lingua, ultima_firma, reinstalla)
+    if stato == "aggiornato":
+        return Esito(stato, manifesto["versione"], minima=manifesto["minima"])
+    return Esito(stato, manifesto["versione"], note, manifesto["minima"], manifesto["file"][0], bool(manifesto.get("authenticode")))
+
+
+def _giudica(manifesto: dict, corrente: str, lingua: str, ultima_firma: int, reinstalla: bool) -> tuple[str, str]:
+    """Lo stato e le note nella lingua dell'utente."""
     offerta, adesso, minima = versione_tupla(manifesto["versione"]), versione_tupla(corrente), versione_tupla(manifesto["minima"])
     if manifesto["firmato_il"] < ultima_firma:
         raise ErroreAggiornamento("manifesto_vecchio")
     obbligatorio = adesso is None or adesso < minima
     if adesso is not None and (offerta < adesso or (offerta == adesso and not reinstalla)):
-        return Esito("aggiornato", manifesto["versione"], minima=manifesto["minima"])
+        return "aggiornato", ""
     note = manifesto.get("note") or {}
     testo = note.get(lingua) or note.get(lingua.split("-")[0]) or note.get("it") or ""
-    return Esito(
-        "obbligatorio" if obbligatorio else "disponibile", manifesto["versione"], str(testo)[:600], manifesto["minima"],
-        manifesto["file"][0], bool(manifesto.get("authenticode")),
-    )
+    return "obbligatorio" if obbligatorio else "disponibile", str(testo)[:600]
 
 
 def sha256_file(percorso: Path) -> str:
@@ -236,3 +244,7 @@ def avvia_installatore(percorso: Path, lancia=None, shell32=None, sha256: str | 
         flag = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
     (lancia or subprocess.Popen)([str(percorso), *ARGOMENTI_INSTALLATORE], close_fds=True, creationflags=flag, stdin=subprocess.DEVNULL,
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+nativo.usa(globals(), "canonico", "build_dei_file", "versione_tupla", "verifica_firma", "sha256_file")
+nativo.usa(globals(), "_controlla_manifesto", "_giudica", errore=ErroreAggiornamento)

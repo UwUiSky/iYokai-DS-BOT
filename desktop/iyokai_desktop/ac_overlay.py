@@ -20,6 +20,8 @@ import struct
 import sys
 from pathlib import Path
 
+from . import nativo
+
 MAGIC = 0x31554941               # "AIU1"
 FINESTRE_MAX = 64
 IMPOSTAZIONI_MAX = 8
@@ -179,7 +181,7 @@ def impostazioni_overlay(testo: str) -> tuple[list[dict], int]:
     """Solo le voci con «overlay» nel nome (a ogni livello), in sola lettura; il resto del file non esce. Torna (voci, scartate)."""
     try:
         dati = json.loads(testo[:FILE_IMPOSTAZIONI_MAX])
-    except ValueError:
+    except (ValueError, RecursionError):  # storto, o con migliaia di parentesi una dentro l'altra
         return [], 0
     voci: list[dict] = []
     scartate = 0
@@ -367,6 +369,10 @@ class _Windows:
                            "cattura": esito, "exe": exe, "classe": classe.value})
         return tenute, scartate, visto
 
+
+nativo.usa(globals(), "carica_dati", "programma_noto", "copertura", "esito_cattura", "flag_finestra", "interessa",
+           "impostazioni_overlay", "leggi_impostazioni")
+nativo.usa(globals(), "impacchetta", errore=DatiNonValidi)
 
 __all__ = ["DIMENSIONE", "DatiNonValidi", "carica_dati", "copertura", "esito_cattura", "flag_finestra", "impacchetta",
            "impostazioni_overlay", "interessa", "inventario", "leggi_impostazioni", "programma_noto"]

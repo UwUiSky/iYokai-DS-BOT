@@ -18,6 +18,7 @@ import struct
 import sys
 import time
 
+from . import nativo
 from .ac_input import fnv
 
 MAGIC = 0x31484353               # "SCH1"
@@ -162,3 +163,6 @@ class _Windows:
             if trovata:
                 voci.append(trovata)
         return voci
+
+
+nativo.usa(globals(), "modello_da_id", "voce", "impacchetta")

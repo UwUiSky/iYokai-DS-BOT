@@ -1,0 +1,19 @@
+# iYokai Desktop in Rust (D237): `nucleo` è la logica senza unsafe e senza Python, `modulo` la dà alla finestra di oggi (modulo Python).
+[workspace]
+members = ["nucleo", "modulo"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+
+[profile.release]
+opt-level = 2
+lto = true
+codegen-units = 1
+strip = true
+overflow-checks = true

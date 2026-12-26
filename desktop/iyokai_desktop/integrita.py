@@ -14,14 +14,13 @@ Dipende da: aggiornamenti.py (firma e forma canonica), chiave_rilasci.py
 
 from __future__ import annotations
 
-import hashlib
 import json
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import VERSIONE
-from .aggiornamenti import build_dei_file, verifica_firma
+from . import VERSIONE, nativo
+from .aggiornamenti import build_dei_file, sha256_file, verifica_firma
 from .chiave_rilasci import CHIAVE_PUBBLICA
 
 NOME_INTEGRITA = "integrita.json"
@@ -62,14 +61,6 @@ def imposta_build(build: str | None) -> None:
     _build = build
 
 
-def _sha256(percorso: Path) -> str:
-    h = hashlib.sha256()
-    with open(percorso, "rb") as f:
-        for pezzo in iter(lambda: f.read(1024 * 1024), b""):
-            h.update(pezzo)
-    return h.hexdigest()
-
-
 def _percorso_sicuro(rel: str) -> bool:
     return bool(rel) and not rel.startswith(("/", "\\")) and ".." not in rel.split("/") and ":" not in rel and "\\" not in rel
 
@@ -84,19 +75,32 @@ def controlla(cartella: Path, chiave: str | None = None, compilato: bool | None 
     if not chiave or not compilato:
         return Esito(True, "sviluppo")
     try:
+        build, problemi = _controlla_file(cartella, chiave, VERSIONE)
+    except IntegritaRifiutata as e:
+        return Esito(False, str(e))
+    return Esito(False, "modificata", build, problemi) if problemi else Esito(True, "ok", build)
+
+
+class IntegritaRifiutata(Exception):
+    """L'argomento è il motivo: `integrita_mancante`, `integrita_storta`, `integrita_firma_non_valida`."""
+
+
+def _controlla_file(cartella: Path, chiave: str, versione: str) -> tuple[str, list[str]]:
+    """La build e i file che non tornano (al massimo 20): prima la forma e la firma dell'elenco, poi ogni file."""
+    try:
         grezzo = (cartella / NOME_INTEGRITA).read_bytes()[: MAX_FILE_INTEGRITA + 1]
         firma = (cartella / NOME_FIRMA).read_text(encoding="ascii").strip()
-    except OSError:
-        return Esito(False, "integrita_mancante")
+    except (OSError, UnicodeDecodeError):
+        raise IntegritaRifiutata("integrita_mancante") from None
     try:
         dati = json.loads(grezzo) if len(grezzo) <= MAX_FILE_INTEGRITA else None
         installati = dati["installati"] if isinstance(dati, dict) else None
         assert isinstance(installati, dict) and installati and all(isinstance(p, str) and isinstance(s, str) for p, s in installati.items())
-        assert dati.get("versione") == VERSIONE and dati.get("build") == build_dei_file(installati)
+        assert dati.get("versione") == versione and dati.get("build") == build_dei_file(installati)
     except (ValueError, KeyError, AssertionError, TypeError):
-        return Esito(False, "integrita_storta")
+        raise IntegritaRifiutata("integrita_storta") from None
     if not verifica_firma(dati, firma, chiave):
-        return Esito(False, "integrita_firma_non_valida")
+        raise IntegritaRifiutata("integrita_firma_non_valida")
     problemi: list[str] = []
     for rel, sha in installati.items():
         if not _percorso_sicuro(rel):
@@ -104,16 +108,14 @@ def controlla(cartella: Path, chiave: str | None = None, compilato: bool | None 
             continue
         file = cartella / rel
         try:
-            if not file.is_file() or _sha256(file) != sha:
+            if not file.is_file() or sha256_file(file) != sha:
                 problemi.append(rel)
         except OSError:
             problemi.append(rel)
     for posto in (cartella, cartella / "ffmpeg"):  # un programma in più dove Windows cerca le librerie: solo qui, non in tutto l'albero
         for file in sorted(posto.glob("*")) if posto.is_dir() else []:
             _extra(file, cartella, installati, problemi)
-    if problemi:
-        return Esito(False, "modificata", dati["build"], problemi[:MAX_PROBLEMI])
-    return Esito(True, "ok", dati["build"])
+    return dati["build"], problemi[:MAX_PROBLEMI]
 
 
 def _extra(file: Path, cartella: Path, installati: dict, problemi: list[str]) -> None:
@@ -129,8 +131,6 @@ def ffmpeg_per_elevati(cartella: Path, destinazione: Path, chiave: str | None = 
     installato in `destinazione` (una cartella sicura, solo SYSTEM e Administrators) e si controlla la COPIA contro l'impronta del manifesto di
     integrità firmato; se non torna: `ffmpeg_non_fidato`. Ritorna il percorso della copia, o None fuori dal programma costruito (sviluppo).
     """
-    import shutil
-
     from .clip import ErroreClip
 
     chiave = CHIAVE_PUBBLICA if chiave is None else chiave
@@ -140,19 +140,32 @@ def ffmpeg_per_elevati(cartella: Path, destinazione: Path, chiave: str | None = 
     if not chiave:  # programma costruito senza chiave dei rilasci: niente da cui fidarsi, da elevati non si lancia
         raise ErroreClip("ffmpeg_non_fidato")
     try:
+        return _copia_ffmpeg(cartella, destinazione, chiave)
+    except IntegritaRifiutata as e:
+        raise ErroreClip(str(e)) from None
+
+
+def _copia_ffmpeg(cartella: Path, destinazione: Path, chiave: str) -> str:
+    import shutil
+
+    try:
         dati = json.loads((cartella / NOME_INTEGRITA).read_bytes()[: MAX_FILE_INTEGRITA + 1])
         firma = (cartella / NOME_FIRMA).read_text(encoding="ascii").strip()
         installati = dati["installati"]
         assert isinstance(installati, dict) and verifica_firma(dati, firma, chiave)
     except (OSError, ValueError, KeyError, AssertionError, TypeError):
-        raise ErroreClip("ffmpeg_non_fidato") from None
+        raise IntegritaRifiutata("ffmpeg_non_fidato") from None
     for rel in ("ffmpeg/ffmpeg.exe", "ffmpeg.exe"):
         atteso = installati.get(rel)
         if isinstance(atteso, str) and (cartella / rel).is_file():
             copia = destinazione / "ffmpeg.exe"
             shutil.copyfile(cartella / rel, copia)
-            if _sha256(copia) != atteso:
+            if sha256_file(copia) != atteso:
                 copia.unlink(missing_ok=True)
-                raise ErroreClip("ffmpeg_non_fidato")
+                raise IntegritaRifiutata("ffmpeg_non_fidato")
             return str(copia)
-    raise ErroreClip("ffmpeg_non_fidato")
+    raise IntegritaRifiutata("ffmpeg_non_fidato")
+
+
+nativo.usa(globals(), "_percorso_sicuro")
+nativo.usa(globals(), "_controlla_file", "_copia_ffmpeg", errore=IntegritaRifiutata)

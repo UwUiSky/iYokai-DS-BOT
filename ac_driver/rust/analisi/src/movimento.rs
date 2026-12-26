@@ -134,6 +134,11 @@ impl Movimento {
         self.giudica_mezzo(None);
         (self.prima, self.ancora_prima) = (None, None);
         self.chiudi_tratto();
+        self.statistiche()
+    }
+
+    /// Ciò che si è contato finora.
+    pub fn statistiche(&self) -> Statistiche {
         Statistiche { media_us: self.media_us(), cv_x1000: self.cv_x1000(), ..self.s }
     }
 

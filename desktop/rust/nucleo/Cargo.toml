@@ -1,0 +1,15 @@
+[package]
+name = "iyokai-nucleo"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+iyac-analisi = { path = "../../../ac_driver/rust/analisi" }
+base64 = "0.22"
+ed25519-dalek = { version = "3", default-features = false }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.11"
+
+[lints]
+workspace = true

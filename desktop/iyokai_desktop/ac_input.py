@@ -18,6 +18,8 @@ import struct
 import sys
 import time
 
+from . import nativo
+
 MAGIC = 0x314E4941               # "AIN1"
 DISP_MAX = 8
 T_MOUSE, T_GAMEPAD = 1, 2
@@ -338,3 +340,6 @@ class _Windows:
             self.user32.DestroyWindow(finestra)
             self.user32.UnregisterClassW("iYokaiAcInput", istanza)
         return self.raccolta.risultato(durata_ms)
+
+
+nativo.usa(globals(), "fnv", "vid_pid_id", "Movimento", "impacchetta")

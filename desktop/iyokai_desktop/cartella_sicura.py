@@ -17,8 +17,10 @@ import secrets
 import sys
 from pathlib import Path
 
+from . import nativo
 
-def _errore():
+
+def _errore(_codice: str = ""):
     from .ac_avvio import ErroreAc
 
     return ErroreAc("cartella_non_sicura")
@@ -526,3 +528,7 @@ def leggi_file_sicuro(percorso: Path, tetto: int, api=None) -> bytes:
     if percorso.is_symlink() or not percorso.is_file() or percorso.stat().st_size > tetto:
         raise OSError("file non ammesso")
     return percorso.read_bytes()
+
+
+nativo.usa(globals(), "sddl_sicuro", "sddl_non_scrivibile_dagli_utenti", "sddl_rapporti_sicuro")
+nativo.usa(globals(), "sddl_rapporti", errore=_errore)
