@@ -1,24 +1,39 @@
 # Costruisce iYokai.exe (Nuitka standalone) e, se c'è Inno Setup, l'installatore per utente (senza admin).
 # Uso, dalla cartella desktop/ su Windows:  powershell -File costruzione/costruisci.ps1 -Versione 0.1.0
+# -Rust: la logica del programma e' quella in Rust (desktop\rust, D237), compilata qui; serve rustup. Senza, resta quella in Python.
 # Firma: spenta di base. Si accende con -Firma e le variabili descritte in costruzione/FIRMA.md.
 # Nuitka compila il codice Python in C (non e' un semplice pacchetto di sorgenti): alza il costo di una copia modificata, non lo azzera.
 # Rilasci (AG, D163): -RilasciUrl (o IYOKAI_RILASCI_URL) e' l'indirizzo del pannello che ospita ffmpeg; se manca o non risponde si usa
 # la copia fissa nel nostro repository GitHub e, per ultima, BtbN.
 # Integrita': con la chiave pubblica scritta in iyokai_desktop\chiave_rilasci.py la costruzione firma l'elenco dei file installati
 # (serve la chiave PRIVATA: IYOKAI_CHIAVE_PRIVATA o -ChiavePrivata FILE; mai nel repository). Senza chiave pubblica e' una build di sviluppo.
-param([string]$Versione = "0.1.0", [switch]$Firma, [string]$RilasciUrl = $env:IYOKAI_RILASCI_URL, [string]$ChiavePrivata = "")
+param([string]$Versione = "0.1.0", [switch]$Firma, [string]$RilasciUrl = $env:IYOKAI_RILASCI_URL, [string]$ChiavePrivata = "", [switch]$Rust)
 $ErrorActionPreference = "Stop"
 $radice = Split-Path -Parent $PSScriptRoot
 Set-Location $radice
 # La versione dell'installatore e quella del programma devono essere la stessa: l'elenco firmato dei file la porta.
 $versioneCodice = (Select-String -Path "iyokai_desktop\__init__.py" -Pattern '^VERSIONE = "(.*)"').Matches[0].Groups[1].Value
 if ($versioneCodice -ne $Versione) { throw "-Versione ($Versione) non e' la VERSIONE del programma ($versioneCodice): cambiala prima in iyokai_desktop\__init__.py" }
+$modulo = "iyokai_nativo.pyd"
+$argomentiRust = @("--nofollow-import-to=iyokai_nativo")
+if ($Rust) {
+  Push-Location rust  # qui valgono rust-toolchain.toml e .cargo\config.toml
+  try {
+    cargo build --release --locked -p iyokai-modulo
+    if ($LASTEXITCODE -ne 0) { throw "La logica in Rust non si compila" }
+    $pacchettiRust = (cargo metadata --locked --format-version 1 | ConvertFrom-Json).packages | Where-Object { $_.source }
+    if ($LASTEXITCODE -ne 0) { throw "Le librerie Rust non si elencano" }
+  } finally { Pop-Location }
+  Copy-Item rust\target\release\iyokai_nativo.dll $modulo -Force
+  $argomentiRust = @("--include-module=iyokai_nativo")
+}
 python -m nuitka --mode=standalone --enable-plugin=pyside6 --windows-console-mode=disable `
   --include-package=iyokai_desktop --include-data-dir=iyokai_desktop/lingue=iyokai_desktop/lingue `
   --output-dir=build --output-filename=iYokai.exe --assume-yes-for-downloads `
   --company-name="iYokai" --product-name="iYokai Desktop" --file-version="$Versione.0" --product-version="$Versione" `
-  avvio_exe.py
+  @argomentiRust avvio_exe.py
 if ($LASTEXITCODE -ne 0) { throw "Nuitka non è riuscito" }
+if ((Test-Path "build\avvio_exe.dist\$modulo") -ne [bool]$Rust) { throw "Il modulo Rust non e' come chiesto (-Rust: $Rust)" }
 # ffmpeg (registrazione delle clip): se costruzione\ffmpeg\ffmpeg.exe manca, lo scarica da solo (AU, D161).
 # Build fissata: BtbN/FFmpeg-Builds, rilascio datato (non "latest"), Windows x64 GPL, ffmpeg 8.1. Ha ddagrab, gfxcapture, NVENC, AMF, QSV e x264
 # (controllato sul binario del rilascio). Lo SHA-256 dello zip e' scritto qui sotto: se non coincide si ferma, e il file scaricato si butta.
@@ -66,9 +81,18 @@ New-Item -ItemType Directory -Force "build\avvio_exe.dist\ffmpeg" | Out-Null
 Copy-Item "$PSScriptRoot\ffmpeg\*" "build\avvio_exe.dist\ffmpeg\" -Force
 New-Item -ItemType Directory -Force "build\avvio_exe.dist\licenze" | Out-Null
 Copy-Item "$PSScriptRoot\licenze\*" "build\avvio_exe.dist\licenze\" -Force
+if ($Rust) {
+  # I testi delle licenze delle librerie Rust, presi dai loro stessi pacchetti.
+  $testi = foreach ($p in $pacchettiRust) {
+    "==== $($p.name) $($p.version) - $($p.license)"
+    Get-ChildItem (Split-Path $p.manifest_path) -File | Where-Object { $_.Name -match '^(LICEN[CS]E|COPYING|UNLICENSE|NOTICE)' } | ForEach-Object { Get-Content $_.FullName -Encoding UTF8 }
+  }
+  $testi | Set-Content "build\avvio_exe.dist\licenze\LICENZE-RUST.txt" -Encoding UTF8
+}
 if ($Firma) { & "$PSScriptRoot\firma.ps1" "build\avvio_exe.dist\iYokai.exe" }
 # Prova che l'exe parte (ogni pagina si costruisce) senza rete e senza toccare le impostazioni vere.
 $env:QT_QPA_PLATFORM = "offscreen"
+$env:IYOKAI_PROVA_RUST = if ($Rust) { "si" } else { "no" }
 & "build\avvio_exe.dist\iYokai.exe" gui --autotest
 if ($LASTEXITCODE -ne 0) { throw "L'autotest dell'exe è fallito" }
 # Integrita' (AG, D163): DOPO la firma dell'exe (cambia lo SHA) e PRIMA dell'installatore. Con la chiave pubblica scritta serve la privata.

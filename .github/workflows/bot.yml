@@ -51,6 +51,9 @@ jobs:
         run: |
           python -m pip install --quiet --require-hashes -r requirements.lock
           python scripts/librerie_interne.py
+      - name: Falle note nelle librerie Rust
+        if: ${{ !cancelled() }}
+        run: python scripts/falle_rust.py
 
   test:
     # Le versioni di Python che il bot accetta (D226): 3.12 su Ubuntu 24.04, 3.13 su Debian 13, 3.14 sui sistemi nuovi.
@@ -109,7 +112,7 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          cargo build --release --locked -p iyokai-modulo --manifest-path desktop/rust/Cargo.toml
+          (cd desktop/rust && cargo build --release --locked -p iyokai-modulo)
           mkdir -p "$RUNNER_TEMP/nativo"
           cp desktop/rust/target/release/libiyokai_nativo.so "$RUNNER_TEMP/nativo/iyokai_nativo.abi3.so"
           export PYTHONPATH="$RUNNER_TEMP/nativo"

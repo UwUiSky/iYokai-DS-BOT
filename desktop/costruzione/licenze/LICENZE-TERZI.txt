@@ -20,3 +20,6 @@ Software di terzi in iYokai Desktop / Third-party software in iYokai Desktop
 4. cryptography - Apache-2.0 o BSD (https://github.com/pyca/cryptography). keyring - MIT. windows-toasts - Apache-2.0.
 
 5. Nuitka (compilatore usato per costruire il programma) - Apache-2.0 (https://nuitka.net).
+
+6. Librerie Rust, solo nella versione con la logica in Rust (file iyokai_nativo.pyd) - MIT, Apache-2.0, BSD-3-Clause, Zlib, Unicode-3.0.
+   I testi completi, con gli autori, sono in licenze\LICENZE-RUST.txt. / Full texts and authors in licenze\LICENZE-RUST.txt.

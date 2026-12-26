@@ -146,6 +146,15 @@ moderatore o il regolamento), verso indirizzi firmati; senza rete si riprende da
 token; l'ID Discord dell'avversario si scrive a mano) oppure lo scrive il capitano con l'indirizzo della schermata caricata su
 Discord (il programma non scrive su Discord); l'avversario conferma o contesta.
 
+## La logica in Rust (D237, #189)
+
+`rust/` ha tre pacchetti: `nucleo` (le regole, senza `unsafe` e senza finestra), `windows` (le chiamate a Windows: l'`unsafe` sta solo qui) e
+`modulo` (li dà al programma di oggi come modulo Python `iyokai_nativo`). In fondo a ogni file Python, `nativo.usa(...)` mette la funzione in
+Rust al posto di quella in Python se il modulo c'è; se manca, il programma funziona come prima. `costruisci.ps1 -Rust` lo compila e lo mette dentro.
+
+Prove: `tests/test_desktop_nativo.py` confronta le due versioni su dati veri e rotti apposta; `tests/test_desktop_nativo_windows.py` fa lo stesso
+con le chiamate a Windows, su Windows (nella CI: `desktop-windows.yml`).
+
 ## Regole
 
 - Nessun uso del token dell'account Discord e nessuna azione a nome tuo (Discord lo vieta).

@@ -1,0 +1,3 @@
+# Come il servizio dell'AC: un salto verso un indirizzo non previsto ferma il programma (Control Flow Guard di Windows).
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-Ccontrol-flow-guard"]

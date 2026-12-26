@@ -50,9 +50,13 @@ Ci vuole parecchio, soprattutto la prima volta. Alla fine:
 - il programma: `desktop\build\avvio_exe.dist\iYokai.exe`
 - l'installatore: `desktop\build\installatore\iYokai-Setup-0.1.0.exe`
 
+**Con la logica in Rust** (in prova): installa anche **Rust** da <https://rustup.rs> (se ti propone i **Visual Studio Build Tools**, accetta:
+servono) e aggiungi `-Rust` in fondo all'ultimo comando. La finestra è
+la stessa; cambia il motore sotto. Senza `-Rust` si costruisce la versione di sempre.
+
 Il numero in `-Versione` deve essere uguale a `VERSIONE` in `iyokai_desktop\__init__.py`: per una versione nuova cambia prima quello.
 
-**Senza un PC Windows:** GitHub → **Actions** → **desktop-windows** → l'ultima esecuzione verde → **Artifacts** → `iyokai-desktop-windows`.
+**Senza un PC Windows:** GitHub → **Actions** → **desktop-windows** → l'ultima esecuzione verde → **Artifacts** → `iyokai-desktop-windows` (con la logica in Rust: `iyokai-desktop-windows-rust`).
 
 ## 6.3 Pubblicare una versione
 

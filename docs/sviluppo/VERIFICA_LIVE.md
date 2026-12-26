@@ -2290,6 +2290,11 @@ conservazione) e impostare nella console la conservazione più corta.
   `device_guard` con `letto: true`. (4) Con Discord aperto e il suo overlay acceso, `overlay.pipe_presenti` è almeno 1 e nessun programma è
   segnato `estraneo` per sbaglio. (5) Gestione attività: memoria e processore dei due servizi. (6) Chiudi il torneo e fai la pulizia: file,
   driver e servizi spariscono. (7) Da un prompt normale prova a chiudere il servizio durante il torneo: rifiutato.
+- [ ] `DSK-RUST` — iYokai Desktop con la logica in Rust, su un PC Windows vero (D237, #189). (1) Scarica `iyokai-desktop-windows-rust` dalle Actions
+  e installalo sopra quello di oggi: collegamento, lingua e impostazioni restano. (2) Clip: registra, salva col tasto, apri l'editor, condividi
+  su Discord. (3) Avvisi, stato personalizzato e «Incolla in Discord» come prima; accendi e spegni «Avvia con Windows» e riavvia il PC.
+  (4) Torneo di prova con l'AC: modalità torneo, rapporto, schermi e mouse nel rapporto, pulizia finale. (5) Aggiornamento: Windows chiede il
+  permesso una volta sola. (6) Se qualcosa non va, reinstalla quello di sempre: i dati sono gli stessi.
 - [ ] `AC-WHITELIST` — in due server con un torneo ciascuno (D233, #179). (1) Un admin aggiunge un bannato con `/admin-torneo whitelist-ac`: gioca
   lì, nell'altro server resta fuori, e al proprietario arriva l'avviso. (2) Lo stesso admin con `ovunque`: rifiutato. (3) Il proprietario gli
   dà `fiducia` con `/owner system ban-ac`: ora `ovunque` funziona. (4) Aggiungere sé stessi: rifiutato. (5) `togli`: il ban torna a valere lì.

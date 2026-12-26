@@ -12,7 +12,11 @@
 - **Lato Windows in Rust (D237, D238, #188 servizio, #189 Desktop)**: `ac_driver/rust/servizio` è il servizio intero, accanto al C; stessa partita
   dei due in Wine con 0 differenze (`test_ac_servizio_rust.py`, banco in `servizi_finti.py`). Si distribuisce ancora il C: aspetta la prova dal
   vivo `AC-RUST`. Trappole: `then_some(Oggetto(h))` chiude anche ciò che non è nato (usare `then(||…)`); `format!` non si può usare senza
-  libreria standard; `#[used]` non basta contro il linker; in Wine staccare il disco Z: prima della pulizia. Poi il Desktop (#189).
+  libreria standard; `#[used]` non basta contro il linker; in Wine staccare il disco Z: prima della pulizia.
+  **Desktop (#189)**: `desktop/rust` (`nucleo` regole, `windows` chiamate, `modulo` PyO3); `nativo.usa` in fondo a ogni file Python fa lo scambio.
+  Fatti: sicurezza, anticheat, tornei, clip, impostazioni, avvisi e tutte le chiamate a Windows; si costruisce con `-Rust` e aspetta la prova
+  `DSK-RUST`. Restano la rete (`servizio.py`, `ipc.py`) e i testi, poi il prototipo della finestra, che sceglie l'owner. Trappole: `cargo` va
+  lanciato dentro `desktop/rust` (lì ci sono versione e opzioni); le prove vere si fanno con il Python di Windows dentro Wine.
 - I cog più grandi rimasti: `role_menus.py`, `actions.py`, `backup.py`; tetto di complessità 26 in `ruff.toml` (può solo scendere).
   Nei test l'area divisa in più file si legge con `tests/support/area.py`.
 - Prossimi passi proposti all'owner: requisiti del PC per torneo (TPM attestato, Secure Boot, IOMMU), poi il sito.

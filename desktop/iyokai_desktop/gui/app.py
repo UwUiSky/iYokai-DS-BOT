@@ -10,6 +10,7 @@ Dipende da: finestra.py, contesto.py, istanza.py
 
 from __future__ import annotations
 
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -17,7 +18,7 @@ from pathlib import Path
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QApplication, QMessageBox
 
-from .. import tornei_elevazione, vecchia_installazione
+from .. import nativo, tornei_elevazione, vecchia_installazione
 from ..ac_avvio import ErroreAc
 from ..impostazioni import Impostazioni, cartella_config
 from ..libreria import Programma
@@ -47,7 +48,13 @@ def costruisci(app: QApplication, imp: Impostazioni, esecutore=None, **opzioni) 
 
 
 def autotest() -> int:
-    """Costruisce e mostra ogni pagina senza rete e senza toccare le impostazioni vere. 0 = tutto è partito."""
+    """
+    Costruisce e mostra ogni pagina senza rete e senza toccare le impostazioni vere. 0 = tutto è partito. `IYOKAI_PROVA_RUST` (si/no): chi
+    costruisce dice se la logica deve essere quella in Rust, così un modulo che non si carica non passa inosservato.
+    """
+    if os.environ.get("IYOKAI_PROVA_RUST") not in (None, "", "no" if nativo.MODULO is None else "si"):
+        print("autotest: la logica non è quella chiesta")
+        return 1
     if QApplication.instance() is None:
         prepara_webview()
     app = QApplication.instance() or QApplication(["iyokai-desktop"])

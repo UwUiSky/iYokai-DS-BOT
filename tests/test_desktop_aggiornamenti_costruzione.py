@@ -7,6 +7,7 @@ licenze di terzi (ffmpeg GPL con il sorgente, PySide6 LGPL), chiude il programma
 silenzioso. Nessuna chiave privata nel repository.
 """
 
+import importlib.util
 import re
 import shutil
 from pathlib import Path
@@ -94,3 +95,30 @@ def test_lo_script_di_firma_non_stampa_mai_la_chiave_privata():
         if "print(" in riga:
             assert "privata)" not in riga.replace("file}", "") or "è in" in riga, riga
     assert "os.O_EXCL" in testo and "0o600" in testo
+
+
+# ---------------------------------------------------------------- la logica in Rust (D237, #189)
+def test_senza_rust_il_modulo_non_entra_e_con_rust_non_puo_mancare():
+    assert '@("--nofollow-import-to=iyokai_nativo")' in PS1 and '@("--include-module=iyokai_nativo")' in PS1
+    assert PS1.index("--include-module=iyokai_nativo") < PS1.index("python -m nuitka") < PS1.index("Il modulo Rust non e' come chiesto") < PS1.index("--autotest")
+    assert "IYOKAI_PROVA_RUST" in PS1 and "cargo build --release --locked" in PS1 and "LICENZE-RUST.txt" in PS1
+    wf = (RADICE / ".github" / "workflows" / "desktop-windows.yml").read_text(encoding="utf-8")
+    assert "logica: [python, rust]" in wf and "tests/test_desktop_nativo_windows.py" in wf
+
+
+def test_le_librerie_rust_si_controllano_tutte():
+    spec = importlib.util.spec_from_file_location("falle_rust", RADICE / "scripts" / "falle_rust.py")
+    falle_rust = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(falle_rust)
+    visti = []
+
+    def pulite(elenco):
+        visti.extend(elenco)
+        return [{}] * len(elenco)
+
+    assert falle_rust.main(pulite) == 0
+    nomi = {n for n, _ in visti}
+    assert {"pyo3", "windows-sys", "aes-gcm", "ed25519-dalek"} <= nomi and not any(n.startswith(("iyokai", "iyac")) for n in nomi)
+    assert falle_rust.main(lambda e: [{"vulns": [{"id": "RUSTSEC-2099-0001"}]}, *[{}] * (len(e) - 1)]) == 1
+    assert falle_rust.main(lambda e: []) == 1  # una risposta a metà non vale come «tutto bene»
+    assert "scripts/falle_rust.py" in (RADICE / ".github" / "workflows" / "bot.yml").read_text(encoding="utf-8")
