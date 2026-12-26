@@ -62,6 +62,7 @@ LONG WINAPI VariabiliUefi(ULONG classe, BYTE *b, ULONG *n)
         qui += byte;
     }
     *n = serve;
+    CloseHandle(CreateFileA("C:\\lette.txt", GENERIC_WRITE, 7, NULL, CREATE_ALWAYS, 0, NULL));   /* lo dice alla prova */
     return 0;
 }
 typedef struct { UNICODE_STRING nome, tipo; } VOCE;

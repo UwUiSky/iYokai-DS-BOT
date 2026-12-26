@@ -71,6 +71,8 @@ def _partita(pc: sf.Pc) -> list[tuple[str, bytes]]:
     fai("overlay a torneo chiuso", b"OVERLAY ", overlay)
     fai("rapporto a torneo chiuso", f"RAPPORTO {NONCE}")
 
+    lette = pc.disco / "lette.txt"
+    lette.unlink(missing_ok=True)
     fai("apri", "AVVIO apri", firma="apri", durata=3600)
     fai("gioco del torneo", "GIOCO 5")
     fai("sonde", "SONDE accendi")
@@ -82,6 +84,7 @@ def _partita(pc: sf.Pc) -> list[tuple[str, bytes]]:
     for nome, senza in (("gioco 0", "GIOCO 0"), ("spegni", "SONDE spegni"), ("riavvio", "RIAVVIO ora"), ("pulizia", f"PULIZIA {NONCE}")):
         fai(f"{nome} senza firma", senza)
     fai("riavvio tra 5 secondi", "RIAVVIO rimanda 5", firma="riavvio")
+    sf.aspetta(lette.exists, f"{pc.quale} non ha letto le variabili UEFI")   # senza la prima lettura nessuna è «nuova»
     (pc.disco / "nata.txt").touch()   # una variabile UEFI nasce in sessione
     time.sleep(8)   # il tempo di un giro delle letture
     fai("rapporto", f"RAPPORTO {NONCE}")

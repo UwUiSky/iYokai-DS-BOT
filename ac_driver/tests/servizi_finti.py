@@ -267,6 +267,13 @@ class Pc:
         return TL.firmato(self.build.server, azione, TORNEO, s["build"], s["sessione"], int(time.time()) + durata, s["sfida"]).encode()
 
 
+def aspetta(vero, se_no: str, secondi: float = 60) -> None:
+    fine = time.monotonic() + secondi
+    while not vero():
+        assert time.monotonic() < fine, se_no
+        time.sleep(0.1)
+
+
 def normale(testo: bytes) -> bytes:
     """Toglie da una risposta ciò che cambia da solo: orologio, giri dei fili, numeri dei processi, chiavi, firme e impronte di questi dati."""
     t = re.sub(rb'"(ora_unix|avvio_unix|secondi_attivo|secondi_rimasti|primo_ms|ultimo_ms|letture|intervalli)":\d+', rb'"\1":0', testo)
