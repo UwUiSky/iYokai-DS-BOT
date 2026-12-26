@@ -237,6 +237,10 @@ class Pc:
 
     def servizi_rimasti(self) -> list[str]:
         """I nostri servizi ancora nel registro. Spegne Wine: solo allora il registro finisce sul disco."""
+        # Dopo la pulizia il servizio si cancella quando si ferma, un attimo dopo la risposta: gli si dà il tempo.
+        fine = time.monotonic() + 30
+        while self._wine("sc", "query", "iYokaiAC") == 0 and time.monotonic() < fine:
+            time.sleep(0.2)
         self._spegni()
         testo = (self.prefisso / "system.reg").read_text(encoding="utf-8", errors="replace")
         return re.findall(r"^\[System\\\\(?:Current)?ControlSet(?:001)?\\\\Services\\\\(iYokai\w+)\]", testo, re.M | re.I)
