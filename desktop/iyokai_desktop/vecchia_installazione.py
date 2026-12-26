@@ -6,6 +6,7 @@ programma NON elevato: l'installatore da amministratore non tocca niente in una 
 se la cartella è davvero quella di iYokai (c'è l'eseguibile e il disinstallatore di Inno Setup), senza seguire giunzioni né collegamenti, più la voce
 di disinstallazione nel registro dell'utente. «Avvia con Windows» che puntava alla vecchia cartella passa al programma nuovo. Altrove non fa niente.
 Funzioni coperte: SPEC D.20 (#179, D198)
+Dipende da: registro.py
 """
 
 from __future__ import annotations
@@ -15,10 +16,10 @@ import stat
 import sys
 from pathlib import Path
 
+from . import nativo
+from .registro import Registro
+
 NOME_VECCHIA = Path("Programs") / "iYokai Desktop"
-CHIAVE_DISINSTALLA = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{6F1B7C52-3A4D-4E8B-9D21-5C0A7E94B3F1}_is1"
-CHIAVE_RUN = r"Software\Microsoft\Windows\CurrentVersion\Run"
-VALORE_RUN = "iYokaiDesktop"
 _REPARSE = 0x400
 MAX_ELEMENTI = 20000
 
@@ -77,32 +78,6 @@ def togli_albero(cartella: Path) -> None:
             pass
 
 
-class _Registro:
-    """HKCU (winreg). Provato sul PC vero."""
-
-    def __init__(self) -> None:
-        import winreg
-
-        self.w = winreg
-
-    def leggi_run(self) -> str | None:
-        try:
-            with self.w.OpenKey(self.w.HKEY_CURRENT_USER, CHIAVE_RUN) as k:
-                return str(self.w.QueryValueEx(k, VALORE_RUN)[0])
-        except OSError:
-            return None
-
-    def scrivi_run(self, valore: str) -> None:
-        with self.w.OpenKey(self.w.HKEY_CURRENT_USER, CHIAVE_RUN, 0, self.w.KEY_SET_VALUE) as k:
-            self.w.SetValueEx(k, VALORE_RUN, 0, self.w.REG_SZ, valore)
-
-    def togli_disinstallazione(self) -> None:
-        try:
-            self.w.DeleteKey(self.w.HKEY_CURRENT_USER, CHIAVE_DISINSTALLA)
-        except OSError:
-            pass
-
-
 def togli_la_vecchia(localappdata: str | None = None, attuale: Path | None = None, amministratore: bool | None = None, registro=None,
                      piattaforma: str | None = None) -> bool:
     """
@@ -125,7 +100,7 @@ def togli_la_vecchia(localappdata: str | None = None, attuale: Path | None = Non
             return False
         if not e_la_vecchia_di_iyokai(vecchia) or vecchia.resolve() == attuale or vecchia.resolve() in attuale.parents:
             return False
-        registro = registro or _Registro()
+        registro = registro or Registro()
         run = registro.leggi_run()
         togli_albero(vecchia)
         if vecchia.exists():
@@ -136,3 +111,6 @@ def togli_la_vecchia(localappdata: str | None = None, attuale: Path | None = Non
         return True
     except Exception:  # noqa: BLE001 - non deve mai fermare l'avvio
         return False
+
+
+nativo.usa(globals(), "e_collegamento", "e_la_vecchia_di_iyokai", "togli_albero")

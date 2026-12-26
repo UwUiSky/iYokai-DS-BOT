@@ -7,6 +7,7 @@
 
 mod clip;
 mod conversioni;
+mod pc;
 mod regole;
 mod tornei;
 
@@ -28,6 +29,11 @@ mod iyokai_nativo {
     use super::Errore;
     #[pymodule_export]
     use super::clip::{clip, clip_editor, clip_galleria};
+    #[cfg(windows)]
+    #[pymodule_export]
+    use super::pc::{ac_pipe_win, clip_windows, incolla, registro};
+    #[pymodule_export]
+    use super::pc::{impronta_pc, tasti, tornei_elevazione, vecchia_installazione};
     #[pymodule_export]
     use super::regole::{impostazioni, libreria, notifiche, presenza};
     #[pymodule_export]
@@ -57,6 +63,76 @@ mod iyokai_nativo {
         fn sddl_rapporti_sicuro(sddl: &Bound<PyAny>, sid_utente: &Bound<PyAny>) -> bool {
             testo(sddl).zip(testo(sid_utente)).is_some_and(|(s, sid)| nucleo::sddl_rapporti_sicuro(&s, &sid))
         }
+
+        #[cfg(windows)]
+        mod api {
+            use std::fs::File;
+            use std::io;
+            use std::os::windows::io::IntoRawHandle;
+            use std::path::PathBuf;
+
+            use pyo3::prelude::*;
+
+            use crate::Errore;
+            use iyokai_windows::cartelle as win;
+
+            #[pyclass(frozen)]
+            pub struct ApiWindows;
+
+            fn non_sicura(_: io::Error) -> PyErr {
+                Errore::new_err("cartella_non_sicura")
+            }
+
+            /// Lo stesso file, aperto, come file di Python.
+            fn per_python<'py>(py: Python<'py>, f: File) -> PyResult<Bound<'py, PyAny>> {
+                let (os, crt) = (py.import("os")?, py.import("msvcrt")?);
+                let segni = os.getattr("O_RDONLY")?.bitor(os.getattr("O_BINARY")?)?;
+                let numero = crt.call_method1("open_osfhandle", (f.into_raw_handle() as isize, segni))?;
+                os.call_method1("fdopen", (numero, "rb"))
+            }
+
+            #[pymethods]
+            impl ApiWindows {
+                #[new]
+                fn nuovo() -> Self {
+                    Self
+                }
+                fn programdata(&self) -> PyResult<PathBuf> {
+                    win::programdata().map_err(non_sicura)
+                }
+                fn programmi(&self) -> Vec<PathBuf> {
+                    win::programmi()
+                }
+                fn system32(&self) -> PyResult<PathBuf> {
+                    win::system32().map_err(non_sicura)
+                }
+                fn sid_processo(&self) -> PyResult<String> {
+                    win::sid_processo().map_err(non_sicura)
+                }
+                fn sid_interattivo(&self) -> PyResult<String> {
+                    win::sid_interattivo().map_err(non_sicura)
+                }
+                fn crea(&self, percorso: PathBuf, sddl: &str) -> PyResult<()> {
+                    let altro = |e: io::Error| if e.kind() == io::ErrorKind::AlreadyExists { e.into() } else { non_sicura(e) };
+                    win::crea(&percorso, sddl).map_err(altro)
+                }
+                fn leggi_sddl(&self, percorso: PathBuf) -> PyResult<String> {
+                    win::leggi_sddl(&percorso).map_err(non_sicura)
+                }
+                fn leggi_file(&self, py: Python, percorso: PathBuf, tetto: u64) -> PyResult<Vec<u8>> {
+                    Ok(py.detach(|| win::leggi_file(&percorso, tetto))?)
+                }
+                fn apri_file<'py>(&self, py: Python<'py>, percorso: PathBuf) -> PyResult<Bound<'py, PyAny>> {
+                    per_python(py, win::apri_file(&percorso)?)
+                }
+                fn apri_bloccato<'py>(&self, py: Python<'py>, percorso: PathBuf) -> PyResult<Bound<'py, PyAny>> {
+                    per_python(py, win::apri_bloccato(&percorso)?)
+                }
+            }
+        }
+        #[cfg(windows)]
+        #[pymodule_export]
+        use api::ApiWindows;
     }
 
     #[pymodule]
@@ -106,6 +182,11 @@ mod iyokai_nativo {
         #[pyfunction]
         fn sha256_file(py: Python, percorso: PathBuf) -> PyResult<String> {
             Ok(py.detach(|| nucleo::sha256_file(&percorso))?)
+        }
+        #[cfg(windows)]
+        #[pyfunction]
+        fn firma_authenticode_valida(py: Python, percorso: PathBuf) -> bool {
+            py.detach(|| iyokai_windows::firma::valida(&percorso))
         }
     }
 
@@ -217,6 +298,13 @@ mod iyokai_nativo {
             let dispositivi = dispositivi.iter().map(legge).collect::<PyResult<Vec<_>>>()?;
             nucleo::impacchetta(durata_ms.try_into().unwrap_or(0), &dispositivi, scartati).ok_or_else(forma)
         }
+        #[cfg(windows)]
+        #[pyfunction]
+        #[pyo3(signature = (durata_ms = nucleo::DURATA_MS.into()))]
+        fn raccogli(py: Python, durata_ms: i64) -> PyResult<Vec<u8>> {
+            let durata = durata_ms.try_into().ok().filter(|d| (1..=nucleo::DURATA_MAX_MS).contains(d));
+            Ok(py.detach(|| iyokai_windows::input::raccogli(durata.unwrap_or(nucleo::DURATA_MS)))?)
+        }
     }
 
     #[pymodule]
@@ -236,6 +324,16 @@ mod iyokai_nativo {
         #[pyfunction]
         fn impacchetta(voci: Vec<(String, u32, u32)>) -> Vec<u8> {
             nucleo::impacchetta(&voci.into_iter().map(|v| nucleo::Voce(v.0, v.1, v.2)).collect::<Vec<_>>())
+        }
+        #[cfg(windows)]
+        #[pyfunction]
+        fn collegati<'py>(py: Python<'py>) -> PyResult<Bound<'py, pyo3::types::PyTuple>> {
+            pyo3::types::PyTuple::new(py, iyokai_windows::schermi::collegati())
+        }
+        #[cfg(windows)]
+        #[pyfunction]
+        fn raccogli(py: Python) -> Vec<u8> {
+            py.detach(iyokai_windows::schermi::raccogli)
         }
     }
 
@@ -353,6 +451,12 @@ mod iyokai_nativo {
                 scartate: numero(scartate)?.unwrap_or(0).try_into().map_err(|_| Errore::new_err("numero"))?,
             })
             .map_err(errore)
+        }
+        #[cfg(windows)]
+        #[pyfunction]
+        fn _giro(py: Python, pid_gioco: u32, cattura: bool, dati: &str) -> PyResult<Vec<u8>> {
+            let giro = || iyokai_windows::overlay::inventario(pid_gioco, cattura, &nucleo::carica_dati(dati));
+            py.detach(giro).map_err(errore)
         }
     }
 }

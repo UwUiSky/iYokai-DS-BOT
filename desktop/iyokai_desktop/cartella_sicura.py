@@ -50,7 +50,7 @@ def sddl_sicuro(sddl: str) -> bool:
 
 
 class ApiWindows:
-    """Le chiamate a Windows (ctypes). Provate sul PC vero: qui non si possono provare."""
+    """Le chiamate a Windows (ctypes)."""
 
     def __init__(self) -> None:
         import ctypes
@@ -127,45 +127,23 @@ class ApiWindows:
             pass
         return self.sid_processo()
 
-    def leggi_file(self, percorso: Path, tetto: int) -> bytes:
+    def _apri(self, percorso: Path, condivisione: int):
         """
-        Un file letto da un handle aperto SENZA seguire i collegamenti: se è un reparse point o una cartella, o più grande del `tetto`, ci si ferma.
-        Attributi, dimensione e contenuto vengono dallo stesso handle.
+        Un file Python su un handle aperto SENZA seguire i collegamenti: se è un reparse point o una cartella ci si ferma. Gli attributi vengono
+        dallo stesso handle; finché il file resta aperto nessuno ci scrive.
         """
-        c, w = self.c, self.w
-
-        class INFO(c.Structure):
-            _fields_ = [("attributi", w.DWORD), ("creazione", w.DWORD * 2), ("accesso", w.DWORD * 2), ("scrittura", w.DWORD * 2),
-                        ("serie", w.DWORD), ("alto", w.DWORD), ("basso", w.DWORD), ("link", w.DWORD), ("indice_alto", w.DWORD), ("indice_basso", w.DWORD)]
-
-        self.kernel.CreateFileW.restype = c.c_void_p
-        self.kernel.CreateFileW.argtypes = [w.LPCWSTR, w.DWORD, w.DWORD, c.c_void_p, w.DWORD, w.DWORD, c.c_void_p]
-        self.kernel.CloseHandle.argtypes = [c.c_void_p]
-        self.kernel.GetFileInformationByHandle.argtypes = [c.c_void_p, c.POINTER(INFO)]
-        self.kernel.ReadFile.argtypes = [c.c_void_p, c.c_void_p, w.DWORD, c.POINTER(w.DWORD), c.c_void_p]
-        # GENERIC_READ; condivisione lettura e cancellazione; OPEN_EXISTING; OPEN_REPARSE_POINT
-        handle = self.kernel.CreateFileW(str(percorso), 0x80000000, 5, None, 3, 0x00200000, None)
-        if handle in (None, c.c_void_p(-1).value):
-            raise OSError("file non apribile")
-        try:
-            info = INFO()
-            if not self.kernel.GetFileInformationByHandle(handle, c.byref(info)) or info.attributi & (FILE_ATTRIBUTE_REPARSE_POINT | 0x10):
-                raise OSError("collegamento o cartella")
-            if info.alto or info.basso > tetto:
-                raise OSError("file troppo grande")
-            buf = c.create_string_buffer(max(1, info.basso))
-            letti = w.DWORD()
-            if info.basso and not self.kernel.ReadFile(handle, buf, info.basso, c.byref(letti), None):
-                raise OSError("lettura non riuscita")
-            return buf.raw[:letti.value] if info.basso else b""
-        finally:
-            self.kernel.CloseHandle(handle)
-
-    def apri_file(self, percorso: Path):
-        """Come `leggi_file`, ma senza leggere tutto: dà un file Python sull'handle controllato (attributi dallo stesso handle)."""
         import msvcrt
         import os
 
+        GENERIC_READ, OPEN_REPARSE_POINT, CARTELLA = 0x80000000, 0x00200000, 0x10
+        handle, attributi = self._handle(percorso, GENERIC_READ, condivisione, OPEN_REPARSE_POINT)
+        if attributi & (FILE_ATTRIBUTE_REPARSE_POINT | CARTELLA):
+            self.kernel.CloseHandle(handle)
+            raise OSError("collegamento o cartella")
+        return os.fdopen(msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY), "rb")  # type: ignore[attr-defined]
+
+    def _handle(self, percorso: Path, accesso: int, condivisione: int, flag: int) -> tuple[int, int]:
+        """L'handle e gli attributi letti dall'handle stesso. Errore: `OSError`."""
         c, w = self.c, self.w
 
         class INFO(c.Structure):
@@ -176,14 +154,28 @@ class ApiWindows:
         self.kernel.CreateFileW.argtypes = [w.LPCWSTR, w.DWORD, w.DWORD, c.c_void_p, w.DWORD, w.DWORD, c.c_void_p]
         self.kernel.CloseHandle.argtypes = [c.c_void_p]
         self.kernel.GetFileInformationByHandle.argtypes = [c.c_void_p, c.POINTER(INFO)]
-        handle = self.kernel.CreateFileW(str(percorso), 0x80000000, 5, None, 3, 0x00200000, None)  # GENERIC_READ; lettura e cancellazione condivise; OPEN_REPARSE_POINT
+        handle, info = self.kernel.CreateFileW(str(percorso), accesso, condivisione, None, 3, flag, None), INFO()
         if handle in (None, c.c_void_p(-1).value):
-            raise OSError("file non apribile")
-        info = INFO()
-        if not self.kernel.GetFileInformationByHandle(handle, c.byref(info)) or info.attributi & (FILE_ATTRIBUTE_REPARSE_POINT | 0x10):
+            raise OSError("non apribile")
+        if not self.kernel.GetFileInformationByHandle(handle, c.byref(info)):
             self.kernel.CloseHandle(handle)
-            raise OSError("collegamento o cartella")
-        return os.fdopen(msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY), "rb")  # type: ignore[attr-defined]
+            raise OSError("attributi non letti")
+        return handle, info.attributi
+
+    def apri_file(self, percorso: Path):
+        """Per leggerlo a pezzi. Gli altri possono leggerlo e cancellarlo."""
+        return self._apri(percorso, 0x1 | 0x4)
+
+    def apri_bloccato(self, percorso: Path):
+        """Finché resta aperto nessuno può scriverlo, sostituirlo o cancellarlo."""
+        return self._apri(percorso, 0x1)
+
+    def leggi_file(self, percorso: Path, tetto: int) -> bytes:
+        with self.apri_file(percorso) as f:
+            dati = f.read(tetto + 1)
+        if len(dati) > tetto:
+            raise OSError("file troppo grande")
+        return dati
 
     def system32(self) -> Path:
         buf = self.c.create_unicode_buffer(520)
@@ -212,24 +204,15 @@ class ApiWindows:
         link simbolico (reparse point) ci si ferma (`cartella_non_sicura`). Attributi e DACL vengono dallo stesso handle: niente scambio in mezzo.
         """
         c, w = self.c, self.w
-
-        class INFO(c.Structure):
-            _fields_ = [("attributi", w.DWORD), ("creazione", w.DWORD * 2), ("accesso", w.DWORD * 2), ("scrittura", w.DWORD * 2),
-                        ("serie", w.DWORD), ("alto", w.DWORD), ("basso", w.DWORD), ("link", w.DWORD), ("indice_alto", w.DWORD), ("indice_basso", w.DWORD)]
-
-        self.kernel.CreateFileW.restype = c.c_void_p
-        self.kernel.CreateFileW.argtypes = [w.LPCWSTR, w.DWORD, w.DWORD, c.c_void_p, w.DWORD, w.DWORD, c.c_void_p]
-        self.kernel.CloseHandle.argtypes = [c.c_void_p]
-        self.kernel.GetFileInformationByHandle.argtypes = [c.c_void_p, c.POINTER(INFO)]
         self.advapi.GetSecurityInfo.argtypes = [c.c_void_p, w.DWORD, w.DWORD, c.c_void_p, c.c_void_p, c.c_void_p, c.c_void_p, c.POINTER(c.c_void_p)]
-        # READ_CONTROL | FILE_READ_ATTRIBUTES; condivisione piena; OPEN_EXISTING; BACKUP_SEMANTICS | OPEN_REPARSE_POINT
-        handle = self.kernel.CreateFileW(str(percorso), 0x20000 | 0x80, 7, None, 3, 0x02000000 | 0x00200000, None)
-        if handle in (None, c.c_void_p(-1).value):
-            raise _errore()
+        try:
+            # READ_CONTROL | FILE_READ_ATTRIBUTES; condivisione piena; BACKUP_SEMANTICS | OPEN_REPARSE_POINT
+            handle, attributi = self._handle(percorso, 0x20000 | 0x80, 7, 0x02000000 | 0x00200000)
+        except OSError:
+            raise _errore() from None
         sd, testo = c.c_void_p(), c.c_wchar_p()
         try:
-            info = INFO()
-            if not self.kernel.GetFileInformationByHandle(handle, c.byref(info)) or info.attributi & FILE_ATTRIBUTE_REPARSE_POINT:
+            if attributi & FILE_ATTRIBUTE_REPARSE_POINT:
                 raise _errore()
             # OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION, SE_FILE_OBJECT
             if self.advapi.GetSecurityInfo(handle, 1, 0x1 | 0x4, None, None, None, None, c.byref(sd)) != 0:
@@ -532,3 +515,4 @@ def leggi_file_sicuro(percorso: Path, tetto: int, api=None) -> bytes:
 
 nativo.usa(globals(), "sddl_sicuro", "sddl_non_scrivibile_dagli_utenti", "sddl_rapporti_sicuro")
 nativo.usa(globals(), "sddl_rapporti", errore=_errore)
+nativo.usa_su_windows(globals(), "ApiWindows", errore=_errore)

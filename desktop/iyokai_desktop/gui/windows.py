@@ -7,30 +7,26 @@ notifiche native con bottoni «Apri» e «Segna letto» (libreria windows-toasts
 «non disponibile» e il programma parte lo stesso. Se Windows rifiuta un tasto o la libreria manca, la funzione torna
 False e la finestra mostra il messaggio al suo posto.
 Funzioni coperte: SPEC D.5, D.8
-Dipende da: impostazioni.py (ErroreImpostazioni)
+Dipende da: impostazioni.py (ErroreImpostazioni), registro.py, tasti.py
 """
 
 from __future__ import annotations
 
 import logging
-import re
 import sys
 
 from PySide6.QtCore import QAbstractNativeEventFilter
 
 from ..impostazioni import ErroreImpostazioni
+from ..registro import Registro
+from ..tasti import MOD_NOREPEAT, analizza_tasto
 
 logger = logging.getLogger("iyokai_desktop")
 
 NOME_APP = "iYokai Desktop"
 AUMID = "iYokai.Desktop"
-CHIAVE_RUN = r"Software\Microsoft\Windows\CurrentVersion\Run"
-NOME_VALORE_RUN = "iYokaiDesktop"
 WM_HOTKEY = 0x0312
-MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN, MOD_NOREPEAT = 0x1, 0x2, 0x4, 0x8, 0x4000
-_MODIFICATORI = {"ctrl": MOD_CONTROL, "control": MOD_CONTROL, "alt": MOD_ALT, "shift": MOD_SHIFT, "meta": MOD_WIN, "win": MOD_WIN}
 TASTI_CLIP = ("clip", "salienti")  # i soli tasti che ammettono F1-F24 da soli (e si registrano solo a buffer acceso)
-_TASTO_F = re.compile(r"^F([1-9]|1\d|2[0-4])$")
 
 
 def e_windows(piattaforma: str | None = None) -> bool:
@@ -38,37 +34,6 @@ def e_windows(piattaforma: str | None = None) -> bool:
 
 
 # ---------------------------------------------------------------- tasti rapidi
-def analizza_tasto(testo: str, f_da_solo: bool = False) -> tuple[int, int]:
-    """
-    «Ctrl+Alt+T» -> (modificatori, codice del tasto) come li vuole RegisterHotKey. Serve almeno Ctrl, Alt o Win (con il
-    solo Maiusc si ruberebbe la digitazione) e un solo tasto: lettera, cifra, F1-F24 o Spazio. Con `f_da_solo` (solo i tasti
-    delle clip) vale anche un tasto F1-F24 da solo o col Maiusc: non scrive nulla, ma RegisterHotKey lo toglie a tutto il sistema (F11 serve ai browser), perciò
-    i tasti delle clip si registrano solo a buffer acceso. Errore: `tasto_non_valido`.
-    """
-    parti = [p.strip() for p in (testo or "").split("+")]
-    if not parti or not all(parti):
-        raise ErroreImpostazioni("tasto_non_valido")
-    *modificatori, tasto = parti
-    f_libero = f_da_solo and bool(_TASTO_F.match(tasto.upper()))
-    if not modificatori and not f_libero:
-        raise ErroreImpostazioni("tasto_non_valido")
-    mods = 0
-    for m in modificatori:
-        valore = _MODIFICATORI.get(m.lower())
-        if valore is None or mods & valore:
-            raise ErroreImpostazioni("tasto_non_valido")
-        mods |= valore
-    if not mods & (MOD_CONTROL | MOD_ALT | MOD_WIN) and not f_libero:
-        raise ErroreImpostazioni("tasto_non_valido")
-    if len(tasto) == 1 and tasto.isascii() and tasto.isalnum():
-        return mods, ord(tasto.upper())
-    if _TASTO_F.match(tasto.upper()):
-        return mods, 0x70 + int(tasto[1:]) - 1
-    if tasto.lower() == "space":
-        return mods, 0x20
-    raise ErroreImpostazioni("tasto_non_valido")
-
-
 class TastiGlobali(QAbstractNativeEventFilter):
     """
     I tasti rapidi del sistema. Si registra con `registra(nome, testo, azione)`; `azione()` parte quando Windows manda
@@ -146,23 +111,12 @@ def comando_di_avvio(eseguibile: str | None = None, congelato: bool | None = Non
 
 
 def _registro():
-    if not e_windows():
-        return None
-    import winreg
-
-    return winreg
+    return Registro() if e_windows() else None
 
 
 def avvio_attivo(registro=None) -> bool:
     registro = registro or _registro()
-    if registro is None:
-        return False
-    try:
-        with registro.OpenKey(registro.HKEY_CURRENT_USER, CHIAVE_RUN, 0, registro.KEY_QUERY_VALUE) as chiave:
-            registro.QueryValueEx(chiave, NOME_VALORE_RUN)
-        return True
-    except OSError:
-        return False
+    return registro is not None and registro.leggi_run() is not None
 
 
 def imposta_avvio(attivo: bool, comando: str, registro=None) -> bool:
@@ -171,17 +125,10 @@ def imposta_avvio(attivo: bool, comando: str, registro=None) -> bool:
     if registro is None:
         return False
     try:
-        with registro.OpenKey(registro.HKEY_CURRENT_USER, CHIAVE_RUN, 0, registro.KEY_SET_VALUE) as chiave:
-            if attivo:
-                registro.SetValueEx(chiave, NOME_VALORE_RUN, 0, registro.REG_SZ, comando)
-            else:
-                try:
-                    registro.DeleteValue(chiave, NOME_VALORE_RUN)
-                except FileNotFoundError:
-                    pass  # era già spento
-        return True
+        registro.scrivi_run(comando) if attivo else registro.togli_run()
     except OSError:
         return False
+    return True
 
 
 # ---------------------------------------------------------------- notifiche native

@@ -285,8 +285,11 @@ def test_senza_i_permessi_il_programma_si_rilancia_elevato_una_volta(monkeypatch
 
 
 def test_runas_con_gli_argomenti_in_lista_e_senza_shell(monkeypatch):
-    from desktop.iyokai_desktop import tornei_elevazione as E
+    import ctypes
+
+    from desktop.iyokai_desktop import nativo, tornei_elevazione as E
     monkeypatch.setattr(E, "e_windows", lambda p=None: True)
+    monkeypatch.setattr(E, "esegui_da_amministratore", nativo.PYTHON.get(("tornei_elevazione", "esegui_da_amministratore"), E.esegui_da_amministratore))
     visto = []
 
     class Shell:
@@ -294,14 +297,16 @@ def test_runas_con_gli_argomenti_in_lista_e_senza_shell(monkeypatch):
             visto.append(a)
             return 42
 
-    assert E.riavvia_elevato(["gui", "--nascosto"], congelato=True, shell32=Shell(), eseguibile=r"C:\iYokai\iYokai.exe") is True
+    monkeypatch.setattr(ctypes, "windll", SimpleNamespace(shell32=Shell()), raising=False)
+    assert E.riavvia_elevato(["gui", "--nascosto"], congelato=True, eseguibile=r"C:\iYokai\iYokai.exe") is True
     assert visto == [(None, "runas", r"C:\iYokai\iYokai.exe", "gui --nascosto", None, 1)]
 
     class No:
         def ShellExecuteW(self, *a):
             return 5  # la persona ha detto no
 
-    assert E.riavvia_elevato(["gui"], congelato=True, shell32=No(), eseguibile="x.exe") is False
+    monkeypatch.setattr(ctypes, "windll", SimpleNamespace(shell32=No()), raising=False)
+    assert E.riavvia_elevato(["gui"], congelato=True, eseguibile="x.exe") is False
 
 
 def _chiavi():

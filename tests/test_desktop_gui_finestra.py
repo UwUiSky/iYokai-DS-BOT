@@ -7,6 +7,7 @@ impostazioni salvate, notifiche, istanza unica, ascolto. Senza PySide6 il file s
 """
 
 import os
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -18,7 +19,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from desktop.iyokai_desktop import cli, notifiche  # noqa: E402
+from desktop.iyokai_desktop import cli, nativo, notifiche, registro, tasti  # noqa: E402
 from desktop.iyokai_desktop.gui import windows  # noqa: E402
 from desktop.iyokai_desktop.gui.ascolto import AscoltoAvvisi  # noqa: E402
 from desktop.iyokai_desktop.gui.contesto import Contesto  # noqa: E402
@@ -625,11 +626,11 @@ def test_tasti_registrati_solo_quando_collegato(amb, qtbot):
 
 # ------------------------------------------------------------ Windows (senza Windows)
 @pytest.mark.parametrize("testo,atteso", [
-    ("Ctrl+Alt+T", (windows.MOD_CONTROL | windows.MOD_ALT, ord("T"))),
-    ("ctrl+shift+f5", (windows.MOD_CONTROL | windows.MOD_SHIFT, 0x74)),
-    ("Win+Space", (windows.MOD_WIN, 0x20)),
-    ("Alt+7", (windows.MOD_ALT, ord("7"))),
-    ("Meta+Alt+F24", (windows.MOD_WIN | windows.MOD_ALT, 0x87)),
+    ("Ctrl+Alt+T", (tasti.MOD_CONTROL | tasti.MOD_ALT, ord("T"))),
+    ("ctrl+shift+f5", (tasti.MOD_CONTROL | tasti.MOD_SHIFT, 0x74)),
+    ("Win+Space", (tasti.MOD_WIN, 0x20)),
+    ("Alt+7", (tasti.MOD_ALT, ord("7"))),
+    ("Meta+Alt+F24", (tasti.MOD_WIN | tasti.MOD_ALT, 0x87)),
 ])
 def test_tasti_validi(testo, atteso):
     assert windows.analizza_tasto(testo) == atteso
@@ -659,7 +660,7 @@ def test_tasti_globali_usano_register_hot_key_e_si_liberano():
     t = windows.TastiGlobali(e_win=True, user32=api)
     chiamato = []
     assert t.registra("traduci", "Ctrl+Alt+T", lambda: chiamato.append(1))
-    assert api.registrati == [(None, 1, windows.MOD_CONTROL | windows.MOD_ALT | windows.MOD_NOREPEAT, ord("T"))]
+    assert api.registrati == [(None, 1, tasti.MOD_CONTROL | tasti.MOD_ALT | tasti.MOD_NOREPEAT, ord("T"))]
     assert t.registra("traduci", "Ctrl+Alt+Y", lambda: None) and api.tolti == [1]  # lo stesso nome: prima libera il vecchio
     t.libera_tutti()
     assert api.tolti == [1, 2] and not t._ids
@@ -690,7 +691,7 @@ class RegistroFinto:
             return False
 
     def OpenKey(self, radice, percorso, riservato, accesso):  # noqa: N802
-        assert radice == "HKCU" and percorso == windows.CHIAVE_RUN  # solo l'utente, mai la macchina
+        assert radice == "HKCU" and percorso == registro.CHIAVE_RUN  # solo l'utente, mai la macchina
         return self._Chiave()
 
     def SetValueEx(self, chiave, nome, riservato, tipo, valore):  # noqa: N802
@@ -707,11 +708,13 @@ class RegistroFinto:
         del self.valori[nome]
 
 
-def test_avvio_con_windows_scrive_solo_la_chiave_dell_utente():
-    r = RegistroFinto()
+def test_avvio_con_windows_scrive_solo_la_chiave_dell_utente(monkeypatch):
+    finto = RegistroFinto()
+    monkeypatch.setitem(sys.modules, "winreg", finto)
+    r = nativo.PYTHON.get(("registro", "Registro"), registro.Registro)()
     assert not windows.avvio_attivo(r)
     assert windows.imposta_avvio(True, '"C:\\iYokai\\iYokaiDesktop.exe" gui --nascosto', r) and windows.avvio_attivo(r)
-    assert r.valori == {windows.NOME_VALORE_RUN: '"C:\\iYokai\\iYokaiDesktop.exe" gui --nascosto'}
+    assert finto.valori == {registro.VALORE_RUN: '"C:\\iYokai\\iYokaiDesktop.exe" gui --nascosto'}
     assert windows.imposta_avvio(False, "", r) and not windows.avvio_attivo(r)
     assert windows.imposta_avvio(False, "", r)  # già spento: nessun errore
 

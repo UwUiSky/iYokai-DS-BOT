@@ -7,7 +7,7 @@ si preme SOLO Ctrl+V (mai Invio, mai testo scritto tasto per tasto: la persona r
 è davvero in primo piano; se non lo è, non si preme niente. Nessun accesso all'account: si guarda solo quali finestre ci sono.
 Solo Windows: altrove `porta_e_incolla` dice `solo_windows`.
 Funzioni coperte: SPEC D.15
-Dipende da: windows.py (e_windows)
+Dipende da: clip_windows.py (e_windows)
 """
 
 from __future__ import annotations
@@ -15,7 +15,8 @@ from __future__ import annotations
 import ctypes
 import time
 
-from .windows import e_windows
+from .. import nativo
+from ..clip_windows import e_windows
 
 NOMI_PROCESSO_DISCORD = ("discord.exe", "discordptb.exe", "discordcanary.exe", "discorddevelopment.exe")
 VK_CONTROL, VK_V = 0x11, 0x56
@@ -136,3 +137,6 @@ class IncollaInDiscord:
                 api.premi_ctrl_v()
                 return
         raise ErroreIncolla("discord_non_in_primo_piano")
+
+
+nativo.usa_su_windows(globals(), "ApiWindows", errore=ErroreIncolla)

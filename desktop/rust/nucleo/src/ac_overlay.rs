@@ -21,6 +21,10 @@ const TESTO: usize = 48;
 const FILE_MAX: usize = 256 * 1024;
 const FLAG_VALIDI: u32 = 0x1F;
 const SOGLIA_COPERTURA: u32 = 50;
+/// Le catture di prova di un giro, e la finestra più grande che si prova.
+pub const CATTURE_MAX: u32 = 4;
+pub const PUNTI_MAX: i64 = 4096 * 2304;
+pub const FINESTRE_TENUTE: usize = FINESTRE_MAX;
 const NUMERO: Errore = Errore("numero");
 
 #[derive(Clone, Default)]

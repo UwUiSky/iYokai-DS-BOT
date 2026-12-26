@@ -198,8 +198,8 @@ def test_il_lancio_runas_sta_dentro_il_blocco(monkeypatch, tmp_path):
         yield
         eventi.append("sblocca")
 
-    shell = SimpleNamespace(ShellExecuteW=lambda *a: eventi.append("runas") or 42)
-    ag.avvia_installatore(tmp_path / "s.exe", shell32=shell, blocca=blocco)
+    monkeypatch.setattr(ag.tornei_elevazione, "esegui_da_amministratore", lambda *a: eventi.append("runas") or True)
+    ag.avvia_installatore(tmp_path / "s.exe", blocca=blocco)
     assert eventi == ["blocca", "runas", "sblocca"]
 
 
@@ -215,5 +215,6 @@ def test_tasklist_si_lancia_con_il_percorso_assoluto_di_system32(monkeypatch):
         visti.append(cmd)
         return SimpleNamespace(stdout='"cs2.exe","4321","Console","1","1 K"\n')
 
-    assert tornei_elevazione.pid_del_gioco("CS2", esegui=esegui) == 4321
+    monkeypatch.setattr(tornei_elevazione.subprocess, "run", esegui)
+    assert tornei_elevazione.pid_del_gioco("CS2") == 4321
     assert visti[0][0] == "C:\\Windows\\System32\\tasklist.exe"

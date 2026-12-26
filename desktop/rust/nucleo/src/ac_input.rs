@@ -10,7 +10,10 @@ use iyac_analisi::testi;
 use crate::testo::numeri;
 
 const MAGIA: u32 = 0x314E_4941; // "AIN1"
-const DURATA_MAX_MS: u32 = 60_000;
+pub const DURATA_MAX_MS: u32 = 60_000;
+pub const DURATA_MS: u32 = 10_000;
+pub const T_MOUSE: u32 = 1;
+pub const T_GAMEPAD: u32 = 2;
 
 pub fn fnv(dati: &[u8], inizio: u32) -> u32 {
     testi::fnv(inizio, dati)
@@ -48,4 +51,44 @@ pub fn vid_pid_id(nome: &str) -> (u32, u32, u32) {
     };
     let utf16: Vec<u8> = alto.encode_utf16().flat_map(u16::to_le_bytes).collect();
     (campo("VID_"), campo("PID_"), fnv(&utf16, testi::FNV_BASE).max(1))
+}
+
+/// I dispositivi visti in un giro: oltre il tetto i loro rapporti si contano soltanto.
+#[derive(Default)]
+pub struct Raccolta {
+    voci: Vec<(u64, Dispositivo, Movimento)>,
+    scartati: u32,
+}
+
+impl Raccolta {
+    /// `nome` si chiede una volta sola, al primo rapporto; `None` è l'input mandato da un programma, senza dispositivo.
+    pub fn aggiungi(
+        &mut self,
+        chiave: u64,
+        tipo: u32,
+        nome: impl FnOnce() -> Option<String>,
+        ora_us: u64,
+        passo: (i32, i32),
+        quanti: u32,
+    ) {
+        let posto = self.voci.iter().position(|(c, d, _)| *c == chiave && d.tipo == tipo);
+        if posto.is_none() && self.voci.len() >= DISPOSITIVI_MAX {
+            self.scartati = self.scartati.saturating_add(1);
+            return;
+        }
+        let posto = posto.unwrap_or_else(|| {
+            let (vid, pid, id) = nome().map_or((0, 0, 0), |n| vid_pid_id(&n));
+            self.voci.push((chiave, Dispositivo { vid, pid, id, tipo, s: Statistiche::default() }, Movimento::default()));
+            self.voci.len() - 1
+        });
+        for _ in 0..quanti {
+            self.voci[posto].2.aggiungi(ora_us, passo.0, passo.1);
+        }
+    }
+
+    pub fn risultato(self, durata_ms: u32) -> Option<Vec<u8>> {
+        let chiudi = |(_, d, mut m): (_, Dispositivo, Movimento)| Dispositivo { s: m.chiudi(), ..d };
+        let dispositivi: Vec<_> = self.voci.into_iter().map(chiudi).collect();
+        impacchetta(durata_ms, &dispositivi, self.scartati)
+    }
 }

@@ -234,9 +234,14 @@ def inventario(pid_gioco: int = 0, cattura: bool = False, dati: Path = DATI_PRED
     if sys.platform != "win32":
         raise OSError("solo Windows")
     try:
-        programmi = carica_dati(Path(dati).read_text(encoding="utf-8", errors="replace")[:64 * 1024])
+        testo = Path(dati).read_text(encoding="utf-8", errors="replace")[:64 * 1024]
     except OSError:
-        programmi = []
+        testo = ""
+    return _giro(pid_gioco, cattura, testo)
+
+
+def _giro(pid_gioco: int, cattura: bool, dati: str) -> bytes:
+    programmi = carica_dati(dati)
     finestre, scartate, gioco = _Windows().finestre(pid_gioco, cattura, programmi)
     voci, lette, programma = leggi_impostazioni(programmi)
     return impacchetta(gioco, finestre, voci, lette, programma, scartate)
@@ -373,6 +378,7 @@ class _Windows:
 nativo.usa(globals(), "carica_dati", "programma_noto", "copertura", "esito_cattura", "flag_finestra", "interessa",
            "impostazioni_overlay", "leggi_impostazioni")
 nativo.usa(globals(), "impacchetta", errore=DatiNonValidi)
+nativo.usa_su_windows(globals(), "_giro", errore=DatiNonValidi)
 
 __all__ = ["DIMENSIONE", "DatiNonValidi", "carica_dati", "copertura", "esito_cattura", "flag_finestra", "impacchetta",
            "impostazioni_overlay", "interessa", "inventario", "leggi_impostazioni", "programma_noto"]

@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import ctypes
 
+from . import nativo
+
 NOME_SERVIZIO = "iYokaiAC"
 GENERIC_READ = 0x80000000
 FILE_WRITE_DATA = 0x0002
@@ -143,3 +145,6 @@ class PipeServizio:
 def apri(nome: str, modo: str = "r+b") -> PipeServizio:
     """Come lo vuole `PipeWindows`: `apri(nome, modo)`. Il modo è sempre lettura e scrittura."""
     return PipeServizio(nome)
+
+
+nativo.usa_su_windows(globals(), "apri")

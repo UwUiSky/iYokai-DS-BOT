@@ -24,9 +24,11 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from desktop.iyokai_desktop import (  # noqa: F401 - ogni file registra qui le sue funzioni
-    ac_input, ac_overlay, ac_schermi, aggiornamenti, cartella_sicura, clip, clip_editor, clip_galleria, impostazioni, integrita, libreria, nativo, notifiche,
-    presenza, tornei, tornei_pacchetto, tornei_punteggio, tornei_sessione,
+    ac_input, ac_overlay, ac_pipe_win, ac_schermi, aggiornamenti, cartella_sicura, clip, clip_editor, clip_galleria, clip_windows, impostazioni,
+    impronta_pc, integrita, libreria, nativo, notifiche, presenza, registro, tasti, tornei, tornei_elevazione, tornei_pacchetto, tornei_punteggio,
+    tornei_sessione, vecchia_installazione,
 )
+from desktop.iyokai_desktop.gui import incolla  # noqa: F401
 
 RUST = Path(__file__).resolve().parents[1] / "desktop" / "rust"
 GIRI = 4000
@@ -39,14 +41,17 @@ CAMPI = (("inizio", "fine"), ("primo", "ultimo", "scarto", "durata"), ("azione",
 
 @pytest.fixture(scope="module")
 def modulo(tmp_path_factory):
-    if shutil.which("cargo") is None:
+    """Il modulo appena compilato, o quello indicato da `IYOKAI_NATIVO`."""
+    pronto = os.environ.get("IYOKAI_NATIVO")
+    if not pronto and shutil.which("cargo") is None:
         if os.environ.get("CI"):
             pytest.fail("cargo non installato")
         pytest.skip("cargo non installato")
-    subprocess.run(["cargo", "build", "--release", "--locked", "-p", "iyokai-modulo"], cwd=RUST, check=True, timeout=600)
-    nome = "iyokai_nativo.dll" if os.name == "nt" else "libiyokai_nativo.so"
+    if not pronto:
+        subprocess.run(["cargo", "build", "--release", "--locked", "-p", "iyokai-modulo"], cwd=RUST, check=True, timeout=600)
+        pronto = RUST / "target" / "release" / ("iyokai_nativo.dll" if os.name == "nt" else "libiyokai_nativo.so")
     copia = tmp_path_factory.mktemp("nativo") / ("iyokai_nativo.pyd" if os.name == "nt" else "iyokai_nativo.abi3.so")
-    shutil.copyfile(RUST / "target" / "release" / nome, copia)
+    shutil.copyfile(pronto, copia)
     spec = importlib.util.spec_from_file_location("iyokai_nativo", copia)
     caricato = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(caricato)
@@ -92,7 +97,8 @@ def test_ogni_funzione_in_rust_ha_la_sua_in_python(modulo):
     for (file, nome) in nativo.PYTHON:
         assert hasattr(getattr(modulo, file), nome), (file, nome)
     in_rust = {(f, n) for f in dir(modulo) if not f.startswith("_") and f != "Errore" for n in dir(getattr(modulo, f)) if not n.startswith("__")}
-    assert in_rust == set(nativo.PYTHON)
+    di_servizio = {("ac_pipe_win", "PipeServizio"), ("ac_pipe_win", "_apri_da_me")}   # la classe che dà `apri` e la porta per le prove
+    assert in_rust - di_servizio == set(nativo.PYTHON)
 
 
 def test_permessi_delle_cartelle(confronta):
@@ -705,3 +711,51 @@ def test_registrazione_cifrata(confronta, modulo, tmp_path):
             assert confronta("tornei_sessione", "decifra_bytes", *argomenti) is None
     with pytest.raises(FileNotFoundError):
         modulo.tornei_sessione.cifra_file(chiave, 7, 3, tmp_path / "manca", tmp_path / "x")
+
+
+# ---------------------------------------------------------------- processi, tasti, vecchia installazione
+def test_riga_di_comando_e_processo_del_gioco(confronta):
+    r = random.Random(41)
+    for _ in range(GIRI):
+        argomenti = [_rovina(r, r.choice(["", "gui", "a b", "C:\\Program Files\\x\\", 'di "lui"', "\\\\"]), '\\" \tabè') for _ in range(r.randrange(5))]
+        assert confronta("tornei_elevazione", "riga_di_comando", argomenti) == subprocess.list2cmdline(argomenti)
+    nomi = ["cs2.exe", "CS2.EXE", "Counter-Strike 2", "RocketLeague.exe", "League of Legends.exe", "ab.exe", "", "Ünder.exe", "x.exe.exe", "svchost.exe"]
+    for _ in range(GIRI):
+        processi = [(_rovina(r, r.choice(nomi), "aeE.x 2-") if r.random() < 0.5 else r.choice(nomi), r.randrange(1, 99_999)) for _ in range(r.randrange(8))]
+        confronta("tornei_elevazione", "_pid_del_gioco", r.choice(["CS2", "Counter-Strike CS2", "Rocket League", "ab", "", "League", "ünder"]), processi)
+    assert confronta("impronta_pc", "_impronta", "9f544063-è") != confronta("impronta_pc", "_impronta", "")
+
+
+def test_tasti_rapidi(confronta):
+    r = random.Random(42)
+    pezzi = ["Ctrl", "control", "ALT", "shift", "Meta", "win", "F1", "f12", "F24", "F25", "F0", "F01", "T", "7", "è", "Space", "space", "", " ", "Esc", "FF"]
+    valide = 0
+    for _ in range(GIRI):
+        testo = "+".join(r.choice(["", " "]) + r.choice(pezzi) + r.choice(["", " "]) for _ in range(r.randrange(1, 5)))
+        valide += confronta("tasti", "analizza_tasto", testo, r.random() < 0.5) is not None
+    assert valide > 100 and confronta("tasti", "analizza_tasto", None) is None
+    assert confronta("tasti", "analizza_tasto", "Ctrl+Alt+T") == (3, ord("T")) and confronta("tasti", "analizza_tasto", "F9", True) == (0, 0x78)
+
+
+def test_si_toglie_solo_la_vecchia_installazione(modulo, tmp_path):
+    for versione in ("python", "rust"):
+        def f(nome, versione=versione):
+            return nativo.PYTHON["vecchia_installazione", nome] if versione == "python" else getattr(modulo.vecchia_installazione, nome)
+
+        base, fuori = tmp_path / versione, tmp_path / f"{versione}-fuori"
+        (base / "sotto" / "vuota").mkdir(parents=True)
+        (fuori / "dentro").mkdir(parents=True)
+        (fuori / "dentro" / "resta.txt").write_text("x")
+        assert not f("e_la_vecchia_di_iyokai")(base) and not f("e_la_vecchia_di_iyokai")(tmp_path / "manca")
+        for nome in ("iYokai.exe", "sotto/sola_lettura.txt", "unins000.exe"):
+            assert not f("e_la_vecchia_di_iyokai")(base)
+            (base / nome).write_text("x")
+        os.chmod(base / "sotto" / "sola_lettura.txt", 0o400)
+        assert f("e_la_vecchia_di_iyokai")(base) and not f("e_collegamento")(base) and f("e_collegamento")(tmp_path / "manca")
+        if os.name != "nt":                      # su Windows i collegamenti li prova `test_desktop_nativo_windows.py`
+            (base / "a_cartella").symlink_to(fuori / "dentro")
+            (base / "sotto" / "a_file").symlink_to(fuori / "dentro" / "resta.txt")
+            (tmp_path / f"{versione}-link").symlink_to(base)
+            assert f("e_collegamento")(base / "a_cartella") and not f("e_la_vecchia_di_iyokai")(tmp_path / f"{versione}-link")
+        f("togli_albero")(base)
+        assert not base.exists() and (fuori / "dentro" / "resta.txt").read_text() == "x"

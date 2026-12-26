@@ -12,6 +12,7 @@ from __future__ import annotations
 import ctypes
 import sys
 
+from . import nativo
 from .clip import GIOCO_PREDEFINITO, nome_cartella_gioco
 
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
@@ -115,3 +116,6 @@ def gioco_a_schermo_intero(api=None, e_win: bool | None = None) -> bool:
     except (OSError, AttributeError):
         return False
     return nome_cartella_gioco(nome) != GIOCO_PREDEFINITO
+
+
+nativo.usa_su_windows(globals(), "_Api")

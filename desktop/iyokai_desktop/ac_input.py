@@ -343,3 +343,4 @@ class _Windows:
 
 
 nativo.usa(globals(), "fnv", "vid_pid_id", "Movimento", "impacchetta")
+nativo.usa_su_windows(globals(), "raccogli")

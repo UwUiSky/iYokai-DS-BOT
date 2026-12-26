@@ -166,3 +166,4 @@ class _Windows:
 
 
 nativo.usa(globals(), "modello_da_id", "voce", "impacchetta")
+nativo.usa_su_windows(globals(), "collegati", "raccogli")

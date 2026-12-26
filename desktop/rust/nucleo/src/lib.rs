@@ -17,12 +17,15 @@ pub mod integrita;
 pub mod libreria;
 pub mod notifiche;
 pub mod presenza;
+pub mod programmi;
+pub mod tasti;
 pub mod testo;
 pub mod tornei;
 pub mod tornei_pacchetto;
 pub mod tornei_punteggio;
 pub mod tornei_sessione;
 pub mod url;
+pub mod vecchia_installazione;
 
 /// Un rifiuto con il suo codice, uguale a quello che la finestra traduce.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

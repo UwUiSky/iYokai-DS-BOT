@@ -15,7 +15,6 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
-import os
 import re
 import subprocess
 import sys
@@ -29,7 +28,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from . import VERSIONE
 from .chiave_rilasci import CHIAVE_PUBBLICA
-from . import cartella_sicura, nativo
+from . import cartella_sicura, nativo, tornei_elevazione
 
 CANALI = ("stabile", "prova")
 INTERVALLO_SECONDI = 6 * 3600
@@ -181,23 +180,14 @@ def tieni_bloccato(percorso: Path, sha256: str | None = None):
     if not atteso:
         raise ErroreAggiornamento("installatore_non_verificato")
     if sys.platform.startswith("win"):
-        import ctypes
-        import msvcrt
-        from ctypes import wintypes
-
-        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-        kernel.CreateFileW.restype = ctypes.c_void_p
-        kernel.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p]
-        # GENERIC_READ; FILE_SHARE_READ soltanto (niente scrittura, niente cancellazione); OPEN_EXISTING; FILE_FLAG_OPEN_REPARSE_POINT: un collegamento non si segue
-        handle = kernel.CreateFileW(str(percorso), 0x80000000, 0x1, None, 3, 0x00200000, None)
-        if handle in (None, ctypes.c_void_p(-1).value):
-            raise ErroreAggiornamento("installatore_non_avviato")
-        f = os.fdopen(msvcrt.open_osfhandle(handle, os.O_RDONLY), "rb")
+        apri = cartella_sicura.ApiWindows().apri_bloccato
     else:
-        try:
-            f = open(percorso, "rb")
-        except OSError:
-            raise ErroreAggiornamento("installatore_non_avviato") from None
+        def apri(p):
+            return open(p, "rb")
+    try:
+        f = apri(percorso)
+    except OSError:
+        raise ErroreAggiornamento("installatore_non_avviato") from None
     with f:
         h = hashlib.sha256()
         for pezzo in iter(lambda: f.read(1024 * 1024), b""):
@@ -224,7 +214,7 @@ def prepara(servizio, esito: Esito, cartella: Path, avanzamento=None, fermati=No
     return destinazione
 
 
-def avvia_installatore(percorso: Path, lancia=None, shell32=None, sha256: str | None = None, blocca=None) -> None:
+def avvia_installatore(percorso: Path, lancia=None, sha256: str | None = None, blocca=None) -> None:
     """
     Lancia Inno Setup in silenzio, staccato dal programma (che poi si chiude). Mai con una shell. L'installatore è per macchina (D198): su
     Windows parte con `ShellExecute runas`, cioè Windows chiede il permesso (una volta per aggiornamento); `Popen` non può avviare un eseguibile
@@ -232,11 +222,10 @@ def avvia_installatore(percorso: Path, lancia=None, shell32=None, sha256: str | 
     il %TEMP% lo può scrivere ogni programma dell'utente. `lancia`, `blocca` servono alle prove.
     """
     if lancia is None and sys.platform.startswith("win"):
-        import ctypes
-
         with (blocca or tieni_bloccato)(percorso, sha256):
-            esito = (shell32 or ctypes.windll.shell32).ShellExecuteW(None, "runas", str(percorso), subprocess.list2cmdline(list(ARGOMENTI_INSTALLATORE)), None, 0)  # type: ignore[attr-defined]
-        if int(esito) <= 32:  # la persona ha detto no al permesso, o Windows non l'ha avviato
+            riga = tornei_elevazione.riga_di_comando(list(ARGOMENTI_INSTALLATORE))
+            partito = tornei_elevazione.esegui_da_amministratore(str(percorso), riga, False)
+        if not partito:  # la persona ha detto no al permesso, o Windows non l'ha avviato
             raise ErroreAggiornamento("installatore_non_avviato")
         return
     flag = 0
@@ -248,3 +237,4 @@ def avvia_installatore(percorso: Path, lancia=None, shell32=None, sha256: str | 
 
 nativo.usa(globals(), "canonico", "build_dei_file", "versione_tupla", "verifica_firma", "sha256_file")
 nativo.usa(globals(), "_controlla_manifesto", "_giudica", errore=ErroreAggiornamento)
+nativo.usa_su_windows(globals(), "firma_authenticode_valida")
