@@ -42,11 +42,18 @@ jobs:
           Start-Sleep 5
           Get-Process iYokai -ErrorAction SilentlyContinue | Stop-Process -Force
           Get-ChildItem oggi\dentro | Select-Object -First 5
+      - name: Prototipo nativo
+        run: |
+          cargo build --release --locked --manifest-path nativo\Cargo.toml
+          if ($LASTEXITCODE) { throw "nativo non compila" }
+          Copy-Item nativo\target\release\prova-nativa.exe misure\nativo.exe
       - name: Misure
-        timeout-minutes: 20
+        timeout-minutes: 25
         run: |
           python -m pip install psutil==7.2.2 pillow==13.0.0 uiautomation==2.0.29
           python misura.py misure\numeri.json `
+            "nativo=$pwd\misure\nativo.exe|iYokai Prova Nativa||iYokai Lettore Nativo" `
+            "nativo-software=$pwd\misure\nativo.exe|iYokai Prova Nativa|--software|iYokai Lettore Nativo" `
             "slint-software=$pwd\misure\slint-software.exe|iYokai Prova Slint||iYokai Lettore Slint" `
             "tauri=$pwd\misure\tauri.exe|iYokai Prova Tauri||iYokai Lettore Tauri" `
             "tauri-leggera=$pwd\misure\tauri.exe|iYokai Prova Tauri|--leggera|iYokai Lettore Tauri" `
