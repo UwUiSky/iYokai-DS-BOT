@@ -1,0 +1,2702 @@
+[
+{
+"id": 1000,
+"tipo": "staff",
+"autore": "Tanuki",
+"canale": "staff",
+"quando": "2026-12-26 20:03",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": false
+},
+{
+"id": 999,
+"tipo": "risposta",
+"autore": "Aiko",
+"canale": "generale",
+"quando": "2026-12-26 16:13",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": false
+},
+{
+"id": 998,
+"tipo": "risposta",
+"autore": "狐火",
+"canale": "staff",
+"quando": "2026-12-26 02:15",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": false
+},
+{
+"id": 997,
+"tipo": "streamer",
+"autore": "Kitsune",
+"canale": "generale",
+"quando": "2026-12-26 07:40",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": false
+},
+{
+"id": 996,
+"tipo": "menzione",
+"autore": "Мария",
+"canale": "staff",
+"quando": "2026-12-26 01:14",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": false
+},
+{
+"id": 995,
+"tipo": "parola",
+"autore": "Aiko",
+"canale": "staff",
+"quando": "2026-12-26 04:34",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": false
+},
+{
+"id": 994,
+"tipo": "assistenza",
+"autore": "Мария",
+"canale": "tornei",
+"quando": "2026-12-26 03:37",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 993,
+"tipo": "promemoria",
+"autore": "Aiko",
+"canale": "generale",
+"quando": "2026-12-26 17:45",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 992,
+"tipo": "menzione",
+"autore": "Мария",
+"canale": "tornei",
+"quando": "2026-12-26 15:43",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 991,
+"tipo": "streamer",
+"autore": "Aiko",
+"canale": "staff",
+"quando": "2026-12-26 18:59",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 990,
+"tipo": "staff",
+"autore": "Aiko",
+"canale": "tornei",
+"quando": "2026-12-26 05:44",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 989,
+"tipo": "promemoria",
+"autore": "Kitsune",
+"canale": "clip",
+"quando": "2026-12-26 16:31",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 988,
+"tipo": "giveaway",
+"autore": "Aiko",
+"canale": "generale",
+"quando": "2026-12-26 03:32",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 987,
+"tipo": "parola",
+"autore": "Aiko",
+"canale": "tornei",
+"quando": "2026-12-26 15:26",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 986,
+"tipo": "risposta",
+"autore": "Мария",
+"canale": "clip",
+"quando": "2026-12-26 10:44",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 985,
+"tipo": "giveaway",
+"autore": "Мария",
+"canale": "staff",
+"quando": "2026-12-26 02:53",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 984,
+"tipo": "assistenza",
+"autore": "狐火",
+"canale": "generale",
+"quando": "2026-12-26 01:46",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 983,
+"tipo": "assistenza",
+"autore": "Luna 🌙",
+"canale": "staff",
+"quando": "2026-12-26 09:45",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 982,
+"tipo": "staff",
+"autore": "Kitsune",
+"canale": "staff",
+"quando": "2026-12-26 11:10",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 981,
+"tipo": "risposta",
+"autore": "狐火",
+"canale": "generale",
+"quando": "2026-12-26 06:49",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 980,
+"tipo": "parola",
+"autore": "Luna 🌙",
+"canale": "tornei",
+"quando": "2026-12-26 12:25",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 979,
+"tipo": "giveaway",
+"autore": "Kitsune",
+"canale": "tornei",
+"quando": "2026-12-26 14:25",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 978,
+"tipo": "assistenza",
+"autore": "Tanuki",
+"canale": "staff",
+"quando": "2026-12-26 17:17",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 977,
+"tipo": "streamer",
+"autore": "Aiko",
+"canale": "staff",
+"quando": "2026-12-26 07:09",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 976,
+"tipo": "parola",
+"autore": "Tanuki",
+"canale": "tornei",
+"quando": "2026-12-26 21:14",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 975,
+"tipo": "giveaway",
+"autore": "Мария",
+"canale": "tornei",
+"quando": "2026-12-26 08:18",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 974,
+"tipo": "parola",
+"autore": "狐火",
+"canale": "clip",
+"quando": "2026-12-26 19:36",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 973,
+"tipo": "parola",
+"autore": "Luna 🌙",
+"canale": "generale",
+"quando": "2026-12-26 14:57",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 972,
+"tipo": "streamer",
+"autore": "狐火",
+"canale": "staff",
+"quando": "2026-12-26 12:06",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 971,
+"tipo": "streamer",
+"autore": "Kitsune",
+"canale": "tornei",
+"quando": "2026-12-26 02:13",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 970,
+"tipo": "parola",
+"autore": "Kitsune",
+"canale": "clip",
+"quando": "2026-12-26 19:03",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 969,
+"tipo": "menzione",
+"autore": "Мария",
+"canale": "tornei",
+"quando": "2026-12-26 17:06",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 968,
+"tipo": "menzione",
+"autore": "Kitsune",
+"canale": "tornei",
+"quando": "2026-12-26 19:24",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 967,
+"tipo": "assistenza",
+"autore": "Aiko",
+"canale": "clip",
+"quando": "2026-12-26 15:07",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 966,
+"tipo": "giveaway",
+"autore": "狐火",
+"canale": "staff",
+"quando": "2026-12-26 15:19",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 965,
+"tipo": "parola",
+"autore": "Kitsune",
+"canale": "clip",
+"quando": "2026-12-26 23:16",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 964,
+"tipo": "parola",
+"autore": "Мария",
+"canale": "generale",
+"quando": "2026-12-26 06:33",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 963,
+"tipo": "parola",
+"autore": "Luna 🌙",
+"canale": "generale",
+"quando": "2026-12-26 16:19",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 962,
+"tipo": "risposta",
+"autore": "Luna 🌙",
+"canale": "clip",
+"quando": "2026-12-26 16:23",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 961,
+"tipo": "staff",
+"autore": "Tanuki",
+"canale": "clip",
+"quando": "2026-12-26 20:14",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 960,
+"tipo": "promemoria",
+"autore": "Tanuki",
+"canale": "staff",
+"quando": "2026-12-25 23:51",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 959,
+"tipo": "promemoria",
+"autore": "Мария",
+"canale": "staff",
+"quando": "2026-12-25 11:46",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 958,
+"tipo": "menzione",
+"autore": "Aiko",
+"canale": "staff",
+"quando": "2026-12-25 08:12",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 957,
+"tipo": "staff",
+"autore": "狐火",
+"canale": "clip",
+"quando": "2026-12-25 11:05",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 956,
+"tipo": "risposta",
+"autore": "Tanuki",
+"canale": "staff",
+"quando": "2026-12-25 06:21",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 955,
+"tipo": "giveaway",
+"autore": "Мария",
+"canale": "generale",
+"quando": "2026-12-25 15:58",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 954,
+"tipo": "staff",
+"autore": "Luna 🌙",
+"canale": "generale",
+"quando": "2026-12-25 21:07",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 953,
+"tipo": "promemoria",
+"autore": "狐火",
+"canale": "tornei",
+"quando": "2026-12-25 13:50",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 952,
+"tipo": "staff",
+"autore": "Kitsune",
+"canale": "staff",
+"quando": "2026-12-25 14:25",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 951,
+"tipo": "risposta",
+"autore": "Luna 🌙",
+"canale": "tornei",
+"quando": "2026-12-25 05:08",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 950,
+"tipo": "parola",
+"autore": "Мария",
+"canale": "staff",
+"quando": "2026-12-25 20:09",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 949,
+"tipo": "giveaway",
+"autore": "Luna 🌙",
+"canale": "clip",
+"quando": "2026-12-25 04:35",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 948,
+"tipo": "parola",
+"autore": "Kitsune",
+"canale": "generale",
+"quando": "2026-12-25 23:41",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 947,
+"tipo": "parola",
+"autore": "狐火",
+"canale": "tornei",
+"quando": "2026-12-25 06:01",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 946,
+"tipo": "promemoria",
+"autore": "Aiko",
+"canale": "tornei",
+"quando": "2026-12-25 18:20",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 945,
+"tipo": "streamer",
+"autore": "Tanuki",
+"canale": "generale",
+"quando": "2026-12-25 23:22",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 944,
+"tipo": "streamer",
+"autore": "Мария",
+"canale": "tornei",
+"quando": "2026-12-25 17:09",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 943,
+"tipo": "menzione",
+"autore": "狐火",
+"canale": "tornei",
+"quando": "2026-12-25 19:00",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 942,
+"tipo": "parola",
+"autore": "Tanuki",
+"canale": "tornei",
+"quando": "2026-12-25 15:39",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 941,
+"tipo": "risposta",
+"autore": "Мария",
+"canale": "generale",
+"quando": "2026-12-25 10:43",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 940,
+"tipo": "giveaway",
+"autore": "Kitsune",
+"canale": "generale",
+"quando": "2026-12-25 07:12",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 939,
+"tipo": "menzione",
+"autore": "Kitsune",
+"canale": "staff",
+"quando": "2026-12-25 17:01",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 938,
+"tipo": "risposta",
+"autore": "狐火",
+"canale": "clip",
+"quando": "2026-12-25 19:32",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 937,
+"tipo": "promemoria",
+"autore": "Luna 🌙",
+"canale": "clip",
+"quando": "2026-12-25 14:32",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 936,
+"tipo": "giveaway",
+"autore": "Мария",
+"canale": "tornei",
+"quando": "2026-12-25 22:33",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 935,
+"tipo": "promemoria",
+"autore": "狐火",
+"canale": "tornei",
+"quando": "2026-12-25 13:07",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 934,
+"tipo": "giveaway",
+"autore": "Aiko",
+"canale": "generale",
+"quando": "2026-12-25 21:15",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 933,
+"tipo": "risposta",
+"autore": "Tanuki",
+"canale": "clip",
+"quando": "2026-12-25 03:57",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 932,
+"tipo": "parola",
+"autore": "Luna 🌙",
+"canale": "clip",
+"quando": "2026-12-25 04:16",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 931,
+"tipo": "giveaway",
+"autore": "Tanuki",
+"canale": "generale",
+"quando": "2026-12-25 12:56",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 930,
+"tipo": "parola",
+"autore": "Luna 🌙",
+"canale": "tornei",
+"quando": "2026-12-25 05:45",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 929,
+"tipo": "streamer",
+"autore": "Aiko",
+"canale": "staff",
+"quando": "2026-12-25 06:22",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 928,
+"tipo": "risposta",
+"autore": "Luna 🌙",
+"canale": "clip",
+"quando": "2026-12-25 00:21",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 927,
+"tipo": "giveaway",
+"autore": "狐火",
+"canale": "generale",
+"quando": "2026-12-25 12:21",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 926,
+"tipo": "assistenza",
+"autore": "Мария",
+"canale": "generale",
+"quando": "2026-12-25 03:58",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 925,
+"tipo": "promemoria",
+"autore": "Kitsune",
+"canale": "generale",
+"quando": "2026-12-25 08:17",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 924,
+"tipo": "parola",
+"autore": "Aiko",
+"canale": "tornei",
+"quando": "2026-12-25 13:54",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 923,
+"tipo": "assistenza",
+"autore": "狐火",
+"canale": "tornei",
+"quando": "2026-12-25 17:58",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 922,
+"tipo": "giveaway",
+"autore": "Luna 🌙",
+"canale": "clip",
+"quando": "2026-12-25 02:17",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 921,
+"tipo": "parola",
+"autore": "狐火",
+"canale": "generale",
+"quando": "2026-12-25 08:01",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 920,
+"tipo": "risposta",
+"autore": "Aiko",
+"canale": "generale",
+"quando": "2026-12-24 19:54",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 919,
+"tipo": "risposta",
+"autore": "Aiko",
+"canale": "generale",
+"quando": "2026-12-24 14:00",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 918,
+"tipo": "streamer",
+"autore": "Aiko",
+"canale": "tornei",
+"quando": "2026-12-24 01:33",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 917,
+"tipo": "promemoria",
+"autore": "Kitsune",
+"canale": "tornei",
+"quando": "2026-12-24 08:03",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 916,
+"tipo": "promemoria",
+"autore": "Aiko",
+"canale": "clip",
+"quando": "2026-12-24 16:48",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 915,
+"tipo": "assistenza",
+"autore": "狐火",
+"canale": "tornei",
+"quando": "2026-12-24 08:22",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 914,
+"tipo": "menzione",
+"autore": "Aiko",
+"canale": "generale",
+"quando": "2026-12-24 00:01",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 913,
+"tipo": "promemoria",
+"autore": "Мария",
+"canale": "staff",
+"quando": "2026-12-24 07:59",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 912,
+"tipo": "risposta",
+"autore": "Luna 🌙",
+"canale": "staff",
+"quando": "2026-12-24 21:31",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 911,
+"tipo": "streamer",
+"autore": "Мария",
+"canale": "clip",
+"quando": "2026-12-24 22:13",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 910,
+"tipo": "staff",
+"autore": "Tanuki",
+"canale": "tornei",
+"quando": "2026-12-24 12:22",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 909,
+"tipo": "parola",
+"autore": "Kitsune",
+"canale": "generale",
+"quando": "2026-12-24 20:47",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 908,
+"tipo": "streamer",
+"autore": "Tanuki",
+"canale": "generale",
+"quando": "2026-12-24 02:42",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 907,
+"tipo": "streamer",
+"autore": "Мария",
+"canale": "clip",
+"quando": "2026-12-24 19:15",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 906,
+"tipo": "assistenza",
+"autore": "Kitsune",
+"canale": "staff",
+"quando": "2026-12-24 05:10",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 905,
+"tipo": "giveaway",
+"autore": "Kitsune",
+"canale": "clip",
+"quando": "2026-12-24 11:21",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 904,
+"tipo": "staff",
+"autore": "Tanuki",
+"canale": "generale",
+"quando": "2026-12-24 09:13",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 903,
+"tipo": "parola",
+"autore": "Kitsune",
+"canale": "clip",
+"quando": "2026-12-24 12:05",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 902,
+"tipo": "assistenza",
+"autore": "Мария",
+"canale": "tornei",
+"quando": "2026-12-24 07:32",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 901,
+"tipo": "menzione",
+"autore": "Kitsune",
+"canale": "clip",
+"quando": "2026-12-24 02:09",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 900,
+"tipo": "menzione",
+"autore": "狐火",
+"canale": "generale",
+"quando": "2026-12-24 09:19",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 899,
+"tipo": "promemoria",
+"autore": "Kitsune",
+"canale": "tornei",
+"quando": "2026-12-24 21:57",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 898,
+"tipo": "streamer",
+"autore": "Aiko",
+"canale": "staff",
+"quando": "2026-12-24 04:18",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 897,
+"tipo": "parola",
+"autore": "Kitsune",
+"canale": "staff",
+"quando": "2026-12-24 23:44",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 896,
+"tipo": "parola",
+"autore": "Мария",
+"canale": "generale",
+"quando": "2026-12-24 21:37",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 895,
+"tipo": "promemoria",
+"autore": "Kitsune",
+"canale": "generale",
+"quando": "2026-12-24 01:08",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 894,
+"tipo": "staff",
+"autore": "Kitsune",
+"canale": "staff",
+"quando": "2026-12-24 14:35",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 893,
+"tipo": "menzione",
+"autore": "Luna 🌙",
+"canale": "tornei",
+"quando": "2026-12-24 15:16",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 892,
+"tipo": "giveaway",
+"autore": "Kitsune",
+"canale": "generale",
+"quando": "2026-12-24 21:33",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 891,
+"tipo": "giveaway",
+"autore": "Aiko",
+"canale": "generale",
+"quando": "2026-12-24 08:15",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 890,
+"tipo": "promemoria",
+"autore": "Tanuki",
+"canale": "staff",
+"quando": "2026-12-24 15:54",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 889,
+"tipo": "risposta",
+"autore": "狐火",
+"canale": "clip",
+"quando": "2026-12-24 01:39",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 888,
+"tipo": "promemoria",
+"autore": "Kitsune",
+"canale": "tornei",
+"quando": "2026-12-24 10:16",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 887,
+"tipo": "assistenza",
+"autore": "Мария",
+"canale": "tornei",
+"quando": "2026-12-24 00:30",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 886,
+"tipo": "giveaway",
+"autore": "Aiko",
+"canale": "generale",
+"quando": "2026-12-24 22:13",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 885,
+"tipo": "giveaway",
+"autore": "Aiko",
+"canale": "clip",
+"quando": "2026-12-24 14:29",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 884,
+"tipo": "risposta",
+"autore": "Мария",
+"canale": "tornei",
+"quando": "2026-12-24 09:05",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 883,
+"tipo": "menzione",
+"autore": "Aiko",
+"canale": "staff",
+"quando": "2026-12-24 02:52",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 882,
+"tipo": "giveaway",
+"autore": "Aiko",
+"canale": "staff",
+"quando": "2026-12-24 06:58",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 881,
+"tipo": "risposta",
+"autore": "Мария",
+"canale": "generale",
+"quando": "2026-12-24 04:47",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 880,
+"tipo": "assistenza",
+"autore": "Aiko",
+"canale": "tornei",
+"quando": "2026-12-23 19:52",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 879,
+"tipo": "assistenza",
+"autore": "Kitsune",
+"canale": "clip",
+"quando": "2026-12-23 07:31",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 878,
+"tipo": "streamer",
+"autore": "Kitsune",
+"canale": "tornei",
+"quando": "2026-12-23 00:31",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 877,
+"tipo": "giveaway",
+"autore": "狐火",
+"canale": "clip",
+"quando": "2026-12-23 23:09",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 876,
+"tipo": "staff",
+"autore": "狐火",
+"canale": "clip",
+"quando": "2026-12-23 03:53",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 875,
+"tipo": "menzione",
+"autore": "Aiko",
+"canale": "clip",
+"quando": "2026-12-23 12:07",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 874,
+"tipo": "menzione",
+"autore": "Luna 🌙",
+"canale": "clip",
+"quando": "2026-12-23 08:23",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 873,
+"tipo": "streamer",
+"autore": "狐火",
+"canale": "generale",
+"quando": "2026-12-23 11:59",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 872,
+"tipo": "assistenza",
+"autore": "Kitsune",
+"canale": "clip",
+"quando": "2026-12-23 03:03",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 871,
+"tipo": "assistenza",
+"autore": "Luna 🌙",
+"canale": "tornei",
+"quando": "2026-12-23 07:17",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 870,
+"tipo": "staff",
+"autore": "Tanuki",
+"canale": "clip",
+"quando": "2026-12-23 13:56",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 869,
+"tipo": "streamer",
+"autore": "Мария",
+"canale": "tornei",
+"quando": "2026-12-23 23:05",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 868,
+"tipo": "streamer",
+"autore": "狐火",
+"canale": "tornei",
+"quando": "2026-12-23 20:55",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 867,
+"tipo": "giveaway",
+"autore": "Kitsune",
+"canale": "tornei",
+"quando": "2026-12-23 05:30",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 866,
+"tipo": "staff",
+"autore": "Aiko",
+"canale": "clip",
+"quando": "2026-12-23 08:47",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 865,
+"tipo": "assistenza",
+"autore": "狐火",
+"canale": "tornei",
+"quando": "2026-12-23 09:30",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 864,
+"tipo": "streamer",
+"autore": "Kitsune",
+"canale": "tornei",
+"quando": "2026-12-23 20:10",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 863,
+"tipo": "promemoria",
+"autore": "Мария",
+"canale": "staff",
+"quando": "2026-12-23 17:14",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 862,
+"tipo": "staff",
+"autore": "狐火",
+"canale": "staff",
+"quando": "2026-12-23 04:35",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 861,
+"tipo": "promemoria",
+"autore": "Kitsune",
+"canale": "tornei",
+"quando": "2026-12-23 10:35",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 860,
+"tipo": "staff",
+"autore": "Tanuki",
+"canale": "clip",
+"quando": "2026-12-23 08:51",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 859,
+"tipo": "promemoria",
+"autore": "Kitsune",
+"canale": "staff",
+"quando": "2026-12-23 12:26",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 858,
+"tipo": "promemoria",
+"autore": "狐火",
+"canale": "clip",
+"quando": "2026-12-23 10:48",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 857,
+"tipo": "giveaway",
+"autore": "Aiko",
+"canale": "clip",
+"quando": "2026-12-23 04:43",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 856,
+"tipo": "promemoria",
+"autore": "Kitsune",
+"canale": "clip",
+"quando": "2026-12-23 07:24",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 855,
+"tipo": "giveaway",
+"autore": "狐火",
+"canale": "clip",
+"quando": "2026-12-23 00:08",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 854,
+"tipo": "streamer",
+"autore": "Luna 🌙",
+"canale": "staff",
+"quando": "2026-12-23 18:31",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 853,
+"tipo": "risposta",
+"autore": "狐火",
+"canale": "staff",
+"quando": "2026-12-23 14:15",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 852,
+"tipo": "risposta",
+"autore": "Tanuki",
+"canale": "tornei",
+"quando": "2026-12-23 04:33",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 851,
+"tipo": "risposta",
+"autore": "Luna 🌙",
+"canale": "staff",
+"quando": "2026-12-23 02:35",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 850,
+"tipo": "menzione",
+"autore": "Kitsune",
+"canale": "tornei",
+"quando": "2026-12-23 07:36",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 849,
+"tipo": "assistenza",
+"autore": "Tanuki",
+"canale": "clip",
+"quando": "2026-12-23 16:40",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 848,
+"tipo": "risposta",
+"autore": "Kitsune",
+"canale": "generale",
+"quando": "2026-12-23 09:33",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 847,
+"tipo": "promemoria",
+"autore": "狐火",
+"canale": "clip",
+"quando": "2026-12-23 07:50",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 846,
+"tipo": "menzione",
+"autore": "Kitsune",
+"canale": "clip",
+"quando": "2026-12-23 14:17",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 845,
+"tipo": "promemoria",
+"autore": "狐火",
+"canale": "tornei",
+"quando": "2026-12-23 17:15",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 844,
+"tipo": "streamer",
+"autore": "Luna 🌙",
+"canale": "clip",
+"quando": "2026-12-23 01:01",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 843,
+"tipo": "giveaway",
+"autore": "Luna 🌙",
+"canale": "staff",
+"quando": "2026-12-23 02:16",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 842,
+"tipo": "streamer",
+"autore": "Aiko",
+"canale": "tornei",
+"quando": "2026-12-23 15:02",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 841,
+"tipo": "staff",
+"autore": "Luna 🌙",
+"canale": "staff",
+"quando": "2026-12-23 11:43",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 840,
+"tipo": "promemoria",
+"autore": "Kitsune",
+"canale": "clip",
+"quando": "2026-12-22 23:54",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 839,
+"tipo": "risposta",
+"autore": "Tanuki",
+"canale": "staff",
+"quando": "2026-12-22 06:19",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 838,
+"tipo": "promemoria",
+"autore": "Tanuki",
+"canale": "staff",
+"quando": "2026-12-22 07:16",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 837,
+"tipo": "assistenza",
+"autore": "Kitsune",
+"canale": "staff",
+"quando": "2026-12-22 19:11",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 836,
+"tipo": "giveaway",
+"autore": "狐火",
+"canale": "generale",
+"quando": "2026-12-22 19:09",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 835,
+"tipo": "menzione",
+"autore": "Tanuki",
+"canale": "generale",
+"quando": "2026-12-22 19:09",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 834,
+"tipo": "menzione",
+"autore": "Luna 🌙",
+"canale": "generale",
+"quando": "2026-12-22 05:25",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 833,
+"tipo": "staff",
+"autore": "Luna 🌙",
+"canale": "generale",
+"quando": "2026-12-22 02:59",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 832,
+"tipo": "staff",
+"autore": "Tanuki",
+"canale": "tornei",
+"quando": "2026-12-22 20:59",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 831,
+"tipo": "giveaway",
+"autore": "Kitsune",
+"canale": "clip",
+"quando": "2026-12-22 21:46",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 830,
+"tipo": "staff",
+"autore": "Aiko",
+"canale": "staff",
+"quando": "2026-12-22 05:06",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 829,
+"tipo": "risposta",
+"autore": "Aiko",
+"canale": "generale",
+"quando": "2026-12-22 11:26",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 828,
+"tipo": "promemoria",
+"autore": "狐火",
+"canale": "clip",
+"quando": "2026-12-22 09:52",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 827,
+"tipo": "streamer",
+"autore": "Kitsune",
+"canale": "generale",
+"quando": "2026-12-22 22:30",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 826,
+"tipo": "staff",
+"autore": "Мария",
+"canale": "staff",
+"quando": "2026-12-22 06:20",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 825,
+"tipo": "giveaway",
+"autore": "Kitsune",
+"canale": "staff",
+"quando": "2026-12-22 07:51",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 824,
+"tipo": "streamer",
+"autore": "Kitsune",
+"canale": "staff",
+"quando": "2026-12-22 01:29",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 823,
+"tipo": "menzione",
+"autore": "Aiko",
+"canale": "tornei",
+"quando": "2026-12-22 23:04",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 822,
+"tipo": "staff",
+"autore": "Aiko",
+"canale": "clip",
+"quando": "2026-12-22 10:39",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 821,
+"tipo": "assistenza",
+"autore": "Luna 🌙",
+"canale": "clip",
+"quando": "2026-12-22 08:19",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 820,
+"tipo": "risposta",
+"autore": "Kitsune",
+"canale": "tornei",
+"quando": "2026-12-22 03:30",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 819,
+"tipo": "giveaway",
+"autore": "狐火",
+"canale": "clip",
+"quando": "2026-12-22 13:52",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 818,
+"tipo": "parola",
+"autore": "狐火",
+"canale": "tornei",
+"quando": "2026-12-22 00:51",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 817,
+"tipo": "assistenza",
+"autore": "Luna 🌙",
+"canale": "tornei",
+"quando": "2026-12-22 19:15",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 816,
+"tipo": "staff",
+"autore": "狐火",
+"canale": "clip",
+"quando": "2026-12-22 19:05",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 815,
+"tipo": "promemoria",
+"autore": "狐火",
+"canale": "tornei",
+"quando": "2026-12-22 07:26",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 814,
+"tipo": "menzione",
+"autore": "狐火",
+"canale": "clip",
+"quando": "2026-12-22 05:27",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 813,
+"tipo": "risposta",
+"autore": "Aiko",
+"canale": "generale",
+"quando": "2026-12-22 06:06",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 812,
+"tipo": "giveaway",
+"autore": "Luna 🌙",
+"canale": "staff",
+"quando": "2026-12-22 05:14",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 811,
+"tipo": "streamer",
+"autore": "狐火",
+"canale": "tornei",
+"quando": "2026-12-22 23:34",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 810,
+"tipo": "risposta",
+"autore": "Aiko",
+"canale": "clip",
+"quando": "2026-12-22 08:36",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 809,
+"tipo": "staff",
+"autore": "Aiko",
+"canale": "clip",
+"quando": "2026-12-22 06:28",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 808,
+"tipo": "parola",
+"autore": "Tanuki",
+"canale": "tornei",
+"quando": "2026-12-22 04:18",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 807,
+"tipo": "promemoria",
+"autore": "Aiko",
+"canale": "generale",
+"quando": "2026-12-22 12:16",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 806,
+"tipo": "promemoria",
+"autore": "Luna 🌙",
+"canale": "generale",
+"quando": "2026-12-22 20:29",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 805,
+"tipo": "risposta",
+"autore": "Kitsune",
+"canale": "staff",
+"quando": "2026-12-22 07:53",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 804,
+"tipo": "staff",
+"autore": "Kitsune",
+"canale": "clip",
+"quando": "2026-12-22 07:07",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 803,
+"tipo": "promemoria",
+"autore": "Мария",
+"canale": "tornei",
+"quando": "2026-12-22 02:23",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 802,
+"tipo": "parola",
+"autore": "狐火",
+"canale": "clip",
+"quando": "2026-12-22 21:00",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 801,
+"tipo": "staff",
+"autore": "Tanuki",
+"canale": "generale",
+"quando": "2026-12-22 11:21",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 800,
+"tipo": "menzione",
+"autore": "Tanuki",
+"canale": "clip",
+"quando": "2026-12-21 01:38",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 799,
+"tipo": "promemoria",
+"autore": "Kitsune",
+"canale": "clip",
+"quando": "2026-12-21 13:43",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 798,
+"tipo": "parola",
+"autore": "Мария",
+"canale": "clip",
+"quando": "2026-12-21 02:13",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 797,
+"tipo": "giveaway",
+"autore": "Мария",
+"canale": "staff",
+"quando": "2026-12-21 02:26",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 796,
+"tipo": "streamer",
+"autore": "Luna 🌙",
+"canale": "tornei",
+"quando": "2026-12-21 20:34",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 795,
+"tipo": "parola",
+"autore": "狐火",
+"canale": "clip",
+"quando": "2026-12-21 13:18",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 794,
+"tipo": "assistenza",
+"autore": "狐火",
+"canale": "generale",
+"quando": "2026-12-21 09:47",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 793,
+"tipo": "staff",
+"autore": "狐火",
+"canale": "staff",
+"quando": "2026-12-21 00:55",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 792,
+"tipo": "staff",
+"autore": "Luna 🌙",
+"canale": "tornei",
+"quando": "2026-12-21 12:46",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 791,
+"tipo": "promemoria",
+"autore": "Kitsune",
+"canale": "staff",
+"quando": "2026-12-21 05:27",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 790,
+"tipo": "risposta",
+"autore": "狐火",
+"canale": "clip",
+"quando": "2026-12-21 14:49",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 789,
+"tipo": "parola",
+"autore": "Kitsune",
+"canale": "generale",
+"quando": "2026-12-21 17:09",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 788,
+"tipo": "streamer",
+"autore": "Kitsune",
+"canale": "clip",
+"quando": "2026-12-21 23:32",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 787,
+"tipo": "parola",
+"autore": "Aiko",
+"canale": "clip",
+"quando": "2026-12-21 05:33",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 786,
+"tipo": "risposta",
+"autore": "Kitsune",
+"canale": "staff",
+"quando": "2026-12-21 15:48",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 785,
+"tipo": "promemoria",
+"autore": "Aiko",
+"canale": "tornei",
+"quando": "2026-12-21 01:58",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 784,
+"tipo": "staff",
+"autore": "Kitsune",
+"canale": "staff",
+"quando": "2026-12-21 02:57",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 783,
+"tipo": "parola",
+"autore": "Luna 🌙",
+"canale": "tornei",
+"quando": "2026-12-21 19:25",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 782,
+"tipo": "promemoria",
+"autore": "狐火",
+"canale": "tornei",
+"quando": "2026-12-21 18:13",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 781,
+"tipo": "streamer",
+"autore": "Мария",
+"canale": "tornei",
+"quando": "2026-12-21 12:22",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 780,
+"tipo": "parola",
+"autore": "Tanuki",
+"canale": "tornei",
+"quando": "2026-12-21 01:56",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 779,
+"tipo": "menzione",
+"autore": "Luna 🌙",
+"canale": "clip",
+"quando": "2026-12-21 03:24",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 778,
+"tipo": "giveaway",
+"autore": "Мария",
+"canale": "clip",
+"quando": "2026-12-21 20:26",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 777,
+"tipo": "promemoria",
+"autore": "狐火",
+"canale": "staff",
+"quando": "2026-12-21 21:23",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 776,
+"tipo": "giveaway",
+"autore": "Tanuki",
+"canale": "generale",
+"quando": "2026-12-21 00:39",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 775,
+"tipo": "giveaway",
+"autore": "Tanuki",
+"canale": "staff",
+"quando": "2026-12-21 19:49",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 774,
+"tipo": "giveaway",
+"autore": "Tanuki",
+"canale": "staff",
+"quando": "2026-12-21 12:06",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 773,
+"tipo": "parola",
+"autore": "Aiko",
+"canale": "staff",
+"quando": "2026-12-21 11:05",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 772,
+"tipo": "giveaway",
+"autore": "Мария",
+"canale": "generale",
+"quando": "2026-12-21 01:40",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 771,
+"tipo": "risposta",
+"autore": "Luna 🌙",
+"canale": "clip",
+"quando": "2026-12-21 23:32",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 770,
+"tipo": "menzione",
+"autore": "Мария",
+"canale": "staff",
+"quando": "2026-12-21 20:50",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 769,
+"tipo": "menzione",
+"autore": "Kitsune",
+"canale": "generale",
+"quando": "2026-12-21 06:08",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 768,
+"tipo": "assistenza",
+"autore": "Tanuki",
+"canale": "tornei",
+"quando": "2026-12-21 02:53",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 767,
+"tipo": "assistenza",
+"autore": "Tanuki",
+"canale": "clip",
+"quando": "2026-12-21 19:17",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 766,
+"tipo": "giveaway",
+"autore": "Tanuki",
+"canale": "clip",
+"quando": "2026-12-21 16:58",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 765,
+"tipo": "promemoria",
+"autore": "Мария",
+"canale": "clip",
+"quando": "2026-12-21 19:32",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 764,
+"tipo": "staff",
+"autore": "Aiko",
+"canale": "generale",
+"quando": "2026-12-21 06:11",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 763,
+"tipo": "parola",
+"autore": "Luna 🌙",
+"canale": "clip",
+"quando": "2026-12-21 21:20",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 762,
+"tipo": "parola",
+"autore": "Aiko",
+"canale": "generale",
+"quando": "2026-12-21 16:03",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 761,
+"tipo": "staff",
+"autore": "狐火",
+"canale": "generale",
+"quando": "2026-12-21 08:34",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 760,
+"tipo": "streamer",
+"autore": "Luna 🌙",
+"canale": "clip",
+"quando": "2026-12-20 08:24",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 759,
+"tipo": "parola",
+"autore": "Aiko",
+"canale": "clip",
+"quando": "2026-12-20 02:28",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 758,
+"tipo": "parola",
+"autore": "Мария",
+"canale": "generale",
+"quando": "2026-12-20 09:52",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 757,
+"tipo": "assistenza",
+"autore": "Aiko",
+"canale": "clip",
+"quando": "2026-12-20 23:00",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 756,
+"tipo": "menzione",
+"autore": "Tanuki",
+"canale": "tornei",
+"quando": "2026-12-20 09:39",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 755,
+"tipo": "streamer",
+"autore": "狐火",
+"canale": "clip",
+"quando": "2026-12-20 01:08",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 754,
+"tipo": "promemoria",
+"autore": "Мария",
+"canale": "generale",
+"quando": "2026-12-20 00:03",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 753,
+"tipo": "staff",
+"autore": "Aiko",
+"canale": "generale",
+"quando": "2026-12-20 16:22",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 752,
+"tipo": "promemoria",
+"autore": "狐火",
+"canale": "clip",
+"quando": "2026-12-20 18:08",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 751,
+"tipo": "staff",
+"autore": "Мария",
+"canale": "staff",
+"quando": "2026-12-20 05:08",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 750,
+"tipo": "promemoria",
+"autore": "Luna 🌙",
+"canale": "tornei",
+"quando": "2026-12-20 14:06",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 749,
+"tipo": "parola",
+"autore": "Luna 🌙",
+"canale": "clip",
+"quando": "2026-12-20 12:51",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 748,
+"tipo": "menzione",
+"autore": "Kitsune",
+"canale": "clip",
+"quando": "2026-12-20 19:41",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 747,
+"tipo": "giveaway",
+"autore": "Мария",
+"canale": "staff",
+"quando": "2026-12-20 07:10",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 746,
+"tipo": "menzione",
+"autore": "Kitsune",
+"canale": "generale",
+"quando": "2026-12-20 12:11",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 745,
+"tipo": "parola",
+"autore": "Kitsune",
+"canale": "generale",
+"quando": "2026-12-20 00:39",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 744,
+"tipo": "promemoria",
+"autore": "Tanuki",
+"canale": "staff",
+"quando": "2026-12-20 06:33",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 743,
+"tipo": "streamer",
+"autore": "Мария",
+"canale": "tornei",
+"quando": "2026-12-20 16:19",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 742,
+"tipo": "assistenza",
+"autore": "Luna 🌙",
+"canale": "generale",
+"quando": "2026-12-20 23:50",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 741,
+"tipo": "menzione",
+"autore": "狐火",
+"canale": "staff",
+"quando": "2026-12-20 23:58",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 740,
+"tipo": "risposta",
+"autore": "Luna 🌙",
+"canale": "staff",
+"quando": "2026-12-20 05:14",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 739,
+"tipo": "assistenza",
+"autore": "Tanuki",
+"canale": "generale",
+"quando": "2026-12-20 03:21",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 738,
+"tipo": "assistenza",
+"autore": "Luna 🌙",
+"canale": "generale",
+"quando": "2026-12-20 08:40",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 737,
+"tipo": "streamer",
+"autore": "Luna 🌙",
+"canale": "clip",
+"quando": "2026-12-20 09:41",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 736,
+"tipo": "risposta",
+"autore": "Мария",
+"canale": "generale",
+"quando": "2026-12-20 05:16",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 735,
+"tipo": "promemoria",
+"autore": "Tanuki",
+"canale": "clip",
+"quando": "2026-12-20 06:56",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 734,
+"tipo": "staff",
+"autore": "Мария",
+"canale": "tornei",
+"quando": "2026-12-20 12:58",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 733,
+"tipo": "giveaway",
+"autore": "狐火",
+"canale": "generale",
+"quando": "2026-12-20 00:27",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 732,
+"tipo": "promemoria",
+"autore": "Мария",
+"canale": "clip",
+"quando": "2026-12-20 06:25",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 731,
+"tipo": "risposta",
+"autore": "Мария",
+"canale": "tornei",
+"quando": "2026-12-20 04:02",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 730,
+"tipo": "risposta",
+"autore": "Kitsune",
+"canale": "tornei",
+"quando": "2026-12-20 11:09",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 729,
+"tipo": "menzione",
+"autore": "Kitsune",
+"canale": "generale",
+"quando": "2026-12-20 04:44",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 728,
+"tipo": "menzione",
+"autore": "Luna 🌙",
+"canale": "generale",
+"quando": "2026-12-20 23:02",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 727,
+"tipo": "staff",
+"autore": "Tanuki",
+"canale": "generale",
+"quando": "2026-12-20 22:24",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 726,
+"tipo": "promemoria",
+"autore": "Tanuki",
+"canale": "tornei",
+"quando": "2026-12-20 03:02",
+"testo": "Ehi, stasera giochi con noi? Siamo in quattro e manca un posto.",
+"letto": true
+},
+{
+"id": 725,
+"tipo": "risposta",
+"autore": "Luna 🌙",
+"canale": "clip",
+"quando": "2026-12-20 15:06",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 724,
+"tipo": "risposta",
+"autore": "Luna 🌙",
+"canale": "tornei",
+"quando": "2026-12-20 09:20",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 723,
+"tipo": "streamer",
+"autore": "Aiko",
+"canale": "generale",
+"quando": "2026-12-20 11:16",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 722,
+"tipo": "menzione",
+"autore": "Luna 🌙",
+"canale": "clip",
+"quando": "2026-12-20 10:49",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 721,
+"tipo": "giveaway",
+"autore": "Aiko",
+"canale": "generale",
+"quando": "2026-12-20 13:01",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 720,
+"tipo": "risposta",
+"autore": "Aiko",
+"canale": "staff",
+"quando": "2026-12-19 22:03",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 719,
+"tipo": "promemoria",
+"autore": "Luna 🌙",
+"canale": "generale",
+"quando": "2026-12-19 18:52",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 718,
+"tipo": "parola",
+"autore": "狐火",
+"canale": "generale",
+"quando": "2026-12-19 16:12",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 717,
+"tipo": "menzione",
+"autore": "Kitsune",
+"canale": "clip",
+"quando": "2026-12-19 15:06",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 716,
+"tipo": "parola",
+"autore": "狐火",
+"canale": "clip",
+"quando": "2026-12-19 16:16",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 715,
+"tipo": "parola",
+"autore": "Aiko",
+"canale": "tornei",
+"quando": "2026-12-19 22:14",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 714,
+"tipo": "parola",
+"autore": "Kitsune",
+"canale": "generale",
+"quando": "2026-12-19 15:50",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 713,
+"tipo": "risposta",
+"autore": "Luna 🌙",
+"canale": "clip",
+"quando": "2026-12-19 11:06",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 712,
+"tipo": "streamer",
+"autore": "Luna 🌙",
+"canale": "generale",
+"quando": "2026-12-19 13:56",
+"testo": "Un messaggio lungo: la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. la descrizione continua e va tagliata con i puntini, senza uscire dalla riga. ",
+"letto": true
+},
+{
+"id": 711,
+"tipo": "menzione",
+"autore": "Aiko",
+"canale": "tornei",
+"quando": "2026-12-19 09:16",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 710,
+"tipo": "parola",
+"autore": "狐火",
+"canale": "tornei",
+"quando": "2026-12-19 14:08",
+"testo": "Привет, увидимся завтра на турнире",
+"letto": true
+},
+{
+"id": 709,
+"tipo": "menzione",
+"autore": "Aiko",
+"canale": "clip",
+"quando": "2026-12-19 16:09",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 708,
+"tipo": "giveaway",
+"autore": "Luna 🌙",
+"canale": "clip",
+"quando": "2026-12-19 05:29",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 707,
+"tipo": "assistenza",
+"autore": "Мария",
+"canale": "tornei",
+"quando": "2026-12-19 04:21",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+},
+{
+"id": 706,
+"tipo": "promemoria",
+"autore": "Мария",
+"canale": "tornei",
+"quando": "2026-12-19 08:19",
+"testo": "安静的夜晚，狐狸在走路",
+"letto": true
+},
+{
+"id": 705,
+"tipo": "parola",
+"autore": "Luna 🌙",
+"canale": "tornei",
+"quando": "2026-12-19 07:46",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 704,
+"tipo": "staff",
+"autore": "Tanuki",
+"canale": "tornei",
+"quando": "2026-12-19 10:12",
+"testo": "ありがとう！明日また会いましょう 🦊",
+"letto": true
+},
+{
+"id": 703,
+"tipo": "risposta",
+"autore": "Tanuki",
+"canale": "generale",
+"quando": "2026-12-19 06:24",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 702,
+"tipo": "parola",
+"autore": "Aiko",
+"canale": "clip",
+"quando": "2026-12-19 13:17",
+"testo": "Il torneo inizia alle 21, ricordati di aprire iYokai Desktop.",
+"letto": true
+},
+{
+"id": 701,
+"tipo": "risposta",
+"autore": "Luna 🌙",
+"canale": "generale",
+"quando": "2026-12-19 08:13",
+"testo": "Ho messo la guida nel canale, dimmi se è chiara — grazie! 🎌",
+"letto": true
+}
+]

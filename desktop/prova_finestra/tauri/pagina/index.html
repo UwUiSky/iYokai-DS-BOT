@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="it" data-tema="scuro">
+<head><meta charset="utf-8"><title>iYokai Prova Tauri</title><link rel="stylesheet" href="stile.css"></head>
+<body>
+<nav id="nav" role="tablist" aria-orientation="vertical" aria-label="iYokai"></nav>
+<main>
+  <h1 id="titolo"></h1>
+  <section id="avvisi">
+    <div class="barra"><select id="filtro"></select><span></span><button id="aggiorna"></button><button id="apri" disabled></button><button id="letto" disabled></button><button id="tutti"></button></div>
+    <ul id="elenco" role="listbox" tabindex="0" aria-labelledby="titolo"></ul>
+    <p id="vuoto"></p>
+  </section>
+  <section id="altro" hidden><div class="barra"><button id="lingua">Lingua</button><button id="tema">Tema</button><button id="guarda">Lettore</button></div></section>
+</main>
+<script src="finestra.js"></script>
+</body>
+</html>

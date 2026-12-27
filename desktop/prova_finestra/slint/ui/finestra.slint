@@ -1,0 +1,178 @@
+// desktop/prova_finestra/slint/ui/finestra.slint: barra laterale, pagina Avvisi, icona nella barra (prototipo, D237, #189).
+import { ComboBox, ListView, AboutSlint } from "std-widgets.slint";
+
+export struct Riga { id: int, titolo: string, quando: string, testo: string, letto: bool }
+
+export global Tema {
+    in-out property <bool> chiaro: false;
+    out property <color> fondo: chiaro ? #ECE8E1 : #07070b;
+    out property <color> superficie: chiaro ? #DDD8CF : #2A2928;
+    out property <color> testo: chiaro ? #1d1c1a : #C8C4BC;
+    out property <color> secondario: chiaro ? #5d5a55 : #8A8680;
+    out property <color> accento: chiaro ? #B03F30 : #C24A3A;
+    out property <color> bordo: chiaro ? #bdb7ab : #3a3837;
+}
+
+component Bottone inherits Rectangle {
+    in property <string> testo;
+    in property <bool> attivo: true;
+    callback premuto();
+    accessible-role: button;
+    accessible-label: testo;
+    accessible-enabled: attivo;
+    accessible-action-default => { if (attivo) { premuto(); } }
+    forward-focus: f;
+    height: 32px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: f.has-focus || t.has-hover ? Tema.accento : Tema.bordo;
+    background: Tema.superficie;
+    f := FocusScope {
+        enabled: attivo;
+        key-pressed(e) => { if (e.text == Key.Return || e.text == " ") { premuto(); return accept; } reject }
+        t := TouchArea { enabled: attivo; clicked => { premuto(); } }
+        HorizontalLayout {
+            padding-left: 14px; padding-right: 14px;
+            Text { text: testo; color: attivo ? Tema.testo : Tema.secondario; vertical-alignment: center; accessible-role: none; }
+        }
+    }
+}
+
+component Voce inherits Rectangle {
+    in property <string> testo;
+    in property <bool> scelta;
+    in property <int> indice;
+    callback premuta();
+    accessible-role: tab;
+    accessible-label: testo;
+    accessible-item-selected: scelta;
+    accessible-item-index: indice;
+    accessible-action-default => { premuta(); }
+    height: 38px;
+    background: scelta ? Tema.accento : t.has-hover ? Tema.superficie : transparent;
+    t := TouchArea { clicked => { premuta(); } }
+    Text { x: 14px; text: testo; font-size: 14px; color: scelta ? #ECE8E1 : Tema.testo; vertical-alignment: center; accessible-role: none; }
+}
+
+export component Finestra inherits Window {
+    title: "iYokai Prova Slint";
+    icon: @image-url("icona.png");
+    preferred-width: 980px; preferred-height: 640px;
+    min-width: 640px; min-height: 420px;
+    background: Tema.fondo;
+    default-font-size: 13px;
+
+    in property <[string]> pagine;
+    in-out property <int> pagina: 1;
+    in property <string> titolo;
+    in property <[string]> tipi;
+    in-out property <int> tipo: 0;
+    in property <[Riga]> righe;
+    in-out property <int> scelto: -1;
+    in property <string> vuoto;
+    in property <string> t-aggiorna; in property <string> t-apri; in property <string> t-letto; in property <string> t-tutti;
+    in property <string> messaggio;
+    callback filtro(int); callback aggiorna(); callback apri(int); callback letto(int); callback tutti();
+    callback lingua(); callback guarda(); callback pagina-cambiata(int);
+
+    HorizontalLayout {
+        Rectangle {
+            width: 190px;
+            FocusScope {
+                accessible-role: tab-list;
+                accessible-label: "iYokai";
+                key-pressed(e) => {
+                    if (e.text == Key.DownArrow) { root.pagina = min(root.pagina + 1, pagine.length - 1); root.pagina-cambiata(root.pagina); return accept; }
+                    if (e.text == Key.UpArrow) { root.pagina = max(root.pagina - 1, 0); root.pagina-cambiata(root.pagina); return accept; }
+                    reject
+                }
+                VerticalLayout {
+                    alignment: start;
+                    for p[i] in pagine : Voce { testo: p; indice: i; scelta: i == root.pagina; premuta => { root.pagina = i; root.pagina-cambiata(i); } }
+                }
+            }
+            Rectangle { x: parent.width - 1px; width: 1px; background: Tema.bordo; }
+        }
+        VerticalLayout {
+            padding: 30px; spacing: 10px;
+            Text { text: titolo; font-size: 22px; letter-spacing: -0.5px; color: Tema.testo; accessible-role: text; }
+            if root.pagina == 1 : VerticalLayout {
+                spacing: 10px;
+                HorizontalLayout {
+                    spacing: 6px;
+                    ComboBox { model: tipi; current-index <=> root.tipo; selected => { root.filtro(root.tipo); } }
+                    Rectangle { horizontal-stretch: 1; }
+                    Bottone { testo: t-aggiorna; premuto => { root.aggiorna(); } }
+                    Bottone { testo: t-apri; attivo: root.scelto >= 0; premuto => { root.apri(root.scelto); } }
+                    Bottone { testo: t-letto; attivo: root.scelto >= 0; premuto => { root.letto(root.scelto); } }
+                    Bottone { testo: t-tutti; premuto => { root.tutti(); } }
+                }
+                Rectangle {
+                    background: Tema.superficie; border-radius: 4px; border-width: 1px; border-color: Tema.bordo;
+                    vertical-stretch: 1;
+                    FocusScope {
+                        key-pressed(e) => {
+                            if (e.text == Key.DownArrow) { root.scelto = min(root.scelto + 1, righe.length - 1); return accept; }
+                            if (e.text == Key.UpArrow) { root.scelto = max(root.scelto - 1, 0); return accept; }
+                            if (e.text == Key.Return && root.scelto >= 0) { root.apri(root.scelto); return accept; }
+                            reject
+                        }
+                        ListView {
+                            accessible-role: list;
+                            accessible-label: titolo;
+                            for r[i] in righe : Rectangle {
+                                accessible-role: list-item;
+                                accessible-label: r.quando + " " + r.titolo + ". " + r.testo;
+                                accessible-item-index: i;
+                                accessible-item-selected: i == root.scelto;
+                                accessible-action-default => { root.scelto = i; }
+                                height: 46px;
+                                background: i == root.scelto ? Tema.accento : transparent;
+                                TouchArea { clicked => { root.scelto = i; } double-clicked => { root.apri(i); } }
+                                VerticalLayout {
+                                    padding: 5px; padding-left: 10px; spacing: 2px;
+                                    Text { text: r.quando + "  " + r.titolo; font-weight: r.letto ? 400 : 700; color: i == root.scelto ? #ECE8E1 : Tema.testo; overflow: elide; accessible-role: none; }
+                                    Text { text: r.testo; color: i == root.scelto ? #ECE8E1 : Tema.testo; overflow: elide; accessible-role: none; }
+                                }
+                            }
+                        }
+                    }
+                }
+                Text { text: vuoto; color: Tema.secondario; }
+            }
+            if root.pagina != 1 : VerticalLayout {
+                alignment: start; spacing: 10px;
+                HorizontalLayout {
+                    alignment: start; spacing: 6px;
+                    Bottone { testo: "Lingua"; premuto => { root.lingua(); } }
+                    Bottone { testo: "Tema"; premuto => { Tema.chiaro = !Tema.chiaro; } }
+                    Bottone { testo: "Lettore"; premuto => { root.guarda(); } }
+                }
+                if root.pagina == 10 : HorizontalLayout { alignment: start; AboutSlint { } }
+            }
+            Text { text: messaggio; color: Tema.secondario; }
+        }
+    }
+}
+
+export component FinestraLettore inherits Window {
+    title: "iYokai Lettore Slint";
+    preferred-width: 1100px; preferred-height: 680px; min-width: 480px; min-height: 360px;
+    background: #07070b;
+}
+
+export component Barra inherits SystemTrayIcon {
+    in property <string> t-apri; in property <string> t-nd; in property <string> t-esci;
+    in property <image> figura; in property <string> aiuto;
+    in-out property <bool> nd;
+    callback apri(); callback esci();
+    icon: figura;
+    tooltip: aiuto;
+    clicked => { apri(); }
+    Menu {
+        MenuItem { title: t-apri; activated => { apri(); } }
+        MenuItem { title: t-nd; checkable: true; checked <=> nd; }
+        MenuSeparator { }
+        MenuItem { title: t-esci; activated => { esci(); } }
+    }
+}

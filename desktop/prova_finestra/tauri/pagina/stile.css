@@ -1,0 +1,21 @@
+:root { --fondo: #07070b; --superficie: #2A2928; --testo: #C8C4BC; --secondario: #8A8680; --accento: #C24A3A; --bordo: #3a3837; color-scheme: dark; }
+:root[data-tema="chiaro"] { --fondo: #ECE8E1; --superficie: #DDD8CF; --testo: #1d1c1a; --secondario: #5d5a55; --accento: #B03F30; --bordo: #bdb7ab; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: flex; background: var(--fondo); color: var(--testo); font: 13px "Segoe UI", system-ui, sans-serif; user-select: none; }
+nav { width: 190px; border-right: 1px solid var(--bordo); font-size: 14px; }
+nav button { display: block; width: 100%; height: 38px; padding: 0 14px; border: 0; border-radius: 0; background: none; text-align: left; font-size: 14px; }
+nav button:hover { background: var(--superficie); }
+nav button[aria-selected="true"], li[aria-selected="true"] { background: var(--accento); color: #ECE8E1; }
+main { flex: 1; min-width: 0; padding: 30px; display: flex; flex-direction: column; gap: 10px; }
+h1 { margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.5px; }
+section { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+section[hidden] { display: none; }
+.barra { display: flex; gap: 6px; } .barra span { flex: 1; }
+button, select { font: inherit; color: var(--testo); background: var(--superficie); border: 1px solid var(--bordo); border-radius: 4px; padding: 6px 14px; }
+button:hover:enabled { border-color: var(--accento); } button:disabled { color: var(--secondario); }
+:focus-visible { outline: 1px solid var(--accento); }
+ul { flex: 1; min-height: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; background: var(--superficie); border: 1px solid var(--bordo); border-radius: 4px; }
+li { height: 46px; padding: 5px 10px; content-visibility: auto; contain-intrinsic-height: 46px; }
+li div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 18px; }
+li.nuovo div:first-child { font-weight: 700; }
+p { margin: 0; color: var(--secondario); }

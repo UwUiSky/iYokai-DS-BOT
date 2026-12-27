@@ -1,0 +1,1 @@
+{ "identifier": "finestra", "description": "La finestra riceve solo gli eventi: i comandi sono i nostri", "windows": ["main"], "permissions": ["core:event:allow-listen"] }
