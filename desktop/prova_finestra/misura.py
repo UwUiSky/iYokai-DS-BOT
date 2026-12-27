@@ -64,6 +64,19 @@ def misura(p) -> dict:
     }
 
 
+def scorri(p, h: int) -> dict:
+    """La rotella sull'elenco, 60 scatti al secondo per 5 secondi: quanto processore costa."""
+    x0, y0, x1, y1 = riquadro(h)
+    U.SetForegroundWindow(h)
+    U.SetCursorPos((x0 + x1) // 2, (y0 + y1) // 2)
+    tutti = famiglia(p)
+    prima, t0 = sum(sum(q.cpu_times()[:2]) for q in tutti), time.time()
+    for i in range(300):
+        U.mouse_event(0x0800, 0, 0, ctypes.c_uint32(-120 if i % 100 < 50 else 120), 0)
+        time.sleep(max(0, t0 + (i + 1) / 60 - time.time()))
+    return {"cpu_percento_di_un_core": round((sum(sum(q.cpu_times()[:2]) for q in tutti) - prima) / (time.time() - t0) * 100, 1)}
+
+
 def ferma(p) -> None:
     for q in reversed(famiglia(p)):
         try:
@@ -84,7 +97,7 @@ def avvia(exe: str, titolo: str, argomenti: list[str]) -> tuple[psutil.Popen, in
         time.sleep(0.005)
     ImageGrab.grab().save("misure/fermo.png")
     ferma(p)
-    raise SystemExit(f"{exe}: la finestra «{titolo}» non si è vista in 60 secondi")
+    raise TimeoutError(f"{exe}: la finestra «{titolo}» non si è vista in 60 secondi")
 
 
 def letto_ad_alta_voce(h: int) -> dict:
@@ -135,6 +148,7 @@ def prova(nome: str, exe: str, titolo: str, argomenti: list[str], lettore: str |
         esito["lettore_di_schermo"] = letto_ad_alta_voce(h)
     except Exception as e:  # la misura continua: si scrive perché manca
         esito["lettore_di_schermo"] = repr(e)
+    esito["scorrendo"] = scorri(p, h)
     U.PostMessageW(h, 0x10, 0, 0)  # WM_CLOSE: va nella barra
     time.sleep(8)
     esito["nella_barra"] = misura(p) | {"finestra_nascosta": not finestra(titolo)} if p.is_running() else "si è chiuso"
@@ -162,6 +176,9 @@ if __name__ == "__main__":
     for voce in sys.argv[2:]:
         nome, resto = voce.split("=", 1)
         exe, titolo, argomenti, lettore = (resto + "|||").split("|")[:4]
-        esiti[nome] = prova(nome, exe, titolo, argomenti.split(), lettore or None)
+        try:
+            esiti[nome] = prova(nome, exe, titolo, argomenti.split(), lettore or None)
+        except (OSError, psutil.Error) as e:  # TimeoutError compreso: gli altri si misurano lo stesso
+            esiti[nome] = repr(e)
         print(nome, json.dumps(esiti[nome], ensure_ascii=False), flush=True)
         Path(sys.argv[1]).write_text(json.dumps(esiti, ensure_ascii=False, indent=1), encoding="utf-8")
