@@ -37,16 +37,20 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           Copy-Item target\release\prova-tauri.exe ..\misure\tauri.exe
       - name: Il programma di oggi (Python e Qt)
+        timeout-minutes: 8
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh run download 52026137872 -R ${{ github.repository }} -n iyokai-desktop-windows -D oggi
           $setup = Get-ChildItem oggi -Recurse -Filter *.exe | Select-Object -First 1
-          Start-Process $setup.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$pwd\oggi\dentro" -Wait
+          # Non -Wait: aspetterebbe anche il programma, che l'installatore apre da solo alla fine.
+          $p = Start-Process $setup.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$pwd\oggi\dentro" -PassThru
+          if (-not $p.WaitForExit(300000)) { throw "installazione ferma" }
           Start-Sleep 5
           Get-Process iYokai -ErrorAction SilentlyContinue | Stop-Process -Force
           Get-ChildItem oggi\dentro | Select-Object -First 5
       - name: Misure
+        timeout-minutes: 20
         run: |
           python -m pip install psutil==7.2.2 pillow==13.0.0 uiautomation==2.0.29
           python misura.py misure\numeri.json `
