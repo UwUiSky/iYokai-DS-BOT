@@ -25,7 +25,8 @@ class Registro:
         self.w = winreg
 
     def _scrive(self):
-        return self.w.OpenKey(self.w.HKEY_CURRENT_USER, CHIAVE_RUN, 0, self.w.KEY_SET_VALUE)
+        """La chiave nasce se manca: un utente di Windows appena creato non ce l'ha ancora."""
+        return self.w.CreateKeyEx(self.w.HKEY_CURRENT_USER, CHIAVE_RUN, 0, self.w.KEY_SET_VALUE)
 
     def leggi_run(self) -> str | None:
         """Il comando dell'avvio con Windows, None se è spento."""

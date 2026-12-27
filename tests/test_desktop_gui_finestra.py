@@ -681,7 +681,7 @@ class RegistroFinto:
     HKEY_CURRENT_USER, KEY_QUERY_VALUE, KEY_SET_VALUE, REG_SZ = "HKCU", 1, 2, 1
 
     def __init__(self):
-        self.valori = {}
+        self.valori, self.nata = {}, False  # su un utente di Windows appena creato la chiave non c'è
 
     class _Chiave:
         def __enter__(self):
@@ -692,7 +692,13 @@ class RegistroFinto:
 
     def OpenKey(self, radice, percorso, riservato, accesso):  # noqa: N802
         assert radice == "HKCU" and percorso == registro.CHIAVE_RUN  # solo l'utente, mai la macchina
+        if not self.nata:
+            raise FileNotFoundError(percorso)
         return self._Chiave()
+
+    def CreateKeyEx(self, *a):  # noqa: N802
+        self.nata = True
+        return self.OpenKey(*a)
 
     def SetValueEx(self, chiave, nome, riservato, tipo, valore):  # noqa: N802
         self.valori[nome] = valore
