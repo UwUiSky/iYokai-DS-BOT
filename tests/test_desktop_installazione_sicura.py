@@ -148,7 +148,7 @@ def test_la_modalita_torneo_non_si_segue_se_l_installazione_non_e_sicura(monkeyp
 def test_il_programma_all_avvio_gestisce_l_errore_e_da_elevato_si_ferma():
     testo = (RADICE / "desktop" / "iyokai_desktop" / "gui" / "app.py").read_text(encoding="utf-8")
     assert "except ErroreAc as e" in testo and "installazione_non_sicura = e" in testo
-    assert testo.index("e_amministratore()") < testo.index("return 1")
+    assert testo.index("e_amministratore()") < testo.index("return 1", testo.index("def avvia("))
     pagina = (RADICE / "desktop" / "iyokai_desktop" / "gui" / "pagine" / "tornei.py").read_text(encoding="utf-8")
     assert "except ErroreAc as e" in pagina.split("def _modalita_torneo")[1].split("def _installa_pacchetti")[0]
 

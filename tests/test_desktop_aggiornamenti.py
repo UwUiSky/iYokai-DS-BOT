@@ -262,11 +262,13 @@ def test_authenticode_su_windows_usa_powershell_con_argomenti(tmp_path, monkeypa
     visti = []
 
     def finto(args, **kw):
-        visti.append(args)
+        visti.append((args, kw["env"]))
         return SimpleNamespace(returncode=0, stdout="Valid\n")
 
     assert ag.firma_authenticode_valida(tmp_path / "a b.exe", lancia=finto)
-    assert isinstance(visti[0], list) and str(tmp_path / "a b.exe") == visti[0][-1] and "a b.exe" not in visti[0][-2]
+    args, ambiente = visti[0]
+    assert isinstance(args, list) and ambiente["IYOKAI_FILE"] == str(tmp_path / "a b.exe")
+    assert not any("a b.exe" in a or "$args" in a for a in args)  # con -Command un argomento in più è codice, e $args resta vuoto
     assert not ag.firma_authenticode_valida(tmp_path / "x.exe", lancia=lambda a, **k: SimpleNamespace(returncode=0, stdout="NotSigned"))
 
 

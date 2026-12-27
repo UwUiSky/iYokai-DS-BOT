@@ -15,6 +15,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -145,13 +146,14 @@ def sha256_file(percorso: Path) -> str:
 
 
 def firma_authenticode_valida(percorso: Path, lancia=subprocess.run) -> bool:
-    """Solo su Windows: `Get-AuthenticodeSignature` dice `Valid`. Lista di argomenti, nessuna shell, il percorso non diventa codice."""
+    """Solo su Windows: `Get-AuthenticodeSignature` dice `Valid`. Il percorso passa dall'ambiente: con `-Command` un argomento in più diventerebbe codice."""
     if not sys.platform.startswith("win"):
         return False
+    ambiente = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}  # quello di PowerShell 7 nasconde il comando a PowerShell 5
     try:
         r = lancia(
-            [cartella_sicura.powershell_sicuro(), "-NoProfile", "-NonInteractive", "-Command", "(Get-AuthenticodeSignature -LiteralPath $args[0]).Status", str(percorso)],
-            capture_output=True, text=True, timeout=60, check=False,
+            [cartella_sicura.powershell_sicuro(), "-NoProfile", "-NonInteractive", "-Command", "(Get-AuthenticodeSignature -LiteralPath $env:IYOKAI_FILE).Status"],
+            capture_output=True, text=True, timeout=60, check=False, env=ambiente | {"IYOKAI_FILE": str(percorso)},
         )
     except (OSError, subprocess.SubprocessError):
         return False
