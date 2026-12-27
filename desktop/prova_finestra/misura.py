@@ -23,7 +23,7 @@ from PIL import ImageGrab
 
 U = ctypes.windll.user32
 GIRI = 6
-CINABRO = (0xC2, 0x4A, 0x3A)
+CINABRI = ((0xC2, 0x4A, 0x3A), (0xB0, 0x3F, 0x30))  # tema scuro e chiaro
 
 
 def finestra(titolo: str) -> int:
@@ -44,7 +44,7 @@ def dipinta(h: int) -> bool:
         return False
     foto = ImageGrab.grab((max(x0, 0), max(y0, 0), x1, y1)).convert("RGB")
     foto = foto.resize((foto.width // 4, foto.height // 4), 0)
-    return sum(1 for p in foto.getdata() if all(abs(a - b) < 14 for a, b in zip(p, CINABRO, strict=True))) > 60
+    return sum(1 for p in foto.getdata() if any(all(abs(a - b) < 14 for a, b in zip(p, c, strict=True)) for c in CINABRI)) > 60
 
 
 def famiglia(p: psutil.Popen) -> list[psutil.Process]:
@@ -149,6 +149,7 @@ def prova(nome: str, exe: str, titolo: str, argomenti: list[str], lettore: str |
     except Exception as e:  # la misura continua: si scrive perché manca
         esito["lettore_di_schermo"] = repr(e)
     esito["scorrendo"] = scorri(p, h)
+    ImageGrab.grab(riquadro(h)).save(f"misure/{nome}_scorso.png")
     U.PostMessageW(h, 0x10, 0, 0)  # WM_CLOSE: va nella barra
     time.sleep(8)
     esito["nella_barra"] = misura(p) | {"finestra_nascosta": not finestra(titolo)} if p.is_running() else "si è chiuso"
@@ -158,6 +159,7 @@ def prova(nome: str, exe: str, titolo: str, argomenti: list[str], lettore: str |
         fine = time.time() + 25
         while time.time() < fine and not ((h := finestra(lettore)) and dipinta(h)):
             time.sleep(0.2)
+        time.sleep(8)  # i processi di WebView2 nascono dopo la finestra
         h = finestra(lettore)
         esito["con_il_lettore"] = misura(p) | {"video_visibile": bool(h and dipinta(h))}
         if h:
